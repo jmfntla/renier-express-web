@@ -35,8 +35,6 @@ Optional live Google check (uses actual Google services with fixture member/sett
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL='chrome'
-$env:TEST_CONTAINER='false'
-$env:TEST_STANDALONE='false'
 $env:TEST_LIVE_MAPS='true'
 npx playwright test tests/browser/maps-live.spec.ts --workers=1
 ```

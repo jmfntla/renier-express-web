@@ -12,7 +12,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
   ],
   webServer: {
-    command: process.env.TEST_STANDALONE === "true" ? "node scripts/run-fixture-standalone.mjs" : process.env.TEST_CONTAINER === "true" ? "node scripts/run-fixture-container.mjs" : "node --require ./tests/fixtures/upstream.cjs ./.next/standalone/server.js",
+    command: "node --require ./tests/fixtures/upstream.cjs ./.next/standalone/server.js",
     url: "http://localhost:3002/login",
     reuseExistingServer: false,
     timeout: 60000,

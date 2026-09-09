@@ -83,6 +83,6 @@ F27/B03 browser implementation now includes explicit opt-in/disable, bundled wor
 
 B01 SQL acceptance (2026-09-09): seven isolated PostgreSQL checks now pass for >200-record totals/search/filters/paging/unread and owner isolation. Fixed notification timestamp ties using descending ID so pages do not duplicate/skip tied rows. Combined B01/B02/token integration: 20 PASS. Shared API rollout and trusted ingress remain; keep query gate disabled. [Evidence and setup](CUSTOMER-QUERY-ACCEPTANCE.md).
 
-## Production package acceptance (2026-09-09)
+## Railway deployment setup (2026-09-09)
 
-Standalone output, packaging/manifest verification, startup configuration checks, liveness/readiness separation and artifact browser testing are implemented. Windows/x64 release: 168 browser checks, 160 unit checks, ten validator checks, lint/typecheck/build and integrity/startup smoke PASS. Dockerfile pins Node 24, excludes secrets and runs non-root; Linux image validation awaits recovery of the local Docker/WSL service. See [PRODUCTION-PACKAGE.md](PRODUCTION-PACKAGE.md). Do not mistake the packaged artifact for public deployment or shared API acceptance.
+This independent website repository intentionally uses Railway's normal Node/Railpack build, not Docker. Railway should run `npm run build` and `npm start`; the source `start` script launches the generated standalone server and receives Railway's assigned `PORT`. Configure `RENIER_API_BASE_URL`, `WEB_ORIGIN` and the feature flags in Railway's Variables tab, then use `/api/live` for the service health check. No public deployment is certified until the remaining acceptance work in this document is complete.

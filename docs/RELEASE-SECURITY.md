@@ -28,7 +28,7 @@ This verifies the website can reach the API health route. The current shared rou
 
 ## Continuous integration
 
-`.github/workflows/checks.yml` is designed for the independent website repository root. On main pushes, pull requests and manual runs it uses Node 24 from `.nvmrc`, installs the lockfile, runs lint/typecheck/unit/build, installs Chromium and runs full desktop/mobile fixture tests plus default-off auth/onboarding/registration compatibility tests. It has read-only repository permissions, cancellation of superseded runs and a 20-minute timeout. It uses the reserved invalid API origin/test-only preload, no account secrets, no deployments and no artifact uploads.
+`.github/workflows/checks.yml` is designed for the independent website repository root. On main pushes, pull requests and manual runs it uses Node 24 from `.nvmrc`, installs the lockfile, runs lint/typecheck/unit/build and runtime configuration validation, then installs Chromium and runs full desktop/mobile fixture tests plus default-off auth/onboarding/registration compatibility tests. It has read-only repository permissions, cancellation of superseded runs and a 20-minute timeout. It uses the reserved invalid API origin/test-only preload, no account secrets, Docker, deployments or artifact uploads.
 
 The workflow YAML parses locally; the local commands were exercised on installed Windows Node 25/Chrome. Hosted Ubuntu/Node 24 execution is pending repository publication and is not claimed as passing. Add the hosted job as a required check after verifying its first run. Live-service tests remain separate controlled acceptance work.
 

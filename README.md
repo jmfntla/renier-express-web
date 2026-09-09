@@ -105,6 +105,6 @@ F27/B03 browser implementation now includes explicit opt-in/disable, bundled wor
 
 B01 SQL acceptance (2026-09-09): seven isolated PostgreSQL checks now pass for >200-record totals/search/filters/paging/unread and owner isolation. Fixed notification timestamp ties using descending ID so pages do not duplicate/skip tied rows. Combined B01/B02/token integration: 20 PASS. Shared API rollout and trusted ingress remain; keep query gate disabled. [Evidence and setup](docs/CUSTOMER-QUERY-ACCEPTANCE.md).
 
-## Production release artifact
+## Railway deployment
 
-Run `npm run build`, `npm run release:package`, `npm run release:verify` and `npm run release:smoke:standalone`. The output is a self-contained, platform-specific server with a file-integrity manifest. The full browser suite can target it with `TEST_STANDALONE=true`. See [PRODUCTION-PACKAGE.md](docs/PRODUCTION-PACKAGE.md) for configuration, container build, health probes, CI and rollback. Standalone Windows acceptance passed; Linux Docker verification remains blocked by the local Docker/WSL runtime.
+This repository intentionally has no Dockerfile. Railway should use its normal Node/Railpack build: `npm run build`, then `npm start`. The existing standalone `start` script accepts Railway's assigned `PORT`. Set the required environment values in the Railway service (never commit `.env.local`), then use `/api/live` as the deployment health check. See [DEPLOYMENT.md](docs/DEPLOYMENT.md) for the exact variables and acceptance steps.
