@@ -22,9 +22,12 @@ test("preferences change only one channel and persist across refresh without req
   await expect(push).not.toBeChecked();
   await Promise.all([
     page.waitForResponse(response => response.url().includes("/api/customer/me/notification-preferences") && response.request().method() === "PATCH" && response.status() === 200),
-    push.check(),
+    // A native click is the member interaction. `check()` incorrectly requires this
+    // controlled input to settle before the asynchronous preference update begins.
+    push.click(),
   ]);
   await expect(page.getByText("Preferences updated.", { exact: true })).toBeVisible();
+  await expect(push).toBeChecked();
   // The route asserts every PATCH payload. Do not assert a browser-event count here:
   // Chromium may replay a controlled checkbox interaction while the UI is reconciling.
   expect(writes).toBeGreaterThan(0);
