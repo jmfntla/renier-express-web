@@ -127,11 +127,11 @@ Account preference updates affect mobile as well; controls do not request browse
 
 ## Same-day requests (B02/P07)
 
-POST /api/customer/bookings/intraday requires an approved member, same-origin mutation headers and RENIER_API_INTRADAY_V1=true. It forwards only recipient, pickupLatitude/Longitude, dropoffLatitude/Longitude, addresses, itemDescription, paymentOnDelivery and codAmount. No schedule, rider target, sender identity or client fee fields are accepted. Output is { order } with safe reference/status/amounts/intradayExpiresAt; assignedRider and private IDs are dropped. Missing COD-off codAmount becomes zero. Existing detail adds optional intradayExpiresAt. No automatic mutation retries. See SAME-DAY-DELIVERY.md for outcomes and deployment prerequisites.
+POST /api/customer/bookings/intraday requires an approved member, same-origin mutation headers and RENIER_API_INTRADAY_V1=true. It forwards only recipient, pickupLatitude/Longitude, dropoffLatitude/Longitude, addresses, itemDescription, `preferredDeliveryDate`, paymentOnDelivery and codAmount. Pickup is same-day; delivery may be today or later. No rider target, sender identity or client fee fields are accepted. Output is { order } with safe reference/status/amounts/intradayExpiresAt; assignedRider and private IDs are dropped. Missing COD-off codAmount becomes zero. Existing detail adds optional intradayExpiresAt. No automatic mutation retries. See NEWER-MOBILE-PARITY.md for the current contract comparison and SAME-DAY-DELIVERY.md for the earlier B02 history.
 
 ## Browser push ownership prerequisite (2026-09-08)
 
-The backend now supports owned `DELETE /notifications/device-token` with `{ token }` and an idempotent `{ unregistered: true }` response. Web token registration serializes rebinding and retires other owners. Both token DTOs require 1-4096 characters. The website adapter does not expose/register these tokens yet. Exact semantics and HTTP/PostgreSQL evidence: [MEMBER-RECOVERY-AND-PUSH.md](MEMBER-RECOVERY-AND-PUSH.md).
+The earlier website-specific backend work supports owned `DELETE /notifications/device-token` with `{ token }` and an idempotent `{ unregistered: true }` response. Web token registration serializes rebinding and retires other owners. The newly cloned `renier-express` main at `872fd0f` does not include that DELETE route or repository operation, so `RENIER_API_PUSH_V1` must remain false against it. Exact divergence: [NEWER-MOBILE-PARITY.md](NEWER-MOBILE-PARITY.md); historical semantics and evidence: [MEMBER-RECOVERY-AND-PUSH.md](MEMBER-RECOVERY-AND-PUSH.md).
 
 ## Read-only website health
 

@@ -76,6 +76,7 @@ Leave `RENIER_API_QUERY_V1=false` until the sibling backend query additions have
 - [Design QA](docs/DESIGN-QA.md): rendered fixture evidence and untested devices.
 - [API contracts](docs/API-CONTRACTS.md): requests, ownership, gate and invalidation rules.
 - [Implementation status](docs/IMPLEMENTATION-STATUS.md): exact verification and next work.
+- [Newer mobile/backend parity](docs/NEWER-MOBILE-PARITY.md): member-facing comparison against `renier-express` `872fd0f`, implemented gaps and backend-main divergence.
 
 ## Profile recovery
 
@@ -93,7 +94,7 @@ Current shipping/preferences checks and exact remaining acceptance: docs/IMPLEME
 
 ## Same-day pickup
 
-Implemented behind `RENIER_API_INTRADAY_V1=false` by default. Enable only after the shared backend migration 0004 and B02 acceptance. The existing booking wizard then offers same-day requests with live order-status polling. [Implementation, SQL tests and rollout](docs/SAME-DAY-DELIVERY.md).
+Implemented behind `RENIER_API_INTRADAY_V1=false` by default. The current wizard supports same-day pickup with a separately selected delivery date and live order-status polling. Keep it disabled until the exact deployed backend contract is accepted: the newly cloned backend reuses migration number `0004` for simulation isolation and does not contain the earlier website-specific B02 migration. [Current comparison](docs/NEWER-MOBILE-PARITY.md) and [historical B02 implementation](docs/SAME-DAY-DELIVERY.md).
 
 ## Release safeguards and CI
 

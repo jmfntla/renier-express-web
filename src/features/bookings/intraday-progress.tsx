@@ -10,7 +10,7 @@ export function IntradayMessage({ order, expiresAt }: { order?: OrderDetail; exp
   const accepted = order?.history.some(event => event.remarks?.includes("Intra-day insertion accepted"));
   const fallback = order?.history.some(event => /Intra-day insertion (declined|timed out)/.test(event.remarks ?? ""));
   if (order?.currentStatus === "cancelled") return expiresAt ? <p role="status">This pickup request was cancelled.</p> : null;
-  if (deadline && (!order || order.currentStatus === "order_placed")) return <div role="status"><h2>Waiting for rider response</h2><p>Response deadline: {recordedTime(deadline)} (Philippine time).</p><p>If the deadline passes, wait for the updated booking before making another request. A declined or expired request is moved to the next day.</p></div>;
+  if (deadline && (!order || order.currentStatus === "order_placed")) return <div role="status"><h2>Waiting for rider response</h2><p>Response deadline: {recordedTime(deadline)} (Philippine time).</p><p>If the deadline passes, wait for the updated booking before making another request. A declined or expired pickup moves to the next day; the requested delivery date is kept when it still fits.</p></div>;
   if (fallback) return <div role="status"><h2>Pickup rescheduled</h2><p>Your request moved to scheduled delivery. Pickup: {order!.preferredPickupDate.slice(0, 10)}. Delivery: {order!.preferredDeliveryDate.slice(0, 10)}.</p></div>;
   if (accepted) return <p role="status">Your same-day pickup was accepted. Follow the order history for delivery updates.</p>;
   return null;

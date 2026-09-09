@@ -52,9 +52,11 @@ test("every member page rejects anonymous access", async ({ page }) => {
 test("recovery gives a neutral acknowledgement", async ({ page }) => {
   await page.route("**/api/auth/forgot-password", route => route.fulfill({ status:200, contentType:"application/json",body:JSON.stringify({message:"If an account exists for that email, our team has been notified."}) }));
   await page.goto("/forgot-password");
+  await expect(page.getByText(/does not email password-reset links/i)).toBeVisible();
   await page.getByLabel("Email", {exact:true}).fill("member@example.invalid");
   await page.getByRole("button", {name:/request|send/i}).click();
   await expect(page.getByRole("status")).toContainText("If an account exists");
+  await expect(page.getByText(/No reset link is emailed/i)).toBeVisible();
 });
 test("help and legal links resolve without invented contacts", async ({ page }) => {
   await page.goto("/help-faqs");
@@ -66,6 +68,9 @@ test("help and legal links resolve without invented contacts", async ({ page }) 
   expect(await existingAccount.evaluate(element => getComputedStyle(element).outlineWidth)).toBe("3px");
   await existingAccount.click();
   await expect(page.getByText("Yes. Sign in with the email and password you use for Renier Express.")).toBeVisible();
+  const recovery = page.getByText("I forgot my password.");
+  await recovery.click();
+  await expect(page.getByText(/No reset link is emailed/)).toBeVisible();
   for (const path of ["/terms-of-service", "/privacy-policy", "/contact-support"]) {
     const response = await page.goto(path); expect(response?.status()).toBe(200);
     await expect(page.getByText("This information is currently unavailable. Please try again later.")).toBeVisible();

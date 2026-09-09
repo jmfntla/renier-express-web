@@ -2,9 +2,11 @@
 
 Implemented 2026-09-08. Deployment and shared mobile/rider acceptance are still required. The website uses the existing backend only.
 
+> Current-source note (2026-09-09): this document records an earlier website-specific B02 backend branch. The newly cloned `renier-express` main at `872fd0f` has a different migration `0004` (simulation isolation) and does not contain the invitation-ownership migration described below. Its current intraday DTO does add `preferredDeliveryDate`, daily-cutoff enforcement, recent-rider-location checks and specific availability errors. Keep the website flag off until the deployed backend is identified and accepted. See [NEWER-MOBILE-PARITY.md](NEWER-MOBILE-PARITY.md).
+
 ## Member flow
 
-The existing Book a delivery wizard offers Schedule a delivery and Request same-day pickup when RENIER_API_INTRADAY_V1=true. Switching modes retains the scheduled draft and never submits. Same-day hides dates/time windows, uses a separate allowlisted DTO, checks current fee/coverage again before writing, and sends one POST /bookings/intraday. The adapter drops assignedRider, sender IDs and the persisted invitation target; it exposes the order reference, deadline and collection amounts. COD-off missing amount normalizes to zero.
+The existing Book a delivery wizard offers Schedule a delivery and Request same-day pickup when RENIER_API_INTRADAY_V1=true. Switching modes retains the scheduled draft and never submits. Same-day hides the pickup date and time window but accepts a delivery date of today or later, uses a separate allowlisted DTO, checks current fee/coverage again before writing, and sends one POST /bookings/intraday. The adapter drops assignedRider, sender IDs and any invitation target; it exposes the order reference, deadline and collection amounts. COD-off missing amount normalizes to zero.
 
 A successful response means request sent, not pickup confirmed. The result and order detail read the same owned booking, polling every 15 seconds while pending in the foreground. Acceptance and decline/expiry use actual server history and dates. A local deadline never invents an outcome or creates a replacement booking. No-rider 409 keeps the draft for an explicit scheduled choice. Lost/5xx/unreadable responses lock resubmission and direct the member to Orders. The lock is not durable idempotency across reloads.
 

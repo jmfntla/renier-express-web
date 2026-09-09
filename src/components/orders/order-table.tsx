@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { OrderSummary } from "@/lib/server/customer-policy";
+import { orderStatusTone } from "@/lib/api/order-actions";
 
 export function OrderTable({ orders, label }: { orders: OrderSummary[]; label: string }) {
   return <div className="activity-table-wrap" role="group" aria-label={`${label}: scrollable table`} tabIndex={0}>
@@ -10,7 +11,7 @@ export function OrderTable({ orders, label }: { orders: OrderSummary[]; label: s
         <td><Link className="text-link" href={`/member/bookings/${encodeURIComponent(order.id)}`}>{order.referenceCode}</Link></td>
         <td><strong>{order.recipientName}</strong><span className="activity-address">{order.dropoffAddress}</span></td>
         <td><time dateTime={order.preferredDeliveryDate.slice(0, 10)}>{order.preferredDeliveryDate.slice(0, 10)}</time></td>
-        <td><span className={`status-badge ${order.currentStatus === "delivered" ? "approved" : "pending"}`}>{order.currentStatus.replaceAll("_", " ")}</span></td>
+        <td><span className={`status-badge ${orderStatusTone(order.currentStatus)}`}>{order.currentStatus.replaceAll("_", " ")}</span></td>
       </tr>)}</tbody>
     </table>
   </div>;

@@ -26,7 +26,7 @@ const clients: QueryClient[] = [];
 class Autocomplete extends HTMLElement {}
 customElements.define("test-place-autocomplete", Autocomplete);
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
-function providerResult(address = "Selected address") { return { results: [{ formatted_address: address, place_id: address }] }; }
+function providerResult(address = "Selected address") { return { results: [{ formatted_address: address, place_id: address, types: ["street_address"] }] }; }
 beforeEach(() => {
   maps.length = 0; markers.length = 0; circles.length = 0; geocode.mockReset(); position.mockReset(); vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID", "test-map");
   vi.mocked(loadMaps).mockResolvedValue(); geocode.mockResolvedValue(providerResult());
@@ -122,7 +122,21 @@ it("dragging clears confirmation until reverse geocoding finishes", async () => 
   act(() => markers[0].handlers.dragstart()); expect(confirm().disabled).toBe(true);
   act(() => { markers[0].position = { lat: 14.56, lng: 121.03 }; markers[0].handlers.dragend(); });
   expect(confirm().disabled).toBe(true); await act(async () => pending.resolve(providerResult("Dragged address")));
-  expect(confirm().disabled).toBe(false); expect(geocode).toHaveBeenCalledWith({ location: { lat: 14.56, lng: 121.03 } });
+  expect(confirm().disabled).toBe(false); expect(geocode).toHaveBeenCalledWith({ location: { lat: 14.56, lng: 121.03 }, language: "en", region: "ph" });
+});
+it("prefers a named street result and normalizes Philippine place names", async () => {
+  geocode.mockResolvedValueOnce({ results: [
+    { formatted_address: "H25F+F8R, Valero, Makati, Kalakhang Maynila, Pilipinas", place_id: "plus", types: ["plus_code"] },
+    { formatted_address: "Valero Street, Makati, Kalakhang Maynila, Pilipinas", place_id: "street", types: ["street_address"] },
+  ] });
+  mount(); await open(); await clickMap();
+  expect(screen.getByText("Valero Street, Makati, Metro Manila, Philippines")).toBeTruthy();
+  expect(confirm().disabled).toBe(false);
+});
+it("does not confirm a bare coordinate returned as an address", async () => {
+  geocode.mockResolvedValueOnce({ results: [{ formatted_address: "14.5500, 121.0200", place_id: "coordinates", types: [] }] });
+  mount(); await open(); await clickMap();
+  expect(confirm().disabled).toBe(true); expect(screen.getByText(/No address was found/)).toBeTruthy();
 });
 it("geolocation denial allows another location attempt without rebuilding the map", async () => {
   mount(); await open(); position.mockImplementationOnce((_success, fail) => fail({ code: 1 }));

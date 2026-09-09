@@ -292,7 +292,7 @@ describe("notification preference channels", () => {
 });
 
 describe("same-day adapter", () => {
-  const body = { pickupAddress: "Pickup", pickupLatitude: 14.55, pickupLongitude: 121.02, dropoffAddress: "Delivery", dropoffLatitude: 14.56, dropoffLongitude: 121.03, recipientName: "Recipient", recipientContact: "09123456789", itemDescription: "Parcel", paymentOnDelivery: false, codAmount: 0 };
+  const body = { pickupAddress: "Pickup", pickupLatitude: 14.55, pickupLongitude: 121.02, dropoffAddress: "Delivery", dropoffLatitude: 14.56, dropoffLongitude: 121.03, recipientName: "Recipient", recipientContact: "09123456789", preferredDeliveryDate: "2030-10-02", itemDescription: "Parcel", paymentOnDelivery: false, codAmount: 0 };
   it("blocks creation before B02 deployment without forwarding the write", async () => {
     state.token = "test-token"; fetchMock.mockResolvedValue(ok(profile));
     expect((await customerRequest("bookings/intraday", "POST", body)).status).toBe(503);
@@ -307,7 +307,7 @@ describe("same-day adapter", () => {
     expect(JSON.stringify(result)).not.toMatch(/private-|assignedRider|senderId|intradayRiderId/);
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual(body);
   });
-  it("rejects schedule fields and pending members", async () => {
+  it("rejects client-selected pickup fields and pending members", async () => {
     process.env.RENIER_API_INTRADAY_V1 = "true"; state.token = "test-token";
     fetchMock.mockResolvedValue(ok(profile));
     expect((await customerRequest("bookings/intraday", "POST", { ...body, preferredPickupDate: "2030-10-01" })).status).toBe(400);

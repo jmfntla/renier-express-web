@@ -65,23 +65,25 @@ test("fresh status prevents cancellation when the rider has already started", as
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("no longer available"); expect(writes).toBe(0);
 });
 
-test("reschedule explains both dates, checks capacity and shows the saved dates", async ({ page }, info) => {
+test("reschedule moves delivery, preserves a valid pickup, checks capacity and shows server-confirmed dates", async ({ page }, info) => {
   let current = { ...original }; let remaining = 0; let writes = 0;
   await page.route("**/api/customer/bookings/action-order", route => route.fulfill({ json: current }));
   await page.route("**/api/customer/ai/capacity/*", route => route.fulfill({ json: { date: nextDate, remainingCapacity: remaining, totalCapacity: 10, usedCapacity: 10 - remaining, source: "test" } }));
-  await page.route("**/api/customer/bookings/action-order/reschedule", route => { writes++; expect(route.request().postDataJSON()).toEqual({ newDate: nextDate }); current = { ...current, preferredPickupDate: nextDate, preferredDeliveryDate: nextDate }; return route.fulfill({ json: current }); });
+  await page.route("**/api/customer/bookings/action-order/reschedule", route => { writes++; expect(route.request().postDataJSON()).toEqual({ newDate: nextDate }); current = { ...current, preferredDeliveryDate: nextDate }; return route.fulfill({ json: current }); });
   await page.goto("/member/bookings/action-order");
   await page.getByRole("button", { name: "Reschedule", exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText("Both pickup and delivery");
-  await page.getByLabel("New pickup and delivery date").fill(nextDate);
+  await expect(page.getByRole("dialog")).toContainText("Pickup stays on its current date");
+  await page.getByLabel("New delivery date").fill(nextDate);
+  await expect(page.getByRole("dialog")).toContainText("Pickup stays on 2026-10-01.");
   await page.getByRole("button", { name: "Confirm reschedule" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("no available capacity"); expect(writes).toBe(0);
   await page.screenshot({ path: info.outputPath("reschedule.png"), fullPage: true });
   remaining = 2;
   await page.getByRole("button", { name: "Confirm reschedule" }).click();
-  await expect(page.getByRole("status")).toContainText("Booking rescheduled.");
+  await expect(page.getByRole("status")).toContainText("Delivery rescheduled. Pickup is scheduled for 2026-10-01.");
   await expect(page.getByRole("status")).toBeFocused();
-  await expect(page.getByRole("main")).toContainText(nextDate); expect(writes).toBe(1);
+  await expect(page.getByRole("main")).toContainText(nextDate);
+  await expect(page.getByRole("main")).toContainText("2026-10-01"); expect(writes).toBe(1);
 });
 
 test("rating uses server eligibility, submits once and displays the saved feedback", async ({ page }, info) => {

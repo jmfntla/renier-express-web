@@ -6,6 +6,7 @@ import { locationSchema, withinCoverage, type LocationSelection, type ShippingSe
 import { api } from "@/lib/api/client";
 import { useMember } from "@/features/auth/member-session";
 import { FormMessage } from "@/components/ui/form-controls";
+import { normalizePhilippinePlaceNames, selectGeocodedAddress } from "@/lib/maps/geocoding";
 
 export function LocationField({ label, value, onChange }: { label: string; value?: LocationSelection; onChange: (value?: LocationSelection) => void }) {
   const [editing, setEditing] = useState(false);
@@ -81,9 +82,10 @@ function LocationPicker({ initial, onConfirm, onCancel }: { initial?: LocationSe
         async function reverse(lat: number, lng: number, id = begin()) {
           if (id < 0) return;
           try {
-            const result = await mapRequest(geocoder.geocode({ location: { lat, lng } }));
-            if (!result.results[0]) throw new Error();
-            commit(id, { formattedAddress: result.results[0].formatted_address, latitude: lat, longitude: lng, placeId: result.results[0].place_id });
+            const result = await mapRequest(geocoder.geocode({ location: { lat, lng }, language: "en", region: "ph" }));
+            const selected = selectGeocodedAddress(result.results);
+            if (!selected) throw new Error();
+            commit(id, { formattedAddress: selected.address, latitude: lat, longitude: lng, placeId: selected.candidate.place_id });
           } catch { failed(id, "No address was found here. Search or choose another point."); }
         }
         autocomplete = new PlaceAutocompleteElement({ includedRegionCodes: ["ph"] });
@@ -97,7 +99,7 @@ function LocationPicker({ initial, onConfirm, onCancel }: { initial?: LocationSe
             const place = (event as google.maps.places.PlacePredictionSelectEvent).placePrediction.toPlace();
             await mapRequest(place.fetchFields({ fields: ["formattedAddress", "location", "id"] }));
             if (!place.location || !place.formattedAddress) throw new Error();
-            commit(id, { formattedAddress: place.formattedAddress, latitude: place.location.lat(), longitude: place.location.lng(), placeId: place.id });
+            commit(id, { formattedAddress: normalizePhilippinePlaceNames(place.formattedAddress), latitude: place.location.lat(), longitude: place.location.lng(), placeId: place.id });
           } catch { failed(id, "The address could not be loaded. Please select it again."); }
         });
         searchElement.current!.replaceChildren(autocomplete);

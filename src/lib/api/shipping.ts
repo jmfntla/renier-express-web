@@ -64,11 +64,12 @@ export function addressPayload(address: SavedAddress): AddressInput {
   return addressInput.parse({ label: address.label, formattedAddress: address.formattedAddress, latitude: address.latitude, longitude: address.longitude, addressType: address.addressType, personName: address.personName, contactNumber: address.contactNumber, notes: address.notes, placeId: address.placeId, isDefault: address.isDefault });
 }
 
-// Separate DTO: the shared intraday endpoint does not accept schedule fields.
+// Same-day pickup may still use a later delivery date in the current backend.
 export const intradayBookingInput = z.object({
   pickupAddress: text(1000), pickupLatitude: latitude, pickupLongitude: longitude,
   dropoffAddress: text(1000), dropoffLatitude: latitude, dropoffLongitude: longitude,
   recipientName: text(100), recipientContact: text(30).regex(/^(?:\+63|0)9\d{9}$/),
+  preferredDeliveryDate: dateOnly,
   itemDescription: text(2000), paymentOnDelivery: z.boolean(),
   codAmount: z.number().nonnegative().max(90000000000),
 }).strict().refine(value => !value.paymentOnDelivery || value.codAmount > 0, { message: "Enter the item amount to collect." });

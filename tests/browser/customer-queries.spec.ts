@@ -77,6 +77,13 @@ test("failed reads show retry rather than a false empty state", async ({ page })
   await expect(page.getByRole("heading", { name: "No matching orders" })).toBeVisible();
 });
 
+test("a first-time member can start a booking from the empty Orders page", async ({ page }) => {
+  await page.route("**/api/customer/bookings?*", route => route.fulfill({ json: { items: [], total: 0, limit: 20, offset: 0, hasMore: false } }));
+  await page.goto("/member/orders");
+  await expect(page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Book a delivery" })).toHaveAttribute("href", "/member/bookings/new");
+});
+
 test("inbox mutations refresh the global unread count", async ({ page }) => {
   let unreadCount = 225;
   await page.unroute("**/api/customer/notifications/unread-count");

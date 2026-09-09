@@ -4,7 +4,7 @@ const enabled = process.env.TEST_INTRADAY_V1 !== "false";
 const settings = { deliveryFeePhp: 175.5, cutoffTime: "20:00", isPastCutoff: false, earliestBookablePickupDate: "2030-10-01", coverageAreas: [{ name: "Test area", latitude: 14.55, longitude: 121.02, radiusKm: 10 }] };
 const pickup = { id: "pickup", label: "Home", formattedAddress: "Pickup address", latitude: 14.55, longitude: 121.02, addressType: "sender" };
 const recipient = { ...pickup, id: "recipient", label: "Office", formattedAddress: "Recipient address", addressType: "recipient", personName: "Recipient", contactNumber: "09123456789" };
-const order = { id: "same-day-1", referenceCode: "RE-20301001-0001", currentStatus: "order_placed", codAmount: 0, deliveryFeeAmount: 175.5, totalCollectionAmount: 175.5, intradayExpiresAt: "2030-10-01T08:10:00Z", recipientName: "Recipient", recipientContact: "09123456789", pickupAddress: "Pickup address", dropoffAddress: "Recipient address", preferredPickupDate: "2030-10-01", preferredDeliveryDate: "2030-10-01", createdAt: "2030-10-01T08:00:00Z", itemDescription: "Parcel", history: [] };
+const order = { id: "same-day-1", referenceCode: "RE-20301001-0001", currentStatus: "order_placed", paymentOnDelivery: false, codAmount: 0, deliveryFeeAmount: 175.5, totalCollectionAmount: 175.5, intradayExpiresAt: "2030-10-01T08:10:00Z", recipientName: "Recipient", recipientContact: "09123456789", pickupAddress: "Pickup address", dropoffAddress: "Recipient address", preferredPickupDate: "2030-10-01", preferredDeliveryDate: "2030-10-02", createdAt: "2030-10-01T08:00:00Z", itemDescription: "Parcel", history: [] };
 
 test.beforeEach(async ({ page, context }) => {
   await context.addCookies([{ name: "renier-session-dev", value: "fixture-intraday", domain: "localhost", path: "/", httpOnly: true, sameSite: "Lax" }]);
@@ -20,6 +20,7 @@ async function review(page: Page) {
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel("What are you sending?").fill("Parcel");
   await expect(page.getByLabel("Pickup date", { exact: true })).toHaveCount(0);
+  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
   await page.getByRole("button", { name: "Review booking" }).click();
 }
 
@@ -42,6 +43,7 @@ test("switching modes preserves scheduled dates and does not send a booking", as
   await page.getByLabel("Preferred time window").selectOption("morning");
   await page.getByLabel("Request same-day pickup", { exact: true }).check();
   await expect(page.getByLabel("Pickup date", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Delivery date", { exact: true })).toHaveValue("2030-10-02");
   await page.getByLabel("Schedule a delivery", { exact: true }).check();
   await expect(page.getByLabel("Pickup date", { exact: true })).toHaveValue("2030-10-01");
   await expect(page.getByLabel("Delivery date", { exact: true })).toHaveValue("2030-10-02");
@@ -55,13 +57,14 @@ test("one same-day request shows pending then accepted status on the same order"
   await page.route("**/api/customer/ai/capacity/*", route => { capacityReads++; return route.abort(); });
   await page.route("**/api/customer/bookings/intraday", route => {
     writes++;
-    expect(route.request().postDataJSON()).toEqual({ pickupAddress: pickup.formattedAddress, pickupLatitude: 14.55, pickupLongitude: 121.02, dropoffAddress: recipient.formattedAddress, dropoffLatitude: 14.55, dropoffLongitude: 121.02, recipientName: "Recipient", recipientContact: "09123456789", itemDescription: "Parcel", paymentOnDelivery: false, codAmount: 0 });
+    expect(route.request().postDataJSON()).toEqual({ pickupAddress: pickup.formattedAddress, pickupLatitude: 14.55, pickupLongitude: 121.02, dropoffAddress: recipient.formattedAddress, dropoffLatitude: 14.55, dropoffLongitude: 121.02, recipientName: "Recipient", recipientContact: "09123456789", preferredDeliveryDate: "2030-10-02", itemDescription: "Parcel", paymentOnDelivery: false, codAmount: 0 });
     return route.fulfill({ json: { order } });
   });
   await page.route("**/api/customer/bookings/same-day-1", route => route.fulfill({ json: accepted ? { ...order, currentStatus: "confirmed", intradayExpiresAt: null, history: [{ id: "accepted", toStatus: "confirmed", createdAt: "2030-10-01T08:02:00Z", remarks: "Intra-day insertion accepted by rider" }] } : order }));
   await review(page);
   await page.getByRole("button", { name: "Send pickup request" }).click();
   await expect(page.getByRole("heading", { name: "Pickup request sent" })).toBeFocused();
+  await expect(page.getByText("Requested delivery", { exact: true }).locator("..")).toContainText("2030-10-02");
   await expect(page.getByRole("heading", { name: "Waiting for rider response" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Booking confirmed" })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("same-day-pending.png"), fullPage: true });

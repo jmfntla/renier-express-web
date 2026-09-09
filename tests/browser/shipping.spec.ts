@@ -41,6 +41,16 @@ test("saved address edit preserves coordinates, place, notes and default metadat
   await page.screenshot({ path: info.outputPath("addresses.png"), fullPage: true });
 });
 
+test("a saved address does not repeat a contact name identical to its label", async ({ page }) => {
+  const duplicate = { ...pickup, label: "Pickup Contact" };
+  await page.route("**/api/customer/addresses", route => route.fulfill({ json: [duplicate] }));
+  await page.goto("/member/saved-addresses");
+  const card = page.locator("article.card");
+  await expect(card.getByRole("heading", { name: "Pickup Contact" })).toBeVisible();
+  await expect(card.getByText("Pickup Contact", { exact: true })).toHaveCount(1);
+  await expect(card.getByText("09123456780", { exact: true })).toBeVisible();
+});
+
 test("changing a location invalidates saving until confirmation or cancellation", async ({ page }) => {
   await page.route("https://maps.googleapis.com/**", route => route.abort());
   await page.goto("/member/saved-addresses"); await page.getByRole("button", { name: "Edit Home" }).click();

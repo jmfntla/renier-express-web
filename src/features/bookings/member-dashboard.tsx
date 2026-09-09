@@ -10,6 +10,7 @@ import { api } from "@/lib/api/client";
 import type { MemberOrderSummary } from "@/lib/server/customer-policy";
 import type { OrderPage } from "./orders-list";
 import { FormMessage } from "@/components/ui/form-controls";
+import { philippineGreeting } from "@/lib/api/order-actions";
 
 export function MemberDashboard({ queryV1 = false }: { queryV1?: boolean }) {
   const member = useMember(); const router = useRouter();
@@ -22,7 +23,7 @@ export function MemberDashboard({ queryV1 = false }: { queryV1?: boolean }) {
   }, [router, search]);
   const summary = useQuery({ queryKey: [member.id, "order-summary"], queryFn: ({ signal }) => api<MemberOrderSummary>("/api/customer/bookings/summary", { signal }), enabled: queryV1, refetchInterval: 60000 });
   return <>
-    <div className="page-heading dashboard-heading"><div><p className="muted dashboard-greeting">Hello, {member.fullName.split(" ")[0]}</p><h1>Delivery overview</h1></div><Link className="button" href="/member/bookings/new"><span aria-hidden="true">＋</span>Book a delivery</Link></div>
+    <div className="page-heading dashboard-heading"><div><p className="muted dashboard-greeting">{philippineGreeting()}, {member.fullName.split(" ")[0]}</p><h1>Delivery overview</h1></div><Link className="button" href="/member/bookings/new"><span aria-hidden="true">＋</span>Book a delivery</Link></div>
     <OnboardingPrompt />
     <div className="search-form dashboard-search" role="search"><label htmlFor="dashboard-search">Find an order</label><input id="dashboard-search" type="search" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} placeholder="Reference, recipient or address" /></div>
     {queryV1 && summary.isPending && <p role="status">Loading order totals...</p>}

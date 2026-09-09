@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addressInput, addressPayload, bookingCreated, dateOnly, moneyCentavos, savedAddress, scheduledBookingInput, withinCoverage, type ShippingSettings } from "@/lib/api/shipping";
+import { orderStatusTone, philippineGreeting } from "@/lib/api/order-actions";
 import { prepareIntraday, prepareBooking, sameQuote, type BookingDraft } from "@/features/bookings/booking-draft";
 const location = { formattedAddress: "Test address", latitude: 14.55, longitude: 121.02, placeId: "place-1" };
 const settings: ShippingSettings = { deliveryFeePhp: 135.25, cutoffTime: "20:00", isPastCutoff: false, earliestBookablePickupDate: "2026-09-07", coverageAreas: [{ name: "Test area", latitude: 14.55, longitude: 121.02, radiusKm: 1 }] };
@@ -53,15 +54,31 @@ describe("shared shipping contracts", () => {
 });
 
 describe("same-day payload", () => {
-  it("uses intraday coordinates and omits scheduled fields even when they remain in the draft", () => {
+  it("uses intraday coordinates and carries the separately selected delivery date", () => {
     const body = prepareIntraday({ ...draft, cod: true, itemAmount: "250.25" }, settings);
-    expect(body).toMatchObject({ pickupLatitude: location.latitude, dropoffLongitude: location.longitude, codAmount: 250.25 });
+    expect(body).toMatchObject({ pickupLatitude: location.latitude, dropoffLongitude: location.longitude, codAmount: 250.25, preferredDeliveryDate: "2026-09-08" });
     expect(body).not.toHaveProperty("pickupLat"); expect(body).not.toHaveProperty("preferredPickupDate");
     expect(body).not.toHaveProperty("timeWindowPreference"); expect(body).not.toHaveProperty("deliveryFeeAmount");
   });
-  it("validates COD and current coverage while ignoring the scheduled cutoff", () => {
-    expect(prepareIntraday({ ...draft, pickupDate: "", deliveryDate: "" }, settings).codAmount).toBe(0);
+  it("validates delivery date, COD and current coverage while leaving cutoff enforcement to the server", () => {
+    expect(prepareIntraday({ ...draft, pickupDate: "" }, settings).codAmount).toBe(0);
+    expect(() => prepareIntraday({ ...draft, deliveryDate: "" }, settings)).toThrow("delivery date");
     expect(() => prepareIntraday({ ...draft, cod: true, itemAmount: "0" }, settings)).toThrow("positive");
     expect(() => prepareIntraday({ ...draft, dropoff: { ...location, latitude: 0 } }, settings)).toThrow("service area");
+  });
+});
+
+describe("member presentation parity", () => {
+  it("uses Philippine time for the home greeting", () => {
+    expect(philippineGreeting(new Date("2026-09-08T23:00:00Z"))).toBe("Good morning");
+    expect(philippineGreeting(new Date("2026-09-09T06:00:00Z"))).toBe("Good afternoon");
+    expect(philippineGreeting(new Date("2026-09-09T12:00:00Z"))).toBe("Good evening");
+  });
+  it("gives terminal, failed and active order states distinct tones", () => {
+    expect(orderStatusTone("delivered")).toBe("status-success");
+    expect(orderStatusTone("cancelled")).toBe("status-neutral");
+    expect(orderStatusTone("returned_to_sender")).toBe("status-neutral");
+    expect(orderStatusTone("failed_attempt")).toBe("status-warning");
+    expect(orderStatusTone("out_for_delivery")).toBe("status-active");
   });
 });

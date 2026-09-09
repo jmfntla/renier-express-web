@@ -67,7 +67,7 @@ No live booking/address/preference mutation was performed during implementation.
 
 ## B02 / P07 rollout
 
-RENIER_API_INTRADAY_V1 defaults false; it independently gates same-day wizard choice and adapter writes. Release sibling migration 0004 and service fixes, verify mobile rider invitation/outcomes and next-day batching, then enable it. Shared staging has not received migration 0004 in this work. Existing pending invitations without an owner target are expiry-only. See [same-day handoff](SAME-DAY-DELIVERY.md) for isolated test setup, preserved fallback capacity policy and remaining general operational races.
+RENIER_API_INTRADAY_V1 defaults false; it independently gates same-day wizard choice and adapter writes. Do not enable it based on a migration number alone. The earlier website-specific B02 branch called its invitation-ownership change migration `0004`, while the newly cloned `renier-express` main at `872fd0f` uses `0004` for simulation isolation and lacks that ownership migration. Identify the deployed source, verify its same-day DTO/outcomes with designated member and rider accounts, and only then enable the flag. See [current parity comparison](NEWER-MOBILE-PARITY.md) and the [historical same-day handoff](SAME-DAY-DELIVERY.md).
 
 ## Member recovery and push continuation (2026-09-08)
 

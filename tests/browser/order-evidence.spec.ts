@@ -30,6 +30,33 @@ test("cached estimate and sender fields show their actual context", async ({ pag
   await expect(page.getByRole("region", { name: "Delivery proof" })).toHaveCount(0);
 });
 
+test("payment totals and status tones match the member contract", async ({ page }) => {
+  await page.route("**/api/customer/bookings/proof-order", route => route.fulfill({ json: {
+    ...detail,
+    currentStatus: "failed_attempt",
+    paymentOnDelivery: false,
+    codAmount: 0,
+    deliveryFeeAmount: 100,
+    totalCollectionAmount: 100,
+    paymentStatus: "pending",
+    history: [
+      { id: "confirmed", toStatus: "confirmed", createdAt: "2026-09-01T00:00:00Z", remarks: null },
+      { id: "failed", toStatus: "failed_attempt", createdAt: "2026-09-02T00:00:00Z", remarks: "Recipient unavailable" },
+      { id: "cancelled", toStatus: "cancelled", createdAt: "2026-09-03T00:00:00Z", remarks: null },
+    ],
+  } }));
+  await page.goto("/member/bookings/proof-order");
+  const payment = page.getByRole("heading", { name: "Payment" }).locator("..");
+  await expect(payment).toContainText("Cash on delivery");
+  await expect(payment).toContainText("No");
+  await expect(payment).toContainText("Flat delivery fee");
+  await expect(payment).toContainText("Recipient total due");
+  await expect(payment).not.toContainText("Item amount to collect");
+  await expect(page.locator(".page-heading .status-badge")).toHaveClass(/status-warning/);
+  await expect(page.locator(".timeline li").nth(1)).toHaveClass(/status-warning/);
+  await expect(page.locator(".timeline li").nth(2)).toHaveClass(/status-neutral/);
+});
+
 test("proof enlarges with keyboard, closes with Escape and keeps recorded coordinates", async ({ page }, info) => {
   await page.route("**/api/customer/bookings/proof-order", route => route.fulfill({ json: { ...detail, currentStatus: "delivered", pod: { ...proof, signatureUrl: "https://media.example.invalid/signature.svg", amountCollected: 150, paymentStatus: "paid" } } }));
   await page.goto("/member/bookings/proof-order");
