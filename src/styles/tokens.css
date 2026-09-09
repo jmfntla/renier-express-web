@@ -1,0 +1,30 @@
+:root {
+  /* Source: renier-express/mobile/lib/config/design_tokens.dart */
+  --primary: #d33f49;
+  --primary-pressed: #b32d38;
+  --primary-tint: #fadbdd;
+  --teal: #008474;
+  --teal-tint: #e0f5f2;
+  --amber: #f59e0b;
+  --amber-tint: #fef3c7;
+  --background: #fefcfc;
+  --surface: #ffffff;
+  --surface-alt: #f9f7f7;
+  --text-primary: #3d2424;
+  --text-secondary: #7a6363;
+  --text-tertiary: #b8a8a8;
+  --border: #f0e8e8;
+  --border-strong: #e0d4d4;
+  --shadow: 0 8px 32px rgb(61 36 36 / 6%);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --font-heading: "Plus Jakarta Sans Variable", Arial, sans-serif;
+  --font-body: "Be Vietnam Pro", Arial, sans-serif;
+}

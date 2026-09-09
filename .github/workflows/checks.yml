@@ -1,0 +1,70 @@
+name: Website checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      TEST_STANDALONE: "true"
+      WEB_ORIGIN: http://localhost:3002
+      RENIER_API_BASE_URL: https://api.example.invalid
+      RENIER_API_QUERY_V1: "false"
+      RENIER_API_INTRADAY_V1: "false"
+      RENIER_API_PUSH_V1: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node --test scripts/runtime-config.check.mjs
+      - run: npm run release:package
+      - run: npm run release:verify
+      - run: npm run release:smoke:standalone
+      - run: npx playwright install --with-deps chromium
+      - name: Desktop and mobile fixture regressions
+        run: npm run test:e2e
+      - name: Default-off compatibility
+        env:
+          TEST_QUERY_V1: "false"
+          TEST_INTRADAY_V1: "false"
+        run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off
+
+  release-artifact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/runtime-config.check.mjs
+      - run: npm run release:build
+      - run: npm run release:smoke
+      - run: npx playwright install --with-deps chromium
+      - name: Full browser suite against production container
+        env:
+          CI: "true"
+          TEST_CONTAINER: "true"
+        run: npm run test:e2e

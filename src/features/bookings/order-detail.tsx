@@ -1,0 +1,42 @@
+"use client";
+import { useOnline } from "@/features/auth/connectivity";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { useMember } from "@/features/auth/member-session";
+import { api, ClientError } from "@/lib/api/client";
+import type { OrderDetail as Detail } from "@/lib/server/customer-policy";
+import { FormMessage } from "@/components/ui/form-controls";
+import { OrderActions } from "./order-actions";
+import { OrderProofSection } from "./order-proof";
+import { recordedTime } from "@/lib/api/order-evidence";
+import { IntradayMessage } from "./intraday-progress";
+import { OrderTracking } from "./order-tracking";
+const money = (value: number) => new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
+export function OrderDetail({ id }: { id: string }) {
+  const member = useMember();
+  const online = useOnline();
+  const query = useQuery({ queryKey: [member.id, "booking", id], queryFn: ({ signal }) => api<Detail>(`/api/customer/bookings/${encodeURIComponent(id)}`, { signal }), refetchInterval: query => query.state.data?.intradayExpiresAt ? 15000 : 30000, refetchIntervalInBackground: false });
+  const denied = query.error instanceof ClientError && [401, 403, 404].includes(query.error.status);
+  const order = denied ? undefined : query.data;
+  return <><Link className="text-link" href="/member/orders">← Orders</Link>
+    {query.isPending && <p role="status">Loading order...</p>}
+    {query.error && <FormMessage>{query.error.message} <button className="text-button" onClick={() => query.refetch()}>Try again</button></FormMessage>}
+    {order && <><div className="page-heading section-gap"><h1>{order.referenceCode}</h1><span className="status-badge">{order.currentStatus.replaceAll("_", " ")}</span></div>
+      <IntradayMessage order={order} />
+      <div className="settings-grid">
+        <section className="card"><h2>Pickup</h2>{order.orderedByName && <p>{order.orderedByName}{order.orderedByContact && <><br />{order.orderedByContact}</>}</p>}<p>{order.pickupAddress}</p><p className="muted">{order.preferredPickupDate.slice(0, 10)}</p></section>
+        <section className="card"><h2>Delivery</h2><p>{order.recipientName}<br />{order.recipientContact}</p><p>{order.dropoffAddress}</p><p className="muted">{order.preferredDeliveryDate.slice(0, 10)}{order.timeWindowPreference ? ` · ${order.timeWindowPreference}` : ""}</p></section>
+        <section className="card"><h2>Package</h2><p>{order.itemDescription}</p></section>
+        <section className="card"><h2>Payment</h2><dl className="detail-list">{order.codAmount !== undefined && <><dt>Cash on delivery</dt><dd>{money(order.codAmount)}</dd></>}{order.deliveryFeeAmount !== undefined && <><dt>Delivery fee</dt><dd>{money(order.deliveryFeeAmount)}</dd></>}{order.totalCollectionAmount !== undefined && <><dt>Total collection</dt><dd>{money(order.totalCollectionAmount)}</dd></>}{order.paymentStatus && <><dt>Status</dt><dd>{order.paymentStatus.replaceAll("_", " ")}</dd></>}</dl>{order.totalCollectionAmount === undefined && order.codAmount === undefined && order.deliveryFeeAmount === undefined && <p className="muted">No payment amount recorded.</p>}</section>
+      </div>
+      {(!online || query.error) && <p className="notice">Read-only details last loaded {recordedTime(new Date(query.dataUpdatedAt).toISOString())} (Philippine time). Reconnect and refresh before making changes.</p>}
+      {online && !query.error && <OrderActions key={id} order={order} />}
+      {online && !query.error && order.currentStatus === "out_for_delivery" && <OrderTracking key={id} id={id} />}
+      {order.currentStatus === "out_for_delivery" && order.estimatedDeliveryMinutes != null && <section className="card section-gap" aria-label="Delivery estimate"><h2>Delivery estimate</h2><p>{Math.round(order.estimatedDeliveryMinutes)} minutes estimated at calculation time</p><p className="muted">{order.etaSource === "xgboost" ? "Model estimate" : order.etaSource === "rule_based" ? "Standard estimate" : "Delivery estimate"}{order.etaComputedAt ? ` · Calculated ${recordedTime(order.etaComputedAt)} (Philippine time)` : " · Calculation time unavailable"}</p><p className="muted">This saved estimate is not a live countdown or guaranteed arrival time.</p></section>}
+      {order.failedAttemptCount !== undefined && order.failedAttemptCount > 0 && <p className="section-gap">{order.failedAttemptCount} failed delivery {order.failedAttemptCount === 1 ? "attempt" : "attempts"}</p>}
+      {online && !query.error && order.pickupProof && <OrderProofSection title="Pickup proof" proof={order.pickupProof} refresh={() => query.refetch({ throwOnError: true })} />}
+      {online && !query.error && order.pod && <OrderProofSection title="Delivery proof" proof={order.pod} refresh={() => query.refetch({ throwOnError: true })} />}
+      <section className="card section-gap"><div className="page-heading"><h2>Order history</h2><button className="text-button" disabled={query.isFetching} onClick={() => query.refetch()}>Refresh</button></div><ol className="timeline">{order.history.map(event => <li key={event.id}><strong>{event.toStatus.replaceAll("_", " ")}</strong><time dateTime={event.createdAt}>{new Intl.DateTimeFormat("en-PH", {dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Manila"}).format(new Date(event.createdAt))}</time>{event.remarks && <p>{event.remarks}</p>}</li>)}</ol>{!order.history.length && <p className="muted">No updates recorded.</p>}</section>
+    </>}
+  </>;
+}
