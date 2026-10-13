@@ -11,6 +11,7 @@
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "contracts:update": "node scripts/update-contract-snapshot.mjs",
     "test:e2e": "node scripts/run-playwright.mjs",
     "prebuild": "node scripts/build-push.mjs && node scripts/write-public-config.mjs",
     "postbuild": "node scripts/prepare-standalone.mjs",

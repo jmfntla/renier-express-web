@@ -1,0 +1,4938 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Root health check",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "AppController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Health check endpoint",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/settings": {
+      "get": {
+        "operationId": "SettingsController_getSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get configurable business settings (fee, commission, cutoff, capacity)",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/admin/settings": {
+      "patch": {
+        "operationId": "SettingsController_updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update configurable business settings (admin)",
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/notifications": {
+      "get": {
+        "operationId": "NotificationController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List notifications for the current user",
+        "tags": [
+          "Notifications"
+        ]
+      },
+      "delete": {
+        "operationId": "NotificationController_clearAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Clear all notifications for the current user",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "operationId": "NotificationController_markRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark a notification as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/read/all": {
+      "patch": {
+        "operationId": "NotificationController_markAllRead",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark all notifications as read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/{id}": {
+      "delete": {
+        "operationId": "NotificationController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete a single notification",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/notifications/device-token": {
+      "post": {
+        "operationId": "NotificationController_registerDeviceToken",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Register an FCM device token for push notifications",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/admin/notifications/status": {
+      "get": {
+        "operationId": "NotificationAdminController_getStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get push notification (FCM) delivery status",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Register a new member account. Optional inviteCode enables immediate approval.",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/register/invite/{token}": {
+      "post": {
+        "operationId": "AuthController_registerWithInvite",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "Ab3dE6fGh1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Legacy alias: register using an invite code/token passed in the URL",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Login and receive a JWT token",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "operationId": "AuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Request a password reset code by email",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Set a new password using the emailed 6-digit code",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutEverywhere",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Sign out on every device by revoking issued tokens",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/admin/invite-codes": {
+      "post": {
+        "operationId": "AuthController_createInviteCode",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a one-time invite code (admin only)",
+        "tags": [
+          "Auth"
+        ]
+      },
+      "get": {
+        "operationId": "AuthController_listInviteCodes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List every invite code with its status: active, used, or expired (admin only)",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/admin/invites": {
+      "post": {
+        "operationId": "AuthController_createInvite",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Legacy alias: create a one-time invite code",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/invite-codes/{token}": {
+      "get": {
+        "operationId": "AuthController_validateInviteCode",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "Ab3dE6fGh1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Validate an invite code",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/invites/{token}": {
+      "get": {
+        "operationId": "AuthController_validateInvite",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "Ab3dE6fGh1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Legacy alias: validate an invite code/token",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/admin/members": {
+      "get": {
+        "operationId": "UserController_members",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List all members",
+        "tags": [
+          "Admin — Members"
+        ]
+      }
+    },
+    "/admin/members/pending": {
+      "get": {
+        "operationId": "UserController_pendingMembers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List pending member registrations",
+        "tags": [
+          "Admin — Members"
+        ]
+      }
+    },
+    "/admin/members/{id}/dcph-photo-url": {
+      "get": {
+        "operationId": "UserController_dcphPhotoUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get a short-lived signed URL for a member DCPH ID photo",
+        "tags": [
+          "Admin — Members"
+        ]
+      }
+    },
+    "/admin/members/{id}/reset-password": {
+      "post": {
+        "operationId": "UserController_resetPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetMemberPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Set a new password for a member (fulfils a forgot-password request)",
+        "tags": [
+          "Admin — Members"
+        ]
+      }
+    },
+    "/admin/members/{id}/verify": {
+      "post": {
+        "operationId": "UserController_verify",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify (approve) a member",
+        "tags": [
+          "Admin — Members"
+        ]
+      }
+    },
+    "/admin/members/{id}/reject": {
+      "post": {
+        "operationId": "UserController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Reject a member registration",
+        "tags": [
+          "Admin — Members"
+        ]
+      }
+    },
+    "/admin/members/{id}/suspend": {
+      "post": {
+        "operationId": "UserController_suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Suspend an active member",
+        "tags": [
+          "Admin — Members"
+        ]
+      }
+    },
+    "/admin/members/{id}/reactivate": {
+      "post": {
+        "operationId": "UserController_reactivate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Reactivate a suspended member",
+        "tags": [
+          "Admin — Members"
+        ]
+      }
+    },
+    "/upload/image": {
+      "post": {
+        "operationId": "UploadController_uploadImage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "bucket",
+                  "file"
+                ],
+                "properties": {
+                  "bucket": {
+                    "type": "string",
+                    "enum": [
+                      "dcph-ids",
+                      "item-photos",
+                      "pod-photos",
+                      "pickup-photos",
+                      "avatars"
+                    ],
+                    "example": "item-photos"
+                  },
+                  "orderId": {
+                    "type": "string",
+                    "example": "ord-001-abc"
+                  },
+                  "stopId": {
+                    "type": "string",
+                    "example": "stop-001-abc"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload an image (ID photo, item photo, pickup proof, POD photo)",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/upload/registration/ticket": {
+      "post": {
+        "operationId": "UploadController_registrationTicket",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Get a short-lived ticket authorizing one pre-auth ID photo upload",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/upload/registration/dcph-id": {
+      "post": {
+        "operationId": "UploadController_uploadRegistrationDcphId",
+        "parameters": [
+          {
+            "name": "x-registration-upload-ticket",
+            "required": true,
+            "in": "header",
+            "description": "Ticket from POST /upload/registration/ticket. Required — the endpoint cannot use the auth guard because no account exists yet.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload a DCPH ID photo during registration before auth exists",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/upload/signature": {
+      "post": {
+        "operationId": "UploadController_uploadSignature",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "orderId": {
+                    "type": "string",
+                    "example": "ord-001-abc"
+                  },
+                  "stopId": {
+                    "type": "string",
+                    "example": "stop-001-abc"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload a signature capture",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/addresses": {
+      "get": {
+        "operationId": "AddressController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "List saved addresses for the current user",
+        "tags": [
+          "Addresses"
+        ]
+      },
+      "post": {
+        "operationId": "AddressController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create a new saved address",
+        "tags": [
+          "Addresses"
+        ]
+      }
+    },
+    "/addresses/{id}": {
+      "patch": {
+        "operationId": "AddressController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update a saved address",
+        "tags": [
+          "Addresses"
+        ]
+      },
+      "delete": {
+        "operationId": "AddressController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a saved address",
+        "tags": [
+          "Addresses"
+        ]
+      }
+    },
+    "/bookings": {
+      "post": {
+        "description": "Member-only: the booking is filed against the caller. An admin booking on behalf of a customer goes to POST /admin/bookings instead.",
+        "operationId": "BookingController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "403": {
+            "description": "The caller is not a member. Admins use POST /admin/bookings."
+          }
+        },
+        "summary": "Create a new delivery booking",
+        "tags": [
+          "Bookings"
+        ]
+      },
+      "get": {
+        "description": "Member-only: returns the caller's own bookings. An admin listing every booking uses GET /admin/bookings, which is searchable and is not scoped to one member.",
+        "operationId": "BookingController_listOwn",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text match on reference code, recipient, or address. Applied in the database, not on the client.",
+            "schema": {
+              "example": "RE-20260901",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "The caller is not a member. Admins use GET /admin/bookings."
+          }
+        },
+        "summary": "List own bookings (paged)",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/bookings/{id}": {
+      "get": {
+        "operationId": "BookingController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get booking details by ID",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/bookings/{id}/tracking": {
+      "get": {
+        "operationId": "BookingController_tracking",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Live rider position and identity for one booking, while it is out for delivery",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/admin/bookings": {
+      "get": {
+        "description": "Admin-only. A member reads their own bookings through GET /bookings, which is scoped to the caller.",
+        "operationId": "BookingController_listAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Free-text match on reference code, recipient, or address. Applied in the database, not on the client.",
+            "schema": {
+              "example": "RE-20260901",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "The caller is not an admin. Members use GET /bookings."
+          }
+        },
+        "summary": "List all bookings (admin, paged and searchable)",
+        "tags": [
+          "Bookings"
+        ]
+      },
+      "post": {
+        "description": "Admin-only. A member files their own booking through POST /bookings.",
+        "operationId": "BookingController_createAdminBooking",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "403": {
+            "description": "The caller is not an admin. Members use POST /bookings."
+          }
+        },
+        "summary": "Manually create a booking on behalf of a customer (admin)",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/bookings/{id}/cancel": {
+      "patch": {
+        "operationId": "BookingController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel a booking",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/bookings/{id}/reschedule": {
+      "patch": {
+        "operationId": "BookingController_reschedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleBookingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Reschedule a booking to a new delivery date",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/bookings/intraday": {
+      "post": {
+        "operationId": "IntradayController_createIntraday",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIntradayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create a same-day (intraday) booking",
+        "tags": [
+          "Bookings — Intraday"
+        ]
+      }
+    },
+    "/batches/{batchId}/insertions/{orderId}/accept": {
+      "put": {
+        "operationId": "IntradayController_acceptInsertion",
+        "parameters": [
+          {
+            "name": "batchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rider accepts an intraday insertion",
+        "tags": [
+          "Bookings — Intraday"
+        ]
+      }
+    },
+    "/batches/{batchId}/insertions/{orderId}/decline": {
+      "put": {
+        "operationId": "IntradayController_declineInsertion",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          },
+          {
+            "name": "batchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "example": "Route too far from current location"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rider declines an intraday insertion",
+        "tags": [
+          "Bookings — Intraday"
+        ]
+      }
+    },
+    "/ai/capacity/{date}": {
+      "get": {
+        "operationId": "AiController_getCapacity",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "2026-05-05",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get delivery capacity for a specific date",
+        "tags": [
+          "AI / Forecasting"
+        ]
+      }
+    },
+    "/ai/eta/{orderId}": {
+      "get": {
+        "operationId": "AiController_getEta",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get estimated time of arrival for an order",
+        "tags": [
+          "AI / Forecasting"
+        ]
+      }
+    },
+    "/ai/forecast": {
+      "get": {
+        "operationId": "AiController_getForecast",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get delivery volume forecast",
+        "tags": [
+          "AI / Forecasting"
+        ]
+      }
+    },
+    "/admin/ai/status": {
+      "get": {
+        "operationId": "AiController_getStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get AI model training status",
+        "tags": [
+          "AI / Forecasting"
+        ]
+      }
+    },
+    "/admin/ai/retrain": {
+      "post": {
+        "operationId": "AiController_retrain",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "enum": [
+                      "all",
+                      "prophet",
+                      "xgboost"
+                    ],
+                    "example": "all"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retrain AI models",
+        "tags": [
+          "AI / Forecasting"
+        ]
+      }
+    },
+    "/admin/ai/training-data/import": {
+      "post": {
+        "operationId": "AiController_importTrainingData",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportTrainingDataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Bulk-import historical operational records as AI training data",
+        "tags": [
+          "AI / Forecasting"
+        ]
+      }
+    },
+    "/admin/settings/capacity": {
+      "patch": {
+        "operationId": "AiController_updateCapacity",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "limit"
+                ],
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 120
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Override the daily delivery capacity limit",
+        "tags": [
+          "AI / Forecasting"
+        ]
+      }
+    },
+    "/admin/routes/optimize/{batchId}": {
+      "post": {
+        "operationId": "RouteController_optimize",
+        "parameters": [
+          {
+            "name": "batchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Optimize delivery route for a batch",
+        "tags": [
+          "Routes"
+        ]
+      }
+    },
+    "/rider/route/today": {
+      "get": {
+        "operationId": "RouteController_today",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get today's route for the current rider",
+        "tags": [
+          "Routes"
+        ]
+      }
+    },
+    "/admin/batches/generate": {
+      "post": {
+        "operationId": "BatchController_generate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateBatchesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Generate delivery batches for a given date",
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches/discard-drafts": {
+      "post": {
+        "operationId": "BatchController_discardDrafts",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateBatchesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches": {
+      "get": {
+        "operationId": "BatchController_list",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-05-05",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List batches, optionally filtered by date",
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches/preview-summary": {
+      "get": {
+        "operationId": "BatchController_previewSummary",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches/{id}": {
+      "get": {
+        "operationId": "BatchController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get batch details",
+        "tags": [
+          "Admin — Batches"
+        ]
+      },
+      "patch": {
+        "operationId": "BatchController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update batch (assign rider, confirm)",
+        "tags": [
+          "Admin — Batches"
+        ]
+      },
+      "delete": {
+        "operationId": "BatchController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches/{id}/eligible-stops": {
+      "get": {
+        "operationId": "BatchController_eligibleStops",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches/{id}/unconfirm": {
+      "post": {
+        "operationId": "BatchController_unconfirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Undo a batch confirmation so the batch can be edited again",
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches/{id}/split": {
+      "post": {
+        "operationId": "BatchController_split",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches/merge": {
+      "post": {
+        "operationId": "BatchController_merge",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeBatchesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/stops/{id}/move": {
+      "patch": {
+        "operationId": "BatchStopController_move",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveStopDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "BatchStop"
+        ]
+      }
+    },
+    "/orders/{id}/status": {
+      "patch": {
+        "operationId": "StatusController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update order status (admin or rider)",
+        "tags": [
+          "Order Status"
+        ]
+      }
+    },
+    "/batches/{batchId}/arrived-at-hub": {
+      "patch": {
+        "operationId": "StatusController_markBatchArrivedAtHub",
+        "parameters": [
+          {
+            "name": "batchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Mark all picked-up orders in the batch as arrived at hub",
+        "tags": [
+          "Order Status"
+        ]
+      }
+    },
+    "/orders/{id}/pod": {
+      "post": {
+        "operationId": "PodController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Submit proof of delivery for an order",
+        "tags": [
+          "Proof of Delivery"
+        ]
+      }
+    },
+    "/orders/{id}/pickup-proof": {
+      "post": {
+        "operationId": "PickupProofController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePickupProofDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Submit proof of pickup for an order",
+        "tags": [
+          "Proof of Pickup"
+        ]
+      }
+    },
+    "/admin/analytics/dashboard": {
+      "get": {
+        "operationId": "AnalyticsController_dashboard",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get analytics dashboard data",
+        "tags": [
+          "Admin — Analytics"
+        ]
+      }
+    },
+    "/admin/analytics/riders/{id}": {
+      "get": {
+        "operationId": "AnalyticsController_riderDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get per-rider analytics drilldown",
+        "tags": [
+          "Admin — Analytics"
+        ]
+      }
+    },
+    "/admin/analytics/export/orders.csv": {
+      "get": {
+        "description": "Exports every order by default. `from` and `to` bound the preferred delivery date and may be given on their own to leave the other end open. `status` takes a comma-separated list of order statuses - use it to keep cancelled orders off a delivery manifest.",
+        "operationId": "AnalyticsController_exportOrdersCsv",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Start date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "End date YYYY-MM-DD",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated order statuses, e.g. confirmed,batched",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Export orders as CSV",
+        "tags": [
+          "Admin — Analytics"
+        ]
+      }
+    },
+    "/download/android": {
+      "get": {
+        "operationId": "DownloadController_android",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Redirect to the latest Android APK (public)",
+        "tags": [
+          "Downloads"
+        ]
+      }
+    },
+    "/download/android/latest.json": {
+      "get": {
+        "operationId": "DownloadController_latest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Metadata for the latest Android APK (public)",
+        "tags": [
+          "Downloads"
+        ]
+      }
+    },
+    "/gps/location": {
+      "post": {
+        "operationId": "GpsController_recordLocation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record rider GPS location",
+        "tags": [
+          "GPS / Location"
+        ]
+      }
+    },
+    "/gps/rider/{riderId}/latest": {
+      "get": {
+        "description": "Admin-only. Customers track their own delivery through GET /bookings/:id/tracking, which resolves the rider from the booking instead of accepting an arbitrary rider id.",
+        "operationId": "GpsController_getLatest",
+        "parameters": [
+          {
+            "name": "riderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a rider's latest GPS location (admin fleet view)",
+        "tags": [
+          "GPS / Location"
+        ]
+      }
+    },
+    "/admin/riders": {
+      "get": {
+        "operationId": "RiderController_adminList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List all riders (admin)",
+        "tags": [
+          "Riders"
+        ]
+      },
+      "post": {
+        "operationId": "RiderController_createRider",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRiderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create an approved rider and return a temporary password once",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/admin/riders/{id}": {
+      "patch": {
+        "operationId": "RiderController_updateRider",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRiderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Edit rider details (admin)",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/admin/riders/{id}/reactivate": {
+      "post": {
+        "operationId": "RiderController_reactivateRider",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Reactivate a rider (admin)",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/admin/riders/{id}/suspend": {
+      "post": {
+        "description": "Refused with 400 while the rider holds a confirmed batch with an incomplete delivery stop; reassign or unconfirm it first. The body is optional.",
+        "operationId": "RiderController_suspendRider",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "rider_profiles.id",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Suspend a rider and revoke their sessions (admin)",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/admin/riders/{id}/reset-password": {
+      "post": {
+        "operationId": "RiderController_resetRiderPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Generate a new rider password and revoke old sessions (admin)",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/admin/riders/{id}/coverage-zone": {
+      "patch": {
+        "description": "Coverage zones decide which hub a rider is matched to during batch generation. They were readable everywhere and writable nowhere, so a rider kept whatever zones they were created with forever.",
+        "operationId": "RiderController_setCoverageZone",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "rider_profiles.id",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCoverageZoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a rider's coverage zones (admin)",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/rider/earnings": {
+      "get": {
+        "operationId": "RiderController_getEarnings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get current rider's earnings",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/rider/profile": {
+      "get": {
+        "operationId": "RiderController_getProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get current rider's profile summary",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/rider/deliveries": {
+      "get": {
+        "operationId": "RiderController_getDeliveries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get current rider's delivery history",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/rider/availability": {
+      "patch": {
+        "operationId": "RiderController_setAvailability",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAvailabilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Go online or offline (rejects offline if on active route)",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
+    "/bookings/{id}/rating": {
+      "post": {
+        "operationId": "RatingController_rate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRatingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Rate a delivered booking (one per order)",
+        "tags": [
+          "Ratings"
+        ]
+      },
+      "get": {
+        "operationId": "RatingController_getForOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a booking's rating, if any",
+        "tags": [
+          "Ratings"
+        ]
+      }
+    },
+    "/riders/{id}/rating-summary": {
+      "get": {
+        "operationId": "RatingController_getRiderSummary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get average rating + count for a rider",
+        "tags": [
+          "Ratings"
+        ]
+      }
+    },
+    "/admin/cash/positions": {
+      "get": {
+        "operationId": "ReconciliationController_positions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cash collected vs handed in per rider, and what is outstanding",
+        "tags": [
+          "Admin — Cash reconciliation"
+        ]
+      }
+    },
+    "/admin/cash/shortfalls": {
+      "get": {
+        "operationId": "ReconciliationController_shortfalls",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Deliveries closed for less than the amount due",
+        "tags": [
+          "Admin — Cash reconciliation"
+        ]
+      }
+    },
+    "/admin/cash/riders/{riderId}/remittances": {
+      "get": {
+        "operationId": "ReconciliationController_list",
+        "parameters": [
+          {
+            "name": "riderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cash hand-in history for one rider",
+        "tags": [
+          "Admin — Cash reconciliation"
+        ]
+      },
+      "post": {
+        "operationId": "ReconciliationController_record",
+        "parameters": [
+          {
+            "name": "riderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordRemittanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record cash handed in by a rider",
+        "tags": [
+          "Admin — Cash reconciliation"
+        ]
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "AccountController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get the authenticated user's profile",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/profile": {
+      "patch": {
+        "operationId": "AccountController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Update the authenticated user's profile",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/change-password": {
+      "post": {
+        "operationId": "AccountController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change the authenticated user's password",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/change-email": {
+      "post": {
+        "operationId": "AccountController_changeEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Start changing the authenticated user's email; mails a code to the new address",
+        "tags": [
+          "Account"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountController_cancelEmailChange",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Abandon a pending email change",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/change-email/confirm": {
+      "post": {
+        "operationId": "AccountController_confirmEmailChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Finish an email change with the code sent to the new address",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/verify-email": {
+      "post": {
+        "operationId": "AccountController_verifyEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Confirm the email on the account with the emailed code",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/resend-verification": {
+      "post": {
+        "operationId": "AccountController_resendVerification",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Send another email confirmation code",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/notification-preferences": {
+      "get": {
+        "operationId": "AccountController_getNotificationPreferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get the user's notification preferences",
+        "tags": [
+          "Account"
+        ]
+      },
+      "patch": {
+        "operationId": "AccountController_updateNotificationPreferences",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationPreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update the user's notification preferences",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/onboarding/complete": {
+      "post": {
+        "operationId": "AccountController_completeOnboarding",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Record the account's first onboarding completion",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/admin/test/reset": {
+      "post": {
+        "operationId": "TestSupportController_reset",
+        "parameters": [
+          {
+            "name": "x-test-reset-secret",
+            "in": "header",
+            "description": "Shared secret matching TEST_RESET_SECRET. Required (with ENABLE_TEST_RESET=true) to authorize the reset.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "test_run_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "test-run-001",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "testRunId": {
+                    "type": "string",
+                    "example": "test-run-001"
+                  },
+                  "test_run_id": {
+                    "type": "string",
+                    "example": "test-run-001"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Reset test data (test environments only)",
+        "tags": [
+          "Test Support"
+        ]
+      }
+    },
+    "/simulation/clock": {
+      "get": {
+        "operationId": "SimulationController_getClock",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Current real and simulated time",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/clock/advance": {
+      "post": {
+        "description": "Jumping past an interval boundary would otherwise skip every sweep the jump covered, leaving expired intra-day requests pending forever.",
+        "operationId": "SimulationController_advance",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceClockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Move the simulated clock and run catch-up work",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/clock/set": {
+      "post": {
+        "operationId": "SimulationController_setClock",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetClockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Jump the simulated clock to an absolute instant",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/clock/reset": {
+      "post": {
+        "operationId": "SimulationController_resetClock",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Return the simulated clock to real time",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/tick": {
+      "post": {
+        "operationId": "SimulationController_tick",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Run catch-up work without moving the clock",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/runs": {
+      "post": {
+        "description": "With `visibility: \"live\"` the rows are written untagged so the admin app can see them, which also means teardown-by-tag cannot remove them — so that mode requires an open restore point to undo it.",
+        "operationId": "SimulationController_startRun",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRunDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start a seeding run in the background",
+        "tags": [
+          "Simulation"
+        ]
+      },
+      "get": {
+        "operationId": "SimulationController_listRuns",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List runs from this process",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/runs/{id}": {
+      "get": {
+        "operationId": "SimulationController_getRun",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run detail including its event log",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/teardown": {
+      "post": {
+        "description": "Scoped delete in foreign-key order inside one transaction. Never truncates and never touches an untagged row.",
+        "operationId": "SimulationController_teardown",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeardownDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Delete every row carrying a run tag",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/restore-points": {
+      "get": {
+        "description": "The open one — at most one at a time — carries a live count of the row changes journalled so far.",
+        "operationId": "SimulationController_listRestorePoints",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Restore points, newest first",
+        "tags": [
+          "Simulation"
+        ]
+      },
+      "post": {
+        "description": "From here until it is rolled back or released, the previous contents of every changed row are journalled, whoever makes the change. That includes work done by hand through the admin app or a rider handset, which is exactly what teardown-by-tag cannot undo.",
+        "operationId": "SimulationController_startRestorePoint",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRestorePointDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Open a restore point — the start of a simulation",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/restore-points/{id}/rollback": {
+      "post": {
+        "description": "Replays the journal backwards: inserts are deleted, updates and deletes are restored from their previous contents. One transaction, no TRUNCATE, and a row that was not changed inside the window is never touched.",
+        "operationId": "SimulationController_rollbackRestorePoint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackRestorePointDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Roll back to a restore point — the end of a simulation",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/restore-points/{id}/release": {
+      "post": {
+        "description": "Discards the journal without applying it. For when the simulation produced something worth keeping.",
+        "operationId": "SimulationController_releaseRestorePoint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Close a restore point and keep the changes",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/state": {
+      "get": {
+        "operationId": "SimulationController_state",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Read-only snapshot for the control panel",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    },
+    "/simulation/actors": {
+      "get": {
+        "operationId": "SimulationController_actors",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Seeded accounts and their credentials",
+        "tags": [
+          "Simulation"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Renier Express API",
+    "description": "Kickoff sprint API contracts for Renier Express",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "UpdateSettingsDto": {
+        "type": "object",
+        "properties": {
+          "deliveryFeePhp": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "example": 100,
+            "description": "Flat delivery fee in PHP"
+          },
+          "riderCommissionPhp": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "example": 50,
+            "description": "Rider commission per completed delivery in PHP"
+          },
+          "cutoffTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "example": "20:00",
+            "description": "Daily booking cutoff time (24h HH:mm, Philippine time)"
+          },
+          "dailyCapacity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 9999,
+            "example": 150,
+            "description": "Maximum number of stops accepted per day"
+          },
+          "maxFailedAttempts": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10,
+            "example": 3,
+            "description": "Failed delivery attempts before a parcel is returned to sender"
+          },
+          "minStopsPerBatch": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 2,
+            "description": "Minimum stops per batch"
+          },
+          "maxStopsPerBatch": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 200,
+            "example": 25,
+            "description": "Maximum stops per batch"
+          },
+          "dbscanEpsKm": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 50,
+            "example": 2,
+            "description": "DBSCAN neighbourhood radius in kilometres"
+          },
+          "dbscanMinSamples": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50,
+            "example": 2,
+            "description": "DBSCAN minimum samples to form a cluster"
+          },
+          "gpsRetentionHours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2160,
+            "example": 48,
+            "description": "How long rider GPS history is retained, in hours"
+          }
+        }
+      },
+      "RegisterDeviceTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "example": "dGhpcyBpcyBhIGZha2UgRkNNIHRva2VuIGV4YW1wbGU"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ],
+            "example": "android"
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "juan.delacruz@email.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "SecurePass123!",
+            "description": "Must be at least 8 characters and include uppercase, lowercase, number, and special character."
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Juan Dela Cruz"
+          },
+          "contactNumber": {
+            "type": "string",
+            "example": "09171234567",
+            "description": "Philippine mobile number in 09XXXXXXXXX or +639XXXXXXXXX format."
+          },
+          "dcphIdPhotoPath": {
+            "type": "string",
+            "example": "dcph-ids/abc123.jpg"
+          },
+          "dcphIdPhotoUrl": {
+            "type": "string",
+            "example": "https://storage.example.com/dcph-ids/abc123.jpg"
+          },
+          "inviteCode": {
+            "type": "string",
+            "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d]{10}$",
+            "example": "Ab3dE6fGh1",
+            "description": "Optional fast-track invite code from admin. Must be 10 characters and include uppercase, lowercase, and numbers."
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "fullName",
+          "contactNumber"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "juan.delacruz@email.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "example": "SecurePass123"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "juan.delacruz@email.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "juan.delacruz@email.com"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "example": "048213",
+            "description": "The 6-digit code we mailed"
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "SecurePass123!",
+            "description": "Must be at least 8 characters and include uppercase, lowercase, number, and special character."
+          }
+        },
+        "required": [
+          "email",
+          "code",
+          "newPassword"
+        ]
+      },
+      "ResetMemberPasswordDto": {
+        "type": "object",
+        "properties": {
+          "newPassword": {
+            "type": "string",
+            "minLength": 6,
+            "description": "New password to set for the member (min 6 characters)"
+          }
+        },
+        "required": [
+          "newPassword"
+        ]
+      },
+      "VerifyUserDto": {
+        "type": "object",
+        "properties": {
+          "rejectionReason": {
+            "type": "string",
+            "example": "Invalid DCPH ID photo — blurry image"
+          }
+        }
+      },
+      "AddressDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Home"
+          },
+          "formattedAddress": {
+            "type": "string",
+            "example": "123 Rizal Ave, Brgy. San Antonio, Makati City"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "example": 14.5547
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "example": 121.0244
+          },
+          "placeId": {
+            "type": "string",
+            "example": "ChIJk0-09JnJlzMRwBkzfg0mJQA"
+          },
+          "notes": {
+            "type": "string",
+            "example": "Gate code: 1234, leave at guard house"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "example": true
+          },
+          "personName": {
+            "type": "string",
+            "example": "Juan Dela Cruz"
+          },
+          "contactNumber": {
+            "type": "string",
+            "example": "09171234567"
+          },
+          "addressType": {
+            "type": "string",
+            "enum": [
+              "sender",
+              "recipient"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "formattedAddress",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "CreateBookingDto": {
+        "type": "object",
+        "properties": {
+          "itemLengthCm": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 300,
+            "example": 30,
+            "description": "Longest side in centimetres. Omit when undeclared."
+          },
+          "itemWidthCm": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 300,
+            "example": 20
+          },
+          "itemHeightCm": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 300,
+            "example": 15
+          },
+          "itemWeightKg": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100,
+            "example": 2.5,
+            "description": "Declared weight in kilograms."
+          },
+          "isFragile": {
+            "type": "boolean",
+            "example": true,
+            "description": "Contents are breakable."
+          },
+          "isPerishable": {
+            "type": "boolean",
+            "example": false,
+            "description": "Time- or temperature-sensitive contents (food, flowers, medicine)."
+          },
+          "keepUpright": {
+            "type": "boolean",
+            "example": false,
+            "description": "The parcel must not be laid on its side."
+          },
+          "handlingNotes": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "The handle is taped -- lift from underneath.",
+            "description": "Handling instruction that does not fit the flags."
+          },
+          "pickupAddress": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 250,
+            "example": "456 Taft Ave, Ermita, Manila"
+          },
+          "pickupLat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "example": 14.5672
+          },
+          "pickupLng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "example": 120.9942
+          },
+          "dropoffAddress": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 250,
+            "example": "789 EDSA, Quezon City"
+          },
+          "dropoffLat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "example": 14.6349
+          },
+          "dropoffLng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "example": 121.0432
+          },
+          "recipientName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Maria Santos"
+          },
+          "recipientContact": {
+            "type": "string",
+            "example": "09181234567"
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "preferredPickupDate": {
+            "type": "string",
+            "example": "2026-05-05T08:00:00.000Z"
+          },
+          "preferredDeliveryDate": {
+            "type": "string",
+            "example": "2026-05-05T17:00:00.000Z"
+          },
+          "timeWindowPreference": {
+            "type": "string",
+            "enum": [
+              "morning",
+              "afternoon",
+              "evening"
+            ],
+            "example": "morning"
+          },
+          "itemDescription": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "example": "Small parcel — documents and a laptop charger"
+          },
+          "itemPhotoPath": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "item-photos/order123.jpg"
+          },
+          "itemPhotoUrl": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "https://storage.example.com/item-photos/order123.jpg"
+          },
+          "paymentOnDelivery": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the rider must collect payment from the recipient on delivery."
+          },
+          "codAmount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "example": 1500,
+            "description": "Amount due for the item itself when payment is collected on delivery."
+          },
+          "deliveryFeeAmount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "example": 120,
+            "description": "Additional delivery fee to collect from the recipient."
+          },
+          "senderName": {
+            "type": "string",
+            "description": "Sender display name — used by admin-created bookings to record the actual customer's name",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Juan dela Cruz"
+          },
+          "senderContact": {
+            "type": "string",
+            "description": "Sender contact — used by admin-created bookings",
+            "example": "09181234567"
+          }
+        },
+        "required": [
+          "pickupAddress",
+          "pickupLat",
+          "pickupLng",
+          "dropoffAddress",
+          "dropoffLat",
+          "dropoffLng",
+          "recipientName",
+          "recipientContact",
+          "preferredPickupDate",
+          "preferredDeliveryDate",
+          "itemDescription"
+        ]
+      },
+      "RescheduleBookingDto": {
+        "type": "object",
+        "properties": {
+          "newDate": {
+            "type": "string",
+            "example": "2026-06-20",
+            "description": "New preferred delivery date (ISO date, Philippine time)"
+          }
+        },
+        "required": [
+          "newDate"
+        ]
+      },
+      "CreateIntradayDto": {
+        "type": "object",
+        "properties": {
+          "itemLengthCm": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 300,
+            "example": 30,
+            "description": "Longest side in centimetres. Omit when undeclared."
+          },
+          "itemWidthCm": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 300,
+            "example": 20
+          },
+          "itemHeightCm": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 300,
+            "example": 15
+          },
+          "itemWeightKg": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100,
+            "example": 2.5,
+            "description": "Declared weight in kilograms."
+          },
+          "isFragile": {
+            "type": "boolean",
+            "example": true,
+            "description": "Contents are breakable."
+          },
+          "isPerishable": {
+            "type": "boolean",
+            "example": false,
+            "description": "Time- or temperature-sensitive contents (food, flowers, medicine)."
+          },
+          "keepUpright": {
+            "type": "boolean",
+            "example": false,
+            "description": "The parcel must not be laid on its side."
+          },
+          "handlingNotes": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "The handle is taped -- lift from underneath.",
+            "description": "Handling instruction that does not fit the flags."
+          },
+          "recipientName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Maria Santos"
+          },
+          "recipientContact": {
+            "type": "string",
+            "example": "09181234567"
+          },
+          "pickupAddress": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 250,
+            "example": "456 Taft Ave, Ermita, Manila"
+          },
+          "pickupLatitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "example": 14.5672
+          },
+          "pickupLongitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "example": 120.9942
+          },
+          "dropoffAddress": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 250,
+            "example": "789 EDSA, Quezon City"
+          },
+          "dropoffLatitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "example": 14.6349
+          },
+          "dropoffLongitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "example": 121.0432
+          },
+          "itemDescription": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "example": "Urgent envelope — legal documents"
+          },
+          "preferredDeliveryDate": {
+            "type": "string",
+            "example": "2026-05-06T00:00:00.000Z",
+            "description": "Requested delivery date. May be today or a later date even though pickup is today. Defaults to today for older clients."
+          },
+          "paymentOnDelivery": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether the rider must collect payment from the recipient on delivery."
+          },
+          "codAmount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "example": 1500
+          },
+          "deliveryFeeAmount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "example": 120
+          }
+        },
+        "required": [
+          "recipientName",
+          "recipientContact",
+          "pickupAddress",
+          "pickupLatitude",
+          "pickupLongitude",
+          "dropoffAddress",
+          "dropoffLatitude",
+          "dropoffLongitude",
+          "itemDescription"
+        ]
+      },
+      "ImportTrainingRowDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "example": "legacy-0001"
+          },
+          "bookingDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "example": "2026-05-14",
+            "description": "Delivery date (YYYY-MM-DD)"
+          },
+          "bookingCountForDate": {
+            "type": "number",
+            "minimum": 0,
+            "example": 23,
+            "description": "Total bookings recorded on that date (for demand forecasting)"
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "example": 12.4
+          },
+          "dayOfWeek": {
+            "type": "number",
+            "minimum": 0,
+            "example": 2,
+            "description": "0 (Sunday) - 6 (Saturday)"
+          },
+          "hourOfDay": {
+            "type": "number",
+            "minimum": 0,
+            "example": 14,
+            "description": "0-23, Philippine time"
+          },
+          "areaCluster": {
+            "type": "number",
+            "example": 1
+          },
+          "batchSize": {
+            "type": "number",
+            "minimum": 0,
+            "example": 8
+          },
+          "stopSequencePosition": {
+            "type": "number",
+            "minimum": 0,
+            "example": 3
+          },
+          "actualDeliveryDurationMinutes": {
+            "type": "number",
+            "minimum": 0,
+            "example": 42,
+            "description": "Minutes from out-for-delivery to delivered (for ETA training)"
+          }
+        },
+        "required": [
+          "bookingDate"
+        ]
+      },
+      "ImportTrainingDataDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportTrainingRowDto"
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ]
+      },
+      "GenerateBatchesDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-05-05"
+          },
+          "maxStopsPerBatch": {
+            "type": "number",
+            "description": "Hard cap on how many stops a single batch may contain. Overrides the system-level max_stops_per_batch config for this generation run.",
+            "minimum": 1,
+            "example": 20
+          },
+          "minStopsPerBatch": {
+            "type": "number",
+            "description": "Batches with fewer stops than this threshold are merged into their nearest neighbour. Must be less than maxStopsPerBatch when both are provided.",
+            "minimum": 1,
+            "example": 8
+          },
+          "excludedAssignments": {
+            "description": "Per-stop centroid exclusions recorded when the admin manually removed stops from a batch. Prevents those stops from rejoining a geographically identical cluster on re-generation.",
+            "example": [
+              {
+                "stopId": "abc",
+                "lat": 14.55,
+                "lng": 121
+              }
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availableRiderIds": {
+            "description": "Explicit list of rider IDs the admin confirmed as available today. When provided, overrides the system-level isAvailable flag so batches are only auto-assigned to these riders.",
+            "example": [
+              "rider-id-1",
+              "rider-id-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "UpdateBatchDto": {
+        "type": "object",
+        "properties": {
+          "assignedRiderId": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "isConfirmed": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "SplitBatchDto": {
+        "type": "object",
+        "properties": {
+          "stopIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "stopIds"
+        ]
+      },
+      "MergeBatchesDto": {
+        "type": "object",
+        "properties": {
+          "sourceBatchId": {
+            "type": "string"
+          },
+          "targetBatchId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceBatchId",
+          "targetBatchId"
+        ]
+      },
+      "MoveStopDto": {
+        "type": "object",
+        "properties": {
+          "targetBatchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "routeSequenceIndex": {
+            "type": "number"
+          }
+        }
+      },
+      "UpdateStatusDto": {
+        "type": "object",
+        "properties": {
+          "toStatus": {
+            "type": "string",
+            "enum": [
+              "order_placed",
+              "confirmed",
+              "batched",
+              "assigned",
+              "out_for_pickup",
+              "picked_up",
+              "in_transit",
+              "arrived_at_hub",
+              "out_for_delivery",
+              "delivered",
+              "failed_attempt",
+              "rescheduled",
+              "returned_to_sender",
+              "cancelled"
+            ],
+            "example": "picked_up"
+          },
+          "remarks": {
+            "type": "string",
+            "example": "Picked up from sender at front desk"
+          }
+        },
+        "required": [
+          "toStatus"
+        ]
+      },
+      "CreatePodDto": {
+        "type": "object",
+        "properties": {
+          "stopId": {
+            "type": "string",
+            "example": "stop-001-abc"
+          },
+          "photoPath": {
+            "type": "string",
+            "example": "pod-photos/delivery-001.jpg"
+          },
+          "signaturePath": {
+            "type": "string",
+            "example": "pod-photos/signature-001.png"
+          },
+          "photoUrl": {
+            "type": "string",
+            "example": "https://storage.example.com/pod-photos/delivery-001.jpg"
+          },
+          "signatureUrl": {
+            "type": "string",
+            "example": "https://storage.example.com/pod-photos/signature-001.png"
+          },
+          "remarks": {
+            "type": "string",
+            "example": "Received by security guard at lobby"
+          },
+          "paymentStatus": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "unpaid"
+            ],
+            "example": "paid"
+          },
+          "amountCollected": {
+            "type": "number",
+            "example": 1620,
+            "description": "Actual amount collected from the recipient at handoff. Used for COD reconciliation."
+          },
+          "collectionShortfallReason": {
+            "type": "string",
+            "example": "Recipient short on cash, balance to be settled by the sender",
+            "description": "Required when amountCollected is below the order total. Recorded on the POD so short payments are reviewable rather than silent."
+          },
+          "latitude": {
+            "type": "number",
+            "example": 14.5547
+          },
+          "longitude": {
+            "type": "number",
+            "example": 121.0244
+          }
+        },
+        "required": [
+          "stopId",
+          "paymentStatus"
+        ]
+      },
+      "CreatePickupProofDto": {
+        "type": "object",
+        "properties": {
+          "stopId": {
+            "type": "string",
+            "example": "stop-001-abc"
+          },
+          "photoPath": {
+            "type": "string",
+            "example": "pickup-photos/pickup-001.jpg"
+          },
+          "photoUrl": {
+            "type": "string",
+            "example": "https://storage.example.com/pickup-photos/pickup-001.jpg"
+          },
+          "remarks": {
+            "type": "string",
+            "example": "Collected from front desk."
+          },
+          "latitude": {
+            "type": "number",
+            "example": 14.5547
+          },
+          "longitude": {
+            "type": "number",
+            "example": 121.0244
+          }
+        },
+        "required": [
+          "stopId"
+        ]
+      },
+      "RecordLocationDto": {
+        "type": "object",
+        "properties": {
+          "riderId": {
+            "type": "string",
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          },
+          "lat": {
+            "type": "number",
+            "example": 14.5547
+          },
+          "lng": {
+            "type": "number",
+            "example": 121.0244
+          },
+          "accuracy": {
+            "type": "number",
+            "example": 10.5
+          },
+          "heading": {
+            "type": "number",
+            "example": 180
+          },
+          "speed": {
+            "type": "number",
+            "example": 25.3
+          },
+          "recordedAt": {
+            "type": "string",
+            "description": "When the fix was taken, ISO-8601 with a timezone designator. Values without one, or ahead of server time, are ignored in favour of the server clock.",
+            "example": "2026-05-05T10:30:00.000Z"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ]
+      },
+      "CreateRiderDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "juan.delacruz@email.com"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Juan Dela Cruz"
+          },
+          "contactNumber": {
+            "type": "string",
+            "example": "09171234567",
+            "description": "Philippine mobile number in 09XXXXXXXXX or +639XXXXXXXXX format."
+          },
+          "coverageZone": {
+            "minItems": 1,
+            "maxItems": 20,
+            "example": [
+              "North Metro",
+              "Caloocan",
+              "Valenzuela"
+            ],
+            "description": "Free-text service areas. Matched against the keyword table in rider-area-matching.ts to bucket the rider for hub assignment, so town names work as well as area names.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vehiclePlate": {
+            "type": "string",
+            "example": "ABC 123"
+          }
+        },
+        "required": [
+          "email",
+          "fullName",
+          "contactNumber",
+          "coverageZone"
+        ]
+      },
+      "UpdateRiderDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Juan Dela Cruz"
+          },
+          "contactNumber": {
+            "type": "string",
+            "example": "09171234567",
+            "description": "Philippine mobile number in 09XXXXXXXXX or +639XXXXXXXXX format."
+          },
+          "vehiclePlate": {
+            "type": "string",
+            "example": "ABC 123"
+          }
+        }
+      },
+      "SetCoverageZoneDto": {
+        "type": "object",
+        "properties": {
+          "coverageZone": {
+            "minItems": 1,
+            "maxItems": 20,
+            "example": [
+              "North Metro",
+              "Caloocan",
+              "Valenzuela"
+            ],
+            "description": "Free-text service areas. Matched against the keyword table in rider-area-matching.ts to bucket the rider for hub assignment, so town names work as well as area names.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "coverageZone"
+        ]
+      },
+      "SetAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "isAvailable": {
+            "type": "boolean",
+            "description": "Set to true to go online, false to go offline"
+          }
+        },
+        "required": [
+          "isAvailable"
+        ]
+      },
+      "CreateRatingDto": {
+        "type": "object",
+        "properties": {
+          "stars": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Fast and friendly delivery."
+          }
+        },
+        "required": [
+          "stars"
+        ]
+      },
+      "RecordRemittanceDto": {
+        "type": "object",
+        "properties": {
+          "amountPhp": {
+            "type": "number",
+            "minimum": 1,
+            "example": 3200,
+            "description": "Cash handed in, in PHP"
+          },
+          "remittedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "example": "2026-09-01",
+            "description": "Date the cash was handed in (Philippine date). Defaults to today."
+          },
+          "note": {
+            "type": "string",
+            "example": "Handed to office, counted with Ana"
+          }
+        },
+        "required": [
+          "amountPhp"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Juan dela Cruz"
+          },
+          "contactNumber": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 20,
+            "example": "+63 917 123 4567"
+          },
+          "avatarPath": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "avatars/1718870400000.jpg"
+          }
+        }
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password for verification"
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 6,
+            "description": "New password (min 6 characters)"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "ChangeEmailDto": {
+        "type": "object",
+        "properties": {
+          "newEmail": {
+            "type": "string",
+            "format": "email",
+            "example": "newemail@example.com"
+          },
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password for verification"
+          }
+        },
+        "required": [
+          "newEmail",
+          "currentPassword"
+        ]
+      },
+      "EmailCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "example": "048213",
+            "description": "The 6-digit code we mailed"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "ChannelPrefsDto": {
+        "type": "object",
+        "properties": {
+          "inApp": {
+            "type": "boolean",
+            "example": true
+          },
+          "push": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "UpdateNotificationPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "booking": {
+            "$ref": "#/components/schemas/ChannelPrefsDto"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/ChannelPrefsDto"
+          },
+          "account": {
+            "$ref": "#/components/schemas/ChannelPrefsDto"
+          },
+          "marketing": {
+            "$ref": "#/components/schemas/ChannelPrefsDto"
+          }
+        }
+      },
+      "AdvanceClockDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number",
+            "minimum": -365,
+            "maximum": 365,
+            "example": 1,
+            "description": "Days to advance (may be negative)."
+          },
+          "hours": {
+            "type": "number",
+            "minimum": -8760,
+            "maximum": 8760,
+            "example": 6
+          },
+          "minutes": {
+            "type": "number",
+            "minimum": -525600,
+            "maximum": 525600,
+            "example": 30
+          }
+        }
+      },
+      "SetClockDto": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "example": "2026-09-20T09:00:00+08:00"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "StartRunDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{7,63}$",
+            "example": "sim-2026-09-08-a",
+            "description": "Run tag. Every row written during the run carries it, and teardown deletes exactly this tag. Minimum 8 characters."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "example": false
+          },
+          "seed": {
+            "type": "number",
+            "example": 20260908
+          },
+          "daysBack": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60,
+            "example": 14
+          },
+          "daysForward": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "example": 3
+          },
+          "memberCount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 15,
+            "example": 15
+          },
+          "ordersPerDay": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60,
+            "example": 12
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "tagged",
+              "live"
+            ],
+            "example": "live",
+            "description": "`tagged` (default) stamps every row with the run tag, which keeps teardown-by-tag working but hides the rows from the admin app and Swagger. `live` writes them untagged so they appear everywhere, and requires an open restore point to undo the run."
+          }
+        },
+        "required": [
+          "tag"
+        ]
+      },
+      "TeardownDto": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{7,63}$",
+            "example": "sim-2026-09-08-a"
+          },
+          "confirmTag": {
+            "type": "string",
+            "example": "sim-2026-09-08-a",
+            "description": "Must equal `tag`. Guards against a mistyped teardown."
+          }
+        },
+        "required": [
+          "tag",
+          "confirmTag"
+        ]
+      },
+      "StartRestorePointDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120,
+            "example": "before the intra-day insertion test",
+            "description": "What this restore point marks. Shown in the panel, and required back verbatim as `confirmLabel` to roll it back."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "RollbackRestorePointDto": {
+        "type": "object",
+        "properties": {
+          "confirmLabel": {
+            "type": "string",
+            "example": "before the intra-day insertion test",
+            "description": "Must equal the restore point label. Guards against rolling back the wrong window."
+          }
+        },
+        "required": [
+          "confirmLabel"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "x-snapshot": {
+    "source": "https://renier-api-staging.up.railway.app/docs-json",
+    "fetchedAt": "2026-10-13T10:57:57.377Z"
+  }
+}

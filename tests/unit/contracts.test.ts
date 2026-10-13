@@ -1,0 +1,89 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
+vi.mock("server-only", () => ({}));
+import { loginSchema, recoverySchema, registerSchema } from "@/lib/api/contracts";
+import { customerRoutes } from "@/lib/server/customer-routes";
+
+// Snapshot of the backend's Swagger document (renier-express is the source of
+// truth). Refresh it with `npm run contracts:update` when the backend changes.
+type Schema = { properties?: Record<string, unknown>; required?: string[] };
+type Operation = { requestBody?: { content?: Record<string, { schema?: { $ref?: string } }> } };
+const openapi = JSON.parse(
+  readFileSync(new URL("../contracts/renier-api.openapi.json", import.meta.url), "utf8"),
+) as {
+  paths: Record<string, Record<string, Operation>>;
+  components: { schemas: Record<string, Schema> };
+};
+
+const toOpenApiPath = (path: string) => path.replace(/:([A-Za-z]+)/g, "{$1}");
+const operation = (method: string, path: string) =>
+  openapi.paths[toOpenApiPath(path)]?.[method.toLowerCase()];
+
+function requestSchema(method: string, path: string): Schema | undefined {
+  const ref = operation(method, path)?.requestBody?.content?.["application/json"]?.schema?.$ref;
+  return ref ? openapi.components.schemas[ref.split("/").pop()!] : undefined;
+}
+
+function fields(schema: z.ZodType) {
+  const shape = (schema as unknown as { shape?: Record<string, z.ZodType> }).shape ?? {};
+  return Object.keys(shape);
+}
+
+// Backend calls the website's server makes outside the /api/customer route table.
+const directCalls: { method: string; path: string; input?: z.ZodType }[] = [
+  { method: "POST", path: "/auth/login", input: loginSchema },
+  { method: "POST", path: "/auth/register", input: registerSchema },
+  { method: "POST", path: "/auth/forgot-password", input: recoverySchema },
+  { method: "GET", path: "/invite-codes/:token" },
+  { method: "POST", path: "/upload/registration/ticket" },
+  { method: "POST", path: "/upload/registration/dcph-id" },
+  { method: "GET", path: "/me" },
+  { method: "POST", path: "/upload/image" },
+  { method: "POST", path: "/notifications/device-token" },
+];
+
+// Website-only calls that renier-express main does not provide. Plan Phase 3
+// removes them; this list must only shrink.
+const websiteOnly = [
+  "GET /bookings/summary",
+  "GET /notifications/unread-count",
+  "DELETE /notifications/device-token",
+];
+
+const allCalls = [
+  ...customerRoutes.map(({ method, path, input }) => ({ method, path, input })),
+  ...directCalls,
+];
+
+describe("website calls match the renier-express API", () => {
+  it.each(allCalls.map((call) => [`${call.method} ${call.path}`, call] as const))(
+    "%s exists on the backend",
+    (key, call) => {
+      if (websiteOnly.includes(key)) return;
+      expect(operation(call.method, call.path), `${key} is missing from the backend`).toBeDefined();
+    },
+  );
+
+  it("lists website-only calls that are still missing from the backend", () => {
+    const missing = websiteOnly.filter((key) => {
+      const [method, path] = key.split(" ");
+      return !operation(method, path);
+    });
+    // If this fails, the backend now provides one of these calls: remove it from websiteOnly.
+    expect(missing).toEqual(websiteOnly);
+  });
+
+  it.each(
+    allCalls
+      .filter((call) => call.input && fields(call.input).length > 0)
+      .map((call) => [`${call.method} ${call.path}`, call] as const),
+  )("%s sends only fields the backend accepts, including every required one", (key, call) => {
+    const schema = requestSchema(call.method, call.path);
+    expect(schema, `${key} has no request body schema on the backend`).toBeDefined();
+    const sent = fields(call.input!);
+    const accepted = Object.keys(schema!.properties ?? {});
+    expect(sent.filter((field) => !accepted.includes(field))).toEqual([]);
+    expect((schema!.required ?? []).filter((field) => !sent.includes(field))).toEqual([]);
+  });
+});
