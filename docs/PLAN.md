@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
 | Synced commit (update when a phase lands) | `872fd0f` | |
 
-Overall state: **IN PROGRESS**. Phases 0 and 1 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 2 is IN PROGRESS.
+Overall state: **IN PROGRESS**. Phases 0, 1 and 2 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 3 is next.
 
 ## Goal
 
@@ -102,12 +102,41 @@ Evidence: lint, format check, typecheck, build, runtime-config (10) and **277 un
 
 ### Phase 2: fix what is wrong today
 
-State: IN PROGRESS (started 2026-10-13)
+State: DONE (2026-10-13, commit `394174d`)
 
-- Forgot password: enter email, then enter code and new password, with resend and wrong/expired-code messages. Fix the Help text.
-- Change email: request, enter code, resend, cancel, and show any pending change when the page loads.
-- Booking rules: the stricter phone, name and length limits are done (Phase 1). Remaining: check that pickup and drop-off differ before submit, copying `common/utils/distinct-addresses.ts`.
-- Onboarding: use the account flag and remove the `localStorage` key.
+- **Password reset** follows the mobile app's two steps, against `POST /auth/forgot-password` and `POST /auth/reset-password`:
+  - The member enters their email, then the 6-digit code and a strong new password (with confirmation).
+  - The final step says "Password updated" and that other devices were signed out, with a link back to sign in.
+  - The website shows the backend's own messages, including the acknowledgement and the wrong or expired code message. Neither step sets a session cookie.
+  - "Request a new code" returns to the email step with the email kept. The backend enforces the 60-second resend cooldown, as on mobile.
+  - Help now describes the code (10-minute expiry).
+- **Change email** follows the mobile app:
+  - "Send code" (new email and current password) calls `POST /me/change-email`. The card then switches to "Confirm your new email".
+  - The code goes to `POST /me/change-email/confirm`. "Use a different email" cancels with `DELETE /me/change-email`.
+  - A change that is still waiting shows when the page loads (`pendingEmail` from `GET /me`).
+  - If a response is lost, the existing "Check saved details" step now compares against the pending address after a request, and the confirmed email after confirming.
+  - Like mobile, there is no separate resend: cancel and send again.
+  - The new email card is `src/features/profile/change-email-card.tsx`.
+- **Same-address check:** `src/lib/api/distinct-addresses.ts` copies the backend rule (same text after normalising, or under 40 m apart). The booking form stops at the first step with the backend's message, for scheduled and same-day bookings. Booking fixtures that used the same coordinates for pickup and recipient now use separate places.
+- **Onboarding** is saved on the account with `POST /me/onboarding/complete` instead of `localStorage`.
+  - Home sends an approved member whose `onboardingCompletedAt` is null to the guide, as the app does once after approval. Links straight to other pages, like an order, still open.
+  - If saving fails, the member can "Continue without saving" (`/member?onboarding=later`). Home then offers the guide link until it is saved.
+  - Pending members are not affected.
+- Also fixed: the change-password hint still said "At least 6 characters". It now states the strong-password rule.
+
+Evidence:
+- Lint, format check, typecheck and build PASS. **293 unit tests** PASS, including new adapter tests for the reset action, same-address cases and the 3 new routes in the route and contract lists.
+- Full WebKit browser run: 178 passed, 2 skipped (live Maps), 22 failed.
+  - 19 failures are the WebKit baseline.
+  - The other 3 are load timeouts (`intraday` "lost response", `shipping` "quote changes"). They passed 12/12 when repeated on their own.
+- New browser tests cover:
+  - the full reset flow, including weak password and wrong code;
+  - email request, confirm (wrong code first) and cancel, and the pending state on load;
+  - the same-place booking stop;
+  - onboarding saved once, and continuing after a failed save.
+- Desktop and phone screenshots of the reset and email-confirm steps were checked.
+
+Not done here: the backend's 503 "could not send the code" message is replaced by the website's generic "service is unavailable" text (true of every 5xx today). Revisit with Phase 4's rate-limit messages.
 
 ### Phase 3: remove website-only dependencies
 
@@ -176,3 +205,4 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
 
 - 2026-10-13: Studied `renier-express` main `e160a3b` (backend API, mobile member screens, business rules). Wrote this plan and the new AGENTS.md. No code changed.
 - 2026-10-13: Phase 0 and Phase 1 DONE on `feature/backend-sync-foundation` (5 commits). The only staging access was a read-only GET of the public Swagger document. No backend data was read or changed.
+- 2026-10-13: Phase 2 DONE (commit `394174d`). Fixture tests only. No staging calls.
