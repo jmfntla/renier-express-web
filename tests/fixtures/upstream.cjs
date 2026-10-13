@@ -37,6 +37,8 @@ globalThis.fetch = async (input, init) => {
   const pendingEmail = id.startsWith("fixture-pending-email-")
     ? { pendingEmail: "new@example.invalid" }
     : {};
+  // "fixture-unconfirmed-*" accounts have not confirmed their email.
+  const unconfirmed = id.startsWith("fixture-unconfirmed-") ? { emailVerifiedAt: null } : {};
   return Response.json({
     success: true,
     data: {
@@ -50,6 +52,7 @@ globalThis.fetch = async (input, init) => {
       createdAt: "2026-09-01T00:00:00Z",
       ...onboarding,
       ...pendingEmail,
+      ...unconfirmed,
     },
   });
 };

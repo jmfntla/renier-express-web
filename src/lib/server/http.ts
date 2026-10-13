@@ -127,9 +127,16 @@ export async function upstream<T>(
         : Array.isArray(raw)
           ? raw.filter((v) => typeof v === "string").join(" ")
           : "The request could not be completed.";
+    // The backend's rate-limit text is not written for members.
+    const memberMessage =
+      response.status === 429
+        ? "Too many attempts. Wait a minute and try again."
+        : response.status >= 500
+          ? "The service is unavailable. Please try again."
+          : message;
     throw new ApiError(
       response.status >= 400 ? response.status : 502,
-      response.status >= 500 ? "The service is unavailable. Please try again." : message,
+      memberMessage,
       "UPSTREAM",
       response.headers.get("retry-after") ?? undefined,
     );

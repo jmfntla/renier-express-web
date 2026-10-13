@@ -11,6 +11,7 @@ import { sessionLock } from "@/lib/session/browser";
 import { profileInputSchema, changePasswordSchema, type MemberProfile } from "@/lib/api/contracts";
 import { Field, PasswordField, FormMessage } from "@/components/ui/form-controls";
 import { ChangeEmailCard } from "./change-email-card";
+import { EmailConfirmationNotice } from "./email-confirmation";
 import { ProfileOverview } from "./profile-overview";
 
 // What a write was meant to do, kept when its response was lost so a fresh
@@ -148,6 +149,7 @@ export function ProfileSettings() {
           {member.registrationStatus === "approved" ? "Verified member" : "Pending verification"}
         </span>
       </div>
+      <EmailConfirmationNotice />
       <ProfileOverview />
       {uncertain && (
         <section

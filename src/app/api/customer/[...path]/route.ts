@@ -34,11 +34,23 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
         "FEATURE_UNAVAILABLE",
       );
     const body = rule.input ? rule.input.parse(await readJson(request)) : undefined;
-    const result = await upstream(upstreamPath + query, rule.output, {
-      method: request.method,
-      token: session.token,
-      body,
-    });
+    let result: unknown;
+    try {
+      result = await upstream(upstreamPath + query, rule.output, {
+        method: request.method,
+        token: session.token,
+        body,
+      });
+    } catch (error) {
+      if (
+        rule.unavailableMessage &&
+        error instanceof ApiError &&
+        error.code === "UPSTREAM" &&
+        error.status >= 500
+      )
+        throw new ApiError(error.status, rule.unavailableMessage, error.code, error.retryAfter);
+      throw error;
+    }
     if (rule.password) {
       const changed = passwordResultSchema.parse(result);
       const response = json({ message: changed.message });

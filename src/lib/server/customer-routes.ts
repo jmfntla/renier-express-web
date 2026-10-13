@@ -6,6 +6,7 @@ import {
   changePasswordSchema,
   confirmEmailResult,
   emailCodeSchema,
+  verifyEmailResult,
   passwordResultSchema,
   profileInputSchema,
   profileSchema,
@@ -55,6 +56,11 @@ export type CustomerRoute = {
   password?: boolean;
   /** Requires RENIER_API_INTRADAY_V1. */
   intraday?: boolean;
+  /**
+   * Shown instead of the generic message when the backend fails (5xx). The
+   * backend hides its own 5xx messages, such as a code email that could not be sent.
+   */
+  unavailableMessage?: string;
 };
 
 const addressRoutes: CustomerRoute[] = [
@@ -101,6 +107,8 @@ const bookingRoutes: CustomerRoute[] = [
   { method: "POST", path: "/bookings/:id/rating", input: ratingInput, output: ratingResult },
 ];
 
+const codeNotSent = "We could not send the code right now. Try again in a few minutes.";
+
 const accountRoutes: CustomerRoute[] = [
   {
     method: "PATCH",
@@ -117,6 +125,7 @@ const accountRoutes: CustomerRoute[] = [
     pending: true,
     input: changeEmailSchema,
     output: changeEmailResult,
+    unavailableMessage: codeNotSent,
   },
   {
     method: "POST",
@@ -138,6 +147,21 @@ const accountRoutes: CustomerRoute[] = [
     password: true,
     input: changePasswordSchema,
     output: passwordResultSchema,
+  },
+  // Confirming the account email. Not required to sign in or book.
+  {
+    method: "POST",
+    path: "/me/verify-email",
+    pending: true,
+    input: emailCodeSchema,
+    output: verifyEmailResult,
+  },
+  {
+    method: "POST",
+    path: "/me/resend-verification",
+    pending: true,
+    output: z.object({ message: z.string() }),
+    unavailableMessage: codeNotSent,
   },
   { method: "POST", path: "/me/onboarding/complete", output: profileSchema },
   { method: "GET", path: "/me/notification-preferences", output: preferences },

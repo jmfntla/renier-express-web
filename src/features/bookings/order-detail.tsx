@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useMember } from "@/features/auth/member-session";
 import { api, ClientError } from "@/lib/api/client";
-import type { OrderDetail as Detail } from "@/lib/api/bookings";
+import { estimatedArrival, type OrderDetail as Detail } from "@/lib/api/bookings";
+import { ParcelLines } from "@/components/orders/parcel-lines";
 import { FormMessage } from "@/components/ui/form-controls";
 import { OrderActions } from "./order-actions";
 import { OrderProofSection } from "./order-proof";
@@ -82,6 +83,7 @@ export function OrderDetail({ id }: { id: string }) {
             <section className="card">
               <h2>Package</h2>
               <p>{order.itemDescription}</p>
+              <ParcelLines parcel={order} />
             </section>
             <section className="card">
               <h2>Payment</h2>
@@ -135,25 +137,7 @@ export function OrderDetail({ id }: { id: string }) {
             <OrderTracking key={id} id={id} />
           )}
           {order.currentStatus === "out_for_delivery" && order.estimatedDeliveryMinutes != null && (
-            <section className="card section-gap" aria-label="Delivery estimate">
-              <h2>Delivery estimate</h2>
-              <p>
-                {Math.round(order.estimatedDeliveryMinutes)} minutes estimated at calculation time
-              </p>
-              <p className="muted">
-                {order.etaSource === "xgboost"
-                  ? "Model estimate"
-                  : order.etaSource === "rule_based"
-                    ? "Standard estimate"
-                    : "Delivery estimate"}
-                {order.etaComputedAt
-                  ? ` · Calculated ${recordedTime(order.etaComputedAt)} (Philippine time)`
-                  : " · Calculation time unavailable"}
-              </p>
-              <p className="muted">
-                This saved estimate is not a live countdown or guaranteed arrival time.
-              </p>
-            </section>
+            <DeliveryEstimate order={order} />
           )}
           {order.failedAttemptCount !== undefined && order.failedAttemptCount > 0 && (
             <p className="section-gap">
@@ -206,5 +190,42 @@ export function OrderDetail({ id }: { id: string }) {
         </>
       )}
     </>
+  );
+}
+
+// The backend saves one estimate when the order goes out for delivery; its
+// minutes count from etaComputedAt.
+function DeliveryEstimate({ order }: { order: Detail }) {
+  const arrival = estimatedArrival(order);
+  const source =
+    order.etaSource === "xgboost"
+      ? "Model estimate"
+      : order.etaSource === "rule_based"
+        ? "Standard estimate"
+        : "Delivery estimate";
+  return (
+    <section className="card section-gap" aria-label="Delivery estimate">
+      <h2>Delivery estimate</h2>
+      {arrival ? (
+        <p>
+          Expected around <strong>{arrival.time}</strong> (Philippine time)
+        </p>
+      ) : (
+        <p>
+          About {Math.round(order.estimatedDeliveryMinutes!)} minutes from when it was calculated
+        </p>
+      )}
+      <p className="muted">
+        {source}
+        {order.etaComputedAt
+          ? ` · Calculated ${recordedTime(order.etaComputedAt)} (Philippine time)`
+          : " · Calculation time unavailable"}
+      </p>
+      {arrival?.passed && (
+        <p className="muted">
+          The expected time has passed. The rider may still be on the way; check the tracking above.
+        </p>
+      )}
+    </section>
   );
 }

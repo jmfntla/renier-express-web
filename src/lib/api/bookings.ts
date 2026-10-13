@@ -43,6 +43,14 @@ export const orderDetail = orderSummary.extend({
   deliveryFeeAmount: z.number().optional(),
   totalCollectionAmount: z.number().optional(),
   paymentStatus: z.string().optional(),
+  itemLengthCm: z.number().nullish(),
+  itemWidthCm: z.number().nullish(),
+  itemHeightCm: z.number().nullish(),
+  itemWeightKg: z.number().nullish(),
+  isFragile: z.boolean().nullish(),
+  isPerishable: z.boolean().nullish(),
+  keepUpright: z.boolean().nullish(),
+  handlingNotes: z.string().nullish(),
   history: z.array(
     z.object({
       id: z.string(),
@@ -91,4 +99,60 @@ export function matchesOrderView(status: string, view: OrderView) {
     case "cancelled":
       return status === "cancelled";
   }
+}
+
+export type ParcelDetails = {
+  itemLengthCm?: number | null;
+  itemWidthCm?: number | null;
+  itemHeightCm?: number | null;
+  itemWeightKg?: number | null;
+  isFragile?: boolean | null;
+  isPerishable?: boolean | null;
+  keepUpright?: boolean | null;
+  handlingNotes?: string | null;
+};
+
+/** Declared parcel details as display text, matching the mobile booking detail. */
+export function describeParcel(parcel: ParcelDetails) {
+  const number = (value: number) => new Intl.NumberFormat("en-PH").format(value);
+  const sides = [parcel.itemLengthCm, parcel.itemWidthCm, parcel.itemHeightCm];
+  const size = sides.every((side) => side != null)
+    ? `${sides.map((side) => number(side!)).join(" × ")} cm`
+    : undefined;
+  const weight = parcel.itemWeightKg != null ? `${number(parcel.itemWeightKg)} kg` : undefined;
+  const handling = [
+    parcel.isFragile && "Fragile",
+    parcel.isPerishable && "Perishable",
+    parcel.keepUpright && "Keep upright",
+  ].filter((label): label is string => Boolean(label));
+  const notes = parcel.handlingNotes?.trim() || undefined;
+  const sizeAndWeight = [size, weight].filter(Boolean).join(" · ") || undefined;
+  return {
+    sizeAndWeight,
+    handling,
+    notes,
+    declared: Boolean(sizeAndWeight || handling.length || notes),
+  };
+}
+
+/**
+ * When a cached delivery estimate expects the parcel to arrive. The backend
+ * counts estimatedDeliveryMinutes from etaComputedAt, not from now.
+ */
+export function estimatedArrival(
+  order: Pick<OrderDetail, "estimatedDeliveryMinutes" | "etaComputedAt">,
+  now = Date.now(),
+) {
+  if (order.estimatedDeliveryMinutes == null || !order.etaComputedAt) return undefined;
+  const computed = Date.parse(order.etaComputedAt);
+  if (!Number.isFinite(computed)) return undefined;
+  const arrival = computed + order.estimatedDeliveryMinutes * 60_000;
+  return {
+    time: new Intl.DateTimeFormat("en-PH", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: "Asia/Manila",
+    }).format(arrival),
+    passed: arrival < now,
+  };
 }

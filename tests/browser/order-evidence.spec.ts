@@ -63,14 +63,31 @@ test.beforeEach(async ({ context, page }) => {
   );
 });
 
-test("cached estimate and sender fields show their actual context", async ({ page }) => {
+test("cached estimate, parcel details and sender fields show their actual context", async ({
+  page,
+}) => {
   await page.route("**/api/customer/bookings/proof-order", (route) =>
-    route.fulfill({ json: detail }),
+    route.fulfill({
+      json: {
+        ...detail,
+        itemLengthCm: 30,
+        itemWidthCm: 20,
+        itemHeightCm: 15,
+        itemWeightKg: 2.5,
+        isFragile: true,
+        keepUpright: true,
+        handlingNotes: "Glass inside",
+      },
+    }),
   );
   await page.goto("/member/bookings/proof-order");
-  await expect(page.getByRole("region", { name: "Delivery estimate" })).toContainText(
-    "35 minutes estimated at calculation time",
-  );
+  // 35 minutes after 2026-09-07 00:00 UTC is 8:35 AM in the Philippines.
+  const estimate = page.getByRole("region", { name: "Delivery estimate" });
+  await expect(estimate).toContainText("Expected around 8:35 AM (Philippine time)");
+  await expect(estimate).toContainText("The expected time has passed.");
+  await expect(page.getByRole("main")).toContainText("30 × 20 × 15 cm · 2.5 kg");
+  await expect(page.getByRole("main")).toContainText("Handling: Fragile, Keep upright");
+  await expect(page.getByRole("main")).toContainText("Handling notes: Glass inside");
   await expect(page.getByRole("region", { name: "Delivery estimate" })).toContainText(
     "Model estimate",
   );
@@ -121,6 +138,7 @@ test("payment totals and status tones match the member contract", async ({ page 
   await expect(payment).toContainText("Recipient total due");
   await expect(payment).not.toContainText("Item amount to collect");
   await expect(page.locator(".page-heading .status-badge")).toHaveClass(/status-warning/);
+  await expect(page.locator(".timeline li").nth(0)).toHaveClass(/status-confirmed/);
   await expect(page.locator(".timeline li").nth(1)).toHaveClass(/status-warning/);
   await expect(page.locator(".timeline li").nth(2)).toHaveClass(/status-neutral/);
 });

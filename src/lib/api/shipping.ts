@@ -87,10 +87,15 @@ export const scheduledBookingInput = z
     preferredDeliveryDate: dateOnly,
     timeWindowPreference: z.enum(["morning", "afternoon", "evening"]).optional(),
     itemDescription: rules.itemDescription,
+    ...rules.itemHandling,
     paymentOnDelivery: z.boolean(),
     codAmount: rules.codAmount,
   })
   .strict()
+  .refine(rules.allDimensionsOrNone, {
+    message: rules.DIMENSIONS_MESSAGE,
+    path: ["itemLengthCm"],
+  })
   .refine((v) => v.preferredDeliveryDate >= v.preferredPickupDate, {
     message: "Delivery cannot be before pickup.",
     path: ["preferredDeliveryDate"],
@@ -165,10 +170,15 @@ export const intradayBookingInput = z
     recipientContact: rules.philippineMobile,
     preferredDeliveryDate: dateOnly,
     itemDescription: rules.itemDescription,
+    ...rules.itemHandling,
     paymentOnDelivery: z.boolean(),
     codAmount: rules.codAmount,
   })
   .strict()
+  .refine(rules.allDimensionsOrNone, {
+    message: rules.DIMENSIONS_MESSAGE,
+    path: ["itemLengthCm"],
+  })
   .refine((value) => !value.paymentOnDelivery || value.codAmount > 0, {
     message: "Enter the item amount to collect.",
   });

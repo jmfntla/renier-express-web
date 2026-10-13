@@ -19,6 +19,9 @@ export const LIMITS = {
   itemDescription: { min: 3, max: 500 },
   notes: 300,
   codAmountMax: 1_000_000,
+  // backend/src/modules/booking/dto/item-handling.dto.ts
+  dimensionCm: { min: 0.1, max: 300 },
+  weightKg: { min: 0.01, max: 100 },
   email: 254,
   password: { min: 8, max: 256 },
 } as const;
@@ -90,6 +93,51 @@ export const codAmount = z
     (value) => Math.abs(value * 100 - Math.round(value * 100)) < 0.001,
     "Use at most two decimal places.",
   );
+
+const twoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 0.001;
+const dimension = z
+  .number()
+  .min(LIMITS.dimensionCm.min, "Parcel sides must be more than zero.")
+  .max(LIMITS.dimensionCm.max, "Parcel sides cannot exceed 300 cm.")
+  .refine(twoDecimals, "Use at most two decimal places.");
+
+/**
+ * Optional parcel details on a booking. Dimensions are all three or none, as the
+ * backend requires. Shared by scheduled and same-day bookings.
+ */
+export const itemHandling = {
+  itemLengthCm: dimension.optional(),
+  itemWidthCm: dimension.optional(),
+  itemHeightCm: dimension.optional(),
+  itemWeightKg: z
+    .number()
+    .min(LIMITS.weightKg.min, "Weight must be more than zero.")
+    .max(LIMITS.weightKg.max, "Weight cannot exceed 100 kg.")
+    .refine(twoDecimals, "Use at most two decimal places.")
+    .optional(),
+  isFragile: z.boolean().optional(),
+  isPerishable: z.boolean().optional(),
+  keepUpright: z.boolean().optional(),
+  handlingNotes: z
+    .string()
+    .trim()
+    .min(1)
+    .max(LIMITS.notes, "Use 300 characters or fewer.")
+    .optional(),
+};
+
+export function allDimensionsOrNone(value: {
+  itemLengthCm?: number;
+  itemWidthCm?: number;
+  itemHeightCm?: number;
+}) {
+  const declared = [value.itemLengthCm, value.itemWidthCm, value.itemHeightCm].filter(
+    (side) => side !== undefined,
+  ).length;
+  return declared === 0 || declared === 3;
+}
+export const DIMENSIONS_MESSAGE =
+  "Enter all three parcel dimensions (length, width and height), or leave them all blank.";
 
 /** For optional fields that a form sends as "" when left blank. Blank stays "" so edits can clear it. */
 export function blankOr<T extends z.ZodType<unknown, string>>(schema: T) {

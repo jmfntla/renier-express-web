@@ -152,6 +152,8 @@ test("changing email sends a code, then confirms it and updates the account", as
 });
 
 test("a pending email change shows on load and can be cancelled", async ({ page, context }) => {
+  // Leave the beforeEach page first, or it reloads itself when the account changes.
+  await page.goto("about:blank");
   await context.addCookies([
     {
       name: "renier-session-dev",

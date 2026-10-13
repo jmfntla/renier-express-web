@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
 import { useMember } from "./member-session";
+import { EmailConfirmationNotice } from "@/features/profile/email-confirmation";
 export function PendingApproval() {
   const profile = useMember();
   const client = useQueryClient();
@@ -41,6 +42,7 @@ export function PendingApproval() {
       >
         {busy ? "Checking..." : "Check status"}
       </button>
+      <EmailConfirmationNotice />
     </section>
   );
 }

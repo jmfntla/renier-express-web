@@ -15,6 +15,22 @@
   --text-tertiary: #b8a8a8;
   --border: #f0e8e8;
   --border-strong: #e0d4d4;
+  /* Status colours, from mobile/lib/config/design_tokens.dart (AppStatusColors).
+     Kept apart from the brand colours: brand red is never a status. */
+  --status-success: #0f7a42;
+  --status-success-tint: #e4f4ea;
+  --status-confirmed: #2154b0;
+  --status-confirmed-tint: #e6edfa;
+  --status-progress: #8a5a12;
+  --status-progress-tint: #f8f0e1;
+  --status-warning: #b23d09;
+  --status-warning-tint: #fdece0;
+  --status-error: #9f1239;
+  --status-error-tint: #f8e2e8;
+  --status-neutral: #5c5252;
+  --status-neutral-tint: #efebeb;
+  --status-pending: #475569;
+  --status-pending-tint: #e9edf2;
   --shadow: 0 8px 32px rgb(61 36 36 / 6%);
   --space-1: 4px;
   --space-2: 8px;

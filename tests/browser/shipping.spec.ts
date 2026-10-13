@@ -525,3 +525,58 @@ test("the same place for pickup and delivery is stopped before review", async ({
   await expect(page.getByLabel("What are you sending?")).toHaveCount(0);
   expect(writes).toBe(0);
 });
+
+test("parcel details are optional, checked like the backend and sent with the booking", async ({
+  page,
+}, info) => {
+  let body: Record<string, unknown> | undefined;
+  await page.route("**/api/customer/bookings", (route) => {
+    body = route.request().postDataJSON();
+    return route.fulfill({
+      json: {
+        id: "order-new",
+        referenceCode: "REF-NEW",
+        currentStatus: "confirmed",
+        deliveryFeeAmount: 125,
+        codAmount: 0,
+        totalCollectionAmount: 125,
+      },
+    });
+  });
+  await page.goto("/member/bookings/new");
+  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
+  await page.getByLabel("Saved recipient address").selectOption("recipient-1");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByLabel("What are you sending?").fill("Glass vase");
+  await page.getByLabel("Length (cm)").fill("30");
+  await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
+  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
+  await page.getByRole("button", { name: "Review booking" }).click();
+  await expect(
+    page.getByText("Parcel size: Enter all three parcel dimensions", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Review your booking" })).toHaveCount(0);
+
+  await page.getByLabel("Width (cm)").fill("20");
+  await page.getByLabel("Height (cm)").fill("15");
+  await page.getByLabel("Weight (kg)").fill("2.5");
+  await page.getByLabel("Fragile", { exact: true }).check();
+  await page.getByLabel("Handling notes").fill("Glass inside");
+  await page.getByRole("button", { name: "Review booking" }).click();
+  await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("30 × 20 × 15 cm · 2.5 kg");
+  await expect(page.getByRole("main")).toContainText("Handling: Fragile");
+  await page.screenshot({ path: info.outputPath("review-parcel.png"), fullPage: true });
+  await page.getByRole("button", { name: "Confirm booking" }).click();
+  await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
+  expect(body).toMatchObject({
+    itemDescription: "Glass vase",
+    itemLengthCm: 30,
+    itemWidthCm: 20,
+    itemHeightCm: 15,
+    itemWeightKg: 2.5,
+    isFragile: true,
+    handlingNotes: "Glass inside",
+  });
+  expect(body).not.toHaveProperty("keepUpright");
+});

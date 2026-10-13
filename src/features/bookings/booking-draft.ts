@@ -22,7 +22,52 @@ export type BookingDraft = {
   timeWindow: "" | "morning" | "afternoon" | "evening";
   cod: boolean;
   itemAmount: string;
+  // Optional parcel details, as typed. Dimensions are all three or none.
+  lengthCm: string;
+  widthCm: string;
+  heightCm: string;
+  weightKg: string;
+  fragile: boolean;
+  keepUpright: boolean;
+  handlingNotes: string;
 };
+
+export const emptyParcel = {
+  lengthCm: "",
+  widthCm: "",
+  heightCm: "",
+  weightKg: "",
+  fragile: false,
+  keepUpright: false,
+  handlingNotes: "",
+};
+
+/**
+ * The optional parcel fields for the booking request. Blank fields are left out;
+ * flags are sent only when ticked. Throws a member-facing message for text that
+ * is not a number.
+ */
+export function parcelPayload(draft: BookingDraft) {
+  const measurement = (text: string, label: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return undefined;
+    const value = Number(trimmed);
+    if (!Number.isFinite(value)) throw new Error(`${label} must be a number.`);
+    return value;
+  };
+  const payload = {
+    itemLengthCm: measurement(draft.lengthCm, "Length"),
+    itemWidthCm: measurement(draft.widthCm, "Width"),
+    itemHeightCm: measurement(draft.heightCm, "Height"),
+    itemWeightKg: measurement(draft.weightKg, "Weight"),
+    isFragile: draft.fragile || undefined,
+    keepUpright: draft.keepUpright || undefined,
+    handlingNotes: draft.handlingNotes.trim() || undefined,
+  };
+  return Object.fromEntries(
+    Object.entries(payload).filter(([, value]) => value !== undefined),
+  ) as Partial<typeof payload>;
+}
 export function contactError(draft: BookingDraft): string | undefined {
   if (
     !locationSchema.safeParse(draft.pickup).success ||
@@ -45,6 +90,11 @@ function fieldMessage(issues: { path: PropertyKey[]; message: string }[]) {
     dropoffAddress: "Recipient address",
     itemDescription: "Item description",
     codAmount: "Item amount",
+    itemLengthCm: "Parcel size",
+    itemWidthCm: "Parcel size",
+    itemHeightCm: "Parcel size",
+    itemWeightKg: "Weight",
+    handlingNotes: "Handling notes",
   };
   const issue = issues.find((candidate) => String(candidate.path[0]) in fields);
   return issue && `${fields[String(issue.path[0])]}: ${issue.message}`;
@@ -65,6 +115,7 @@ export function prepareBooking(draft: BookingDraft, settings: ShippingSettings) 
     recipientName: draft.recipientName.trim(),
     recipientContact: draft.recipientContact.trim(),
     itemDescription: draft.itemDescription.trim(),
+    ...parcelPayload(draft),
     preferredPickupDate: draft.pickupDate,
     preferredDeliveryDate: draft.deliveryDate,
     timeWindowPreference: draft.timeWindow || undefined,
@@ -129,6 +180,7 @@ export function prepareIntraday(draft: BookingDraft, settings: ShippingSettings)
     recipientName: draft.recipientName.trim(),
     recipientContact: draft.recipientContact.trim(),
     itemDescription: draft.itemDescription.trim(),
+    ...parcelPayload(draft),
     preferredDeliveryDate: draft.deliveryDate,
     paymentOnDelivery: draft.cod,
     codAmount: centavos / 100,

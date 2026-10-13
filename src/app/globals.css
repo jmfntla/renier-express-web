@@ -1127,20 +1127,32 @@ input::file-selector-button {
   color: #73500e;
 }
 .status-badge.status-success {
-  background: #e8f4ef;
-  color: #25634f;
+  background: var(--status-success-tint);
+  color: var(--status-success);
+}
+.status-badge.status-confirmed {
+  background: var(--status-confirmed-tint);
+  color: var(--status-confirmed);
+}
+.status-badge.status-progress {
+  background: var(--status-progress-tint);
+  color: var(--status-progress);
 }
 .status-badge.status-warning {
-  background: #fcf0d8;
-  color: #73500e;
+  background: var(--status-warning-tint);
+  color: var(--status-warning);
+}
+.status-badge.status-error {
+  background: var(--status-error-tint);
+  color: var(--status-error);
 }
 .status-badge.status-neutral {
-  background: var(--surface-alt);
-  color: var(--text-secondary);
+  background: var(--status-neutral-tint);
+  color: var(--status-neutral);
 }
-.status-badge.status-active {
-  background: var(--primary-tint);
-  color: var(--primary-pressed);
+.status-badge.status-pending {
+  background: var(--status-pending-tint);
+  color: var(--status-pending);
 }
 .section-gap {
   margin-top: 24px;
@@ -1461,13 +1473,25 @@ gmp-place-autocomplete {
   top: 7px;
 }
 .timeline li.status-success::before {
-  background: #318068;
+  background: var(--status-success);
+}
+.timeline li.status-confirmed::before {
+  background: var(--status-confirmed);
+}
+.timeline li.status-progress::before {
+  background: var(--status-progress);
 }
 .timeline li.status-warning::before {
-  background: #b17812;
+  background: var(--status-warning);
+}
+.timeline li.status-error::before {
+  background: var(--status-error);
 }
 .timeline li.status-neutral::before {
-  background: var(--text-secondary);
+  background: var(--status-neutral);
+}
+.timeline li.status-pending::before {
+  background: var(--status-pending);
 }
 .timeline li:last-child {
   padding-bottom: 0;
@@ -1557,4 +1581,19 @@ dialog::backdrop {
 
 .browser-push-settings {
   margin-bottom: 1.5rem;
+}
+
+.parcel-size {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .parcel-size {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.narrow-card {
+  max-width: 560px;
 }

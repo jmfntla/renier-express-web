@@ -14,6 +14,7 @@ import { orderStatusTone, philippineGreeting } from "@/lib/api/order-actions";
 import { isSameLocation, SAME_ADDRESS_MESSAGE } from "@/lib/api/distinct-addresses";
 import {
   contactError,
+  emptyParcel,
   prepareIntraday,
   prepareBooking,
   sameQuote,
@@ -50,6 +51,7 @@ const draft: BookingDraft = {
   timeWindow: "morning",
   cod: false,
   itemAmount: "",
+  ...emptyParcel,
 };
 describe("shared shipping contracts", () => {
   it("normalizes legacy null address type and retains complete PATCH metadata", () => {
@@ -217,11 +219,17 @@ describe("member presentation parity", () => {
     expect(philippineGreeting(new Date("2026-09-09T06:00:00Z"))).toBe("Good afternoon");
     expect(philippineGreeting(new Date("2026-09-09T12:00:00Z"))).toBe("Good evening");
   });
-  it("gives terminal, failed and active order states distinct tones", () => {
-    expect(orderStatusTone("delivered")).toBe("status-success");
-    expect(orderStatusTone("cancelled")).toBe("status-neutral");
-    expect(orderStatusTone("returned_to_sender")).toBe("status-neutral");
-    expect(orderStatusTone("failed_attempt")).toBe("status-warning");
-    expect(orderStatusTone("out_for_delivery")).toBe("status-active");
+  it.each([
+    ["delivered", "status-success"],
+    ["confirmed", "status-confirmed"],
+    ["order_placed", "status-pending"],
+    ["batched", "status-progress"],
+    ["out_for_delivery", "status-progress"],
+    ["failed_attempt", "status-warning"],
+    ["rescheduled", "status-warning"],
+    ["returned_to_sender", "status-error"],
+    ["cancelled", "status-neutral"],
+  ])("gives %s the mobile app's %s colour", (status, tone) => {
+    expect(orderStatusTone(status)).toBe(tone);
   });
 });

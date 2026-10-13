@@ -25,9 +25,12 @@ import {
   prepareBooking,
   sameQuote,
   type BookingDraft,
+  emptyParcel,
+  parcelPayload,
 } from "./booking-draft";
 import { philippineToday } from "@/lib/api/order-actions";
 
+import { ParcelLines } from "@/components/orders/parcel-lines";
 import { IntradayProgress } from "./intraday-progress";
 import { SaveBookedAddress } from "./save-booked-address";
 
@@ -40,6 +43,7 @@ const emptyDraft: BookingDraft = {
   timeWindow: "",
   cod: false,
   itemAmount: "",
+  ...emptyParcel,
 };
 export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?: boolean }) {
   const [mode, setMode] = useState<"scheduled" | "intraday">("scheduled");
@@ -393,12 +397,62 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
                   <textarea
                     id="item-description"
                     rows={3}
-                    maxLength={2000}
+                    maxLength={500}
                     required
                     value={draft.itemDescription}
                     onChange={(event) => change("itemDescription", event.target.value)}
                   />
                 </div>
+                <fieldset className="plain-fieldset form-stack">
+                  <legend>Parcel details (optional)</legend>
+                  <p className="muted">Enter all three sides, or leave them blank.</p>
+                  <div className="parcel-size">
+                    {(
+                      [
+                        ["lengthCm", "Length (cm)"],
+                        ["widthCm", "Width (cm)"],
+                        ["heightCm", "Height (cm)"],
+                        ["weightKg", "Weight (kg)"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <Field
+                        key={key}
+                        id={`parcel-${key}`}
+                        label={label}
+                        inputMode="decimal"
+                        maxLength={7}
+                        value={draft[key]}
+                        onChange={(event) => change(key, event.target.value)}
+                      />
+                    ))}
+                  </div>
+                  <label className="check-label">
+                    <input
+                      type="checkbox"
+                      checked={draft.fragile}
+                      onChange={(event) => change("fragile", event.target.checked)}
+                    />
+                    Fragile
+                  </label>
+                  <label className="check-label">
+                    <input
+                      type="checkbox"
+                      checked={draft.keepUpright}
+                      onChange={(event) => change("keepUpright", event.target.checked)}
+                    />
+                    Keep upright
+                  </label>
+                  <div className="field">
+                    <label htmlFor="handling-notes">Handling notes</label>
+                    <textarea
+                      id="handling-notes"
+                      rows={2}
+                      maxLength={300}
+                      value={draft.handlingNotes}
+                      onChange={(event) => change("handlingNotes", event.target.value)}
+                    />
+                  </div>
+                </fieldset>
                 <label className="check-label">
                   <input
                     type="checkbox"
@@ -530,6 +584,7 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
                 <section>
                   <h3>Parcel</h3>
                   <p className="address-notes">{draft.itemDescription}</p>
+                  <ParcelLines parcel={reviewParcel(draft)} />
                 </section>
               </>
             )}
@@ -661,4 +716,13 @@ function BookingLocation({
       />
     </section>
   );
+}
+
+// Parcel details for the review step, using the same text as the order page.
+function reviewParcel(draft: BookingDraft) {
+  try {
+    return parcelPayload(draft);
+  } catch {
+    return {};
+  }
 }

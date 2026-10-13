@@ -9,6 +9,7 @@ import { isClosedOrder, type OrderSummary } from "@/lib/api/bookings";
 import { FormMessage } from "@/components/ui/form-controls";
 import { philippineGreeting } from "@/lib/api/order-actions";
 import { useRecentOrders } from "./recent-orders";
+import { EmailConfirmationNotice } from "@/features/profile/email-confirmation";
 
 const PREVIEW_SIZE = 5;
 
@@ -43,6 +44,7 @@ export function MemberDashboard() {
           <span aria-hidden="true">＋</span>Book a delivery
         </Link>
       </div>
+      <EmailConfirmationNotice />
       <OnboardingPrompt />
       <div className="search-form dashboard-search" role="search">
         <label htmlFor="dashboard-search">Find an order</label>

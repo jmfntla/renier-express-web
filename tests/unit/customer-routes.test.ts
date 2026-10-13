@@ -37,6 +37,8 @@ describe("customer route allowlist", () => {
         "POST /me/change-email",
         "POST /me/change-email/confirm",
         "POST /me/onboarding/complete",
+        "POST /me/resend-verification",
+        "POST /me/verify-email",
         "POST /me/change-password",
       ].sort(),
     );

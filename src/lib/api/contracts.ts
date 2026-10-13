@@ -40,6 +40,7 @@ export const resetPasswordSchema = z
 export const emailCodeSchema = z.object({ code: rules.emailCode }).strict();
 export const changeEmailResult = z.object({ message: z.string(), pendingEmail: z.string() });
 export const confirmEmailResult = z.object({ message: z.string(), email: z.string() });
+export const verifyEmailResult = z.object({ message: z.string(), emailVerifiedAt: z.string() });
 export const inviteSchema = z
   .string()
   .trim()

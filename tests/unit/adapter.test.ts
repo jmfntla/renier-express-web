@@ -532,6 +532,61 @@ describe("adapter validation", () => {
     ));
 });
 
+describe("email codes", () => {
+  it("forwards a confirmation code for a pending member", async () => {
+    state.token = "fixture-token";
+    fetchMock
+      .mockResolvedValueOnce(ok({ ...profile, registrationStatus: "pending" }))
+      .mockResolvedValueOnce(
+        ok({ message: "Email confirmed.", emailVerifiedAt: "2026-10-13T00:00:00Z" }),
+      );
+    const response = await customer(
+      request("/api/customer/me/verify-email", "POST", { code: "123 456" }),
+      { params: Promise.resolve({ path: ["me", "verify-email"] }) },
+    );
+    expect(response.status).toBe(200);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ code: "123456" });
+  });
+
+  it("explains a code that could not be sent instead of a generic outage", async () => {
+    state.token = "fixture-token";
+    fetchMock
+      .mockResolvedValueOnce(ok(profile))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ success: false, error: { message: "Internal server error" } }),
+          { status: 503 },
+        ),
+      );
+    const response = await customer(request("/api/customer/me/resend-verification", "POST"), {
+      params: Promise.resolve({ path: ["me", "resend-verification"] }),
+    });
+    expect(response.status).toBe(503);
+    expect((await response.json()).message).toBe(
+      "We could not send the code right now. Try again in a few minutes.",
+    );
+  });
+
+  it("replaces the backend's rate-limit text with a member message", async () => {
+    state.token = "fixture-token";
+    fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: false,
+          error: { message: "ThrottlerException: Too Many Requests" },
+        }),
+        { status: 429, headers: { "retry-after": "60" } },
+      ),
+    );
+    const response = await customer(request("/api/customer/me/resend-verification", "POST"), {
+      params: Promise.resolve({ path: ["me", "resend-verification"] }),
+    });
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("60");
+    expect((await response.json()).message).toBe("Too many attempts. Wait a minute and try again.");
+  });
+});
+
 describe("only renier-express list endpoints", () => {
   it("does not offer the removed unread-count endpoint", async () => {
     state.token = "fixture-token";

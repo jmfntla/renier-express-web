@@ -56,9 +56,15 @@ export const philippineGreeting = (date = new Date()) => {
   return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 };
 
-export const orderStatusTone = (status: string) => {
-  if (status === "delivered") return "status-success";
-  if (["cancelled", "returned_to_sender"].includes(status)) return "status-neutral";
-  if (status === "failed_attempt") return "status-warning";
-  return "status-active";
+// Same grouping as mobile/lib/utils/status_palette.dart.
+const statusTones: Record<string, string> = {
+  delivered: "status-success",
+  confirmed: "status-confirmed",
+  order_placed: "status-pending",
+  failed_attempt: "status-warning",
+  rescheduled: "status-warning",
+  returned_to_sender: "status-error",
+  cancelled: "status-neutral",
 };
+/** CSS class for an order status. Statuses on the way default to in progress. */
+export const orderStatusTone = (status: string) => statusTones[status] ?? "status-progress";
