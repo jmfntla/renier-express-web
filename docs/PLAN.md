@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
 | Synced commit (update when a phase lands) | `872fd0f` | |
 
-Overall state: **IN PROGRESS**. Phases 0 to 4 are DONE on branch `dev` (pushed to `origin/dev` 2026-10-13, not merged into `main`). Phase 5 is IN PROGRESS.
+Overall state: **IN PROGRESS**. Phases 0 to 4 are DONE on branch `dev` (pushed to `origin/dev` 2026-10-13, not merged into `main`). Phase 5 is BLOCKED on a staging check that needs the owner (code review and fixes are done).
 
 ## Goal
 
@@ -226,10 +226,35 @@ Evidence:
 
 ### Phase 5: same-day booking
 
-State: IN PROGRESS (started 2026-10-13)
+State: BLOCKED. The code check is DONE (2026-10-13, commit `6529c7b`). The live staging check is waiting on the owner. `RENIER_API_INTRADAY_V1` stays `false` until then.
 
-- Compare the website request and result handling with `intraday.service.ts` on main: rider nearby or no rider, expiry, move to tomorrow, and the requested delivery date.
-- Test on staging with a designated account (needs owner OK), then turn the flag on.
+How `renier-express` main handles same-day (`intraday.service.ts`), and what the website does:
+
+| Backend behaviour | Website |
+| --- | --- |
+| `POST /bookings/intraday` with the same fields as the website sends (checked by the contract test). Pickup is today; `preferredDeliveryDate` may be today or later. | Sends the member's delivery date and shows pickup as today. |
+| The request is refused with 400 after the daily cutoff. | **New:** the same-day option is disabled once settings report `isPastCutoff`, with "Same-day pickup closes at the daily HH:MM cutoff". |
+| The request is refused with 409 unless an available rider on a route today has a location fix from the last 15 minutes within 15 km of the pickup. There are two messages: no rider out today, or none close enough. | Shows the backend message. The draft is kept, and the member can choose a scheduled pickup themselves. Mobile switches automatically; that is a placement difference, not a capability one. |
+| Otherwise it creates `order_placed` with `intradayExpiresAt` 10 minutes ahead, and returns the order plus the rider's ID and distance. | Shows "Waiting for rider response" with the deadline and polls the order every 15 seconds. The rider's ID and distance are dropped by the response schema. |
+| Accept: `confirmed`, with the history remark "Intra-day insertion accepted by rider". | "Your same-day pickup was accepted." |
+| Decline, or no answer: `confirmed`, pickup moved to tomorrow, delivery set to the later of tomorrow and the requested date. Remark "declined: …" or "timed out …". Expiry runs in a sweep every 60 seconds, so it can show up to about a minute after the deadline. | "Pickup rescheduled" with the new pickup and delivery dates. While waiting, the page says to wait for the updated booking if the deadline passes. |
+| `intraday_expires_at` and status history (with remarks) are part of the order on main (baseline schema). | The website reads both from `GET /bookings/:id`. |
+
+Code changes in this phase:
+- The same-day option is disabled after the cutoff, as above.
+- Two leftover refreshes of the removed `order-summary` query were deleted.
+- Tests now use the backend's real "none close enough" message, and a new test covers the cutoff.
+
+Evidence:
+- Lint, typecheck, build and 324 unit tests PASS.
+- WebKit, same-day on: `intraday` and `order-actions` 28 passed. The only failures are the 2 known focus ones.
+- WebKit, same-day off (as CI's default-off run): 66 passed, 14 same-day tests skipped as intended. The only failures are the 2 known focus ones.
+
+**Live check (needs the owner):** run on Railway staging with `RENIER_API_INTRADAY_V1=true` on a local preview.
+1. Refusal path: sign in as a designated test member and request a same-day pickup when no rider is near. Expect the backend's 409 message. No order is created.
+2. Full path: with a rider signed in on the app, on a route today, sending GPS within 15 km of the pickup, request same-day, then have the rider accept (and, separately, decline or let it expire). Check the website's status updates, and the order in the mobile app. This creates real staging orders.
+
+Signing in must be done by the owner in the browser, because the website forwards credentials to the staging API. Once both paths pass, set `RENIER_API_INTRADAY_V1=true` in the deployment environment and change the default in `.env.example`.
 
 ### Phase 6: content pages
 
@@ -284,3 +309,4 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
 - 2026-10-13: Phase 2 DONE (commit `394174d`). Fixture tests only. No staging calls.
 - 2026-10-13: Phase 3 DONE (commit `361217a`). Fixture tests only. No staging calls.
 - 2026-10-13: Phase 4 DONE (commit `9426621`). Fixture tests only. No staging calls.
+- 2026-10-13: Phase 5 code check DONE (commit `6529c7b`). Live staging check BLOCKED on owner. No staging calls.
