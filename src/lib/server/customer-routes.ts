@@ -10,8 +10,8 @@ import {
   profileInputSchema,
   profileSchema,
 } from "@/lib/api/contracts";
-import { memberOrderSummary, orderDetail, orderPage } from "@/lib/api/bookings";
-import { notice, preferences, preferencesPatch, unreadCount } from "@/lib/api/notifications";
+import { orderDetail, orderPage } from "@/lib/api/bookings";
+import { notice, preferences, preferencesPatch } from "@/lib/api/notifications";
 import {
   cancelledResult,
   ratingInput,
@@ -55,8 +55,6 @@ export type CustomerRoute = {
   password?: boolean;
   /** Requires RENIER_API_INTRADAY_V1. */
   intraday?: boolean;
-  /** Requires RENIER_API_QUERY_V1. */
-  queryV1?: boolean;
 };
 
 const addressRoutes: CustomerRoute[] = [
@@ -86,7 +84,6 @@ const bookingRoutes: CustomerRoute[] = [
     input: intradayBookingInput,
     output: intradayCreated,
   },
-  { method: "GET", path: "/bookings/summary", queryV1: true, output: memberOrderSummary },
   { method: "GET", path: "/bookings/:id", output: orderDetail },
   { method: "GET", path: "/bookings/:id/tracking", output: trackingSchema },
   {
@@ -154,7 +151,6 @@ const accountRoutes: CustomerRoute[] = [
 
 const notificationRoutes: CustomerRoute[] = [
   { method: "GET", path: "/notifications", query: "notifications", output: z.array(notice) },
-  { method: "GET", path: "/notifications/unread-count", queryV1: true, output: unreadCount },
   { method: "PATCH", path: "/notifications/:id/read", output: notice },
   { method: "PATCH", path: "/notifications/read/all", output: z.number() },
   { method: "DELETE", path: "/notifications/:id", output: z.boolean() },

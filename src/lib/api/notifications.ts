@@ -32,5 +32,3 @@ export const preferencesPatch = z
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, "Choose a notification setting.");
-
-export const unreadCount = z.object({ unreadCount: z.number().int().nonnegative() });

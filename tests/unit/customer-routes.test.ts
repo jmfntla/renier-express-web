@@ -20,10 +20,8 @@ describe("customer route allowlist", () => {
         "GET /bookings",
         "GET /bookings/:id",
         "GET /bookings/:id/tracking",
-        "GET /bookings/summary",
         "GET /me/notification-preferences",
         "GET /notifications",
-        "GET /notifications/unread-count",
         "GET /settings",
         "PATCH /addresses/:id",
         "PATCH /bookings/:id/cancel",
@@ -51,7 +49,7 @@ describe("customer route allowlist", () => {
 
   it.each([
     ["GET", "bookings/order-1", "/bookings/:id"],
-    ["GET", "bookings/summary", "/bookings/summary"],
+    ["POST", "bookings/intraday", "/bookings/intraday"],
     ["PATCH", "notifications/read/all", "/notifications/read/all"],
     ["PATCH", "notifications/n-1/read", "/notifications/:id/read"],
     ["GET", "ai/capacity/2026-10-01", "/ai/capacity/:date"],
@@ -64,6 +62,7 @@ describe("customer route allowlist", () => {
   it.each([
     ["GET", "admin/bookings"],
     ["GET", "me"],
+    ["GET", "notifications/unread-count"],
     ["PUT", "addresses/a-1"],
     ["DELETE", "bookings/order-1"],
     ["POST", "notifications/device-token"],

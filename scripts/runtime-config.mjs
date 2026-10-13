@@ -25,7 +25,7 @@ export function validateRuntime(env) {
   const port = Number(env.PORT ?? "3000");
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     throw new Error("PORT must be an integer from 1 to 65535");
-  for (const name of ["RENIER_API_QUERY_V1", "RENIER_API_INTRADAY_V1", "RENIER_API_PUSH_V1"]) {
+  for (const name of ["RENIER_API_INTRADAY_V1", "RENIER_API_PUSH_V1"]) {
     if (env[name] !== undefined && !["true", "false"].includes(env[name]))
       throw new Error(`${name} must be true or false`);
   }

@@ -21,7 +21,6 @@ jobs:
       CI: "true"
       WEB_ORIGIN: http://localhost:3002
       RENIER_API_BASE_URL: https://api.example.invalid
-      RENIER_API_QUERY_V1: "false"
       RENIER_API_INTRADAY_V1: "false"
       RENIER_API_PUSH_V1: "false"
     steps:
@@ -42,6 +41,5 @@ jobs:
         run: npm run test:e2e
       - name: Default-off compatibility
         env:
-          TEST_QUERY_V1: "false"
           TEST_INTRADAY_V1: "false"
         run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off

@@ -42,7 +42,7 @@ function matchesSavedProfile(change: UnconfirmedChange, profile: MemberProfile) 
   }
 }
 
-export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
+export function ProfileSettings() {
   const member = useMember();
   const query = useQueryClient();
   const router = useRouter();
@@ -148,7 +148,7 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
           {member.registrationStatus === "approved" ? "Verified member" : "Pending verification"}
         </span>
       </div>
-      <ProfileOverview queryV1={queryV1} />
+      <ProfileOverview />
       {uncertain && (
         <section
           ref={recovery}

@@ -1,26 +1,26 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { isCancelledError, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isCancelledError, useQueryClient } from "@tanstack/react-query";
 import { MemberAvatar } from "@/components/brand/member-avatar";
 import { useMember } from "@/features/auth/member-session";
 import { api } from "@/lib/api/client";
 import type { MemberProfile } from "@/lib/api/contracts";
-import type { MemberOrderSummary } from "@/lib/api/bookings";
+import { matchesOrderView, RECENT_ORDER_LIMIT, type OrderView } from "@/lib/api/bookings";
+import { useRecentOrders } from "@/features/bookings/recent-orders";
 import { AvatarUpload } from "./avatar-upload";
 
-export function ProfileOverview({ queryV1 }: { queryV1: boolean }) {
+export function ProfileOverview() {
   const member = useMember();
   const cache = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
   const approved = member.registrationStatus === "approved";
-  const stats = useQuery({
-    queryKey: [member.id, "order-summary"],
-    queryFn: ({ signal }) => api<MemberOrderSummary>("/api/customer/bookings/summary", { signal }),
-    enabled: queryV1 && approved,
-  });
+  // Counted from the member's recent orders, as the mobile profile does.
+  const stats = useRecentOrders("", approved);
+  const count = (view: OrderView) =>
+    stats.data?.items.filter((order) => matchesOrderView(order.currentStatus, view)).length ?? 0;
   const joined = new Date(member.createdAt);
   async function refreshPhoto() {
     if (busy) return;
@@ -72,7 +72,7 @@ export function ProfileOverview({ queryV1 }: { queryV1: boolean }) {
         </p>
       )}
       <AvatarUpload />
-      {queryV1 && approved && (
+      {approved && (
         <div className="profile-statistics">
           {stats.isPending && <p role="status">Loading order statistics...</p>}
           {stats.error && (
@@ -84,25 +84,35 @@ export function ProfileOverview({ queryV1 }: { queryV1: boolean }) {
             </p>
           )}
           {stats.data && (
-            <dl className="profile-stats">
-              {(
-                [
-                  ["Total orders", stats.data.total, "all"],
-                  ["Active orders", stats.data.active, "active"],
-                  ["Delivered orders", stats.data.completed, "delivered"],
-                  ["Cancelled orders", stats.data.cancelled, "cancelled"],
-                ] as const
-              ).map(([label, count, view]) => (
-                <div key={view}>
-                  <dt>{label}</dt>
-                  <dd>
-                    <Link href={`/member/orders?view=${view}`} aria-label={`${label}: ${count}`}>
-                      {count}
-                    </Link>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <>
+              <dl className="profile-stats">
+                {(
+                  [
+                    ["Total orders", stats.data.total, "all"],
+                    ["Ongoing orders", count("active"), "active"],
+                    ["Delivered orders", count("delivered"), "delivered"],
+                    ["Cancelled orders", count("cancelled"), "cancelled"],
+                  ] as const
+                ).map(([label, value, view]) => (
+                  <div key={view}>
+                    <dt>{label}</dt>
+                    <dd>
+                      <Link
+                        href={view === "all" ? "/member/orders" : `/member/orders?view=${view}`}
+                        aria-label={`${label}: ${value}`}
+                      >
+                        {value}
+                      </Link>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {stats.data.hasMore && (
+                <p className="muted">
+                  Counts by status cover your {RECENT_ORDER_LIMIT} most recent orders.
+                </p>
+              )}
+            </>
           )}
         </div>
       )}

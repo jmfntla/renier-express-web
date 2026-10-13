@@ -34,20 +34,8 @@ test.beforeEach(async ({ context, page }) => {
     },
   ]);
   await page.route("**/api/auth/session", (route) => route.fulfill({ json: { profile } }));
-  await page.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: 0 } }),
-  );
-  await page.route("**/api/customer/bookings/summary", (route) =>
-    route.fulfill({
-      json: {
-        total: 0,
-        active: 0,
-        completed: 0,
-        cancelled: 0,
-        returnedToSender: 0,
-        needsAttention: 0,
-      },
-    }),
+  await page.route("**/api/customer/bookings?*", (route) =>
+    route.fulfill({ json: { items: [], total: 0, limit: 200, offset: 0, hasMore: false } }),
   );
 });
 test("photo previews locally, cancels without upload and saves one JPEG", async ({

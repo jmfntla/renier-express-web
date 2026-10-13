@@ -18,9 +18,6 @@ test("inbox recovers from loading and errors, contains long titles, and pages wi
   await page.route("**/api/customer/bookings?*", (route) =>
     route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 20, hasMore: false } }),
   );
-  await page.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: 20 } }),
-  );
   let release!: () => void;
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -87,7 +84,9 @@ test("inbox recovers from loading and errors, contains long titles, and pages wi
     await panel.getByRole("button", { name: "Load more", exact: true }).click();
     await expect(panel.locator("article")).toHaveCount(21);
     await expect(panel.getByRole("button", { name: "Load more", exact: true })).toHaveCount(0);
-    expect(offsets).toEqual([0, 0, 20]);
+    // The unread dot also reads the first page, so only "Load more" requests offset 20.
+    expect(offsets.filter((offset) => offset === 20)).toEqual([20]);
+    expect(offsets.every((offset) => offset === 0 || offset === 20)).toBe(true);
     await expect(page).toHaveURL(/\/member\/orders$/);
     state = "empty";
     await refresh.click();
@@ -118,12 +117,6 @@ test("bell opens an inbox without navigation; logo and Help preserve the session
   ]);
   await page.route("**/api/customer/bookings?*", (route) =>
     route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 20, hasMore: false } }),
-  );
-  await page.route("**/api/customer/bookings/summary", (route) =>
-    route.fulfill({ status: 503, json: { message: "Unavailable" } }),
-  );
-  await page.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: 1 } }),
   );
   await page.route("**/api/customer/notifications?*", (route) =>
     route.fulfill({

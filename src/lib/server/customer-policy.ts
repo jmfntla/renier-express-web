@@ -12,7 +12,7 @@ const segmentPattern = /^[A-Za-z0-9_-]+$/;
 
 type CompiledRoute = { route: CustomerRoute; segments: string[]; paramCount: number };
 
-// Literal routes are tried before parameterised ones, so /bookings/summary
+// Literal routes are tried before parameterised ones, so /bookings/intraday
 // never resolves as /bookings/:id.
 const compiledRoutes: CompiledRoute[] = customerRoutes
   .map((route) => {
@@ -52,7 +52,6 @@ const querySchemas = {
       limit: integer(1, 200),
       offset: integer(0, 1000000),
       search: z.string().trim().max(200).optional(),
-      view: z.enum(["all", "active", "delivered", "cancelled"]).optional(),
     })
     .strict(),
 };

@@ -39,7 +39,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
       await api(`/api/customer/notifications${path}`, { method });
       await Promise.all([
         query.refetch(),
-        client.invalidateQueries({ queryKey: [member.id, "unread-count"] }),
+        client.invalidateQueries({ queryKey: [member.id, "unread"] }),
       ]);
       if (method === "DELETE") {
         dialog.current?.close();

@@ -179,7 +179,6 @@ describe("order action adapter", () => {
 });
 beforeEach(() => {
   state.token = undefined;
-  delete process.env.RENIER_API_QUERY_V1;
   delete process.env.RENIER_API_INTRADAY_V1;
   process.env.RENIER_API_BASE_URL = "https://api.example.invalid";
   process.env.WEB_ORIGIN = "https://web.example.invalid";
@@ -533,70 +532,32 @@ describe("adapter validation", () => {
     ));
 });
 
-describe("B01 deployment and privacy boundary", () => {
-  it.each(["bookings/summary", "notifications/unread-count", "bookings?view=active"])(
-    "blocks undeployed %s without calling a new upstream contract",
-    async (path) => {
-      state.token = "fixture-token";
-      fetchMock.mockResolvedValueOnce(ok(profile));
-      expect((await customerRequest(path)).status).toBe(503);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-    },
-  );
-  it.each(["bookings/summary", "notifications/unread-count"])(
-    "requires approval for %s",
-    async (path) => {
-      process.env.RENIER_API_QUERY_V1 = "true";
-      state.token = "fixture-token";
-      fetchMock.mockResolvedValueOnce(ok({ ...profile, registrationStatus: "pending" }));
-      expect((await customerRequest(path)).status).toBe(403);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-    },
-  );
-  it("routes the literal summary before order detail and strips private fields", async () => {
-    process.env.RENIER_API_QUERY_V1 = "true";
+describe("only renier-express list endpoints", () => {
+  it("does not offer the removed unread-count endpoint", async () => {
     state.token = "fixture-token";
-    fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(
-      ok({
-        total: 280,
-        active: 220,
-        completed: 20,
-        cancelled: 20,
-        returnedToSender: 20,
-        needsAttention: 20,
-        otherOwner: "private",
-      }),
-    );
-    const response = await customerRequest("bookings/summary");
-    expect(response.status).toBe(200);
-    expect(await response.text()).not.toContain("private");
-    expect(fetchMock.mock.calls[1][0]).toBe("https://api.example.invalid/bookings/summary");
-  });
-  it("forwards valid view without changing legacy list shape", async () => {
-    process.env.RENIER_API_QUERY_V1 = "true";
-    state.token = "fixture-token";
-    fetchMock
-      .mockResolvedValueOnce(ok(profile))
-      .mockResolvedValueOnce(ok({ items: [], total: 0, limit: 20, offset: 0, hasMore: false }));
-    expect((await customerRequest("bookings?view=active&limit=20&search=pickup")).status).toBe(200);
-    expect(fetchMock.mock.calls[1][0]).toContain("view=active");
+    expect((await customerRequest("notifications/unread-count")).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
   it.each([
-    "bookings?view=unknown",
-    "bookings?view=all&view=active",
+    "bookings?view=active",
+    "bookings?limit=201",
+    "bookings?limit=1&limit=2",
     "notifications?view=all",
-    "bookings/summary?senderId=other",
-  ])("rejects invalid or cross-owner query %s", async (path) => {
-    process.env.RENIER_API_QUERY_V1 = "true";
+    "notifications?search=x",
+  ])("rejects the unsupported query %s before calling the backend", async (path) => {
     state.token = "fixture-token";
     expect((await customerRequest(path)).status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
-  it("rejects invalid unread counts rather than showing a false zero", async () => {
-    process.env.RENIER_API_QUERY_V1 = "true";
+  it("forwards the most-recent-orders page the website groups by status", async () => {
     state.token = "fixture-token";
-    fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(ok({ unreadCount: -1 }));
-    expect((await customerRequest("notifications/unread-count")).status).toBe(502);
+    fetchMock
+      .mockResolvedValueOnce(ok(profile))
+      .mockResolvedValueOnce(ok({ items: [], total: 0, limit: 200, offset: 0, hasMore: false }));
+    expect((await customerRequest("bookings?limit=200&offset=0&search=pickup")).status).toBe(200);
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      "https://api.example.invalid/bookings?limit=200&offset=0&search=pickup",
+    );
   });
 });
 

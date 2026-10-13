@@ -49,13 +49,11 @@ const directCalls: { method: string; path: string; input?: z.ZodType }[] = [
   { method: "POST", path: "/notifications/device-token" },
 ];
 
-// Website-only calls that renier-express main does not provide. Plan Phase 3
-// removes them; this list must only shrink.
-const websiteOnly = [
-  "GET /bookings/summary",
-  "GET /notifications/unread-count",
-  "DELETE /notifications/device-token",
-];
+// Website-only calls that renier-express main does not provide. This list must
+// only shrink. Browser push unregisters its token at sign-out with this call;
+// push stays switched off (RENIER_API_PUSH_V1=false) until the backend offers
+// it, so the call is never made. See docs/PLAN.md, Phase 3.
+const websiteOnly = ["DELETE /notifications/device-token"];
 
 const allCalls = [
   ...customerRoutes.map(({ method, path, input }) => ({ method, path, input })),

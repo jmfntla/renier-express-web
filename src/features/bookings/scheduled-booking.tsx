@@ -165,7 +165,7 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
       void client.invalidateQueries({ queryKey: [member.id, "orders"] });
       void client.invalidateQueries({ queryKey: [member.id, "order-summary"] });
       void client.invalidateQueries({ queryKey: [member.id, "capacity"] });
-      void client.invalidateQueries({ queryKey: [member.id, "unread-count"] });
+      void client.invalidateQueries({ queryKey: [member.id, "unread"] });
       requestAnimationFrame(() => heading.current?.focus());
     } catch (e) {
       const unknownResult =

@@ -83,7 +83,7 @@ export function BrowserPushProvider({
             if (!active || !destination) return;
             setUpdate(destination);
             await client.invalidateQueries({ queryKey: [profileId, "notifications"] });
-            await client.invalidateQueries({ queryKey: [profileId, "unread-count"] });
+            await client.invalidateQueries({ queryKey: [profileId, "unread"] });
           } catch {
             /* Fail closed on stale session, wrong ownership or outage. Inbox remains available. */
           }

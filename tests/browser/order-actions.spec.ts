@@ -66,7 +66,7 @@ test("cancellation supports keyboard navigation and cannot close while the reque
     release();
   }
 });
-test.beforeEach(async ({ context, page }) => {
+test.beforeEach(async ({ context }) => {
   await context.addCookies([
     {
       name: "renier-session-dev",
@@ -77,9 +77,6 @@ test.beforeEach(async ({ context, page }) => {
       sameSite: "Lax",
     },
   ]);
-  await page.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: 0 } }),
-  );
 });
 
 test("cancellation requires confirmation and refreshes the returned status", async ({ page }) => {

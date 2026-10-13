@@ -1,11 +1,8 @@
 import "server-only";
 
-// Enable only after B01 contracts have been deployed and verified on the shared API.
+// Same-day requests stay off until they pass a staging check (docs/PLAN.md, Phase 5).
 export function intradayEnabled() {
   return process.env.RENIER_API_INTRADAY_V1 === "true";
-}
-export function queryV1Enabled() {
-  return process.env.RENIER_API_QUERY_V1 === "true";
 }
 
 export function serverEnvironment() {

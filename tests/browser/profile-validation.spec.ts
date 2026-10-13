@@ -250,12 +250,6 @@ test.beforeEach(async ({ page, context }) => {
       sameSite: "Lax",
     },
   ]);
-  await page.route("**/api/customer/bookings/summary", (route) =>
-    route.fulfill({ status: 503, json: { message: "Unavailable" } }),
-  );
-  await page.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: 0 } }),
-  );
   await page.goto("/member/profile");
 });
 

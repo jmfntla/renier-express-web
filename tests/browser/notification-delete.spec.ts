@@ -22,9 +22,6 @@ test("deleting one notification preserves the others and restores focus", async 
     createdAt: "2026-09-01T00:00:00Z",
   }));
   await page.route("**/api/customer/notifications?*", (route) => route.fulfill({ json: items }));
-  await page.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: items.length } }),
-  );
   let writes = 0;
   await page.route("**/api/customer/notifications/first", (route) => {
     expect(route.request().method()).toBe("DELETE");
@@ -78,9 +75,6 @@ test("notification deletion supports cancellation, failure recovery and clear-al
     },
   ];
   await page.route("**/api/customer/notifications?*", (route) => route.fulfill({ json: items }));
-  await page.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: items.length } }),
-  );
   let writes = 0;
   let release!: () => void;
   const held = new Promise<void>((resolve) => {

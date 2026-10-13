@@ -54,13 +54,41 @@ export const orderDetail = orderSummary.extend({
 });
 export type OrderDetail = z.infer<typeof orderDetail>;
 
-const count = z.number().int().nonnegative();
-export const memberOrderSummary = z.object({
-  total: count,
-  active: count,
-  completed: count,
-  cancelled: count,
-  returnedToSender: count,
-  needsAttention: count,
-});
-export type MemberOrderSummary = z.infer<typeof memberOrderSummary>;
+export type OrderPage = z.infer<typeof orderPage>;
+
+// The backend has no status filter or totals endpoint, so the website does what
+// the mobile app does: read the member's recent orders and group them here.
+// Closed statuses follow mobile closedOrderStatuses and the backend's terminal states.
+export const CLOSED_ORDER_STATUSES = ["delivered", "cancelled", "returned_to_sender"] as const;
+
+/** The most orders the backend returns in one page; filters and counts cover this many. */
+export const RECENT_ORDER_LIMIT = 200;
+
+export const ORDER_VIEWS = [
+  { value: "all", label: "All" },
+  { value: "active", label: "Ongoing" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" },
+] as const;
+export type OrderView = (typeof ORDER_VIEWS)[number]["value"];
+
+export function isClosedOrder(status: string) {
+  return (CLOSED_ORDER_STATUSES as readonly string[]).includes(status);
+}
+
+export function orderView(value: string | null): OrderView {
+  return ORDER_VIEWS.find((view) => view.value === value)?.value ?? "all";
+}
+
+export function matchesOrderView(status: string, view: OrderView) {
+  switch (view) {
+    case "all":
+      return true;
+    case "active":
+      return !isClosedOrder(status);
+    case "delivered":
+      return status === "delivered";
+    case "cancelled":
+      return status === "cancelled";
+  }
+}

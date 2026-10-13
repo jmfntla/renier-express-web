@@ -32,7 +32,6 @@ export default defineConfig({
       RENIER_API_INTRADAY_V1: process.env.TEST_INTRADAY_V1 ?? "true",
       WEB_ORIGIN: "http://localhost:3002",
       RENIER_API_BASE_URL: "https://api.example.invalid",
-      RENIER_API_QUERY_V1: process.env.TEST_QUERY_V1 ?? "true",
     },
   },
 });

@@ -37,7 +37,6 @@ test("live Google map, Places search and reverse geocoding select a booking loca
           ],
         },
       });
-    if (path.endsWith("/unread-count")) return route.fulfill({ json: { unreadCount: 0 } });
     return route.fulfill({ json: [] });
   });
   await page.goto("/member/bookings/new");

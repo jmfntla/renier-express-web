@@ -58,9 +58,6 @@ test.beforeEach(async ({ context }) => {
       sameSite: "Lax",
     },
   ]);
-  await context.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: 0 } }),
-  );
   await context.route("**/api/customer/bookings?*", (route) =>
     route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 20, hasMore: false } }),
   );

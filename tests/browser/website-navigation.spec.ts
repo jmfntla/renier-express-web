@@ -47,21 +47,6 @@ test.beforeEach(async ({ context, page }) => {
       sameSite: "Lax",
     },
   ]);
-  await page.route("**/api/customer/notifications/unread-count", (route) =>
-    route.fulfill({ json: { unreadCount: 2 } }),
-  );
-  await page.route("**/api/customer/bookings/summary", (route) =>
-    route.fulfill({
-      json: {
-        total: 0,
-        active: 0,
-        completed: 0,
-        cancelled: 0,
-        needsAttention: 0,
-        returnedToSender: 0,
-      },
-    }),
-  );
   await page.route("**/api/customer/bookings?*", (route) =>
     route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 5, hasMore: false } }),
   );
@@ -113,22 +98,24 @@ test("recent activity shows actual records and retries a failed read", async ({ 
                 recipientName: "Test Recipient",
                 dropoffAddress: "Test address",
                 preferredDeliveryDate: "2026-10-02",
-                currentStatus: "pending",
+                currentStatus: "delivered",
               },
             ],
             total: 1,
             offset: 0,
-            limit: 5,
+            limit: 200,
             hasMore: false,
           },
         }),
   );
   await page.goto("/member");
-  const recent = page.getByRole("region", { name: "Recent orders" });
-  await expect(recent.getByRole("alert")).toContainText("Orders could not be refreshed");
-  await expect(recent.getByText("No orders yet")).toHaveCount(0);
+  await expect(page.locator('.notice[role="alert"]')).toContainText(
+    "Orders could not be refreshed",
+  );
+  await expect(page.getByText("No orders yet")).toHaveCount(0);
   unavailable = false;
-  await recent.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("button", { name: "Try again" }).click();
+  const recent = page.getByRole("region", { name: "Recent orders" });
   await expect(recent.getByRole("link", { name: "REF-001" })).toHaveAttribute(
     "href",
     "/member/bookings/order-1",
@@ -143,11 +130,9 @@ test("home works with existing API and responsive website navigation", async ({ 
     if (request.url().includes("/api/customer/")) requests.push(request.url());
   });
   await page.goto("/member");
-  await expect(page.getByRole("region", { name: "Recent orders" })).toContainText("No orders yet");
-  if (process.env.TEST_QUERY_V1 === "false") {
-    expect(requests.some((url) => /summary|unread-count|view=/.test(url))).toBe(false);
-    expect(requests.some((url) => url.includes("bookings?limit=5&offset=0"))).toBe(true);
-  }
+  await expect(page.getByRole("region", { name: "Your orders" })).toContainText("No orders yet");
+  expect(requests.some((url) => /summary|unread-count|view=/.test(url))).toBe(false);
+  expect(requests.some((url) => url.includes("bookings?limit=200&offset=0"))).toBe(true);
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

@@ -5,8 +5,9 @@ import { Inbox } from "./inbox";
 import { useQuery } from "@tanstack/react-query";
 import { useMember } from "@/features/auth/member-session";
 import { api } from "@/lib/api/client";
+import type { Notice } from "@/lib/api/notifications";
 
-export function UnreadIndicator({ enabled = true }: { enabled?: boolean }) {
+export function UnreadIndicator() {
   const member = useMember();
   const params = useSearchParams();
   const pathname = usePathname();
@@ -39,11 +40,16 @@ export function UnreadIndicator({ enabled = true }: { enabled?: boolean }) {
       document.removeEventListener("keydown", escape);
     };
   }, [open, setOpen]);
-  const query = useQuery({
-    queryKey: [member.id, "unread-count"],
-    queryFn: ({ signal }) =>
-      api<{ unreadCount: number }>("/api/customer/notifications/unread-count", { signal }),
-    enabled,
+  // Like the mobile app, the bell shows whether any of the latest notifications
+  // are unread. The backend has no unread total.
+  const unread = useQuery({
+    queryKey: [member.id, "unread"],
+    queryFn: async ({ signal }) => {
+      const latest = await api<Notice[]>("/api/customer/notifications?limit=20&offset=0", {
+        signal,
+      });
+      return latest.some((notice) => !notice.isRead);
+    },
     refetchInterval: 60000,
   });
   return (
@@ -66,11 +72,7 @@ export function UnreadIndicator({ enabled = true }: { enabled?: boolean }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls="notification-panel"
-        aria-label={
-          enabled && query.data
-            ? `Notifications, ${query.data.unreadCount} unread`
-            : "Notifications"
-        }
+        aria-label={unread.data ? "Notifications, unread" : "Notifications"}
         title="Notifications"
       >
         <svg
@@ -86,11 +88,7 @@ export function UnreadIndicator({ enabled = true }: { enabled?: boolean }) {
         >
           <path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5Zm5 4h4" />
         </svg>
-        {enabled && !!query.data?.unreadCount && (
-          <span className="notification-count" aria-hidden="true">
-            {query.data.unreadCount > 99 ? "99+" : query.data.unreadCount}
-          </span>
-        )}
+        {unread.data && <span className="notification-dot" aria-hidden="true" />}
       </button>
       {open && (
         <section

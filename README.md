@@ -56,5 +56,6 @@ Fonts are served locally through Fontsource. Keep their licences if you extract 
 - [AGENTS.md](AGENTS.md): rules for anyone working on this repo.
 - [docs/PLAN.md](docs/PLAN.md): plan and progress register.
 - [docs/WEBSITE-DESIGN-REQUIREMENTS.md](docs/WEBSITE-DESIGN-REQUIREMENTS.md): the owner's layout and copy requirements.
-- [docs/API-CONTRACTS.md](docs/API-CONTRACTS.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/GOOGLE-MAPS-SETUP.md](docs/GOOGLE-MAPS-SETUP.md): reference.
+- `src/lib/server/customer-routes.ts`: every backend endpoint the website calls, checked against the backend's Swagger snapshot by `tests/unit/contracts.test.ts` (refresh with `npm run contracts:update`).
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/GOOGLE-MAPS-SETUP.md](docs/GOOGLE-MAPS-SETUP.md): reference (DEPLOYMENT.md is partly out of date).
 - Other files in `docs/` are history from earlier work (September 2026). They may describe website-only backend features that are being removed. See PLAN.md.

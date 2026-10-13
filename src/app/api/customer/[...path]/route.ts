@@ -3,7 +3,7 @@ import { ApiError, assertMutation, failure, json, readJson, upstream } from "@/l
 import { resolveSession, sessionCookieName, setSession } from "@/lib/server/session";
 import { matchCustomerRoute, validatedQuery } from "@/lib/server/customer-policy";
 import { passwordResultSchema } from "@/lib/api/contracts";
-import { intradayEnabled, queryV1Enabled } from "@/lib/server/env";
+import { intradayEnabled } from "@/lib/server/env";
 export const runtime = "nodejs";
 async function handle(request: Request, context: { params: Promise<{ path: string[] }> }) {
   try {
@@ -26,12 +26,6 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
         403,
         "Your account must be approved before using this service.",
         "ACCOUNT_STATUS",
-      );
-    if (!queryV1Enabled() && (rule.queryV1 || new URL(request.url).searchParams.has("view")))
-      throw new ApiError(
-        503,
-        "This information is currently unavailable. Please try again later.",
-        "FEATURE_UNAVAILABLE",
       );
     if (rule.intraday && !intradayEnabled())
       throw new ApiError(

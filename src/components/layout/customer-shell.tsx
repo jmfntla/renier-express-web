@@ -20,13 +20,7 @@ const items = [
   },
 ];
 
-export function CustomerShell({
-  children,
-  queryV1 = false,
-}: {
-  children: React.ReactNode;
-  queryV1?: boolean;
-}) {
+export function CustomerShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const profile = useMember();
   const [accountOpen, setAccountOpen] = useState(false);
@@ -89,7 +83,7 @@ export function CustomerShell({
             <Link className="header-help" href="/help-faqs">
               Help
             </Link>
-            {profile.registrationStatus === "approved" && <UnreadIndicator enabled={queryV1} />}
+            {profile.registrationStatus === "approved" && <UnreadIndicator />}
             <div
               className="account-control"
               ref={account}

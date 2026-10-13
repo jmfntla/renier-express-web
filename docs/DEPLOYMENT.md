@@ -1,5 +1,7 @@
 # Deployment and release handoff
 
+> Partly out of date (2026-10-13). The website no longer uses `GET /bookings/summary`, `GET /notifications/unread-count`, the `view` query parameter or `RENIER_API_QUERY_V1`; sections about B01 describe removed work. The current list of backend calls is `src/lib/server/customer-routes.ts`, checked by `tests/unit/contracts.test.ts`. See [PLAN.md](PLAN.md).
+
 Updated 2026-09-09. No public deployment was performed. This document defines the remaining rollout; it does not certify readiness.
 
 Order-detail continuation (2026-09-07): cancellation/rescheduling/rating, signed proof and scoped tracking now consume existing APIs independently of B01. Before release, use designated accounts to verify ownership, rider completion/proof/rating, signed-URL expiry and Maps restrictions. Run backend concurrent cancellation/status-change, reschedule capacity/stop atomicity and duplicate-rating tests against PostgreSQL. Existing service methods contain separate read/write steps; browser preflight and in-memory submission locks are not transactional protection. No live orders or backend code changed in this milestone.
@@ -16,7 +18,6 @@ Use a separate Next-compatible Node service, recommended Node 24 LTS. Static exp
 | --- | --- |
 | RENIER_API_BASE_URL | Required server-only HTTPS origin of the existing shared Nest API. Current documented staging origin: https://renier-api-staging.up.railway.app. No fallback. |
 | WEB_ORIGIN | Exact browser origin. HTTPS publicly; localhost/127.0.0.1 HTTP only for development. |
-| RENIER_API_QUERY_V1 | Default false. Exact true enables B01 queries/UI only after API deployment verification. |
 
 No database/JWT/storage private credentials belong in the website. Maps configuration is implemented; use an appropriately restricted website key for live acceptance. Map ID is optional. Firebase push configuration and lifecycle are implemented; real-device acceptance remains. Do not copy the mobile environment file.
 
