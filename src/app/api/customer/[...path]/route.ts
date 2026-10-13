@@ -1,14 +1,15 @@
 import { cookies } from "next/headers";
 import { ApiError, assertMutation, failure, json, readJson, upstream } from "@/lib/server/http";
 import { resolveSession, sessionCookieName, setSession } from "@/lib/server/session";
-import { customerRule, validatedQuery } from "@/lib/server/customer-policy";
+import { matchCustomerRoute, validatedQuery } from "@/lib/server/customer-policy";
 import { passwordResultSchema } from "@/lib/api/contracts";
 import { intradayEnabled, queryV1Enabled } from "@/lib/server/env";
 export const runtime = "nodejs";
 async function handle(request: Request, context: { params: Promise<{ path: string[] }> }) {
   try {
-    const rule = customerRule(request.method, (await context.params).path);
-    if (!rule) throw new ApiError(404, "Not found.");
+    const match = matchCustomerRoute(request.method, (await context.params).path);
+    if (!match) throw new ApiError(404, "Not found.");
+    const { route: rule, upstreamPath } = match;
     if (request.method !== "GET") assertMutation(request);
     let query: string;
     try {
@@ -39,7 +40,7 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
         "FEATURE_UNAVAILABLE",
       );
     const body = rule.input ? rule.input.parse(await readJson(request)) : undefined;
-    const result = await upstream(rule.path + query, rule.output, {
+    const result = await upstream(upstreamPath + query, rule.output, {
       method: request.method,
       token: session.token,
       body,

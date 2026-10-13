@@ -6,7 +6,7 @@ import { MemberAvatar } from "@/components/brand/member-avatar";
 import { useMember } from "@/features/auth/member-session";
 import { api } from "@/lib/api/client";
 import type { MemberProfile } from "@/lib/api/contracts";
-import type { MemberOrderSummary } from "@/lib/server/customer-policy";
+import type { MemberOrderSummary } from "@/lib/api/bookings";
 import { AvatarUpload } from "./avatar-upload";
 
 export function ProfileOverview({ queryV1 }: { queryV1: boolean }) {

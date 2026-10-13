@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { useMember } from "@/features/auth/member-session";
-import type { Notice } from "@/lib/server/customer-policy";
+import type { Notice } from "@/lib/api/notifications";
 import { FormMessage } from "@/components/ui/form-controls";
 export function Inbox({ onClose }: { onClose: () => void }) {
   const client = useQueryClient();

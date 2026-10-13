@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import { preferences, type Preferences } from "@/lib/server/customer-policy";
+import { preferences, type Preferences } from "@/lib/api/notifications";
 import { useMember } from "@/features/auth/member-session";
 import { FormMessage } from "@/components/ui/form-controls";
 

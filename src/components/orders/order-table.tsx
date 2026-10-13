@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { OrderSummary } from "@/lib/server/customer-policy";
+import type { OrderSummary } from "@/lib/api/bookings";
 import { orderStatusTone } from "@/lib/api/order-actions";
 
 export function OrderTable({ orders, label }: { orders: OrderSummary[]; label: string }) {

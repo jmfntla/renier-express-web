@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMember } from "@/features/auth/member-session";
 import { api } from "@/lib/api/client";
-import type { MemberOrderSummary } from "@/lib/server/customer-policy";
+import type { MemberOrderSummary } from "@/lib/api/bookings";
 import type { OrderPage } from "./orders-list";
 import { FormMessage } from "@/components/ui/form-controls";
 import { philippineGreeting } from "@/lib/api/order-actions";

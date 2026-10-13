@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, ClientError } from "@/lib/api/client";
 import { useMember } from "@/features/auth/member-session";
-import type { OrderDetail } from "@/lib/server/customer-policy";
+import type { OrderDetail } from "@/lib/api/bookings";
 import { recordedTime } from "@/lib/api/order-evidence";
 
 export function IntradayMessage({ order, expiresAt }: { order?: OrderDetail; expiresAt?: string }) {

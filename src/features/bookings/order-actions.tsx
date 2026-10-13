@@ -12,7 +12,7 @@ import {
   ratingInput,
   rescheduleInput,
 } from "@/lib/api/order-actions";
-import type { OrderDetail } from "@/lib/server/customer-policy";
+import type { OrderDetail } from "@/lib/api/bookings";
 import type { Capacity } from "@/lib/api/shipping";
 
 type Action = "cancel" | "reschedule" | "rating";

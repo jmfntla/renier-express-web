@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useMember } from "@/features/auth/member-session";
 import { api, ClientError } from "@/lib/api/client";
-import type { OrderDetail as Detail } from "@/lib/server/customer-policy";
+import type { OrderDetail as Detail } from "@/lib/api/bookings";
 import { FormMessage } from "@/components/ui/form-controls";
 import { OrderActions } from "./order-actions";
 import { OrderProofSection } from "./order-proof";

@@ -47,14 +47,12 @@ describe("security response policy", () => {
 
 describe("read-only health", () => {
   it("checks the fixed dependency without credentials and strips infrastructure details", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        Response.json({
-          success: true,
-          data: { status: "ok", persistence: "postgres", secret: "private" },
-        }),
-      );
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json({
+        success: true,
+        data: { status: "ok", persistence: "postgres", secret: "private" },
+      }),
+    );
     vi.stubGlobal("fetch", fetchMock);
     const result = await GET();
     expect(result.status).toBe(200);

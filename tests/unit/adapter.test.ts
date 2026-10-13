@@ -479,19 +479,17 @@ describe("B01 deployment and privacy boundary", () => {
   it("routes the literal summary before order detail and strips private fields", async () => {
     process.env.RENIER_API_QUERY_V1 = "true";
     state.token = "fixture-token";
-    fetchMock
-      .mockResolvedValueOnce(ok(profile))
-      .mockResolvedValueOnce(
-        ok({
-          total: 280,
-          active: 220,
-          completed: 20,
-          cancelled: 20,
-          returnedToSender: 20,
-          needsAttention: 20,
-          otherOwner: "private",
-        }),
-      );
+    fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(
+      ok({
+        total: 280,
+        active: 220,
+        completed: 20,
+        cancelled: 20,
+        returnedToSender: 20,
+        needsAttention: 20,
+        otherOwner: "private",
+      }),
+    );
     const response = await customerRequest("bookings/summary");
     expect(response.status).toBe(200);
     expect(await response.text()).not.toContain("private");
@@ -579,13 +577,11 @@ describe("P05/P06 shipping adapter", () => {
   });
   it("preserves an owned-address 404 rather than pretending it was deleted", async () => {
     state.token = "fixture-token";
-    fetchMock
-      .mockResolvedValueOnce(ok(profile))
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ success: false, error: { message: "Address not found" } }), {
-          status: 404,
-        }),
-      );
+    fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, error: { message: "Address not found" } }), {
+        status: 404,
+      }),
+    );
     expect((await customerRequest("addresses/other", "DELETE")).status).toBe(404);
   });
   it.each(["addresses", "settings", "ai/capacity/2026-10-01"])(
@@ -603,37 +599,33 @@ describe("P05/P06 shipping adapter", () => {
   });
   it("sanitizes live settings to the customer subset", async () => {
     state.token = "fixture-token";
-    fetchMock
-      .mockResolvedValueOnce(ok(profile))
-      .mockResolvedValueOnce(
-        ok({
-          deliveryFeePhp: 125,
-          cutoffTime: "20:00",
-          isPastCutoff: false,
-          earliestBookablePickupDate: "2026-10-01",
-          coverageAreas: [{ name: "Area", latitude: 14.55, longitude: 121.02, radiusKm: 10 }],
-          riderCommissionPhp: 50,
-        }),
-      );
+    fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(
+      ok({
+        deliveryFeePhp: 125,
+        cutoffTime: "20:00",
+        isPastCutoff: false,
+        earliestBookablePickupDate: "2026-10-01",
+        coverageAreas: [{ name: "Area", latitude: 14.55, longitude: 121.02, radiusKm: 10 }],
+        riderCommissionPhp: 50,
+      }),
+    );
     const response = await customerRequest("settings");
     expect(response.status).toBe(200);
     expect(await response.text()).not.toContain("riderCommissionPhp");
   });
   it("creates a scheduled booking once without a B01 gate or client fee", async () => {
     state.token = "fixture-token";
-    fetchMock
-      .mockResolvedValueOnce(ok(profile))
-      .mockResolvedValueOnce(
-        ok({
-          id: "order-1",
-          referenceCode: "REF-1",
-          currentStatus: "confirmed",
-          deliveryFeeAmount: 125,
-          codAmount: 0,
-          totalCollectionAmount: 125,
-          senderId: "private",
-        }),
-      );
+    fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(
+      ok({
+        id: "order-1",
+        referenceCode: "REF-1",
+        currentStatus: "confirmed",
+        deliveryFeeAmount: 125,
+        codAmount: 0,
+        totalCollectionAmount: 125,
+        senderId: "private",
+      }),
+    );
     const response = await customerRequest("bookings", "POST", booking);
     expect(response.status).toBe(200);
     expect(await response.text()).not.toContain("private");
@@ -717,23 +709,21 @@ describe("same-day adapter", () => {
   it("allows the exact DTO and removes rider assignment and private order fields", async () => {
     process.env.RENIER_API_INTRADAY_V1 = "true";
     state.token = "test-token";
-    fetchMock
-      .mockResolvedValueOnce(ok(profile))
-      .mockResolvedValueOnce(
-        ok({
-          order: {
-            id: "order-1",
-            referenceCode: "REF",
-            currentStatus: "order_placed",
-            deliveryFeeAmount: 175.5,
-            totalCollectionAmount: 175.5,
-            intradayExpiresAt: "2030-10-01T08:10:00Z",
-            intradayRiderId: "private-rider",
-            senderId: "private-sender",
-          },
-          assignedRider: { riderId: "private-rider", distanceKm: 1 },
-        }),
-      );
+    fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(
+      ok({
+        order: {
+          id: "order-1",
+          referenceCode: "REF",
+          currentStatus: "order_placed",
+          deliveryFeeAmount: 175.5,
+          totalCollectionAmount: 175.5,
+          intradayExpiresAt: "2030-10-01T08:10:00Z",
+          intradayRiderId: "private-rider",
+          senderId: "private-sender",
+        },
+        assignedRider: { riderId: "private-rider", distanceKm: 1 },
+      }),
+    );
     const response = await customerRequest("bookings/intraday", "POST", body);
     expect(response.status).toBe(200);
     const result = await response.json();
