@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
 | Synced commit (update when a phase lands) | `872fd0f` | |
 
-Overall state: **IN PROGRESS**. Phases 0 to 3 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 4 is IN PROGRESS.
+Overall state: **IN PROGRESS**. Phases 0 to 4 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 5 is next.
 
 ## Goal
 
@@ -178,14 +178,51 @@ Evidence:
 
 ### Phase 4: add the missing app features
 
-State: IN PROGRESS (started 2026-10-13)
+State: DONE (2026-10-13, commit `9426621`)
 
-- Email confirmation banner (Home, Pending, Profile) and a code screen.
-- Parcel details in booking, review, confirmation and order detail.
-- Status colours from `design_tokens.dart` (`AppStatusColors`), with light and dark variants.
-- Delivery estimate shown as "arriving around HH:MM", only while out for delivery.
-- Ask to save new addresses before submitting a booking, as the app does.
-- Clear messages when code requests are rate-limited.
+- **Email confirmation** (`src/features/profile/email-confirmation.tsx`, page `/member/confirm-email`):
+  - A "Confirm your email" reminder appears on Home, Pending approval and Profile only when `GET /me` returns `emailVerifiedAt: null`. If the field is missing, nothing shows.
+  - The confirm page sends the code to `POST /me/verify-email` and has "Send another code" (`POST /me/resend-verification`). Both are open to pending members.
+  - The backend's messages are shown, including the resend cooldown. The reminder disappears once the session refresh reports the email as confirmed.
+  - Nothing is blocked, as in the backend.
+  - Unlike the app's banner, the website does not claim that an unconfirmed email blocks password reset (see findings).
+- **Parcel details** on scheduled and same-day bookings, as in the app's form:
+  - Optional length, width, height (all three or none), weight, Fragile, Keep upright and handling notes.
+  - Limits come from the backend's `item-handling.dto.ts`, now in `input-rules.ts`: sides 0.1 to 300 cm, weight 0.01 to 100 kg, notes up to 300 characters.
+  - Blank fields and unticked flags are not sent.
+  - The details show on the review step and in the order page's Package section (including Perishable if the backend has it), with one shared formatter.
+  - The item description box is now capped at 500 characters.
+- **Status colours**: tokens copied from mobile `AppStatusColors`, with the grouping from `status_palette.dart`:
+  - success: delivered;
+  - confirmed: confirmed;
+  - pending: order placed;
+  - in progress: batched through out for delivery;
+  - warning: failed attempt, rescheduled;
+  - error: returned to sender;
+  - neutral: cancelled.
+  - Badges and timeline markers use them, and brand red is no longer used for status. The website has no dark theme, so there are no dark variants.
+- **Delivery estimate** shows "Expected around HH:MM (Philippine time)", counted from `etaComputedAt` (the backend's meaning), only while the order is out for delivery. It says when that time has passed, and falls back to "About N minutes from when it was calculated" if the calculation time is missing.
+- **Error messages:**
+  - A 429 now reads "Too many attempts. Wait a minute and try again." instead of the backend's throttler text.
+  - Code-sending routes (`resend-verification`, `change-email`) say "We could not send the code right now. Try again in a few minutes." on a backend 5xx. The backend replaces its own 5xx messages with generic text, so the website cannot pass the real one through. This closes the note from Phase 2.
+- **Not changed:** the app asks to save new addresses before submitting a booking. The website already offers both saves from the booking confirmation, and the owner asked for the same capabilities, not the same placement, so this stays as it is.
+
+Evidence:
+- Lint, format check, typecheck, build and runtime-config (10) PASS. **324 unit tests** PASS, including:
+  - parcel rules, payload and formatting;
+  - the arrival time in Philippine time;
+  - the verify-email route for pending members;
+  - the "could not send" and rate-limit messages.
+- Full WebKit browser run: 187 passed, 2 skipped, 21 failed.
+  - 19 are the WebKit baseline.
+  - 1 is the intraday load timeout.
+  - 1 was a navigation race in the new pending-email test. It is fixed, and the test passed 24/24 when repeated with the intraday test.
+- New browser tests cover:
+  - the email reminder, confirm (wrong code first), resend and cooldown;
+  - parcel validation, review and the request body;
+  - the arrival time and parcel display on the order page;
+  - the confirmed status colour.
+- Desktop and phone screenshots of the review step and the confirm page were checked.
 
 ### Phase 5: same-day booking
 
@@ -233,6 +270,8 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
   - The Orders "Ongoing" filter hides `failed_attempt` and includes `returned_to_sender`.
   - Profile "Completed" counts `out_for_delivery`.
   - The app's own `closedOrderStatuses` (delivered, cancelled, returned_to_sender) is correct; the website uses it.
+- The mobile email-confirmation banner says an unconfirmed email blocks self-service password reset. It does not: `forgotPassword` sends a code to any registered address, and a successful reset marks the email confirmed.
+- The mobile delivery estimate shows "~N min" without counting from `etaComputedAt`. The backend measures the minutes from the calculation time, so the app's figure goes stale while the order is out for delivery.
 - The mobile app only ever loads the newest 50 orders for Home, Orders and Profile. The website reads up to 200 and pages through all orders under All.
 
 - Registration names: the mobile form accepts names like "Jose P. Rizal" (periods, digits), but the backend's `RegisterDto` accepts letters, spaces, apostrophes and hyphens only. Such names fail on the app at submit. The website follows the backend.
@@ -244,3 +283,4 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
 - 2026-10-13: Phase 0 and Phase 1 DONE on `feature/backend-sync-foundation` (5 commits). The only staging access was a read-only GET of the public Swagger document. No backend data was read or changed.
 - 2026-10-13: Phase 2 DONE (commit `394174d`). Fixture tests only. No staging calls.
 - 2026-10-13: Phase 3 DONE (commit `361217a`). Fixture tests only. No staging calls.
+- 2026-10-13: Phase 4 DONE (commit `9426621`). Fixture tests only. No staging calls.
