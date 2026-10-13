@@ -4,22 +4,24 @@ import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const defaultArtifactRoot = process.platform === "win32" ? "D:\\RenierExpress\\website-test-artifacts" : "test-results";
+const defaultArtifactRoot =
+  process.platform === "win32" ? "D:\\RenierExpress\\website-test-artifacts" : "test-results";
 const artifactRoot = process.env.RENIER_WEB_TEST_ARTIFACT_ROOT || defaultArtifactRoot;
 const tempDir = join(artifactRoot, "temp");
 const outputDir = join(artifactRoot, "playwright-results");
-const installedChrome = process.platform === "win32" && [
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-].some(existsSync);
+const installedChrome =
+  process.platform === "win32" &&
+  [
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+  ].some(existsSync);
 const channel = process.env.PLAYWRIGHT_CHANNEL || (installedChrome ? "chrome" : undefined);
 
-await Promise.all([
-  mkdir(tempDir, { recursive: true }),
-  mkdir(outputDir, { recursive: true }),
-]);
+await Promise.all([mkdir(tempDir, { recursive: true }), mkdir(outputDir, { recursive: true })]);
 
-const playwrightCli = fileURLToPath(new URL("../node_modules/@playwright/test/cli.js", import.meta.url));
+const playwrightCli = fileURLToPath(
+  new URL("../node_modules/@playwright/test/cli.js", import.meta.url),
+);
 const child = spawn(process.execPath, [playwrightCli, "test", ...process.argv.slice(2)], {
   stdio: "inherit",
   env: {

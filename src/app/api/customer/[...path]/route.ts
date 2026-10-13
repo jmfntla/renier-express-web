@@ -10,18 +10,49 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
     const rule = customerRule(request.method, (await context.params).path);
     if (!rule) throw new ApiError(404, "Not found.");
     if (request.method !== "GET") assertMutation(request);
-    let query: string; try { query = validatedQuery(rule, new URL(request.url).searchParams); } catch { throw new ApiError(400, "Invalid query parameters."); }
+    let query: string;
+    try {
+      query = validatedQuery(rule, new URL(request.url).searchParams);
+    } catch {
+      throw new ApiError(400, "Invalid query parameters.");
+    }
     const session = await resolveSession((await cookies()).get(sessionCookieName())?.value);
-    if (session.profile.registrationStatus === "rejected" || (!rule.pending && session.profile.registrationStatus !== "approved")) throw new ApiError(403, "Your account must be approved before using this service.", "ACCOUNT_STATUS");
-    if (!queryV1Enabled() && (rule.queryV1 || new URL(request.url).searchParams.has("view"))) throw new ApiError(503, "This information is currently unavailable. Please try again later.", "FEATURE_UNAVAILABLE");
-    if (rule.intraday && !intradayEnabled()) throw new ApiError(503, "Same-day requests are currently unavailable.", "FEATURE_UNAVAILABLE");
+    if (
+      session.profile.registrationStatus === "rejected" ||
+      (!rule.pending && session.profile.registrationStatus !== "approved")
+    )
+      throw new ApiError(
+        403,
+        "Your account must be approved before using this service.",
+        "ACCOUNT_STATUS",
+      );
+    if (!queryV1Enabled() && (rule.queryV1 || new URL(request.url).searchParams.has("view")))
+      throw new ApiError(
+        503,
+        "This information is currently unavailable. Please try again later.",
+        "FEATURE_UNAVAILABLE",
+      );
+    if (rule.intraday && !intradayEnabled())
+      throw new ApiError(
+        503,
+        "Same-day requests are currently unavailable.",
+        "FEATURE_UNAVAILABLE",
+      );
     const body = rule.input ? rule.input.parse(await readJson(request)) : undefined;
-    const result = await upstream(rule.path + query, rule.output, { method: request.method, token: session.token, body });
+    const result = await upstream(rule.path + query, rule.output, {
+      method: request.method,
+      token: session.token,
+      body,
+    });
     if (rule.password) {
-      const changed = passwordResultSchema.parse(result); const response = json({ message: changed.message });
-      setSession(response, changed.accessToken, changed.expiresAt); return response;
+      const changed = passwordResultSchema.parse(result);
+      const response = json({ message: changed.message });
+      setSession(response, changed.accessToken, changed.expiresAt);
+      return response;
     }
     return json(result);
-  } catch (error) { return failure(error); }
+  } catch (error) {
+    return failure(error);
+  }
 }
 export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };

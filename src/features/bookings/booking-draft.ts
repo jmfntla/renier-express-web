@@ -1,54 +1,116 @@
-import { dateOnly, intradayBookingInput, locationSchema, moneyCentavos, scheduledBookingInput, withinCoverage, type LocationSelection, type ShippingSettings } from "@/lib/api/shipping";
+import {
+  dateOnly,
+  intradayBookingInput,
+  locationSchema,
+  moneyCentavos,
+  scheduledBookingInput,
+  withinCoverage,
+  type LocationSelection,
+  type ShippingSettings,
+} from "@/lib/api/shipping";
 
 export type BookingDraft = {
-  pickup?: LocationSelection; dropoff?: LocationSelection;
-  recipientName: string; recipientContact: string; itemDescription: string;
-  pickupDate: string; deliveryDate: string; timeWindow: "" | "morning" | "afternoon" | "evening";
-  cod: boolean; itemAmount: string;
+  pickup?: LocationSelection;
+  dropoff?: LocationSelection;
+  recipientName: string;
+  recipientContact: string;
+  itemDescription: string;
+  pickupDate: string;
+  deliveryDate: string;
+  timeWindow: "" | "morning" | "afternoon" | "evening";
+  cod: boolean;
+  itemAmount: string;
 };
 export function contactError(draft: BookingDraft): string | undefined {
-  if (!locationSchema.safeParse(draft.pickup).success || !locationSchema.safeParse(draft.dropoff).success) return "Confirm both pickup and recipient locations.";
+  if (
+    !locationSchema.safeParse(draft.pickup).success ||
+    !locationSchema.safeParse(draft.dropoff).success
+  )
+    return "Confirm both pickup and recipient locations.";
   if (!draft.recipientName.trim()) return "Enter the recipient's name.";
-  if (!/^(?:\+63|0)9\d{9}$/.test(draft.recipientContact.trim())) return "Enter a Philippine mobile number for the recipient.";
+  if (!/^(?:\+63|0)9\d{9}$/.test(draft.recipientContact.trim()))
+    return "Enter a Philippine mobile number for the recipient.";
 }
 export function prepareBooking(draft: BookingDraft, settings: ShippingSettings) {
   const contact = contactError(draft);
   if (contact) throw new Error(contact);
   const centavos = draft.cod ? moneyCentavos(draft.itemAmount) : 0;
-  if (centavos === undefined || (draft.cod && centavos <= 0)) throw new Error("Enter a positive item amount with at most two decimal places.");
+  if (centavos === undefined || (draft.cod && centavos <= 0))
+    throw new Error("Enter a positive item amount with at most two decimal places.");
   const parsed = scheduledBookingInput.safeParse({
-    pickupAddress: draft.pickup!.formattedAddress, pickupLat: draft.pickup!.latitude, pickupLng: draft.pickup!.longitude,
-    dropoffAddress: draft.dropoff!.formattedAddress, dropoffLat: draft.dropoff!.latitude, dropoffLng: draft.dropoff!.longitude,
-    recipientName: draft.recipientName.trim(), recipientContact: draft.recipientContact.trim(), itemDescription: draft.itemDescription.trim(),
-    preferredPickupDate: draft.pickupDate, preferredDeliveryDate: draft.deliveryDate, timeWindowPreference: draft.timeWindow || undefined,
-    paymentOnDelivery: draft.cod, codAmount: centavos / 100,
+    pickupAddress: draft.pickup!.formattedAddress,
+    pickupLat: draft.pickup!.latitude,
+    pickupLng: draft.pickup!.longitude,
+    dropoffAddress: draft.dropoff!.formattedAddress,
+    dropoffLat: draft.dropoff!.latitude,
+    dropoffLng: draft.dropoff!.longitude,
+    recipientName: draft.recipientName.trim(),
+    recipientContact: draft.recipientContact.trim(),
+    itemDescription: draft.itemDescription.trim(),
+    preferredPickupDate: draft.pickupDate,
+    preferredDeliveryDate: draft.deliveryDate,
+    timeWindowPreference: draft.timeWindow || undefined,
+    paymentOnDelivery: draft.cod,
+    codAmount: centavos / 100,
   });
   if (!parsed.success) {
     if (!draft.itemDescription.trim()) throw new Error("Describe what you are sending.");
-    if (parsed.error.issues.some(issue => issue.path[0] === "preferredPickupDate")) throw new Error("Choose a valid pickup date.");
-    if (parsed.error.issues.some(issue => issue.path[0] === "preferredDeliveryDate")) throw new Error("Choose a valid delivery date on or after pickup.");
+    if (parsed.error.issues.some((issue) => issue.path[0] === "preferredPickupDate"))
+      throw new Error("Choose a valid pickup date.");
+    if (parsed.error.issues.some((issue) => issue.path[0] === "preferredDeliveryDate"))
+      throw new Error("Choose a valid delivery date on or after pickup.");
     throw new Error("Check your recipient details, locations and item amount before continuing.");
   }
-  if (draft.pickupDate < settings.earliestBookablePickupDate) throw new Error(`Choose pickup on or after ${settings.earliestBookablePickupDate}. Dates use Philippine time.`);
-  if (!withinCoverage(draft.pickup!, settings.coverageAreas) || !withinCoverage(draft.dropoff!, settings.coverageAreas)) throw new Error("One of your locations is outside the current service area. Choose another location.");
+  if (draft.pickupDate < settings.earliestBookablePickupDate)
+    throw new Error(
+      `Choose pickup on or after ${settings.earliestBookablePickupDate}. Dates use Philippine time.`,
+    );
+  if (
+    !withinCoverage(draft.pickup!, settings.coverageAreas) ||
+    !withinCoverage(draft.dropoff!, settings.coverageAreas)
+  )
+    throw new Error(
+      "One of your locations is outside the current service area. Choose another location.",
+    );
   return parsed.data;
 }
 export function sameQuote(before: ShippingSettings, after: ShippingSettings) {
-  return before.deliveryFeePhp === after.deliveryFeePhp && before.cutoffTime === after.cutoffTime && before.earliestBookablePickupDate === after.earliestBookablePickupDate && JSON.stringify(before.coverageAreas) === JSON.stringify(after.coverageAreas);
+  return (
+    before.deliveryFeePhp === after.deliveryFeePhp &&
+    before.cutoffTime === after.cutoffTime &&
+    before.earliestBookablePickupDate === after.earliestBookablePickupDate &&
+    JSON.stringify(before.coverageAreas) === JSON.stringify(after.coverageAreas)
+  );
 }
 
 export function prepareIntraday(draft: BookingDraft, settings: ShippingSettings) {
   const contact = contactError(draft);
   if (contact) throw new Error(contact);
   const centavos = draft.cod ? moneyCentavos(draft.itemAmount) : 0;
-  if (centavos === undefined || (draft.cod && centavos <= 0)) throw new Error("Enter a positive item amount with at most two decimal places.");
+  if (centavos === undefined || (draft.cod && centavos <= 0))
+    throw new Error("Enter a positive item amount with at most two decimal places.");
   if (!draft.itemDescription.trim()) throw new Error("Describe what you are sending.");
-  if (!dateOnly.safeParse(draft.deliveryDate).success) throw new Error("Choose a valid delivery date.");
-  if (!withinCoverage(draft.pickup!, settings.coverageAreas) || !withinCoverage(draft.dropoff!, settings.coverageAreas)) throw new Error("One of your locations is outside the current service area. Choose another location.");
+  if (!dateOnly.safeParse(draft.deliveryDate).success)
+    throw new Error("Choose a valid delivery date.");
+  if (
+    !withinCoverage(draft.pickup!, settings.coverageAreas) ||
+    !withinCoverage(draft.dropoff!, settings.coverageAreas)
+  )
+    throw new Error(
+      "One of your locations is outside the current service area. Choose another location.",
+    );
   return intradayBookingInput.parse({
-    pickupAddress: draft.pickup!.formattedAddress, pickupLatitude: draft.pickup!.latitude, pickupLongitude: draft.pickup!.longitude,
-    dropoffAddress: draft.dropoff!.formattedAddress, dropoffLatitude: draft.dropoff!.latitude, dropoffLongitude: draft.dropoff!.longitude,
-    recipientName: draft.recipientName.trim(), recipientContact: draft.recipientContact.trim(), itemDescription: draft.itemDescription.trim(), preferredDeliveryDate: draft.deliveryDate,
-    paymentOnDelivery: draft.cod, codAmount: centavos / 100,
+    pickupAddress: draft.pickup!.formattedAddress,
+    pickupLatitude: draft.pickup!.latitude,
+    pickupLongitude: draft.pickup!.longitude,
+    dropoffAddress: draft.dropoff!.formattedAddress,
+    dropoffLatitude: draft.dropoff!.latitude,
+    dropoffLongitude: draft.dropoff!.longitude,
+    recipientName: draft.recipientName.trim(),
+    recipientContact: draft.recipientContact.trim(),
+    itemDescription: draft.itemDescription.trim(),
+    preferredDeliveryDate: draft.deliveryDate,
+    paymentOnDelivery: draft.cod,
+    codAmount: centavos / 100,
   });
 }

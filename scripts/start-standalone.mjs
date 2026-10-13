@@ -25,7 +25,15 @@ if (!existsSync(server)) {
   console.error("Standalone output is missing. Run npm run build before npm start.");
   process.exit(1);
 }
-const child = spawn(process.execPath, [server], { stdio: "inherit", env: { ...process.env, PORT: port } });
+const child = spawn(process.execPath, [server], {
+  stdio: "inherit",
+  env: { ...process.env, PORT: port },
+});
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
-child.on("error", error => { console.error(`Unable to start the standalone server: ${error.message}`); process.exitCode = 1; });
-child.on("exit", (code, signal) => { process.exitCode = code ?? (signal ? 1 : 0); });
+child.on("error", (error) => {
+  console.error(`Unable to start the standalone server: ${error.message}`);
+  process.exitCode = 1;
+});
+child.on("exit", (code, signal) => {
+  process.exitCode = code ?? (signal ? 1 : 0);
+});

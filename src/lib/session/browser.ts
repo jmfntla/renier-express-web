@@ -16,7 +16,8 @@ let pendingOperations = 0;
 export async function sessionLock<T>(action: () => Promise<T>): Promise<T> {
   pendingOperations += 1;
   try {
-    if (navigator.locks) return await navigator.locks.request("renier-browser-session", { mode: "exclusive" }, action);
+    if (navigator.locks)
+      return await navigator.locks.request("renier-browser-session", { mode: "exclusive" }, action);
     return await action();
   } finally {
     pendingOperations -= 1;
@@ -24,4 +25,6 @@ export async function sessionLock<T>(action: () => Promise<T>): Promise<T> {
 }
 
 /** Prevent a sibling-tab session broadcast from abandoning a queued local operation. */
-export function sessionOperationPending() { return pendingOperations > 0; }
+export function sessionOperationPending() {
+  return pendingOperations > 0;
+}

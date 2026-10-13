@@ -1,0 +1,13 @@
+.next/
+node_modules/
+releases/
+.release-lock/
+test-results*/
+playwright-report/
+out/
+public/push/worker.js
+public-config.json
+next-env.d.ts
+package-lock.json
+docs/
+*.md

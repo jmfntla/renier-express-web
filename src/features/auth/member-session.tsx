@@ -9,28 +9,116 @@ import { api, ClientError } from "@/lib/api/client";
 import { sessionOperationPending } from "@/lib/session/browser";
 import { type MemberProfile } from "@/lib/api/contracts";
 const SessionContext = createContext<MemberProfile | null>(null);
-export function useMember() { const profile = useContext(SessionContext); if (!profile) throw new Error("Missing member session"); return profile; }
-export function MemberSession({ profile, children }: { profile: MemberProfile; children: React.ReactNode }) {
-  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 15000, retry: false, refetchOnWindowFocus: true }, mutations: { retry: false } } }));
-  return <QueryClientProvider client={client}><SessionMonitor profile={profile} client={client}>{children}</SessionMonitor></QueryClientProvider>;
+export function useMember() {
+  const profile = useContext(SessionContext);
+  if (!profile) throw new Error("Missing member session");
+  return profile;
 }
-function SessionMonitor({ profile, client, children }: { profile: MemberProfile; client: QueryClient; children: React.ReactNode }) {
-  const router = useRouter(); const pathname = usePathname();
-  const session = useQuery({ queryKey: [profile.id, "session"], queryFn: ({ signal }) => api<{ profile: MemberProfile }>("/api/auth/session", { signal }), initialData: { profile }, initialDataUpdatedAt: 0, refetchInterval: profile.registrationStatus === "pending" ? 15000 : 60000, refetchIntervalInBackground: false });
+export function MemberSession({
+  profile,
+  children,
+}: {
+  profile: MemberProfile;
+  children: React.ReactNode;
+}) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { staleTime: 15000, retry: false, refetchOnWindowFocus: true },
+          mutations: { retry: false },
+        },
+      }),
+  );
+  return (
+    <QueryClientProvider client={client}>
+      <SessionMonitor profile={profile} client={client}>
+        {children}
+      </SessionMonitor>
+    </QueryClientProvider>
+  );
+}
+function SessionMonitor({
+  profile,
+  client,
+  children,
+}: {
+  profile: MemberProfile;
+  client: QueryClient;
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const session = useQuery({
+    queryKey: [profile.id, "session"],
+    queryFn: ({ signal }) => api<{ profile: MemberProfile }>("/api/auth/session", { signal }),
+    initialData: { profile },
+    initialDataUpdatedAt: 0,
+    refetchInterval: profile.registrationStatus === "pending" ? 15000 : 60000,
+    refetchIntervalInBackground: false,
+  });
   useEffect(() => {
-    const reload = () => { if (sessionOperationPending()) return; client.clear(); window.location.reload(); };
+    const reload = () => {
+      if (sessionOperationPending()) return;
+      client.clear();
+      window.location.reload();
+    };
     let channel: BroadcastChannel | undefined;
-    try { channel = new BroadcastChannel("renier-session"); channel.onmessage = reload; } catch { /* fallback */ }
-    const storage = (e: StorageEvent) => { if (e.key === "renier-session-event") reload(); };
+    try {
+      channel = new BroadcastChannel("renier-session");
+      channel.onmessage = reload;
+    } catch {
+      /* fallback */
+    }
+    const storage = (e: StorageEvent) => {
+      if (e.key === "renier-session-event") reload();
+    };
     window.addEventListener("storage", storage);
-    const pageshow = (event: PageTransitionEvent) => { if (event.persisted) reload(); };
+    const pageshow = (event: PageTransitionEvent) => {
+      if (event.persisted) reload();
+    };
     window.addEventListener("pageshow", pageshow);
-    return () => { channel?.close(); window.removeEventListener("storage", storage); window.removeEventListener("pageshow", pageshow); };
+    return () => {
+      channel?.close();
+      window.removeEventListener("storage", storage);
+      window.removeEventListener("pageshow", pageshow);
+    };
   }, [client]);
   useEffect(() => {
-    if (session.error instanceof ClientError && [401,403].includes(session.error.status)) { client.clear(); void pushLock(() => localPushCleanup()).finally(() => window.location.replace(`/login?returnTo=${encodeURIComponent(pathname)}`)).catch(() => {}); return; }
-    if (session.data.profile.id !== profile.id) { client.clear(); window.location.reload(); return; }
+    if (session.error instanceof ClientError && [401, 403].includes(session.error.status)) {
+      client.clear();
+      void pushLock(() => localPushCleanup())
+        .finally(() => window.location.replace(`/login?returnTo=${encodeURIComponent(pathname)}`))
+        .catch(() => {});
+      return;
+    }
+    if (session.data.profile.id !== profile.id) {
+      client.clear();
+      window.location.reload();
+      return;
+    }
     if (session.data.profile.registrationStatus !== profile.registrationStatus) router.refresh();
-  }, [session.error, session.data, profile.id, profile.registrationStatus, client, pathname, router]);
-  return <SessionContext value={session.data.profile}><ConnectivityNotice />{session.error && !(session.error instanceof ClientError && [401,403].includes(session.error.status)) && <div className="notice danger" role="status">Connection interrupted. Your account status could not be refreshed.</div>}<BrowserPushProvider key={session.data.profile.id} profileId={session.data.profile.id}>{children}</BrowserPushProvider></SessionContext>;
+  }, [
+    session.error,
+    session.data,
+    profile.id,
+    profile.registrationStatus,
+    client,
+    pathname,
+    router,
+  ]);
+  return (
+    <SessionContext value={session.data.profile}>
+      <ConnectivityNotice />
+      {session.error &&
+        !(session.error instanceof ClientError && [401, 403].includes(session.error.status)) && (
+          <div className="notice danger" role="status">
+            Connection interrupted. Your account status could not be refreshed.
+          </div>
+        )}
+      <BrowserPushProvider key={session.data.profile.id} profileId={session.data.profile.id}>
+        {children}
+      </BrowserPushProvider>
+    </SessionContext>
+  );
 }
