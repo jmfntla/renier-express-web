@@ -167,7 +167,6 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
       setCompletedDraft(draft);
       setDraft(emptyDraft);
       void client.invalidateQueries({ queryKey: [member.id, "orders"] });
-      void client.invalidateQueries({ queryKey: [member.id, "order-summary"] });
       void client.invalidateQueries({ queryKey: [member.id, "capacity"] });
       void client.invalidateQueries({ queryKey: [member.id, "unread"] });
       requestAnimationFrame(() => heading.current?.focus());
@@ -236,6 +235,8 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
       </section>
     );
   const quote = step === 3 ? review : settings.data;
+  // The backend refuses same-day pickup after the daily cutoff; say so up front.
+  const sameDayClosed = settings.data?.isPastCutoff === true && mode === "scheduled";
   const cents = draft.cod ? moneyCentavos(draft.itemAmount) : 0;
   return (
     <>
@@ -267,6 +268,8 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
             <input
               type="radio"
               name="booking-mode"
+              disabled={sameDayClosed}
+              aria-describedby={sameDayClosed ? "same-day-closed" : undefined}
               checked={mode === "intraday"}
               onChange={() => {
                 setMode("intraday");
@@ -282,6 +285,12 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
             />
             Request same-day pickup
           </label>
+          {sameDayClosed && (
+            <p id="same-day-closed" className="muted">
+              Same-day pickup closes at the daily {settings.data?.cutoffTime} cutoff. Schedule a
+              pickup instead.
+            </p>
+          )}
         </fieldset>
       )}
       <ol className="booking-steps" aria-label="Booking progress">

@@ -237,13 +237,17 @@ test("no-rider response preserves the draft and allows an explicit scheduled cho
   await page.route("**/api/customer/bookings/intraday", (route) =>
     route.fulfill({
       status: 409,
-      json: { message: "No nearby rider is available. No booking was created." },
+      // renier-express intraday.service.ts refusal when no rider is close enough.
+      json: {
+        message:
+          "Riders are out today, but none is close enough to your pickup address right now. Please try again in a few minutes or book a pickup for tomorrow.",
+      },
     }),
   );
   await review(page);
   await page.getByRole("button", { name: "Send pickup request" }).click();
   await expect(
-    page.getByText("No nearby rider is available. No booking was created."),
+    page.getByText("Riders are out today, but none is close enough", { exact: false }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pickup request sent" })).toHaveCount(0);
   await page.getByRole("button", { name: "Back", exact: true }).click();
@@ -265,4 +269,21 @@ test("lost response cannot resend the same-day request", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Send pickup request" })).toBeDisabled();
   await expect(page.getByLabel("Schedule a delivery", { exact: true })).toBeDisabled();
   expect(writes).toBe(1);
+});
+
+test("same-day pickup is closed after the daily cutoff", async ({ page }) => {
+  test.skip(!enabled);
+  await page.unroute("**/api/customer/settings");
+  await page.route("**/api/customer/settings", (route) =>
+    route.fulfill({
+      json: { ...settings, isPastCutoff: true, earliestBookablePickupDate: "2030-10-02" },
+    }),
+  );
+  await page.goto("/member/bookings/new");
+  const sameDay = page.getByLabel("Request same-day pickup", { exact: true });
+  await expect(sameDay).toBeDisabled();
+  await expect(
+    page.getByText("Same-day pickup closes at the daily 20:00 cutoff.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Schedule a delivery", { exact: true })).toBeChecked();
 });

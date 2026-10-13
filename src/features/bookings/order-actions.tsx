@@ -66,7 +66,6 @@ export function OrderActions({ order }: { order: OrderDetail }) {
   function refreshRelated() {
     void cache.invalidateQueries({ queryKey: [member.id, "booking", order.id] });
     void cache.invalidateQueries({ queryKey: [member.id, "orders"] });
-    void cache.invalidateQueries({ queryKey: [member.id, "order-summary"] });
     void cache.invalidateQueries({ queryKey: [member.id, "unread"] });
     void cache.invalidateQueries({ queryKey: [member.id, "notifications"] });
     void cache.invalidateQueries({ predicate: (query) => query.queryKey.includes("capacity") });
