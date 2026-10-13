@@ -292,6 +292,83 @@ describe("session boundary", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+describe("password reset by emailed code", () => {
+  it("forwards the backend's acknowledgement without signing anyone in", async () => {
+    const message =
+      "If an account exists for that email, we have sent it a 6-digit reset code. It expires in 10 minutes.";
+    fetchMock.mockResolvedValueOnce(ok({ message }));
+    const response = await authPost(
+      request("/api/auth/forgot-password", "POST", { email: "Member@Example.invalid" }),
+      authContext("forgot-password"),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ message });
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      email: "member@example.invalid",
+    });
+  });
+
+  it("sends the code and new password and never sets a session cookie", async () => {
+    fetchMock.mockResolvedValueOnce(
+      ok({ message: "Password updated. Sign in with your new password." }),
+    );
+    const response = await authPost(
+      request("/api/auth/reset-password", "POST", {
+        email: profile.email,
+        code: "123 456",
+        newPassword: "New-password1",
+      }),
+      authContext("reset-password"),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/auth\/reset-password$/);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      email: profile.email,
+      code: "123456",
+      newPassword: "New-password1",
+    });
+  });
+
+  it.each([
+    { email: profile.email, code: "12345", newPassword: "New-password1" },
+    { email: profile.email, code: "123456", newPassword: "weakpass" },
+    { email: profile.email, code: "123456", newPassword: "New-password1", role: "admin" },
+  ])("rejects an invalid reset before calling the backend", async (body) => {
+    const response = await authPost(
+      request("/api/auth/reset-password", "POST", body),
+      authContext("reset-password"),
+    );
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("passes the backend's wrong-code message through", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          success: false,
+          error: { message: "That code is incorrect or has expired. Request a new one." },
+        }),
+        { status: 400 },
+      ),
+    );
+    const response = await authPost(
+      request("/api/auth/reset-password", "POST", {
+        email: profile.email,
+        code: "123456",
+        newPassword: "New-password1",
+      }),
+      authContext("reset-password"),
+    );
+    expect(response.status).toBe(400);
+    expect((await response.json()).message).toBe(
+      "That code is incorrect or has expired. Request a new one.",
+    );
+  });
+});
+
 describe("adapter validation", () => {
   it("keeps registration upload tickets server-side", async () => {
     fetchMock

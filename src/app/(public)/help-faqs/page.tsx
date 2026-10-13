@@ -22,8 +22,8 @@ export default function Page() {
             <Link className="text-link" href="/forgot-password">
               Request a password reset
             </Link>
-            . No reset link is emailed. If the email matches an account, an administrator reviews
-            the request and sets the new password after verification.
+            . We email a 6-digit code to your account email. Enter it with your new password within
+            10 minutes. If the code does not arrive, request a new one after a minute.
           </p>
         </details>
         <details>

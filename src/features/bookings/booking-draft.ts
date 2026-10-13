@@ -9,6 +9,7 @@ import {
   type ShippingSettings,
 } from "@/lib/api/shipping";
 import { personName, philippineMobile } from "@/lib/api/input-rules";
+import { isSameLocation, SAME_ADDRESS_MESSAGE } from "@/lib/api/distinct-addresses";
 
 export type BookingDraft = {
   pickup?: LocationSelection;
@@ -28,6 +29,7 @@ export function contactError(draft: BookingDraft): string | undefined {
     !locationSchema.safeParse(draft.dropoff).success
   )
     return "Confirm both pickup and recipient locations.";
+  if (isSameLocation(draft.pickup!, draft.dropoff!)) return SAME_ADDRESS_MESSAGE;
   if (!draft.recipientName.trim()) return "Enter the recipient's name.";
   const name = personName.safeParse(draft.recipientName);
   if (!name.success) return `Recipient name: ${name.error.issues[0].message}`;

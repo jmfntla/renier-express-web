@@ -103,3 +103,9 @@ export function blankOr<T extends z.ZodType<unknown, string>>(schema: T) {
     return z.NEVER;
   });
 }
+
+/** The 6-digit code the backend emails for password reset and email changes. */
+export const emailCode = z
+  .string()
+  .transform((value) => value.replace(/\s/g, ""))
+  .pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code from your email."));

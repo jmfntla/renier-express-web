@@ -1,28 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMember } from "./member-session";
+import { api } from "@/lib/api/client";
 import { safeReturnTo } from "@/lib/api/contracts";
 
-function subscribe(notify: () => void) {
-  window.addEventListener("storage", notify);
-  return () => window.removeEventListener("storage", notify);
-}
-const key = (id: string) => `renier-onboarding-v1:${id}`;
+/** Offers the guide again to a member who chose to see it later. */
 export function OnboardingPrompt() {
   const member = useMember();
-  const visible = useSyncExternalStore(
-    subscribe,
-    () => {
-      try {
-        return localStorage.getItem(key(member.id)) !== "complete";
-      } catch {
-        return true;
-      }
-    },
-    () => false,
-  );
-  return visible ? (
+  return member.onboardingCompletedAt === null ? (
     <p className="section-gap">
       <Link className="text-link" href="/member/onboarding">
         How to book and track a delivery
@@ -47,19 +34,33 @@ const steps = [
 ];
 export function MemberOnboarding({ returnTo }: { returnTo: string }) {
   const member = useMember();
+  const query = useQueryClient();
   const heading = useRef<HTMLHeadingElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [failedDestination, setFailedDestination] = useState<string>();
   useEffect(() => {
     heading.current?.focus();
   }, []);
-  function complete(destination: string) {
+  // Recorded on the account (POST /me/onboarding/complete), so the guide is not
+  // shown again on this or any other device, including the mobile app.
+  async function complete(destination: string) {
+    if (busy) return;
+    setBusy(true);
+    setFailedDestination(undefined);
     try {
-      localStorage.setItem(key(member.id), "complete");
+      if (member.onboardingCompletedAt == null) {
+        await api("/api/customer/me/onboarding/complete", { method: "POST" });
+        await query.invalidateQueries({ queryKey: [member.id, "session"] });
+      }
+      window.location.assign(destination);
     } catch {
-      /* Optional convenience; navigation must still work. */
+      setFailedDestination(destination);
+      setBusy(false);
     }
-    window.location.assign(destination);
   }
   const destination = safeReturnTo(returnTo);
+  const continueLater =
+    failedDestination === "/member" ? "/member?onboarding=later" : (failedDestination ?? "/member");
   return (
     <section className="card delivery-guide" aria-labelledby="delivery-guide-title">
       <p className="eyebrow">Delivery guide</p>
@@ -81,12 +82,20 @@ export function MemberOnboarding({ returnTo }: { returnTo: string }) {
           </li>
         ))}
       </ol>
+      {failedDestination && (
+        <div className="notice danger" role="alert">
+          <p>We could not save that you have read this guide. Try again, or continue for now.</p>
+          <Link className="text-link" href={continueLater}>
+            Continue without saving
+          </Link>
+        </div>
+      )}
       <div className="actions">
-        <button className="button" onClick={() => complete("/member/bookings/new")}>
+        <button className="button" disabled={busy} onClick={() => complete("/member/bookings/new")}>
           Book a delivery
         </button>
-        <button className="button secondary" onClick={() => complete(destination)}>
-          {destination === "/member" ? "Explore" : "Continue to your page"}
+        <button className="button secondary" disabled={busy} onClick={() => complete(destination)}>
+          {destination === "/member" ? "Go to Home" : "Continue to your page"}
         </button>
       </div>
     </section>

@@ -11,7 +11,9 @@ import {
   type ShippingSettings,
 } from "@/lib/api/shipping";
 import { orderStatusTone, philippineGreeting } from "@/lib/api/order-actions";
+import { isSameLocation, SAME_ADDRESS_MESSAGE } from "@/lib/api/distinct-addresses";
 import {
+  contactError,
   prepareIntraday,
   prepareBooking,
   sameQuote,
@@ -23,6 +25,13 @@ const location = {
   longitude: 121.02,
   placeId: "place-1",
 };
+// About 400 m away and inside the test coverage area; pickup and delivery must differ.
+const dropoffLocation = {
+  formattedAddress: "Recipient address",
+  latitude: 14.553,
+  longitude: 121.022,
+  placeId: "place-2",
+};
 const settings: ShippingSettings = {
   deliveryFeePhp: 135.25,
   cutoffTime: "20:00",
@@ -32,7 +41,7 @@ const settings: ShippingSettings = {
 };
 const draft: BookingDraft = {
   pickup: location,
-  dropoff: location,
+  dropoff: dropoffLocation,
   recipientName: "Test Recipient",
   recipientContact: "09123456789",
   itemDescription: "Parcel",
@@ -157,12 +166,29 @@ describe("shared shipping contracts", () => {
   });
 });
 
+describe("pickup and delivery must differ", () => {
+  it.each([
+    ["the same point", { ...location }],
+    ["the same address text", { ...dropoffLocation, formattedAddress: " test ADDRESS. " }],
+    ["a point under 40 m away", { ...location, latitude: 14.5503, formattedAddress: "Next door" }],
+  ])("rejects %s with the backend's message", (_, dropoff) => {
+    expect(contactError({ ...draft, dropoff })).toBe(SAME_ADDRESS_MESSAGE);
+    expect(() => prepareBooking({ ...draft, dropoff }, settings)).toThrow(SAME_ADDRESS_MESSAGE);
+    expect(() => prepareIntraday({ ...draft, dropoff }, settings)).toThrow(SAME_ADDRESS_MESSAGE);
+  });
+
+  it("accepts separate places", () => {
+    expect(isSameLocation(location, dropoffLocation)).toBe(false);
+    expect(contactError(draft)).toBeUndefined();
+  });
+});
+
 describe("same-day payload", () => {
   it("uses intraday coordinates and carries the separately selected delivery date", () => {
     const body = prepareIntraday({ ...draft, cod: true, itemAmount: "250.25" }, settings);
     expect(body).toMatchObject({
       pickupLatitude: location.latitude,
-      dropoffLongitude: location.longitude,
+      dropoffLongitude: dropoffLocation.longitude,
       codAmount: 250.25,
       preferredDeliveryDate: "2026-09-08",
     });
@@ -180,7 +206,7 @@ describe("same-day payload", () => {
       "positive",
     );
     expect(() =>
-      prepareIntraday({ ...draft, dropoff: { ...location, latitude: 0 } }, settings),
+      prepareIntraday({ ...draft, dropoff: { ...dropoffLocation, latitude: 0 } }, settings),
     ).toThrow("service area");
   });
 });

@@ -26,6 +26,9 @@ const recipient = {
   id: "recipient-1",
   label: "Office",
   formattedAddress: "Test recipient address",
+  // About 400 m from the pickup: the backend rejects the same place.
+  latitude: 14.553,
+  longitude: 121.022,
   addressType: "recipient",
   personName: "Test Recipient",
   contactNumber: "09123456789",
@@ -496,4 +499,32 @@ test("post-booking address creation recovers a new record without creating a dup
   await expect(section.getByRole("status")).toContainText("Address saved.");
   await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
   expect(writes).toBe(1);
+});
+
+test("the same place for pickup and delivery is stopped before review", async ({ page }) => {
+  // About 20 m from the pickup, under the backend's 40 m same-place radius.
+  const nextDoor = {
+    ...recipient,
+    id: "next-door",
+    label: "Next door",
+    latitude: 14.5502,
+    longitude: 121.02,
+  };
+  await page.route("**/api/customer/addresses", (route) =>
+    route.fulfill({ json: [pickup, nextDoor] }),
+  );
+  let writes = 0;
+  await page.route("**/api/customer/bookings", (route) => {
+    writes++;
+    return route.abort();
+  });
+  await page.goto("/member/bookings/new");
+  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
+  await page.getByLabel("Saved recipient address").selectOption("next-door");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(
+    page.getByText("Pickup and delivery addresses must be different.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByLabel("What are you sending?")).toHaveCount(0);
+  expect(writes).toBe(0);
 });

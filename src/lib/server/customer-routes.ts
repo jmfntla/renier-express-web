@@ -1,8 +1,11 @@
 import "server-only";
 import { z } from "zod";
 import {
+  changeEmailResult,
   changeEmailSchema,
   changePasswordSchema,
+  confirmEmailResult,
+  emailCodeSchema,
   passwordResultSchema,
   profileInputSchema,
   profileSchema,
@@ -109,11 +112,26 @@ const accountRoutes: CustomerRoute[] = [
     input: profileInputSchema,
     output: profileSchema,
   },
+  // Changing email takes two steps: the backend mails a code to the new
+  // address, and the change happens only when that code is confirmed.
   {
     method: "POST",
     path: "/me/change-email",
     pending: true,
     input: changeEmailSchema,
+    output: changeEmailResult,
+  },
+  {
+    method: "POST",
+    path: "/me/change-email/confirm",
+    pending: true,
+    input: emailCodeSchema,
+    output: confirmEmailResult,
+  },
+  {
+    method: "DELETE",
+    path: "/me/change-email",
+    pending: true,
     output: z.object({ message: z.string() }),
   },
   {
@@ -124,6 +142,7 @@ const accountRoutes: CustomerRoute[] = [
     input: changePasswordSchema,
     output: passwordResultSchema,
   },
+  { method: "POST", path: "/me/onboarding/complete", output: profileSchema },
   { method: "GET", path: "/me/notification-preferences", output: preferences },
   {
     method: "PATCH",

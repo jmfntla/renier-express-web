@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
 | Synced commit (update when a phase lands) | `872fd0f` | |
 
-Overall state: **IN PROGRESS**. Phases 0 and 1 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 2 is next.
+Overall state: **IN PROGRESS**. Phases 0 and 1 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 2 is IN PROGRESS.
 
 ## Goal
 
@@ -102,7 +102,7 @@ Evidence: lint, format check, typecheck, build, runtime-config (10) and **277 un
 
 ### Phase 2: fix what is wrong today
 
-State: NOT STARTED
+State: IN PROGRESS (started 2026-10-13)
 
 - Forgot password: enter email, then enter code and new password, with resend and wrong/expired-code messages. Fix the Help text.
 - Change email: request, enter code, resend, cancel, and show any pending change when the page loads.

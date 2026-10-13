@@ -5,6 +5,7 @@ import {
   authResultSchema,
   loginSchema,
   recoverySchema,
+  resetPasswordSchema,
   registerSchema,
   inviteSchema,
   memberDestination,
@@ -96,18 +97,20 @@ export async function POST(request: Request, context: Context) {
       );
       return json(result);
     }
-    if (!["login", "register", "forgot-password"].includes(action))
+    if (!["login", "register", "forgot-password", "reset-password"].includes(action))
       throw new ApiError(404, "Not found.");
     const body = await readJson(request);
-    if (action === "forgot-password") {
-      await upstream("/auth/forgot-password", z.unknown(), {
+    if (action === "forgot-password" || action === "reset-password") {
+      // Neither step signs anyone in. The backend's messages are written for
+      // members and do not reveal whether the email has an account.
+      const input = (action === "forgot-password" ? recoverySchema : resetPasswordSchema).parse(
+        body,
+      );
+      const result = await upstream(`/auth/${action}`, z.object({ message: z.string() }), {
         method: "POST",
-        body: recoverySchema.parse(body),
+        body: input,
       });
-      return json({
-        message:
-          "If an account exists for that email, our team has been notified and will contact you to reset your password.",
-      });
+      return json({ message: result.message });
     }
     const input = action === "login" ? loginSchema.parse(body) : registerSchema.parse(body);
     if (action === "login" && (await pushBinding())) {

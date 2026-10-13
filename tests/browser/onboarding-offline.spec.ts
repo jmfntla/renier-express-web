@@ -31,40 +31,67 @@ test.beforeEach(async ({ context, page }) => {
     route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 20, hasMore: false } }),
   );
 });
-test("guide completes per account and preserves a requested destination", async ({
-  page,
-  context,
-}, info) => {
-  await page.goto("/member/onboarding?returnTo=%2Fmember%2Forders");
-  await expect(
-    page.getByRole("heading", { name: "How to book and track a delivery" }),
-  ).toBeFocused();
-  await expect(page.getByRole("heading", { name: "Prepare your delivery" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Review before booking" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Follow your order" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
-  await page.screenshot({ path: info.outputPath("guide.png"), fullPage: true });
-  await page.getByRole("button", { name: "Continue to your page" }).click();
-  await expect(page).toHaveURL(/\/member\/orders$/);
-  expect(
-    await page.evaluate(() => localStorage.getItem("renier-onboarding-v1:fixture-guide")),
-  ).toBe("complete");
-  await page.goto("/member");
-  await expect(page.getByRole("link", { name: "How to book and track a delivery" })).toHaveCount(0);
-  await context.addCookies([
+const signInAs = (context: import("@playwright/test").BrowserContext, value: string) =>
+  context.addCookies([
     {
       name: "renier-session-dev",
-      value: "fixture-guide-other",
+      value,
       domain: "localhost",
       path: "/",
       httpOnly: true,
       sameSite: "Lax",
     },
   ]);
-  await page.reload();
+test("a new member sees the guide once and finishing it is saved on the account", async ({
+  page,
+  context,
+}, info) => {
+  await signInAs(context, `fixture-onboarding-${info.project.name}`);
+  let completions = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/customer/me/onboarding/complete")) completions++;
+  });
+  await page.goto("/member");
+  await expect(page).toHaveURL(/\/member\/onboarding$/);
+  await expect(
+    page.getByRole("heading", { name: "How to book and track a delivery" }),
+  ).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Prepare your delivery" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Review before booking" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Follow your order" })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("guide.png"), fullPage: true });
+  await page.getByRole("button", { name: "Go to Home", exact: true }).click();
+  await expect(page).toHaveURL(/\/member$/);
+  await expect(page.getByRole("link", { name: "How to book and track a delivery" })).toHaveCount(0);
+  expect(completions).toBe(1);
+  // The flag lives on the account, so a later visit goes straight to Home.
+  await page.goto("/member");
+  await expect(page).toHaveURL(/\/member$/);
+  expect(
+    await page.evaluate(() =>
+      Object.keys(localStorage).filter((key) => key.includes("onboarding")),
+    ),
+  ).toEqual([]);
+});
+test("if saving the guide fails, the member can continue and open it again later", async ({
+  page,
+  context,
+}, info) => {
+  await signInAs(context, `fixture-onboarding-fail-${info.project.name}`);
+  await page.route("**/api/customer/me/onboarding/complete", (route) =>
+    route.fulfill({ status: 503, json: { message: "The service is unavailable." } }),
+  );
+  await page.goto("/member");
+  await expect(page).toHaveURL(/\/member\/onboarding$/);
+  await page.getByRole("button", { name: "Go to Home", exact: true }).click();
+  await expect(
+    page.getByText("We could not save that you have read this guide.", { exact: false }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Continue without saving" }).click();
+  await expect(page).toHaveURL(/\/member\?onboarding=later$/);
   await expect(page.getByRole("link", { name: "How to book and track a delivery" })).toBeVisible();
 });
-test("guide works with blocked browser storage and rejects an external return destination", async ({
+test("a member who already finished the guide keeps a safe return destination", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -72,8 +99,11 @@ test("guide works with blocked browser storage and rejects an external return de
       throw new Error("Blocked");
     };
   });
+  await page.goto("/member/onboarding?returnTo=%2Fmember%2Forders");
+  await page.getByRole("button", { name: "Continue to your page" }).click();
+  await expect(page).toHaveURL(/\/member\/orders$/);
   await page.goto("/member/onboarding?returnTo=https%3A%2F%2Fexample.invalid");
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await page.getByRole("button", { name: "Go to Home", exact: true }).click();
   await expect(page).toHaveURL(/\/member$/);
 });
 test("offline detail is read-only, reconnect refreshes, and access denial never restores cached data", async ({

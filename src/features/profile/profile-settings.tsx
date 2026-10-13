@@ -8,19 +8,39 @@ import { useRouter } from "next/navigation";
 import { useMember } from "@/features/auth/member-session";
 import { api, announceSessionChange, ClientError } from "@/lib/api/client";
 import { sessionLock } from "@/lib/session/browser";
-import {
-  profileInputSchema,
-  changeEmailSchema,
-  changePasswordSchema,
-  type MemberProfile,
-} from "@/lib/api/contracts";
+import { profileInputSchema, changePasswordSchema, type MemberProfile } from "@/lib/api/contracts";
 import { Field, PasswordField, FormMessage } from "@/components/ui/form-controls";
+import { ChangeEmailCard } from "./change-email-card";
 import { ProfileOverview } from "./profile-overview";
 
+// What a write was meant to do, kept when its response was lost so a fresh
+// read of the account can tell whether it happened.
 type UnconfirmedChange =
   | { kind: "profile"; fullName: string; contactNumber: string }
-  | { kind: "email"; email: string }
+  | { kind: "email-request"; email: string }
+  | { kind: "email-confirm"; email: string }
   | { kind: "password" };
+
+type SaveRequest = {
+  path: string;
+  method: string;
+  body?: unknown;
+  /** Lock the forms and offer a check if the response is lost. */
+  unconfirmed?: UnconfirmedChange;
+};
+
+function matchesSavedProfile(change: UnconfirmedChange, profile: MemberProfile) {
+  switch (change.kind) {
+    case "profile":
+      return profile.fullName === change.fullName && profile.contactNumber === change.contactNumber;
+    case "email-request":
+      return profile.pendingEmail?.toLowerCase() === change.email || profile.email === change.email;
+    case "email-confirm":
+      return profile.email === change.email;
+    case "password":
+      return false;
+  }
+}
 
 export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
   const member = useMember();
@@ -46,10 +66,6 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
     resolver: zodResolver(profileInputSchema),
     defaultValues: { fullName: member.fullName, contactNumber: member.contactNumber },
   });
-  const email = useForm({
-    resolver: zodResolver(changeEmailSchema),
-    defaultValues: { newEmail: "", currentPassword: "" },
-  });
   const password = useForm({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { currentPassword: "", newPassword: "" },
@@ -58,7 +74,6 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
     !!uncertain ||
     requestPending ||
     profile.formState.isSubmitting ||
-    email.formState.isSubmitting ||
     password.formState.isSubmitting;
   async function checkSavedDetails() {
     const expected = unconfirmed.current;
@@ -74,18 +89,12 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
         queryFn: ({ signal }) => api<{ profile: MemberProfile }>("/api/auth/session", { signal }),
       });
       if (result.profile.id !== member.id) throw new Error("Sign in again to check your account.");
-      const matches =
-        expected.kind === "profile"
-          ? result.profile.fullName === expected.fullName &&
-            result.profile.contactNumber === expected.contactNumber
-          : result.profile.email === expected.email;
-      if (!matches) {
+      if (!matchesSavedProfile(expected, result.profile)) {
         setError(
           "Your saved details do not yet match this change. Wait, then check again before making another change.",
         );
         return;
       }
-      if (expected.kind === "email") email.reset();
       unconfirmed.current = null;
       setUncertain(null);
       setMessage("Your saved details match the change. You can continue editing.");
@@ -96,32 +105,23 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
       setRequestPending(false);
     }
   }
-  async function save(path: string, values: unknown, method: string, label: string) {
-    if (saving.current || unconfirmed.current) return false;
+  /** Sends one account write. Returns the response, or undefined when it failed. */
+  async function save<T>({ path, method, body, unconfirmed: change }: SaveRequest) {
+    if (saving.current || unconfirmed.current) return undefined;
     saving.current = true;
     setRequestPending(true);
     setError("");
     setMessage("");
     try {
       await query.cancelQueries();
-      if (path === "change-password")
-        await sessionLock(() => api(`/api/customer/me/${path}`, { method, body: values }));
-      else await api(`/api/customer/me/${path}`, { method, body: values });
+      const send = () => api<T>(`/api/customer/me/${path}`, { method, body });
+      const result = path === "change-password" ? await sessionLock(send) : await send();
       await query.invalidateQueries({ queryKey: [member.id, "session"] });
-      setMessage(label);
       router.refresh();
-      return true;
+      return result;
     } catch (e) {
-      if (!(e instanceof ClientError) || e.status === 0 || e.status >= 500) {
-        const change: UnconfirmedChange =
-          path === "profile"
-            ? { kind: "profile", ...profileInputSchema.parse(values) }
-            : path === "change-email"
-              ? {
-                  kind: "email",
-                  email: changeEmailSchema.parse(values).newEmail.trim().toLowerCase(),
-                }
-              : { kind: "password" };
+      const lost = !(e instanceof ClientError) || e.status === 0 || e.status >= 500;
+      if (lost && change) {
         unconfirmed.current = change;
         setUncertain(change);
         if (change.kind === "password") {
@@ -129,7 +129,7 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
           setConfirm("");
         }
       } else setError((e as Error).message);
-      return false;
+      return undefined;
     } finally {
       saving.current = false;
       setRequestPending(false);
@@ -200,9 +200,15 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
             noValidate
             className="form-stack"
             onSubmit={(event) => {
-              void profile.handleSubmit((v) => save("profile", v, "PATCH", "Profile updated."))(
-                event,
-              );
+              void profile.handleSubmit(async (values) => {
+                const saved = await save({
+                  path: "profile",
+                  method: "PATCH",
+                  body: values,
+                  unconfirmed: { kind: "profile", ...values },
+                });
+                if (saved) setMessage("Profile updated.");
+              })(event);
             }}
           >
             <Field
@@ -225,37 +231,37 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
             </button>
           </form>
         </section>
-        <section className="card">
-          <h2>Change email</h2>
-          <form
-            noValidate
-            className="form-stack"
-            onSubmit={(event) => {
-              void email.handleSubmit(async (v) => {
-                if (await save("change-email", v, "POST", "Email updated.")) email.reset();
-              })(event);
-            }}
-          >
-            <Field
-              id="newEmail"
-              label="New email"
-              type="email"
-              autoComplete="email"
-              error={email.formState.errors.newEmail?.message}
-              {...email.register("newEmail")}
-            />
-            <PasswordField
-              id="email-password"
-              label="Current password"
-              autoComplete="current-password"
-              error={email.formState.errors.currentPassword?.message}
-              {...email.register("currentPassword")}
-            />
-            <button className="button secondary" disabled={busy}>
-              Update email
-            </button>
-          </form>
-        </section>
+        <ChangeEmailCard
+          currentEmail={member.email}
+          pendingEmail={member.pendingEmail ?? undefined}
+          disabled={busy}
+          onRequest={async (values) => {
+            const email = values.newEmail.trim().toLowerCase();
+            const result = await save<{ message: string }>({
+              path: "change-email",
+              method: "POST",
+              body: values,
+              unconfirmed: { kind: "email-request", email },
+            });
+            if (result) setMessage(result.message);
+            return Boolean(result);
+          }}
+          onConfirm={async (code, pendingEmail) => {
+            const result = await save<{ message: string }>({
+              path: "change-email/confirm",
+              method: "POST",
+              body: { code },
+              unconfirmed: { kind: "email-confirm", email: pendingEmail },
+            });
+            if (result) setMessage("Email updated.");
+            return Boolean(result);
+          }}
+          onCancel={async () => {
+            // Cancelling is safe to repeat, so a lost response just shows the error.
+            const result = await save({ path: "change-email", method: "DELETE" });
+            if (result) setMessage("Email change cancelled.");
+          }}
+        />
         <section className="card">
           <h2>Change password</h2>
           <form
@@ -271,14 +277,14 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
                   return;
                 }
                 setConfirmError("");
-                if (
-                  await save(
-                    "change-password",
-                    v,
-                    "POST",
-                    "Password updated. Other devices have been signed out.",
-                  )
-                ) {
+                const saved = await save({
+                  path: "change-password",
+                  method: "POST",
+                  body: v,
+                  unconfirmed: { kind: "password" },
+                });
+                if (saved) {
+                  setMessage("Password updated. Other devices have been signed out.");
                   password.reset();
                   setConfirm("");
                   announceSessionChange();
@@ -312,7 +318,8 @@ export function ProfileSettings({ queryV1 = false }: { queryV1?: boolean }) {
               }}
             />
             <small className="muted">
-              At least 6 characters. Your other devices will be signed out.
+              At least 8 characters, with uppercase, lowercase, a number and a symbol. Your other
+              devices will be signed out.
             </small>
             <button className="button secondary" disabled={busy}>
               Update password

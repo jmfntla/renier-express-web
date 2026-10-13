@@ -406,7 +406,9 @@ it("completes a COD booking from two newly chosen map locations through confirma
           .disabled,
       ).toBe(false),
     );
-    await selectPlace(`${label} address`);
+    // The recipient is about 400 m from the pickup; the backend rejects the same place.
+    const recipient = label === "Recipient location";
+    await selectPlace(`${label} address`, recipient ? 14.553 : 14.55, recipient ? 121.022 : 121.02);
     fireEvent.click(confirm());
   }
   fireEvent.change(screen.getByLabelText("Recipient name"), { target: { value: "Recipient" } });

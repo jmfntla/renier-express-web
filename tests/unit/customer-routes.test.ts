@@ -12,6 +12,7 @@ describe("customer route allowlist", () => {
     expect(customerRoutes.map((route) => `${route.method} ${route.path}`).sort()).toEqual(
       [
         "DELETE /addresses/:id",
+        "DELETE /me/change-email",
         "DELETE /notifications",
         "DELETE /notifications/:id",
         "GET /addresses",
@@ -36,6 +37,8 @@ describe("customer route allowlist", () => {
         "POST /bookings/:id/rating",
         "POST /bookings/intraday",
         "POST /me/change-email",
+        "POST /me/change-email/confirm",
+        "POST /me/onboarding/complete",
         "POST /me/change-password",
       ].sort(),
     );

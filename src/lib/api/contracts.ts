@@ -34,6 +34,12 @@ export const loginSchema = z
   .object({ email: emailSchema, password: z.string().min(6, "Enter your password.").max(256) })
   .strict();
 export const recoverySchema = z.object({ email: emailSchema }).strict();
+export const resetPasswordSchema = z
+  .object({ email: emailSchema, code: rules.emailCode, newPassword: rules.strongPassword })
+  .strict();
+export const emailCodeSchema = z.object({ code: rules.emailCode }).strict();
+export const changeEmailResult = z.object({ message: z.string(), pendingEmail: z.string() });
+export const confirmEmailResult = z.object({ message: z.string(), email: z.string() });
 export const inviteSchema = z
   .string()
   .trim()

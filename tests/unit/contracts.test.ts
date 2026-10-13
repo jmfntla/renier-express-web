@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
 vi.mock("server-only", () => ({}));
-import { loginSchema, recoverySchema, registerSchema } from "@/lib/api/contracts";
+import {
+  loginSchema,
+  recoverySchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "@/lib/api/contracts";
 import { customerRoutes } from "@/lib/server/customer-routes";
 
 // Snapshot of the backend's Swagger document (renier-express is the source of
@@ -35,6 +40,7 @@ const directCalls: { method: string; path: string; input?: z.ZodType }[] = [
   { method: "POST", path: "/auth/login", input: loginSchema },
   { method: "POST", path: "/auth/register", input: registerSchema },
   { method: "POST", path: "/auth/forgot-password", input: recoverySchema },
+  { method: "POST", path: "/auth/reset-password", input: resetPasswordSchema },
   { method: "GET", path: "/invite-codes/:token" },
   { method: "POST", path: "/upload/registration/ticket" },
   { method: "POST", path: "/upload/registration/dcph-id" },
