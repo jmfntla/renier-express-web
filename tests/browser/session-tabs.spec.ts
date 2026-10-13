@@ -107,7 +107,7 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
   await page.route("**/api/customer/me/change-password", (route) => {
     expect(route.request().postDataJSON()).toEqual({
       currentPassword: "current-pass",
-      newPassword: "replacement-pass",
+      newPassword: "Replacement-pass1",
     });
     return route.fulfill({
       headers: {
@@ -118,8 +118,8 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
     });
   });
   await page.locator("#current-password").fill("current-pass");
-  await page.getByLabel("New password", { exact: true }).fill("replacement-pass");
-  await page.getByLabel("Confirm new password", { exact: true }).fill("replacement-pass");
+  await page.getByLabel("New password", { exact: true }).fill("Replacement-pass1");
+  await page.getByLabel("Confirm new password", { exact: true }).fill("Replacement-pass1");
   await page.getByRole("button", { name: "Update password" }).click();
   await expect.poll(() => newCookieRead).toBe(true);
   await expect(other.getByRole("heading", { name: "Orders", exact: true })).toBeVisible();
@@ -166,8 +166,8 @@ test("a queued local sign-out wins after a delayed password cookie rotation", as
     await page.goto("/member/profile");
     await other.goto("/member/orders");
     await page.locator("#current-password").fill("current-pass");
-    await page.getByLabel("New password", { exact: true }).fill("replacement-pass");
-    await page.getByLabel("Confirm new password", { exact: true }).fill("replacement-pass");
+    await page.getByLabel("New password", { exact: true }).fill("Replacement-pass1");
+    await page.getByLabel("Confirm new password", { exact: true }).fill("Replacement-pass1");
     await page.getByRole("button", { name: "Update password" }).click();
     await expect.poll(() => passwordRequests).toBe(1);
     await other.getByRole("button", { name: "Account", exact: true }).click();

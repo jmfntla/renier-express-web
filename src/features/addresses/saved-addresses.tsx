@@ -331,8 +331,19 @@ function AddressEditor({
         : { formattedAddress: undefined, latitude: undefined, longitude: undefined }),
     });
     if (!parsed.success) {
+      const fieldLabels: Record<string, string> = {
+        formattedAddress: "Address",
+        personName: "Contact name",
+        contactNumber: "Mobile number",
+        notes: "Address notes",
+      };
+      const issue = location
+        ? parsed.error.issues.find((candidate) => String(candidate.path[0]) in fieldLabels)
+        : undefined;
       setError(
-        "Complete the label and confirm a location. Check that all fields fit their limits.",
+        issue
+          ? `${fieldLabels[String(issue.path[0])]}: ${issue.message}`
+          : "Complete the label and confirm a location. Check that all fields fit their limits.",
       );
       requestAnimationFrame(() => errorPanel.current?.focus());
       return;

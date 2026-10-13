@@ -8,6 +8,7 @@ import {
   type LocationSelection,
   type ShippingSettings,
 } from "@/lib/api/shipping";
+import { personName, philippineMobile } from "@/lib/api/input-rules";
 
 export type BookingDraft = {
   pickup?: LocationSelection;
@@ -28,8 +29,23 @@ export function contactError(draft: BookingDraft): string | undefined {
   )
     return "Confirm both pickup and recipient locations.";
   if (!draft.recipientName.trim()) return "Enter the recipient's name.";
-  if (!/^(?:\+63|0)9\d{9}$/.test(draft.recipientContact.trim()))
-    return "Enter a Philippine mobile number for the recipient.";
+  const name = personName.safeParse(draft.recipientName);
+  if (!name.success) return `Recipient name: ${name.error.issues[0].message}`;
+  const contact = philippineMobile.safeParse(draft.recipientContact);
+  if (!contact.success) return `Recipient mobile number: ${contact.error.issues[0].message}`;
+}
+
+// The first field-level message for an invalid booking, or undefined when the
+// problem is not one the member can fix by editing a single field.
+function fieldMessage(issues: { path: PropertyKey[]; message: string }[]) {
+  const fields: Record<string, string> = {
+    pickupAddress: "Pickup address",
+    dropoffAddress: "Recipient address",
+    itemDescription: "Item description",
+    codAmount: "Item amount",
+  };
+  const issue = issues.find((candidate) => String(candidate.path[0]) in fields);
+  return issue && `${fields[String(issue.path[0])]}: ${issue.message}`;
 }
 export function prepareBooking(draft: BookingDraft, settings: ShippingSettings) {
   const contact = contactError(draft);
@@ -59,6 +75,8 @@ export function prepareBooking(draft: BookingDraft, settings: ShippingSettings) 
       throw new Error("Choose a valid pickup date.");
     if (parsed.error.issues.some((issue) => issue.path[0] === "preferredDeliveryDate"))
       throw new Error("Choose a valid delivery date on or after pickup.");
+    const message = fieldMessage(parsed.error.issues);
+    if (message) throw new Error(message);
     throw new Error("Check your recipient details, locations and item amount before continuing.");
   }
   if (draft.pickupDate < settings.earliestBookablePickupDate)
@@ -99,7 +117,7 @@ export function prepareIntraday(draft: BookingDraft, settings: ShippingSettings)
     throw new Error(
       "One of your locations is outside the current service area. Choose another location.",
     );
-  return intradayBookingInput.parse({
+  const parsed = intradayBookingInput.safeParse({
     pickupAddress: draft.pickup!.formattedAddress,
     pickupLatitude: draft.pickup!.latitude,
     pickupLongitude: draft.pickup!.longitude,
@@ -113,4 +131,10 @@ export function prepareIntraday(draft: BookingDraft, settings: ShippingSettings)
     paymentOnDelivery: draft.cod,
     codAmount: centavos / 100,
   });
+  if (!parsed.success) {
+    throw new Error(
+      fieldMessage(parsed.error.issues) ?? "Check your recipient details and locations.",
+    );
+  }
+  return parsed.data;
 }

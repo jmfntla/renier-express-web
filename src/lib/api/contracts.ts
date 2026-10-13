@@ -1,4 +1,5 @@
 import { z } from "zod";
+import * as rules from "./input-rules";
 import { signedMediaUrl } from "./order-evidence";
 
 export const profileSchema = z.object({
@@ -12,6 +13,10 @@ export const profileSchema = z.object({
   createdAt: z.string(),
   rejectionReason: z.string().nullish(),
   avatarUrl: signedMediaUrl,
+  // Returned by GET /me but not by the login response; absent means unknown.
+  emailVerifiedAt: z.string().nullish(),
+  pendingEmail: z.string().nullish(),
+  onboardingCompletedAt: z.string().nullish(),
 }); // z.object strips every unlisted field, including hashes and ID photo paths.
 export type MemberProfile = z.infer<typeof profileSchema>;
 export const authResultSchema = z.object({
@@ -24,7 +29,7 @@ export const emailSchema = z
   .trim()
   .toLowerCase()
   .email("Enter a valid email address.")
-  .max(254);
+  .max(rules.LIMITS.email);
 export const loginSchema = z
   .object({ email: emailSchema, password: z.string().min(6, "Enter your password.").max(256) })
   .strict();
@@ -35,25 +40,10 @@ export const inviteSchema = z
   .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{10}$/, "Enter the 10-character invite code.");
 export const registerSchema = z
   .object({
-    fullName: z
-      .string()
-      .trim()
-      .min(2)
-      .max(100)
-      .regex(/^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/, "Use letters, spaces, apostrophes or hyphens."),
+    fullName: rules.registrationName,
     email: emailSchema,
-    contactNumber: z
-      .string()
-      .transform((v) => v.trim().replace(/[\s-]/g, "").replace(/^\+63/, "0"))
-      .pipe(z.string().regex(/^09\d{9}$/, "Enter a Philippine mobile number.")),
-    password: z
-      .string()
-      .min(8, "Use at least 8 characters.")
-      .max(256)
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
-        "Include uppercase, lowercase, a number and a symbol.",
-      ),
+    contactNumber: rules.philippineMobile,
+    password: rules.strongPassword,
     dcphIdPhotoPath: z.string().min(1).max(500).optional(),
     inviteCode: inviteSchema.optional(),
   })
@@ -64,8 +54,8 @@ export const registerSchema = z
   });
 export const profileInputSchema = z
   .object({
-    fullName: z.string().trim().min(2).max(100),
-    contactNumber: z.string().trim().min(7).max(20),
+    fullName: rules.personName,
+    contactNumber: rules.philippineMobile,
   })
   .strict();
 export const changeEmailSchema = z
@@ -74,7 +64,7 @@ export const changeEmailSchema = z
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1).max(256),
-    newPassword: z.string().min(6, "Use at least 6 characters.").max(256),
+    newPassword: rules.strongPassword,
   })
   .strict()
   .refine((v) => v.currentPassword !== v.newPassword, {

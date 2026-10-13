@@ -1,4 +1,5 @@
 import { z } from "zod";
+import * as rules from "./input-rules";
 
 export const latitude = z.number().min(-90).max(90);
 export const longitude = z.number().min(-180).max(180);
@@ -25,11 +26,12 @@ export const locationSchema = z.object({
 export type LocationSelection = z.infer<typeof locationSchema>;
 export const addressInput = locationSchema
   .extend({
+    formattedAddress: rules.addressText,
     label: text(100),
     addressType: z.enum(["sender", "recipient"]),
-    personName: z.string().max(100).optional(),
-    contactNumber: z.string().max(30).optional(),
-    notes: z.string().max(2000).optional(),
+    personName: rules.blankOr(rules.personName).optional(),
+    contactNumber: rules.blankOr(rules.philippineMobile).optional(),
+    notes: rules.notes.optional(),
     isDefault: z.boolean(),
   })
   .strict();
@@ -73,27 +75,20 @@ export const capacitySchema = z.object({
 export type Capacity = z.infer<typeof capacitySchema>;
 export const scheduledBookingInput = z
   .object({
-    pickupAddress: text(1000),
+    pickupAddress: rules.addressText,
     pickupLat: latitude,
     pickupLng: longitude,
-    dropoffAddress: text(1000),
+    dropoffAddress: rules.addressText,
     dropoffLat: latitude,
     dropoffLng: longitude,
-    recipientName: text(100),
-    recipientContact: text(30).regex(/^(?:\+63|0)9\d{9}$/, "Enter a Philippine mobile number."),
+    recipientName: rules.personName,
+    recipientContact: rules.philippineMobile,
     preferredPickupDate: dateOnly,
     preferredDeliveryDate: dateOnly,
     timeWindowPreference: z.enum(["morning", "afternoon", "evening"]).optional(),
-    itemDescription: text(2000),
+    itemDescription: rules.itemDescription,
     paymentOnDelivery: z.boolean(),
-    codAmount: z
-      .number()
-      .nonnegative()
-      .max(90000000000)
-      .refine(
-        (v) => Math.abs(v * 100 - Math.round(v * 100)) < 0.001,
-        "Use at most two decimal places.",
-      ),
+    codAmount: rules.codAmount,
   })
   .strict()
   .refine((v) => v.preferredDeliveryDate >= v.preferredPickupDate, {
@@ -140,8 +135,10 @@ export function moneyCentavos(value: string): number | undefined {
 export function peso(value: number) {
   return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
 }
+// A plain copy, not a validation: older saved addresses may not meet today's
+// input rules, and must still open in the edit form.
 export function addressPayload(address: SavedAddress): AddressInput {
-  return addressInput.parse({
+  return {
     label: address.label,
     formattedAddress: address.formattedAddress,
     latitude: address.latitude,
@@ -152,24 +149,24 @@ export function addressPayload(address: SavedAddress): AddressInput {
     notes: address.notes,
     placeId: address.placeId,
     isDefault: address.isDefault,
-  });
+  };
 }
 
 // Same-day pickup may still use a later delivery date in the current backend.
 export const intradayBookingInput = z
   .object({
-    pickupAddress: text(1000),
+    pickupAddress: rules.addressText,
     pickupLatitude: latitude,
     pickupLongitude: longitude,
-    dropoffAddress: text(1000),
+    dropoffAddress: rules.addressText,
     dropoffLatitude: latitude,
     dropoffLongitude: longitude,
-    recipientName: text(100),
-    recipientContact: text(30).regex(/^(?:\+63|0)9\d{9}$/),
+    recipientName: rules.personName,
+    recipientContact: rules.philippineMobile,
     preferredDeliveryDate: dateOnly,
-    itemDescription: text(2000),
+    itemDescription: rules.itemDescription,
     paymentOnDelivery: z.boolean(),
-    codAmount: z.number().nonnegative().max(90000000000),
+    codAmount: rules.codAmount,
   })
   .strict()
   .refine((value) => !value.paymentOnDelivery || value.codAmount > 0, {

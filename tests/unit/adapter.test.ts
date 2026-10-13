@@ -263,7 +263,7 @@ describe("session boundary", () => {
       );
     const response = await customerRequest("me/change-password", "POST", {
       currentPassword: "old-password",
-      newPassword: "new-password",
+      newPassword: "New-password1",
     });
     expect(response.headers.get("set-cookie")).toContain("new-token");
     expect(await response.text()).not.toContain("new-token");
@@ -280,7 +280,7 @@ describe("session boundary", () => {
       );
     const response = await customerRequest("me/change-password", "POST", {
       currentPassword: "incorrect",
-      newPassword: "new-password",
+      newPassword: "New-password1",
     });
     expect(response.status).toBe(401);
     expect(response.headers.get("set-cookie")).toBeNull();

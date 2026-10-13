@@ -101,8 +101,8 @@ test("uncertain password response clears secrets and offers sign-in without anot
     return route.fulfill({ status: 503, json: { message: "Unavailable" } });
   });
   await page.locator("#current-password").fill("current-pass");
-  await page.getByLabel("New password", { exact: true }).fill("replacement-pass");
-  await page.getByLabel("Confirm new password", { exact: true }).fill("replacement-pass");
+  await page.getByLabel("New password", { exact: true }).fill("Replacement-pass1");
+  await page.getByLabel("Confirm new password", { exact: true }).fill("Replacement-pass1");
   await page.getByRole("button", { name: "Update password" }).click();
   await expect(page.getByRole("region", { name: "Change not confirmed" })).toBeFocused();
   await expect(page.getByRole("button", { name: "Update password" })).toBeDisabled();
@@ -179,7 +179,7 @@ test("password mismatch focuses and describes confirmation without sending a req
     return route.fulfill({ json: {} });
   });
   await page.locator("#current-password").fill("current-pass");
-  await page.getByLabel("New password", { exact: true }).fill("replacement-pass");
+  await page.getByLabel("New password", { exact: true }).fill("Replacement-pass1");
   const confirm = page.getByLabel("Confirm new password", { exact: true });
   await confirm.fill("different-pass");
   await page.getByRole("button", { name: "Update password" }).click();
@@ -187,7 +187,7 @@ test("password mismatch focuses and describes confirmation without sending a req
   await expect(confirm).toHaveAttribute("aria-invalid", "true");
   await expect(confirm).toHaveAccessibleDescription("Passwords do not match.");
   expect(writes).toBe(0);
-  await confirm.fill("replacement-pass");
+  await confirm.fill("Replacement-pass1");
   await expect(confirm).toHaveAttribute("aria-invalid", "false");
   await expect(page.getByText("Passwords do not match.")).toHaveCount(0);
 });
