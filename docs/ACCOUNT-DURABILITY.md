@@ -1,5 +1,7 @@
 # Account durability and concurrency
 
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+
 2026-09-09. These compatible backend changes keep the existing member web/mobile routes, DTOs and response shapes. No migration or website layout change is required. Shared deployment and real cross-client acceptance remain pending.
 
 ## Passwords and email

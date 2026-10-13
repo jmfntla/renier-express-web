@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const original = { id: "action-order", referenceCode: "REF-ACTION", currentStatus: "confirmed", recipientName: "Test Recipient", recipientContact: "09123456789", pickupAddress: "Test pickup", dropoffAddress: "Test delivery", preferredPickupDate: "2026-10-01", preferredDeliveryDate: "2026-10-02", createdAt: "2026-09-01T00:00:00Z", itemDescription: "Test parcel", history: [], canRate: false, rating: null };
+const original = { id: "action-order", referenceCode: "REF-ACTION", currentStatus: "confirmed", recipientName: "Test Recipient", recipientContact: "09123456789", pickupAddress: "Test pickup", dropoffAddress: "Test delivery", preferredPickupDate: "2099-10-01", preferredDeliveryDate: "2099-10-02", createdAt: "2026-09-01T00:00:00Z", itemDescription: "Test parcel", history: [], canRate: false, rating: null };
 const nextDate = "2099-10-15";
 
 test("cancellation supports keyboard navigation and cannot close while the request is pending", async ({ page }) => {
@@ -74,16 +74,16 @@ test("reschedule moves delivery, preserves a valid pickup, checks capacity and s
   await page.getByRole("button", { name: "Reschedule", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("Pickup stays on its current date");
   await page.getByLabel("New delivery date").fill(nextDate);
-  await expect(page.getByRole("dialog")).toContainText("Pickup stays on 2026-10-01.");
+  await expect(page.getByRole("dialog")).toContainText("Pickup stays on 2099-10-01.");
   await page.getByRole("button", { name: "Confirm reschedule" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("no available capacity"); expect(writes).toBe(0);
   await page.screenshot({ path: info.outputPath("reschedule.png"), fullPage: true });
   remaining = 2;
   await page.getByRole("button", { name: "Confirm reschedule" }).click();
-  await expect(page.getByRole("status")).toContainText("Delivery rescheduled. Pickup is scheduled for 2026-10-01.");
+  await expect(page.getByRole("status")).toContainText("Delivery rescheduled. Pickup is scheduled for 2099-10-01.");
   await expect(page.getByRole("status")).toBeFocused();
   await expect(page.getByRole("main")).toContainText(nextDate);
-  await expect(page.getByRole("main")).toContainText("2026-10-01"); expect(writes).toBe(1);
+  await expect(page.getByRole("main")).toContainText("2099-10-01"); expect(writes).toBe(1);
 });
 
 test("rating uses server eligibility, submits once and displays the saved feedback", async ({ page }, info) => {

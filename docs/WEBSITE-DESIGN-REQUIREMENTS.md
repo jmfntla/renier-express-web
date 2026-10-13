@@ -31,6 +31,6 @@ These requirements record the owner's explicit feedback. Apply them to future UI
 
 ## Review before handoff
 
-Inspect desktop and phone layouts when placement changes. Verify left/right alignment, viewport containment, session-preserving navigation and the affected keyboard interactions. Use fixture tests for mutations unless live actions are explicitly in scope. Update PLANFORAGENTS.md and IMPLEMENTATION-STATUS.md with exact evidence; do not equate fixture checks with live acceptance.
+Inspect desktop and phone layouts when placement changes. Verify left/right alignment, viewport containment, session-preserving navigation and the affected keyboard interactions. Use fixture tests for mutations unless live actions are explicitly in scope. Update docs/PLAN.md with exact evidence; do not equate fixture checks with live acceptance.
 
 Relevant regression suites: notification-panel, notification-delete, website-navigation, auth, session-tabs, shipping and order-actions under tests/browser.

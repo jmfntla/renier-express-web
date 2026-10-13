@@ -1,5 +1,7 @@
 # Same-day requests: B02 / P07 handoff
 
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+
 Implemented 2026-09-08. Deployment and shared mobile/rider acceptance are still required. The website uses the existing backend only.
 
 > Current-source note (2026-09-09): this document records an earlier website-specific B02 backend branch. The newly cloned `renier-express` main at `872fd0f` has a different migration `0004` (simulation isolation) and does not contain the invitation-ownership migration described below. Its current intraday DTO does add `preferredDeliveryDate`, daily-cutoff enforcement, recent-rider-location checks and specific availability errors. Keep the website flag off until the deployed backend is identified and accepted. See [NEWER-MOBILE-PARITY.md](NEWER-MOBILE-PARITY.md).

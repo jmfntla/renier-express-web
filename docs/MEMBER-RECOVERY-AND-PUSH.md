@@ -1,5 +1,7 @@
 # Member recovery and browser push prerequisite
 
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+
 Updated 2026-09-08. Implementation evidence, not public-release acceptance.
 
 ## Optional onboarding (F08)

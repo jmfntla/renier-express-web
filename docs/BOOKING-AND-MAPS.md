@@ -1,5 +1,7 @@
 # Booking and Maps acceptance
 
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+
 Updated 2026-09-09. This document separates completed website behavior from live Google and shared-service acceptance.
 
 ## Implemented booking flow

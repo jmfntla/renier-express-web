@@ -1,6 +1,9 @@
 # Implementation status
 
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+
 Updated: 2026-09-09. Owner authorized continued plan execution.
+
 
 Current continuation: second-pass member-only parity audit is DONE. The web picker now follows the newer mobile named-address policy (English/PH bias, preferred street/place results, Philippine locality normalization, Plus Code fallback and raw-coordinate rejection). First-time Orders offers Book a delivery, filtered-empty results explain what to change, saved-address cards suppress a repeated label/contact name, rescheduling previews the pickup-date effect, and Help matches the administrator-assisted recovery contract. Lint, typecheck, production build, 179 unit/component checks and the full 190 desktop/mobile fixture browser checks PASS; two opt-in Maps-live checks skipped. Admin/rider and phone-only placement remain excluded. No backend/mobile/deployment/live-provider/shared-data operation occurred. Remaining work is external acceptance/backend reconciliation, not an unidentified member UI implementation gap.
 
@@ -26,7 +29,6 @@ Hosted CI simplification complete: the first GitHub Actions push reported both `
 
 
 Preview rebuilt/restarted on port 3001 with B01 and intraday flags disabled; /login HTTP 200. Isolated test schemas removed by the SQL suite; local renier-b02-pg-20260908 container stopped after verification.
-Always update `../../PLANFORAGENTS.md` too; this file does not replace it.
 
 ## Latest continuation and resume point
 

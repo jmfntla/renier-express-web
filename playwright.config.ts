@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const outputDir = process.env.RENIER_WEB_TEST_OUTPUT_DIR || "test-results";
+// Set PLAYWRIGHT_BROWSER=webkit to run without Chrome/Chromium installed.
+const webkit = process.env.PLAYWRIGHT_BROWSER === "webkit";
 
 export default defineConfig({
   testDir: "./tests/browser",
@@ -8,8 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   use: { baseURL: "http://localhost:3002", trace: "retain-on-failure", channel: process.env.PLAYWRIGHT_CHANNEL || undefined },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
+    { name: "desktop", use: { ...devices[webkit ? "Desktop Safari" : "Desktop Chrome"] } },
+    { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: webkit ? "webkit" : "chromium" } },
   ],
   webServer: {
     command: "node --require ./tests/fixtures/upstream.cjs ./.next/standalone/server.js",

@@ -1,21 +1,70 @@
-# Renier Express website
+# Renier Express member website
 
-Read `../PLANFORAGENTS.md` and `docs/IMPLEMENTATION-STATUS.md` before continuing.
-This is a sibling project, not a subfolder of the existing app repository.
+## What this project is
 
-Before UI work, read `docs/WEBSITE-DESIGN-REQUIREMENTS.md`. It consolidates the owner's explicit placement, navigation, alignment and copy requirements; preserve these in subsequent changes.
+The website lets Renier Express **members** (customers) use the whole system in a browser, without installing the mobile app. It is not a separate product. It uses the same accounts, orders, addresses and notifications as the app, through the same backend. A member can book on the website, track the order in the app, and switch back without anything diverging.
 
-- Use the existing Nest backend; do not create another identity/database/business service.
-- Read the current status document for implemented routes and outstanding integration checks.
-- MEMBER-FACING COPY: no decorative subtitles/eyebrows, preview/development announcements, filler slogans, or explanations about bringing an app to a browser. Write only useful task headings, instructions, statuses and errors. Customer screens address members, not the developer. Progress belongs in the plan, not the product.
-- Implement server-side access guards and the allowlisted cookie adapter (P02) BEFORE connecting customer data. A client layout is not authorization.
-- Do not use localStorage tokens, demo accounts/data, open proxies, or a fallback backend.
-- Keep `RENIER_API_BASE_URL` server-only. Never copy backend/mobile environment files.
-- Preserve the brand tokens; components and layouts live under `src/components`.
-- Owner design direction: reuse mobile colors/fonts/brand only, never mobile placements. Use a website top navbar with Orders/Saved addresses links, top-right notification bell and account dropdown. Home shows real order activity/search, not large page-shortcut cards. Responsive navigation stays at the top.
-- The notification bell opens a floating inbox over the current page; do not restore a dedicated notification page. Legacy notification URLs redirect to Home with the panel open. The logo goes to member Home, preserving sessions. Help must not have My account / Sign in shortcut buttons.
-- Install feature dependencies when their package starts; do not add unused infrastructure.
-- ALWAYS update the live progress register in `../PLANFORAGENTS.md` before starting work and before every handoff/final response. Use NOT STARTED / IN PROGRESS / MOSTLY DONE / DONE / BLOCKED, with completed work, remaining work and test evidence. Keep the local status document synchronized; it does not replace the master plan update. A starter route is not a completed feature.
-- Build a real customer website connected to the shared backend, not a mobile simulator or fake-data demonstration.
-- Run `npm run lint`, `npm run typecheck`, and `npm run build` for changes to this skeleton.
-- Read `../renier-express/AGENTS.md` before any separately scoped backend changes.
+## Source of truth: `renier-express`
+
+[`jmfntla/renier-express`](https://github.com/jmfntla/renier-express) (local checkout: `../renier-express`) is the source of truth. This website follows it, never the reverse.
+
+| Question | Where the answer lives |
+| --- | --- |
+| Which endpoints exist, and their request/response shapes and validation | `backend/src/modules/**` (controllers and DTOs), `backend/src/common/validation/input-rules.ts`, Swagger at `https://renier-api-staging.up.railway.app/docs` |
+| Business rules (statuses, cancel/reschedule, capacity, cutoff, same-day) | `docs/architecture/BUSINESS-RULES-AND-PROTOCOLS.md` and the backend services |
+| Which member features exist and how they behave | Mobile app: `mobile/lib/screens/member/`, `screens/auth/`, `screens/common/`, and `mobile/lib/services/backend_repository.dart` (every member API call) |
+| Brand colours, fonts, status colours | `mobile/lib/config/design_tokens.dart` |
+| Help, guidelines, terms, privacy and support text | `mobile/lib/screens/common/support_screens.dart`, `terms_of_service_screen.dart` |
+
+Rules:
+
+- When the website and `renier-express` disagree, change the website.
+- Call only endpoints that exist on `renier-express` `main`. Do not invent website-only endpoints or keep features that depend on them.
+- Match the mobile member feature set and behaviour (rules, validation, statuses, flows). Do **not** copy mobile screen placement. The website has its own layout (see Design).
+- Do not change `renier-express` from this project. If the backend looks wrong or is missing something the website needs, write it down in `docs/PLAN.md` and tell the owner. Backend changes are separate PRs in that repo and follow `../renier-express/AGENTS.md`.
+- Before starting work, check for upstream changes:
+  `git -C ../renier-express fetch && git -C ../renier-express log --oneline <synced-commit>..origin/main`.
+  The synced commit is recorded at the top of `docs/PLAN.md`. Review new member-facing changes before building on old assumptions.
+
+## Scope
+
+In scope (member only): sign-in, registration (ID photo or invite code), password reset, email confirmation, pending/rejected/suspended states, onboarding, Home, Orders, booking (scheduled and same-day), order detail with tracking, proof, cancel, reschedule and rating, saved addresses, notifications and preferences, profile/account settings, and the help/guidelines/legal/support pages.
+
+Out of scope: admin and rider features, the simulation harness, APK downloads. Admin and rider accounts are refused at sign-in and directed to the app.
+
+## Architecture and security (do not weaken)
+
+- Next.js App Router. The browser talks only to this website's `/api/*` routes, and the Next server calls the backend.
+- `RENIER_API_BASE_URL` is server-only. Never expose it, and never copy backend or mobile `.env` files.
+- The session JWT lives in an HttpOnly cookie. No tokens or account data in `localStorage` or `sessionStorage`.
+- Every proxied call goes through the allowlist in `src/lib/server/customer-policy.ts`, with Zod validation of input and output. No open proxy, no demo accounts or data, no fallback backend.
+- Pages are guarded on the server. A client layout is not authorization.
+- Mutations check origin and headers, and writes are never retried automatically.
+
+## Design (owner requirements)
+
+Read `docs/WEBSITE-DESIGN-REQUIREMENTS.md` before UI work. In short:
+
+- Use the mobile brand colours, fonts and identity with a website layout. Top navbar with Home, Orders and Saved addresses. Notification bell and account dropdown at the top right. Navigation stays at the top on phones.
+- The bell opens a floating inbox over the current page. There is no notifications page; `/member/notifications` redirects to Home with the inbox open.
+- The logo goes to member Home and keeps the session. Help has no My account or Sign in shortcut buttons.
+- Home shows real order activity and search, not shortcut cards.
+
+## Member-facing copy
+
+Write task headings, useful instructions, real statuses and actionable errors. No decorative subtitles, slogans, "preview"/development notes, or text about the website being a browser version of the app. Say "the Orders page", not "the Orders tab". Show backend error messages when they are meant for the member.
+
+## Code
+
+- Components and layouts go under `src/components`. Feature UI goes under `src/features/<area>`. API contracts (Zod) go under `src/lib/api`. Server-only code goes under `src/lib/server`.
+- Write readable code: one statement per line, no long one-line chains, and split components that grow past one clear job.
+- Validation rules mirror the backend's (`input-rules.ts`, the DTOs). Keep them in one shared module instead of repeating regexes.
+- Add a dependency only when the feature that needs it is being built.
+
+## Workflow
+
+- **Plan and progress:** `docs/PLAN.md` is the single plan and progress register. Update it before starting work and before every handoff or final response. Use NOT STARTED / IN PROGRESS / DONE / BLOCKED, and list what was done, what remains and the test evidence. A page that renders is not a finished feature.
+- **Checks for every change:** `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`, and the affected `npm run test:e2e` suites (desktop and phone projects).
+- **Tests use fixtures.** Passing fixture tests is not the same as working against the real backend. Live checks run against the Railway staging API with designated test accounts.
+- **Shared data:** do not create, change or delete anything on the staging/production API (bookings, accounts, addresses) unless the owner asks for it in this conversation.
+- **Git:** branch from `main` (`feature/<area>`, `fix/<area>`, `docs/<area>`), keep commits focused, and open a PR into `main`.
