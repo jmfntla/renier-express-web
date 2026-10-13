@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
 | Synced commit (update when a phase lands) | `872fd0f` | |
 
-Overall state: **IN PROGRESS**. Phases 0 to 4 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 5 is next.
+Overall state: **IN PROGRESS**. Phases 0 to 4 are DONE on branch `dev` (pushed to `origin/dev` 2026-10-13, not merged into `main`). Phase 5 is next.
 
 ## Goal
 
