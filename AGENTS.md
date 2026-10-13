@@ -37,7 +37,7 @@ Out of scope: admin and rider features, the simulation harness, APK downloads. A
 - Next.js App Router. The browser talks only to this website's `/api/*` routes, and the Next server calls the backend.
 - `RENIER_API_BASE_URL` is server-only. Never expose it, and never copy backend or mobile `.env` files.
 - The session JWT lives in an HttpOnly cookie. No tokens or account data in `localStorage` or `sessionStorage`.
-- Every proxied call goes through the allowlist in `src/lib/server/customer-policy.ts`, with Zod validation of input and output. No open proxy, no demo accounts or data, no fallback backend.
+- Every proxied call must be listed in `src/lib/server/customer-routes.ts` (matched by `customer-policy.ts`), with Zod validation of input and output. Only add routes that exist on `renier-express` main. `npm test` checks them against `tests/contracts/renier-api.openapi.json`, so refresh it with `npm run contracts:update` when the backend changes. No open proxy, no demo accounts or data, no fallback backend.
 - Pages are guarded on the server. A client layout is not authorization.
 - Mutations check origin and headers, and writes are never retried automatically.
 
@@ -58,13 +58,13 @@ Write task headings, useful instructions, real statuses and actionable errors. N
 
 - Components and layouts go under `src/components`. Feature UI goes under `src/features/<area>`. API contracts (Zod) go under `src/lib/api`. Server-only code goes under `src/lib/server`.
 - Write readable code: one statement per line, no long one-line chains, and split components that grow past one clear job.
-- Validation rules mirror the backend's (`input-rules.ts`, the DTOs). Keep them in one shared module instead of repeating regexes.
+- Validation rules live in `src/lib/api/input-rules.ts`, copied from the backend's `input-rules.ts`, DTOs and mobile `validators.dart`. Use it instead of writing new regexes.
 - Add a dependency only when the feature that needs it is being built.
 
 ## Workflow
 
 - **Plan and progress:** `docs/PLAN.md` is the single plan and progress register. Update it before starting work and before every handoff or final response. Use NOT STARTED / IN PROGRESS / DONE / BLOCKED, and list what was done, what remains and the test evidence. A page that renders is not a finished feature.
-- **Checks for every change:** `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`, and the affected `npm run test:e2e` suites (desktop and phone projects).
+- **Checks for every change:** `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`, `npm test`, and the affected browser suites with `PLAYWRIGHT_BROWSER=webkit npm run test:e2e` (desktop and phone projects). Compare failures with the WebKit baseline in `docs/PLAN.md`. Use Node 24.
 - **Tests use fixtures.** Passing fixture tests is not the same as working against the real backend. Live checks run against the Railway staging API with designated test accounts.
 - **Shared data:** do not create, change or delete anything on the staging/production API (bookings, accounts, addresses) unless the owner asks for it in this conversation.
 - **Git:** branch from `main` (`feature/<area>`, `fix/<area>`, `docs/<area>`), keep commits focused, and open a PR into `main`.

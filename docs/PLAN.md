@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
 | Synced commit (update when a phase lands) | `872fd0f` | |
 
-Overall state: **IN PROGRESS** (Phases 0 and 1 started 2026-10-13 on branch `feature/backend-sync-foundation`).
+Overall state: **IN PROGRESS**. Phases 0 and 1 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 2 is next.
 
 ## Goal
 
@@ -74,21 +74,31 @@ Each phase ends with lint, typecheck, build, unit tests and the affected desktop
 
 ### Phase 0: groundwork
 
-State: IN PROGRESS
+State: DONE (2026-10-13, commit `2d51579`)
 
-- Review the uncommitted `README.md` and `playwright.config.ts` edits, then commit or revert them.
-- Get the full check suite passing on macOS (older docs assume Windows and a D: drive).
-- Point the older docs at AGENTS.md and this file instead of `PLANFORAGENTS.md`.
+- Kept the uncommitted `README.md` and `playwright.config.ts` edits. They add an optional WebKit browser mode (`PLAYWRIGHT_BROWSER=webkit`), which is how browser tests run on this Mac.
+- The full check suite runs on macOS with Node 24 (`/opt/homebrew/opt/node@24/bin`). Lint, typecheck, build, 179 unit tests and runtime-config checks passed before any changes. Browser tests run on WebKit (see [WebKit test baseline](#webkit-test-baseline)). CI keeps Chromium.
+- Fixed a date-dependent test: the reschedule fixture used a pickup on 2026-10-01, which is now in the past, so the page correctly said the pickup would move. The fixture now uses 2099 dates.
+- README rewritten as a short macOS run/check guide. September docs are marked as history and point here. No doc still tells readers to update `PLANFORAGENTS.md`.
 
 ### Phase 1: clean up the code so syncing is easy
 
-State: IN PROGRESS
+State: DONE (2026-10-13, commits `04b27e9`, `d4054c9`, `ddd19bc`, `c4b193e`)
 
-- Format the codebase so it is readable. About 160 lines run past 200 characters, and booking, address and profile screens are packed into dense one-liners.
-- Split `customer-policy.ts` into a route table grouped by area (auth, account, bookings, addresses, notifications, settings). Keep the allowlist behaviour, and add a test that only listed routes are reachable.
-- Create one `src/lib/api/input-rules.ts` that copies the backend's `input-rules.ts` and parcel limits. Use it in every form schema.
-- Add a contract check script that compares the website's allowlist with the staging Swagger file and reports drift.
-- Add `emailVerifiedAt`, `pendingEmail` and `onboardingCompletedAt` to the profile schema.
+- **Formatting** (`04b27e9`): Prettier (print width 100) with `npm run format` / `format:check`, and a CI formatting step. Lines over 120 characters in `src` fell from 159 to 13 (long strings). No behaviour change.
+- **Route table** (`d4054c9`): every proxied backend endpoint is declared once in `src/lib/server/customer-routes.ts`, grouped by area. `customer-policy.ts` now only matches routes (literal paths before `:params`) and validates query strings. Order and notification schemas moved to `src/lib/api/bookings.ts` and `src/lib/api/notifications.ts`, so client components no longer import from `src/lib/server`. `tests/unit/customer-routes.test.ts` pins the exact list of 26 reachable routes and checks refused paths.
+- **Shared input rules** (`ddd19bc`): `src/lib/api/input-rules.ts` copies the backend's booking rules, the registration DTO and mobile's validators. Booking, same-day, saved address, profile, registration and change-password schemas all use it:
+  - Mobile numbers must be `09XXXXXXXXX`. `+63…`, spaces and dashes are converted first.
+  - Names use the backend name pattern. Registration keeps the backend's stricter letters-only rule.
+  - Address is 5 to 250 characters, item description 3 to 500, notes up to 300, and COD at most 1,000,000.
+  - New passwords must be strong (as on mobile; the backend's change-password minimum is 6).
+  - The booking and address forms now say which field to fix.
+  - Older saved addresses that break today's rules still open in the edit form.
+  - Parcel limits will be added with the parcel details feature (Phase 4).
+- **Profile fields** (`ddd19bc`): `emailVerifiedAt`, `pendingEmail` and `onboardingCompletedAt` are kept from `GET /me`.
+- **Contract check** (`c4b193e`): `npm run contracts:update` saves the staging Swagger document to `tests/contracts/renier-api.openapi.json` and prints added or removed endpoints and changed DTO fields. `tests/unit/contracts.test.ts` checks every backend call the website makes (26 routes plus 9 direct server calls), and that the 13 request bodies send only fields the backend accepts, including all required ones. Three website-only calls are listed for Phase 3: `GET /bookings/summary`, `GET /notifications/unread-count` and `DELETE /notifications/device-token`. The snapshot was taken 2026-10-13 from staging, which already serves the new reset-password, email-code and onboarding endpoints.
+
+Evidence: lint, format check, typecheck, build, runtime-config (10) and **277 unit tests** PASS. Full WebKit browser run: 167 passed, 2 skipped (live Maps), 23 failed. 19 of those are the known WebKit baseline. The other 4 are load timeouts in `intraday.spec.ts` and `shipping.spec.ts`, and those tests pass when re-run on their own (3 repeats). Not run on Chromium locally, by owner choice.
 
 ### Phase 2: fix what is wrong today
 
@@ -96,7 +106,7 @@ State: NOT STARTED
 
 - Forgot password: enter email, then enter code and new password, with resend and wrong/expired-code messages. Fix the Help text.
 - Change email: request, enter code, resend, cancel, and show any pending change when the page loads.
-- Booking rules: stricter phone, name and length limits, and a pickup-and-drop-off-must-differ check before submit.
+- Booking rules: the stricter phone, name and length limits are done (Phase 1). Remaining: check that pickup and drop-off differ before submit, copying `common/utils/distinct-addresses.ts`.
 - Onboarding: use the account flag and remove the `localStorage` key.
 
 ### Phase 3: remove website-only dependencies
@@ -138,6 +148,31 @@ State: NOT STARTED
 
 Run on the Railway staging API with designated accounts, with owner OK. Check the full flows: register, confirm email, approval, onboarding, book (scheduled and same-day), track, cancel, reschedule, rate, addresses, notifications, change email and password, and password reset. Cross-check each in the mobile app. Then set the synced commit at the top of this file.
 
+## WebKit test baseline
+
+Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). These 19 failures happen on WebKit only. They come from WebKit's Tab-key behaviour, WebKit ignoring `Set-Cookie` on mocked responses, and WebKit's notification-permission emulation. Treat any other failure as real.
+
+| Suite | Test | Projects |
+| --- | --- | --- |
+| auth | keyboard focus stays visible and reduced-motion preferences suppress movement | desktop, mobile |
+| customer-queries | orders table keeps dates and keyboard access at narrow widths with long content | desktop, mobile |
+| notification-delete | deleting one notification preserves the others and restores focus | desktop, mobile |
+| notification-delete | notification deletion supports cancellation, failure recovery and clear-all scope | desktop, mobile |
+| notification-panel | bell opens an inbox without navigation; logo and Help preserve the session | desktop, mobile |
+| order-actions | cancellation supports keyboard navigation and cannot close while the request is pending | desktop, mobile |
+| session-tabs | password replacement refreshes the second tab with the new HttpOnly cookie | desktop, mobile |
+| shipping | address deletion needs confirmation and keeps errors visible | desktop, mobile |
+| website-navigation | website header exposes navigation, bell and keyboard-accessible account links | desktop, mobile |
+| browser-push | denied browser permission does not change global push preferences | mobile |
+
+Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests sometimes time out. Re-run those files on their own before treating a timeout as real.
+
+## Findings to report to the owner
+
+- Registration names: the mobile form accepts names like "Jose P. Rizal" (periods, digits), but the backend's `RegisterDto` accepts letters, spaces, apostrophes and hyphens only. Such names fail on the app at submit. The website follows the backend.
+- Change password: mobile requires a strong password, but the backend only checks 6 characters. The website follows mobile.
+
 ## Progress log
 
 - 2026-10-13: Studied `renier-express` main `e160a3b` (backend API, mobile member screens, business rules). Wrote this plan and the new AGENTS.md. No code changed.
+- 2026-10-13: Phase 0 and Phase 1 DONE on `feature/backend-sync-foundation` (5 commits). The only staging access was a read-only GET of the public Swagger document. No backend data was read or changed.
