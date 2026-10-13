@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
 | Synced commit (update when a phase lands) | `872fd0f` | |
 
-Overall state: **IN PROGRESS**. Phases 0, 1 and 2 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 3 is IN PROGRESS.
+Overall state: **IN PROGRESS**. Phases 0 to 3 are DONE on branch `feature/backend-sync-foundation` (not merged yet). Phase 4 is next.
 
 ## Goal
 
@@ -140,11 +140,41 @@ Not done here: the backend's 503 "could not send the code" message is replaced b
 
 ### Phase 3: remove website-only dependencies
 
-State: IN PROGRESS (started 2026-10-13)
+State: DONE (2026-10-13, commit `361217a`)
 
-- Rebuild Home, the unread dot and the Orders filters on the normal endpoints, as the app does.
-- Delete the summary/unread-count routes, the query flag and their tests.
-- Keep browser push off. Leave the code in place but disabled, and record why here.
+The website now uses only list endpoints that `renier-express` main provides, and groups the results on the page as the mobile app does.
+
+- **Shared logic** (`src/lib/api/bookings.ts`, `src/features/bookings/recent-orders.ts`):
+  - Closed orders are delivered, cancelled and returned to sender. This is mobile's `closedOrderStatuses`, which matches the backend's terminal states.
+  - Views are All, Ongoing (not closed), Delivered and Cancelled.
+  - `useRecentOrders()` reads `GET /bookings?limit=200&offset=0` (the backend's maximum page), narrowed by `search` when there is one.
+- **Home:** "Ongoing orders (N)" and "Recent orders" (finished), the first 5 of each, as mobile shows them. The count shows `N+` when the member has more than 200 orders. A member with no orders sees one "No orders yet" panel.
+- **Orders:**
+  - All keeps backend paging and search (20 per page).
+  - Ongoing, Delivered and Cancelled filter the recent orders and page through them 20 at a time on the page.
+  - When the account has more than 200 orders, the page says the filter covers the 200 most recent and suggests searching by reference.
+  - The `view` URL parameter is kept for links but never sent to the backend.
+- **Profile:** Total orders is the backend's exact `total`. Ongoing, delivered and cancelled are counted from the recent orders, with a note when they do not cover every order.
+- **Bell:** a dot (no number, like mobile) when any of the latest 20 notifications is unread, read from `GET /notifications?limit=20&offset=0`. Inbox actions, bookings and push refresh it.
+- **Removed:**
+  - routes `GET /bookings/summary` and `GET /notifications/unread-count`, and the `view` query parameter;
+  - `RENIER_API_QUERY_V1` (env check, `.env.example`, CI, Playwright server);
+  - the summary and unread schemas, the `queryV1` props, and the old tests;
+  - 21 dead mocks in browser tests.
+  - `.env.local` on this machine still sets the removed variable; it is now ignored.
+- **Browser push stays off** (`RENIER_API_PUSH_V1=false`). The backend can register a browser's push token, but has no way to remove it at sign-out. On a shared computer, the next person could see the previous member's alerts. The code stays in place but disabled, and its `DELETE /notifications/device-token` call is the only website-only call left in the contract test. Members still get every notification in the bell inbox. Turning push on needs a token-removal endpoint in `renier-express`.
+- `API-CONTRACTS.md` and `DEPLOYMENT.md` now say their B01 sections are out of date. The README points to `customer-routes.ts` as the list of backend calls.
+
+Evidence:
+- Lint, format check, typecheck, build and runtime-config (10) PASS. **296 unit tests** PASS, including new order-grouping tests and adapter tests showing the removed endpoint and `view` are refused before any backend call.
+- Full WebKit browser run: **183 passed**, 2 skipped (live Maps), 19 failed. All 19 are the WebKit baseline; there were no timeouts in this run.
+- New or rewritten browser tests cover:
+  - Home grouping and its single `limit=200` request, with no summary, unread-count or `view` requests;
+  - filtered paging with the 200-order note;
+  - All paging through backend pages;
+  - profile counts;
+  - the unread dot clearing after "Mark all as read".
+- Desktop and phone screenshots of Home and Orders were checked.
 
 ### Phase 4: add the missing app features
 
@@ -198,6 +228,13 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
 
 ## Findings to report to the owner
 
+- Mobile app status grouping is inconsistent with the backend's terminal states:
+  - Home treats any status containing "deliver" or "fail" as finished, so `out_for_delivery` and `failed_attempt` orders show under Recent instead of Ongoing.
+  - The Orders "Ongoing" filter hides `failed_attempt` and includes `returned_to_sender`.
+  - Profile "Completed" counts `out_for_delivery`.
+  - The app's own `closedOrderStatuses` (delivered, cancelled, returned_to_sender) is correct; the website uses it.
+- The mobile app only ever loads the newest 50 orders for Home, Orders and Profile. The website reads up to 200 and pages through all orders under All.
+
 - Registration names: the mobile form accepts names like "Jose P. Rizal" (periods, digits), but the backend's `RegisterDto` accepts letters, spaces, apostrophes and hyphens only. Such names fail on the app at submit. The website follows the backend.
 - Change password: mobile requires a strong password, but the backend only checks 6 characters. The website follows mobile.
 
@@ -206,3 +243,4 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
 - 2026-10-13: Studied `renier-express` main `e160a3b` (backend API, mobile member screens, business rules). Wrote this plan and the new AGENTS.md. No code changed.
 - 2026-10-13: Phase 0 and Phase 1 DONE on `feature/backend-sync-foundation` (5 commits). The only staging access was a read-only GET of the public Swagger document. No backend data was read or changed.
 - 2026-10-13: Phase 2 DONE (commit `394174d`). Fixture tests only. No staging calls.
+- 2026-10-13: Phase 3 DONE (commit `361217a`). Fixture tests only. No staging calls.
