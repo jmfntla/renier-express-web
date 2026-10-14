@@ -321,29 +321,45 @@ State: IN PROGRESS (branch `feature/qa-automation` from `dev` at `89547e7`; not 
 | FE2 move specs (W1, W2) | DONE | All specs use the support layer. WebKit baseline empty; load timeouts gone. |
 | FE7 gaps (W5 fixture part) | DONE | `account-status.spec.ts`, `content-pages.spec.ts`, `untrusted-text.spec.ts`, Terms checkbox in `registration-recovery.spec.ts`. |
 | FE3 inventory | DONE | `inventory/states.ts` (53 states), `inventory.spec.ts`, snapshots in `tests/browser/inventory/{desktop,mobile}/`, `coverage.json`, `npm run test:inventory-coverage` (822/822 controls, P1 625/625). `controls.spec.ts` covers the controls the inventory found untested. |
-| FE4 axe and keyboard (W4) | DONE | `18ad9ce`.  `accessibility.spec.ts` scans all 53 states. `keyboard-journeys.spec.ts` adds sign-in, scheduled/same-day booking (arrow-key radios, native dates and select typeahead), cancel, reschedule, inbox read/delete/Escape, address edit/delete and profile edit. After the first navigation, interactions use keys only; bounded Tab search never focuses controls programmatically. Address creation/map selection is covered by `location-picker.test.tsx`. |
-| FE6 component tests | DONE | `6079fc3`.  user-event `14.6.7` (released 2026-09-02) pinned exactly. New component suites cover Field, PasswordField, FormMessage, ChangeEmailCard, OrderTable, ParcelLines, DeliveryEstimate, RecoveryForm, ConfirmEmailForm and EmailConfirmationNotice. Location picker uses user-event for DOM interactions; provider events remain SDK simulations. DeliveryEstimate extracted unchanged into `src/components/orders/` for direct testing. 337 unit/component tests pass. |
-| FE8 coverage | DONE | `@vitest/coverage-v8` `4.1.11`, `npm run test:coverage`, 90% branch gates for `src/lib/**` and feature non-JSX `.ts` helpers, 100% for booking drafts. JSX is explicitly excluded from logic coverage. New boundary tests cover draft validation, API errors/offline behavior, browser session locking, server page guards, recent-order queries and push worker lifecycle. 374 tests PASS; library branches **346/381 (90.81%)**, feature helpers **91/91 (100%)**, booking drafts **76/76 (100%)**. Combined statements 93.68%, branches 92.58%, functions 93.66%, lines 94.66%. Generated coverage reports are ignored by lint and formatting. |
-| FE5 visual, FE9 WebKit in CI (W6) | NOT STARTED | Can only be fully verified in CI. |
-| W7 run-record template | NOT STARTED | |
-| W3 live staging suite | NOT STARTED | Needs staging test accounts from the owner. |
+| FE4 axe and keyboard (W4) | DONE | `18ad9ce`. `accessibility.spec.ts` scans all 53 states. `keyboard-journeys.spec.ts` adds sign-in, scheduled/same-day booking (arrow-key radios, native dates and select typeahead), cancel, reschedule, inbox read/delete/Escape, address edit/delete and profile edit. After the first navigation, interactions use keys only; bounded Tab search never focuses controls programmatically. Address creation/map selection is covered by `location-picker.test.tsx`. |
+| FE6 component tests | DONE | `6079fc3`, with SDK shadow-input refinement `25586d4`. user-event `14.6.7` (released 2026-09-02) pinned exactly. New component suites cover Field, PasswordField, FormMessage, ChangeEmailCard, OrderTable, ParcelLines, DeliveryEstimate, RecoveryForm, ConfirmEmailForm and EmailConfirmationNotice. Location picker uses user-event for DOM interactions; provider events remain SDK simulations. DeliveryEstimate extracted unchanged into `src/components/orders/` for direct testing. 337 unit/component tests pass. |
+| FE8 coverage | DONE | `7eb436e`. `@vitest/coverage-v8` `4.1.11`, `npm run test:coverage`, 90% branch gates for `src/lib/**` and feature non-JSX `.ts` helpers, 100% for booking drafts. JSX is explicitly excluded from logic coverage. New boundary tests cover draft validation, API errors/offline behavior, browser session locking, server page guards, recent-order queries and push worker lifecycle. 374 tests PASS; library branches **346/381 (90.81%)**, feature helpers **91/91 (100%)**, booking drafts **76/76 (100%)**. Combined statements 93.68%, branches 92.58%, functions 93.66%, lines 94.66%. Generated coverage reports are ignored by lint and formatting. |
+| FE5 visual | IN PROGRESS | Implementation committed in `9c4a91b`: `visual.spec.ts` covers 53 states at 390/1440 px, clock frozen, date/time/avatar/greeting masks, 0.2% pixel ratio. Normal comparisons never create references. Local runs skip unless `VISUAL=1`. Linux references must be generated in the workflow, reviewed and committed; comparison not verified locally. |
+| FE9 CI (W6) | IN PROGRESS | Implementation committed in `9c4a91b`: static/coverage/inventory job, Chromium and WebKit desktop/phone matrix, default-off checks and visual job. CI retries once, reports/fails flakiness, uploads reports/traces/diffs on failure and coverage always. Manual workflow input generates reviewable references as an artifact. Execution can only be verified after push/CI; no push authorized. |
+| W7 run-record template | DONE | `95c63c4`, `docs/qa/runs/TEMPLATE.md`: commits, environment/browser versions, case verdicts and defect links, totals/severities, interaction and branch coverage, external report/artifact links and owner sign-off. |
+| W3 live staging suite | NOT STARTED | Out of scope for this continuation; needs staging test accounts from the owner. No staging calls or data mutations were made. |
+| W8 Lighthouse budgets | NOT STARTED | Outside this continuation; performance checks remain in QA-PLAN.md. |
 
-Website defects found and fixed by this work (each its own commit): profile photo initials when a server-rendered photo link has expired (`8b21d84`); signed-out visitors return to the page they opened (`4255b91`); every button has an explicit type (`cf822ff`); text links in button rows are 24 px targets (`2fab86f`); map canvas ARIA role (`2f40e5c`); long select options no longer widen the page at 320 px (`0f1d896`).
+Website defects found and fixed by this work (each its own commit): profile photo initials when a server-rendered photo link has expired (`8b21d84`); signed-out visitors return to the page they opened (`4255b91`); every button has an explicit type (`cf822ff`); text links in button rows are 24 px targets (`2fab86f`); map canvas ARIA role (`2f40e5c`); long select options no longer widen the page at 320 px (`0f1d896`); password changes no longer start a redundant server refresh that races the session broadcast reload or a queued sign-out (`3989ca7`); booking step focus no longer interrupts fast parcel entry (`12aa9d1`).
 
 Test evidence at the checkpoint (WebKit, Node 24): lint, format check, typecheck, build, 325 unit tests and the inventory coverage check pass. Last full browser run: 399 passed, 3 skipped (2 opt-in live Maps, 1 Notification API absent on iPhone WebKit), 0 failed, before `accessibility.spec.ts` was added. Accessibility plus inventory: 423 of 424 passed over two repeats; the one failure was a missing wait in the same-day inventory state, fixed in `b12ada0` and then passing 60 of 60 over five repeats.
 
-Continuation evidence (2026-10-14): keyboard journeys **48/48 PASS** (`--repeat-each=3`, desktop and phone). Full WebKit run including axe and keyboard: **521 passed, 3 skipped, 0 failed, 0 flaky**. No moderate or minor axe findings; no serious or critical findings. The three skips remain the two opt-in live Maps tests and the iPhone Notification API test. Lint, formatting, typecheck, build and inventory coverage pass. Component and coverage work is underway; final counts will be recorded below.
+Final continuation evidence (2026-10-14, Node 24, WebKit only):
+
+- `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`, `npm test` (**374/374**), `npm run test:coverage`, `npm run test:inventory-coverage` and runtime configuration (**10/10**) PASS.
+- Full final run: `PLAYWRIGHT_BROWSER=webkit npm run test:e2e -- --workers=4` — **521 passed, 215 skipped, 0 failed**. The skips are **212 visual cases** (106 states/width combinations across two projects, reserved for Linux CI) and the **3 existing functional skips** (two opt-in live Maps cases and the iPhone Notification API case). No retries or flaky outcomes in the final run.
+- No serious/critical or moderate/minor axe findings across all 53 states. The documented logotype exclusion stays in place. Inventory is **822/822** overall and **625/625** P1.
+- Library branches **346/381 (90.81%)**, feature `.ts` helper branches **91/91 (100%)**, booking drafts **76/76 (100%)**. Combined statements 93.68%, branches 92.58%, functions 93.66%, lines 94.66%.
+- Timing confidence: keyboard journeys **48/48**, session/profile suites **78/78**, affected parcel-entry and keyboard-booking cases **24/24**, each over three repeats on desktop and phone.
+- Workflow YAML parses and Playwright configuration typechecks. Linux screenshots/references, actual Chromium/WebKit CI execution and artifact uploads remain unverified until an authorized push and CI run. Normal visual comparisons fail if references are missing; the workflow's explicit baseline-generation input produces an artifact for review and commit.
+- No staging calls or staging data writes; branch remains unpushed. Production audit is separately **FAIL** (6 high, 1 critical dependency advisories), as recorded in findings; no dependency remediation is claimed.
+
+Two intermittent failures surfaced during repeated full runs and were fixed in separate commits; neither became a baseline exception:
+
+- `3989ca7`: a redundant profile RSC refresh after password rotation raced the session broadcast reload or a queued sibling sign-out, producing an uncaught WebKit `Load failed` (the failing run had 520 pass, 1 fail, 215 skip). Password changes now use the existing session refresh, HttpOnly cookie rotation and tab broadcasts without that extra server refresh. The cookie regression asserts both tab reloads and no redundant non-prefetch RSC request. Session/profile suites then passed 78/78.
+- `12aa9d1`: deferred booking-heading focus interrupted fast parcel description entry (the failing run had 519 pass, 2 fail, 215 skip). The persistent heading is now focused synchronously before the next field can receive input. The affected cases then passed 24/24, and the final full suite passed as above.
+
 
 The QA plan is [QA-PLAN.md](QA-PLAN.md). It defines quality for this website, six test layers (static, unit and contract, fixture browser, live staging, cross-client, and accessibility, security, performance and devices), test accounts and data, 82 test cases with their current coverage, an 8-step cross-client script, verdicts and severities, the release gate, and the work needed to run it (W1 to W8).
 
-The automated frontend test plan is [FRONTEND-TEST-PLAN.md](FRONTEND-TEST-PLAN.md). It lists every page state and its interactive elements (36 page states and overlays across public pages, the member shell and member pages, each marked covered, partly covered or a gap). It also defines:
+The automated frontend test plan is [FRONTEND-TEST-PLAN.md](FRONTEND-TEST-PLAN.md). It lists every page state and its interactive elements (53 inventory states across public pages, the member shell, member pages and overlays), with the covering specs and remaining manual acceptance gaps. It also defines:
 
 - what a complete test of each control type checks;
 - an interaction inventory of aria snapshots, which fails when a control changes until reviewed, with a measured interaction-coverage number;
 - axe accessibility scans, visual regression, component tests and coverage targets;
 - work items FE1 to FE9.
 
-FE1 and FE2 also deliver QA work items W1 and W2.
+FE1 and FE2 also deliver QA work items W1 and W2. FE7 delivers the fixture part of W5, FE4 delivers W4, and FE9 implements W6 pending CI execution. W7 is DONE; W3 and W8 remain NOT STARTED.
 
 ## WebKit test baseline
 
@@ -358,6 +374,8 @@ Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e
 The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are gone (W2): unanswered API calls no longer reach the test server, because `mockApi` answers every `/api` request in the browser.
 
 ## Findings to report to the owner
+
+- `npm audit --omit=dev` on 2026-10-14 reports **6 high and 1 critical production dependency advisories** (WEB-SEC-08 FAIL). Packages: `next` (critical, including [next/og ImageResponse advisory](https://github.com/advisories/GHSA-vcvr-r3jv-pc5j)), `firebase`, `@firebase/firestore`, `@firebase/firestore-compat`, `@grpc/grpc-js`, `sharp` and `source-map-js` (high). This is dependency-audit evidence, not proof of an exploitable website path. Dependency remediation is outside this QA continuation; no automatic upgrades were made. Reports are outside the repository.
 
 - The wordmark's red (#d33f49) on the public pages' background measures 4.48:1, just under the 4.5:1 AA ratio for its size. Logotypes are exempt (WCAG 1.4.3), so the axe scan excludes it; consider a slightly darker red if the brand allows.
 
@@ -386,3 +404,9 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 - 2026-10-13: Phase 5 code check DONE (commit `6529c7b`). Live staging check BLOCKED on owner. No staging calls.
 - 2026-10-14: Phase 6 DONE (commit `6d3cab8`). Phase 7 account-free checks DONE: read-only Swagger download, `/api/health`, and signed-out guards against staging. Signed-in checks BLOCKED on owner. No staging data read or changed.
 - 2026-10-14: Phase 8 started on `feature/qa-automation`; FE1, FE2, FE7, FE3 done and FE4 part 1 committed (up to `b12ada0`). Fixture tests only; no staging calls.
+
+- 2026-10-14: Phase 8 continuation: FE4 (`18ad9ce`), FE6 (`6079fc3`) and FE8 (`7eb436e`) committed. FE5/FE9 code and W7 template implemented; Linux visual references and CI execution pending. Fixture-only; no staging calls; no push.
+
+- 2026-10-14: QA follow-up fixes: `25586d4` types into the mocked Maps SDK shadow input; `3989ca7` removes the password-change refresh race (78/78 repeated session/profile checks). `9c4a91b` commits visual comparisons and CI jobs; Linux reference review and CI execution remain pending.
+
+- 2026-10-14: Final Phase 8 local QA checkpoint: W7 `95c63c4`; 374 unit/component tests, coverage thresholds, 822/822 controls and full WebKit 521 pass / 215 skip / 0 fail. FE4, FE6, FE8 and W7 DONE. FE5/FE9 implementation committed; Linux references and CI execution remain IN PROGRESS. W3 and W8 NOT STARTED. Production audit finding recorded; no push or staging calls.

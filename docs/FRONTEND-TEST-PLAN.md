@@ -14,7 +14,7 @@ For every interactive element, an automated test proves that:
 4. **It does the right thing:** navigates to the right place, or sends exactly the expected request (method, path, body) exactly once, or sends nothing. Then the page shows the outcome.
 5. **It does not break anything else:** no console errors, no unexpected network calls, no sideways scrolling, and no change to its appearance unless intended.
 
-Today 106 browser tests and 324 unit tests cover most flows (see the QA plan's case tables). What is missing is a systematic guarantee that *every* control is covered, plus accessibility scans, visual checks and shared test tooling. This plan adds those.
+The fixture suite now includes shared support, 53 inventory states with 822/822 controls mapped to tests, axe scans and eight keyboard journeys. There are 374 unit/component tests; the latest full WebKit run passed 521 browser cases with three functional skips and 212 local visual skips (CI only). Linux visual reference review and CI browser verification remain pending (see PLAN.md).
 
 ## 2. Tools
 
@@ -22,9 +22,9 @@ Today 106 browser tests and 324 unit tests cover most flows (see the QA plan's c
 | --- | --- | --- |
 | Playwright (`@playwright/test` 1.63) | Page-level interaction tests in a real browser, aria snapshots, screenshots | In use |
 | Vitest + Testing Library (`@testing-library/react`, jsdom) | Component tests of shared controls and complex widgets in isolation | In use |
-| `@testing-library/user-event` | Realistic typing, clicking and keyboard in component tests (replaces `fireEvent`) | Add with FE6 |
-| `@axe-core/playwright` | Accessibility rules on every page and dialog state | Add with FE4 |
-| `@vitest/coverage-v8` | Line and branch coverage for unit and component tests | Add with FE8 |
+| `@testing-library/user-event` | Realistic typing, clicking and keyboard in component tests (replaces `fireEvent`) | In use: pinned 14.6.7 |
+| `@axe-core/playwright` | Accessibility rules on every page and dialog state | In use: pinned 4.13.0 |
+| `@vitest/coverage-v8` | Line and branch coverage for unit and component tests | In use: pinned 4.1.11, thresholds enforced |
 | Playwright `toMatchAriaSnapshot` | The interaction inventory (section 5) | Built in |
 | Playwright `toHaveScreenshot` | Visual regression (section 7) | Built in |
 
@@ -54,17 +54,17 @@ Each row is a page in one state, rendered with fixtures. **Controls** lists the 
 
 | ID | Page and state | Controls | Covered |
 | --- | --- | --- | --- |
-| FE-PUB-01 | Sign in | Email, Password (+ Show), Sign in, Forgot password link, Create account link, Help, footer links | auth.spec |
+| FE-PUB-01 | Sign in | Email, Password (+ Show), Sign in, Forgot password link, Create account link, Help, footer links | auth.spec, keyboard-journeys.spec |
 | FE-PUB-02 | Sign in, error | Same, with backend error and field errors | auth.spec |
-| FE-PUB-03 | Register, ID photo | Full name, Email, Mobile number, Password, Confirm password (+ Show), verification radios, photo picker, Remove photo, Terms checkbox with Terms and Privacy links, Create account | registration-recovery.spec; Terms checkbox: gap |
+| FE-PUB-03 | Register, ID photo | Full name, Email, Mobile number, Password, Confirm password (+ Show), verification radios, photo picker, Remove photo, Terms checkbox with Terms and Privacy links, Create account | registration-recovery.spec (including Terms consent and links) |
 | FE-PUB-04 | Register, invite code | Invite code field (prefilled from link), the rest as above | registration-recovery.spec |
 | FE-PUB-05 | Register, uncertain result | "Check your account" path; submit locked | registration-recovery.spec |
 | FE-PUB-06 | Reset password, email step | Email, Send code, Back to sign in | auth.spec |
 | FE-PUB-07 | Reset password, code step | 6-digit code, New and Confirm password (+ Show), Set new password, Request a new code, Back to sign in | auth.spec |
 | FE-PUB-08 | Reset password, done | Back to sign in | auth.spec |
-| FE-PUB-09 | Help | 13 question disclosures, inline links (Request a password reset, Contact support), "More information" links | auth.spec (partly: two disclosures) |
-| FE-PUB-10 | Delivery guidelines, Privacy, Terms, Contact | Disclosures, inline Contact links, "More information" links, footer | auth.spec (partly: headings only) |
-| FE-PUB-11 | Account status, rejected (suspended accounts are refused at sign-in, FE-PUB-02) | Rejection reason, Sign out | gap |
+| FE-PUB-09 | Help | 13 question disclosures, inline links (Request a password reset, Contact support), "More information" links | content-pages.spec (every disclosure and link) |
+| FE-PUB-10 | Delivery guidelines, Privacy, Terms, Contact | Disclosures, inline Contact links, "More information" links, footer | content-pages.spec (every disclosure and link) |
+| FE-PUB-11 | Account status, rejected (suspended accounts are refused at sign-in, FE-PUB-02) | Rejection reason, Sign out | account-status.spec |
 | FE-PUB-12 | Missing page; route error | Go to Orders, Help, Try again | route-recovery.spec |
 
 ### 4.2 Member shell (on every member page)
@@ -74,7 +74,7 @@ Each row is a page in one state, rendered with fixtures. **Controls** lists the 
 | FE-SHELL-01 | Navbar | Logo (to Home), Home, Orders, Saved addresses (with `aria-current`), Help, Skip to content | website-navigation.spec |
 | FE-SHELL-02 | Account menu | Account button (expanded state), Your profile, Notification preferences, Help, Sign out; Escape, outside click, Tab out | website-navigation.spec |
 | FE-SHELL-03 | Sign-out dialog | Sign out, Cancel; focus, Escape, pending lock | session-tabs.spec |
-| FE-SHELL-04 | Notification bell and inbox | Bell (unread dot), Close, Preferences, Mark all as read, each notification's link, Mark read and Delete, Refresh, Clear all, Load more; Escape, outside click, Tab out | notification-panel, notification-delete |
+| FE-SHELL-04 | Notification bell and inbox | Bell (unread dot), Close, Preferences, Mark all as read, each notification's link, Mark read and Delete, Refresh, Clear all, Load more; Escape, outside click, Tab out | notification-panel, notification-delete, keyboard-journeys |
 | FE-SHELL-05 | Inbox delete and clear-all dialogs | Delete or Clear all, Cancel; pending lock, failure kept in dialog | notification-delete.spec |
 | FE-SHELL-06 | Offline notice | Shown and hidden with connectivity | onboarding-offline.spec |
 
@@ -84,20 +84,20 @@ Each row is a page in one state, rendered with fixtures. **Controls** lists the 
 | --- | --- | --- | --- |
 | FE-MEM-01 | Home with orders | Book a delivery, Find an order (search navigates after typing), order reference links, View all orders ×2, email reminder link, guide link | customer-queries, website-navigation |
 | FE-MEM-02 | Home, no orders; error | Book a delivery; Try again | website-navigation.spec |
-| FE-MEM-03 | Pending approval | Check status, email reminder link | gap (Check status) |
+| FE-MEM-03 | Pending approval | Check status, email reminder link | account-status.spec, email-confirmation.spec |
 | FE-MEM-04 | Delivery guide | Book a delivery, Go to Home or Continue to your page, Continue without saving (after failure) | onboarding-offline.spec |
 | FE-MEM-05 | Orders, each filter, paging | Filter buttons (`aria-pressed`), search, reference links, Previous, Next, Try again, Book a delivery (empty) | customer-queries.spec |
-| FE-MEM-06 | Book, step 1 | Delivery option radios (same-day disabled after cutoff), saved pickup and recipient selects, two location pickers, Recipient name and mobile, Continue | shipping, intraday |
+| FE-MEM-06 | Book, step 1 | Delivery option radios (same-day disabled after cutoff), saved pickup and recipient selects, two location pickers, Recipient name and mobile, Continue | shipping, intraday, keyboard-journeys |
 | FE-MEM-07 | Location picker (dialog) | Place search, map click and drag, Use center of map, Use my current location (and retry), Confirm, Cancel; focus return | location-picker.test (component); live Maps opt-in |
-| FE-MEM-08 | Book, step 2 | What are you sending, Length, Width, Height, Weight, Fragile, Keep upright, Handling notes, COD checkbox, Item amount, Pickup and Delivery dates, Time window select, Back, Review booking | shipping, intraday |
-| FE-MEM-09 | Book, review | Back, Confirm booking or Send pickup request (single submit) | shipping, intraday |
+| FE-MEM-08 | Book, step 2 | What are you sending, Length, Width, Height, Weight, Fragile, Keep upright, Handling notes, COD checkbox, Item amount, Pickup and Delivery dates, Time window select, Back, Review booking | shipping, intraday, keyboard-journeys |
+| FE-MEM-09 | Book, review | Back, Confirm booking or Send pickup request (single submit) | shipping, intraday, keyboard-journeys |
 | FE-MEM-10 | Book, confirmation | View booking, Your orders, Save pickup and recipient address forms (label, Save) | shipping.spec |
 | FE-MEM-11 | Same-day progress | Refresh request status, View booking | intraday.spec |
 | FE-MEM-12 | Order detail | Cancel, Reschedule, Rate (when allowed), proof image buttons, Refresh tracking, Show or Hide rider map, map fullscreen and recenter, rider phone link, recorded location link | order-actions, order-evidence, order-tracking |
-| FE-MEM-13 | Cancel, reschedule and rating dialogs | Confirm, Back; New delivery date; stars and comment; pending lock; uncertain result | order-actions.spec |
+| FE-MEM-13 | Cancel, reschedule and rating dialogs | Confirm, Back; New delivery date; stars and comment; pending lock; uncertain result | order-actions.spec, keyboard-journeys.spec |
 | FE-MEM-14 | Proof viewer dialog | Close, Escape, focus return | order-evidence.spec |
-| FE-MEM-15 | Saved addresses | Pickup and Recipient category buttons, Search, Add address, Edit, Delete; form (Label, Address type, Address picker, Contact name, Mobile number, Address notes, Default, Save, Cancel); delete dialog | shipping.spec |
-| FE-MEM-16 | Profile | Refresh profile photo, photo picker, Save photo, Cancel; Personal details (Save changes); email card (Send code, then code, Confirm, Use a different email); password card (Update password); Check saved details; links to addresses and preferences | profile-validation, profile-overview, avatar-upload |
+| FE-MEM-15 | Saved addresses | Pickup and Recipient category buttons, Search, Add address, Edit, Delete; form (Label, Address type, Address picker, Contact name, Mobile number, Address notes, Default, Save, Cancel); delete dialog | shipping.spec, keyboard-journeys.spec; location-picker.test (create/map) |
+| FE-MEM-16 | Profile | Refresh profile photo, photo picker, Save photo, Cancel; Personal details (Save changes); email card (Send code, then code, Confirm, Use a different email); password card (Update password); Check saved details; links to addresses and preferences | profile-validation, profile-overview, avatar-upload, keyboard-journeys |
 | FE-MEM-17 | Confirm email | 6-digit code, Confirm email, Send another code, Go to Home | email-confirmation.spec |
 | FE-MEM-18 | Notification preferences | Eight channel checkboxes, Refresh preferences; browser notifications On/Off (when push is enabled) | preferences, browser-push |
 
@@ -149,12 +149,16 @@ These checklists define a "complete" test for a control. Section 4's gaps are cl
 - Images differ between operating systems, so the reference images are generated and compared in CI (Linux, one browser). Updating them is a reviewed step, as with the inventory.
 - Threshold: a small pixel tolerance for font smoothing; anything larger fails with a diff image in the report.
 
+The visual spec covers all 53 inventory states at both widths (106 images), including menus, inbox and dialogs. It freezes the clock and masks date/time fields, avatars and the Home greeting. References are separate per platform, browser and project; local runs skip the visual tests unless `VISUAL=1` is set.
+
+**First CI baseline and intended updates:** run the `Website checks` workflow manually with `update_visual_baselines` enabled. Download `visual-references-for-review`, inspect every image and commit the reviewed `desktop/` directory under `tests/browser/visual/linux/chromium/`. A normal visual run uses `--update-snapshots=none`, so missing references fail. Baseline generation is evidence for review, not regression acceptance. References are not yet generated; Linux appearance and the workflow can only be verified in CI.
+
 ## 8. Accessibility automation (FE4)
 
 - `@axe-core/playwright` runs in every inventory state (section 5), including open menus and dialogs, with WCAG 2.2 A and AA rules.
 - Serious and critical findings fail the test. Moderate ones are listed in the report and fixed or recorded in PLAN.md.
 - Keyboard-only journeys run for the core flows: sign in, book (both modes), cancel, reschedule, inbox actions, address CRUD and profile edits. Each journey only presses keys after the first navigation.
-- Reduced motion and 200% zoom checks run on the phone project.
+- The phone project checks 320 CSS px reflow (the WCAG 400% equivalent for a 1280 px viewport) and reduced motion. Actual browser zoom, VoiceOver and real devices still need manual checks.
 
 ## 9. Component tests (FE6)
 
@@ -176,14 +180,16 @@ Unit and component coverage is measured with `@vitest/coverage-v8`. Targets: `sr
 | Command | Runs |
 | --- | --- |
 | `npm test` | Unit, contract and component tests |
+| `npm run test:coverage` | The same tests with branch thresholds and coverage reports |
 | `npm run test:e2e` | All fixture browser tests (WebKit locally with `PLAYWRIGHT_BROWSER=webkit`) |
-| `npm run test:e2e -- inventory` | Interaction inventory and accessibility scans |
-| `npm run test:e2e -- --grep @visual` | Visual comparisons (CI only) |
+| `npm run test:e2e -- inventory` | Interaction inventory |
+| `npm run test:e2e -- accessibility keyboard-journeys` | Axe scans, reflow, reduced motion and keyboard journeys |
+| `VISUAL=1 npm run test:e2e -- --grep @visual --project=desktop --update-snapshots=none` | Visual comparisons against reviewed Linux references (CI only) |
 | `npm run test:inventory-coverage` | Every control has a covering test |
 
-**CI** (on every pull request): lint, types, unit with coverage thresholds, full fixture browser suite on Chromium and WebKit (FE9), inventory and axe, visual comparisons. On failure, the Playwright HTML report, traces and diff images are uploaded as artifacts.
+**CI** (on every pull request): lint, formatting, types, unit coverage, inventory coverage, build and runtime configuration; then fixture browser jobs on Chromium and WebKit (both desktop and phone), plus Linux Chromium visual comparisons at 390 and 1440 px. Failure artifacts include the Playwright HTML report, traces, screenshots and diffs; coverage is always uploaded. These jobs are implemented but have not run on this unpushed branch.
 
-**Flaky tests:** CI retries a failed browser test once and reports it as flaky. A flaky test gets an issue and is fixed within a week. It is never silently skipped.
+**Flaky tests:** CI retries a failed browser test once, reports it as flaky and fails the job even if the retry passes. A flaky test gets an issue and is fixed within a week. It is never silently skipped.
 
 ## 11. Work items
 
@@ -199,7 +205,7 @@ Unit and component coverage is measured with `@vitest/coverage-v8`. Targets: `sr
 | FE8 | Coverage reporting in CI (`@vitest/coverage-v8`) and the inventory coverage number in the run record | FE3, FE6 | S |
 | FE9 | WebKit project in CI next to Chromium | FE2 | S |
 
-Order: FE1, FE2 (WebKit green), FE7, FE3, FE4, FE6, FE5, FE8, FE9.
+Order: FE1, FE2 (WebKit green), FE7, FE3, FE4, FE6, FE8, FE5, FE9.
 
 ## 12. Done when
 
