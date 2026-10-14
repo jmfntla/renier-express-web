@@ -33,6 +33,14 @@ describe("security response policy", () => {
     expect(first.headers.get("strict-transport-security")).toBe("max-age=31536000");
     expect(first.headers.get("cache-control")).toBe("private, no-store");
   });
+  it("passes the requested page to the member layout, replacing any caller value", () => {
+    const request = new NextRequest("https://web.example.invalid/member/orders?view=active", {
+      headers: { "x-renier-path": "https://evil.example.invalid/" },
+    });
+    expect(proxy(request).headers.get("x-middleware-request-x-renier-path")).toBe(
+      "/member/orders?view=active",
+    );
+  });
   it("does not upgrade local HTTP based on spoofed proxy metadata", () => {
     vi.stubEnv("WEB_ORIGIN", "http://localhost:3001");
     const result = proxy(

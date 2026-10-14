@@ -72,7 +72,7 @@ test("every member page rejects anonymous access", async ({ page }) => {
     "/member/notification-preferences",
   ]) {
     await page.goto(path);
-    await expect(page).toHaveURL(/\/login\?returnTo=/);
+    await expect(page).toHaveURL(`/login?returnTo=${encodeURIComponent(path)}`);
     await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   }
 });
