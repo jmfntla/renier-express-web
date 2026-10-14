@@ -7,6 +7,8 @@ const originalFetch = globalThis.fetch;
 const onboardingCompleted = new Map();
 // Profile fields a test set for one account through the control server below.
 const profileOverrides = new Map();
+// Tokens that reached /me for each account, so a test can see which cookie was used.
+const tokensSeen = new Map();
 
 // A password change returns a replacement token for the same account.
 const rotatedSuffix = "-rotated";
@@ -78,6 +80,7 @@ globalThis.fetch = async (input, init) => {
     );
   }
   const id = accountId(token.slice("Bearer ".length));
+  tokensSeen.set(id, [...new Set([...(tokensSeen.get(id) ?? []), token.slice("Bearer ".length)])]);
   if (url.pathname === "/me/change-password") {
     return Response.json({
       success: true,
@@ -93,14 +96,20 @@ globalThis.fetch = async (input, init) => {
   return Response.json({ success: true, data: fixtureProfile(id) });
 };
 
-// Test-only control server: `PUT /accounts/<id>` with a JSON object of profile
+// Test-only control server. `PUT /accounts/<id>` with a JSON object of profile
 // fields changes what /me returns for that account, for example approving a
-// pending registration. Listens on localhost only, and only when configured.
+// pending registration. `GET /accounts/<id>` lists the tokens /me received for
+// it. Listens on localhost only, and only when configured.
 const controlPort = Number(process.env.FIXTURE_CONTROL_PORT);
 if (controlPort) {
   http
     .createServer((request, response) => {
       const match = /^\/accounts\/(fixture-[a-z0-9-]+)$/.exec(request.url ?? "");
+      if (match && request.method === "GET") {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(JSON.stringify({ tokens: tokensSeen.get(match[1]) ?? [] }));
+        return;
+      }
       if (!match || request.method !== "PUT") {
         response.writeHead(404).end();
         return;

@@ -46,6 +46,12 @@ export async function setAccountFields(id: string, fields: ProfileFields) {
   if (response.status !== 204) throw new Error(`Fixture control refused ${id}: ${response.status}`);
 }
 
+/** Session tokens the fixture server received for an account, oldest first. */
+export async function tokensSeen(id: string): Promise<string[]> {
+  const response = await fetch(`${FIXTURE_CONTROL}/accounts/${id}`);
+  return (await response.json()).tokens;
+}
+
 /**
  * Signs the context in as a fixture account and returns the profile the website
  * will see. Each call gets its own account unless `id` is given; an `id` must

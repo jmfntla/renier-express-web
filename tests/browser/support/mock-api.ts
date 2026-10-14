@@ -15,6 +15,8 @@ export type Reply = {
   headers?: Record<string, string>;
   /** Abort the request instead, for example "failed" for a lost response. */
   abort?: string;
+  /** Let the fixture server answer, for example after holding the request. */
+  passthrough?: true;
 };
 
 export type ApiCall = {
@@ -86,6 +88,7 @@ function requestBody(request: Request) {
 
 async function fulfill(route: Route, reply: Reply) {
   if (reply.abort) return route.abort(reply.abort);
+  if (reply.passthrough) return route.fallback();
   return route.fulfill({
     status: reply.status ?? 200,
     json: reply.json,

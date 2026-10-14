@@ -1,41 +1,42 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, expectRequests, factories, signInAs, tab } from "./support";
 
-const original = {
+const original = factories.orderDetailOf({
   id: "action-order",
   referenceCode: "REF-ACTION",
   currentStatus: "confirmed",
-  recipientName: "Test Recipient",
-  recipientContact: "09123456789",
-  pickupAddress: "Test pickup",
-  dropoffAddress: "Test delivery",
   preferredPickupDate: "2099-10-01",
   preferredDeliveryDate: "2099-10-02",
-  createdAt: "2026-09-01T00:00:00Z",
-  itemDescription: "Test parcel",
-  history: [],
   canRate: false,
   rating: null,
-};
+});
 const nextDate = "2099-10-15";
+const detailPath = "GET /api/customer/bookings/action-order";
+
+test.beforeEach(async ({ context, api }) => {
+  await signInAs(context);
+  // The order page reads rider tracking once an order is on its way.
+  api.set({
+    "GET /api/customer/bookings/:id/tracking": {
+      json: factories.tracking({ available: false, rider: null, location: null }),
+    },
+  });
+});
 
 test("cancellation supports keyboard navigation and cannot close while the request is pending", async ({
   page,
+  api,
 }) => {
-  await page.route("**/api/customer/bookings/action-order", (route) =>
-    route.fulfill({ json: original }),
-  );
   let release!: () => void;
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  let writes = 0;
-  await page.route("**/api/customer/bookings/action-order/cancel", async (route) => {
-    writes++;
-    await held;
-    await route.fulfill({
-      status: 409,
-      json: { message: "Order changed. Refresh before trying again." },
-    });
+  const cancels = expectRequests(page, "PATCH", "/api/customer/bookings/action-order/cancel");
+  api.set({
+    [detailPath]: { json: original },
+    "PATCH /api/customer/bookings/action-order/cancel": async () => {
+      await held;
+      return { status: 409, json: { message: "Order changed. Refresh before trying again." } };
+    },
   });
   await page.goto("/member/bookings/action-order");
   const trigger = page.getByRole("button", { name: "Cancel booking", exact: true });
@@ -43,17 +44,17 @@ test("cancellation supports keyboard navigation and cannot close while the reque
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Cancel this booking?" });
   await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
+  await tab(page);
   await expect(dialog.getByRole("button", { name: "Confirm cancellation" })).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
+  await tab(page, { shift: true });
   await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  expect(writes).toBe(0);
+  expect(cancels.count).toBe(0);
   await page.keyboard.press("Enter");
   try {
     await dialog.getByRole("button", { name: "Confirm cancellation" }).click();
-    await expect.poll(() => writes).toBe(1);
+    await cancels.toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeDisabled();
@@ -61,92 +62,79 @@ test("cancellation supports keyboard navigation and cannot close while the reque
     await expect(dialog.getByRole("alert")).toContainText("Order changed");
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
-    expect(writes).toBe(1);
+    await cancels.toHaveCount(1);
   } finally {
     release();
   }
 });
-test.beforeEach(async ({ context }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-actions",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-});
 
-test("cancellation requires confirmation and refreshes the returned status", async ({ page }) => {
+test("cancellation requires confirmation and refreshes the returned status", async ({
+  page,
+  api,
+}) => {
   let current = { ...original };
-  let writes = 0;
-  await page.route("**/api/customer/bookings/action-order", (route) =>
-    route.fulfill({ json: current }),
-  );
-  await page.route("**/api/customer/bookings/action-order/cancel", (route) => {
-    writes++;
-    expect(route.request().postDataJSON()).toEqual({});
-    current = { ...current, currentStatus: "cancelled" };
-    return route.fulfill({ json: { id: current.id, currentStatus: current.currentStatus } });
+  const cancels = expectRequests(page, "PATCH", "/api/customer/bookings/action-order/cancel");
+  api.set({
+    [detailPath]: () => ({ json: current }),
+    "PATCH /api/customer/bookings/action-order/cancel": () => {
+      current = { ...current, currentStatus: "cancelled" };
+      return { json: { id: current.id, currentStatus: "cancelled" } };
+    },
   });
   await page.goto("/member/bookings/action-order");
   await page.getByRole("button", { name: "Cancel booking", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
-  expect(writes).toBe(0);
+  expect(cancels.count).toBe(0);
   await page.getByRole("button", { name: "Cancel booking", exact: true }).click();
   await dialog.getByRole("button", { name: "Confirm cancellation" }).click();
   await expect(page.getByRole("status")).toContainText("Booking cancelled.");
   await expect(page.getByRole("status")).toBeFocused();
   await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toHaveCount(0);
-  expect(writes).toBe(1);
+  await cancels.toHaveBodies([{}]);
 });
 
-test("fresh status prevents cancellation when the rider has already started", async ({ page }) => {
+test("fresh status prevents cancellation when the rider has already started", async ({
+  page,
+  api,
+}) => {
   let current = { ...original };
-  let writes = 0;
-  await page.route("**/api/customer/bookings/action-order", (route) =>
-    route.fulfill({ json: current }),
-  );
-  await page.route("**/api/customer/bookings/action-order/cancel", (route) => {
-    writes++;
-    return route.fulfill({ json: {} });
-  });
+  const cancels = expectRequests(page, "PATCH", "/api/customer/bookings/action-order/cancel");
+  api.set({ [detailPath]: () => ({ json: current }) });
   await page.goto("/member/bookings/action-order");
   await page.getByRole("button", { name: "Cancel booking", exact: true }).click();
   current = { ...current, currentStatus: "out_for_delivery" };
   await page.getByRole("button", { name: "Confirm cancellation" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("no longer available");
-  expect(writes).toBe(0);
+  expect(cancels.count).toBe(0);
 });
 
 test("reschedule moves delivery, preserves a valid pickup, checks capacity and shows server-confirmed dates", async ({
   page,
+  api,
 }, info) => {
   let current = { ...original };
   let remaining = 0;
-  let writes = 0;
-  await page.route("**/api/customer/bookings/action-order", (route) =>
-    route.fulfill({ json: current }),
+  const reschedules = expectRequests(
+    page,
+    "PATCH",
+    "/api/customer/bookings/action-order/reschedule",
   );
-  await page.route("**/api/customer/ai/capacity/*", (route) =>
-    route.fulfill({
-      json: {
+  api.set({
+    [detailPath]: () => ({ json: current }),
+    "GET /api/customer/ai/capacity/:date": () => ({
+      json: factories.capacity({
         date: nextDate,
         remainingCapacity: remaining,
         totalCapacity: 10,
         usedCapacity: 10 - remaining,
         source: "test",
-      },
+      }),
     }),
-  );
-  await page.route("**/api/customer/bookings/action-order/reschedule", (route) => {
-    writes++;
-    expect(route.request().postDataJSON()).toEqual({ newDate: nextDate });
-    current = { ...current, preferredDeliveryDate: nextDate };
-    return route.fulfill({ json: current });
+    "PATCH /api/customer/bookings/action-order/reschedule": () => {
+      current = { ...current, preferredDeliveryDate: nextDate };
+      return { json: current };
+    },
   });
   await page.goto("/member/bookings/action-order");
   await page.getByRole("button", { name: "Reschedule", exact: true }).click();
@@ -155,7 +143,7 @@ test("reschedule moves delivery, preserves a valid pickup, checks capacity and s
   await expect(page.getByRole("dialog")).toContainText("Pickup stays on 2099-10-01.");
   await page.getByRole("button", { name: "Confirm reschedule" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("no available capacity");
-  expect(writes).toBe(0);
+  expect(reschedules.count).toBe(0);
   await page.screenshot({ path: info.outputPath("reschedule.png"), fullPage: true });
   remaining = 2;
   await page.getByRole("button", { name: "Confirm reschedule" }).click();
@@ -165,29 +153,22 @@ test("reschedule moves delivery, preserves a valid pickup, checks capacity and s
   await expect(page.getByRole("status")).toBeFocused();
   await expect(page.getByRole("main")).toContainText(nextDate);
   await expect(page.getByRole("main")).toContainText("2099-10-01");
-  expect(writes).toBe(1);
+  await reschedules.toHaveBodies([{ newDate: nextDate }]);
 });
 
 test("rating uses server eligibility, submits once and displays the saved feedback", async ({
   page,
+  api,
 }, info) => {
-  const rating = {
-    id: "rating-1",
-    orderId: original.id,
-    stars: 4,
-    comment: "Careful delivery",
-    createdAt: "2026-09-07T00:00:00Z",
-  };
-  let current: object = { ...original, currentStatus: "delivered", canRate: true };
-  let writes = 0;
-  await page.route("**/api/customer/bookings/action-order", (route) =>
-    route.fulfill({ json: current }),
-  );
-  await page.route("**/api/customer/bookings/action-order/rating", async (route) => {
-    writes++;
-    expect(route.request().postDataJSON()).toEqual({ stars: 4, comment: "Careful delivery" });
-    current = { ...current, canRate: false, rating };
-    await route.fulfill({ json: rating });
+  const rating = factories.rating({ orderId: original.id });
+  let current = { ...original, currentStatus: "delivered", canRate: true };
+  const ratings = expectRequests(page, "POST", "/api/customer/bookings/action-order/rating");
+  api.set({
+    [detailPath]: () => ({ json: current }),
+    "POST /api/customer/bookings/action-order/rating": () => {
+      current = { ...current, canRate: false, rating };
+      return { json: rating };
+    },
   });
   await page.goto("/member/bookings/action-order");
   await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toHaveCount(0);
@@ -200,13 +181,11 @@ test("rating uses server eligibility, submits once and displays the saved feedba
   await expect(page.locator(".rating-comment")).toHaveText("Careful delivery");
   await expect(page.getByRole("status")).toBeFocused();
   await expect(page.getByRole("button", { name: "Rate delivery" })).toHaveCount(0);
-  expect(writes).toBe(1);
+  await ratings.toHaveBodies([{ stars: 4, comment: "Careful delivery" }]);
 });
 
-test("delivered without canRate does not offer a rating", async ({ page }) => {
-  await page.route("**/api/customer/bookings/action-order", (route) =>
-    route.fulfill({ json: { ...original, currentStatus: "delivered" } }),
-  );
+test("delivered without canRate does not offer a rating", async ({ page, api }) => {
+  api.set({ [detailPath]: { json: { ...original, currentStatus: "delivered" } } });
   await page.goto("/member/bookings/action-order");
   await expect(page.getByRole("heading", { name: "REF-ACTION" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Rate delivery" })).toHaveCount(0);
@@ -214,16 +193,16 @@ test("delivered without canRate does not offer a rating", async ({ page }) => {
 
 test("uncertain cancellation blocks a second write and reconciles from a fresh read", async ({
   page,
+  api,
 }) => {
   let current = { ...original };
-  let writes = 0;
-  await page.route("**/api/customer/bookings/action-order", (route) =>
-    route.fulfill({ json: current }),
-  );
-  await page.route("**/api/customer/bookings/action-order/cancel", (route) => {
-    writes++;
-    current = { ...current, currentStatus: "cancelled" };
-    return route.fulfill({ status: 503, json: { message: "Lost response" } });
+  const cancels = expectRequests(page, "PATCH", "/api/customer/bookings/action-order/cancel");
+  api.set({
+    [detailPath]: () => ({ json: current }),
+    "PATCH /api/customer/bookings/action-order/cancel": () => {
+      current = { ...current, currentStatus: "cancelled" };
+      return { status: 503, json: { message: "Lost response" } };
+    },
   });
   await page.goto("/member/bookings/action-order");
   await page.getByRole("button", { name: "Cancel booking", exact: true }).click();
@@ -233,5 +212,5 @@ test("uncertain cancellation blocks a second write and reconciles from a fresh r
   await expect(dialog.getByRole("button", { name: "Confirm cancellation" })).toHaveCount(0);
   await dialog.getByRole("button", { name: "Refresh order status" }).click();
   await expect(page.getByRole("status")).toContainText("Booking cancelled.");
-  expect(writes).toBe(1);
+  await cancels.toHaveCount(1);
 });

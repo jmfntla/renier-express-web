@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, expectNoHorizontalScroll, expectRequests, tab } from "./support";
+
 test("sign-in is usable, validates and contains no development captions", async ({
   page,
 }, info) => {
@@ -23,7 +24,7 @@ test("sign-in is usable, validates and contains no development captions", async 
   );
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.locator('.notice[role="alert"]')).toContainText("Invalid credentials");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("login.png"), fullPage: true });
 });
 test("keyboard focus stays visible and reduced-motion preferences suppress movement", async ({
@@ -31,7 +32,7 @@ test("keyboard focus stays visible and reduced-motion preferences suppress movem
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/login");
-  await page.keyboard.press("Tab");
+  await tab(page);
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   const motion = await page.evaluate(() => {
     const probe = document.createElement("div");
@@ -49,11 +50,13 @@ test("registration supports invite prefill, photo choice, and validation", async
 }, info) => {
   await page.goto("/register?token=Abcdef1234");
   await expect(page.getByLabel("Invite code", { exact: true }).last()).toHaveValue("Abcdef1234");
+  const registrations = expectRequests(page, "POST", "/api/auth/register");
   await page.getByRole("radio", { name: "DCPH ID photo", exact: true }).check();
   await expect(page.getByLabel("Choose your DCPH ID photo")).toBeVisible();
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await expect(page.locator('.notice[role="alert"]')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(registrations.count).toBe(0);
+  await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("register.png"), fullPage: true });
 });
 test("every member page rejects anonymous access", async ({ page }) => {
@@ -139,11 +142,11 @@ test("help and legal links resolve without invented contacts", async ({ page }) 
   const existingAccount = page.getByText("Can I use my existing account?");
   for (
     let index = 0;
-    index < 12 &&
+    index < 30 &&
     !(await existingAccount.evaluate((element) => document.activeElement === element));
     index += 1
   ) {
-    await page.keyboard.press("Tab");
+    await tab(page);
   }
   await expect(existingAccount).toBeFocused();
   expect(await existingAccount.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe(

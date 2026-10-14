@@ -1,6 +1,6 @@
 export { test, expect, Guards } from "./test";
 export { mockApi, type ApiCall, type Handler, type MockApi, type Reply } from "./mock-api";
-export { signInAs, setAccountFields, sessionCookie, type Account } from "./accounts";
+export { signInAs, setAccountFields, sessionCookie, tokensSeen, type Account } from "./accounts";
 export { tab, pressEnterOn } from "./keyboard";
 export { expectRequests, RequestLog } from "./requests";
 export { expectNoHorizontalScroll } from "./layout";
