@@ -4,11 +4,11 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 
 | | Commit | Date |
 | --- | --- | --- |
-| Website currently matches | `872fd0f` | 2026-09-09 |
+| Website currently matches | `e160a3b` in code; staging checks pending (Phases 5 and 7) | 2026-10-14 |
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
-| Synced commit (update when a phase lands) | `872fd0f` | |
+| Synced commit (check upstream from here) | `e160a3b` (no newer commits on 2026-10-14) | |
 
-Overall state: **IN PROGRESS**. Phases 0 to 4 are DONE on branch `dev` (pushed to `origin/dev` 2026-10-13, not merged into `main`). Phase 5 is BLOCKED on a staging check that needs the owner (code review and fixes are done).
+Overall state: **IN PROGRESS**. Phases 0 to 4 and 6 are DONE on branch `dev` (not merged into `main`; the latest commits are not pushed yet). Phases 5 and 7 are BLOCKED on staging checks that need the owner to sign in. Everything that can be done without an account is done.
 
 ## Goal
 
@@ -258,16 +258,58 @@ Signing in must be done by the owner in the browser, because the website forward
 
 ### Phase 6: content pages
 
-State: IN PROGRESS (started 2026-10-14)
+State: DONE (2026-10-14, commit `6d3cab8`)
 
-- Copy Help, Delivery guidelines, Terms, Privacy and Contact support from the app, with website wording.
-- Some app text no longer matches the backend: Help says a reset email is sent (it is a code), and says same-day gets a rider "within 30 minutes". Use what the backend actually does on the website and report the differences to the owner for the app.
+- **Help, Delivery guidelines, Privacy Policy and Terms of Service** now show the mobile app's text (`support_screens.dart`, `terms_of_service_screen.dart`). The content lives in `src/lib/content/support-pages.ts` and is rendered by `src/components/content/support-content.tsx`. FAQ pages use disclosures; Terms uses numbered sections. Each page links to the others, and the public footer links to all of them.
+- **Changes from the app's text** (documented at the top of the content file):
+  - Website wording ("Orders page", "Profile", "notification").
+  - The delivery fee and daily cutoff are admin settings that need sign-in to read, so the pages say the booking form shows the current values. The app hard-codes "PHP 100" and "8:00 PM".
+  - Password reset is described as an emailed code. Same-day pickup is described as a nearby rider accepting within 10 minutes; the app says "a rider will be assigned within 30 minutes".
+- **Contact support** says contact details are not available yet and lists what to include. The app's `support@renierexpress.com`, `privacy@renierexpress.com`, `+63 2 8700 0000` and `+63 917 000 0000` are not published: `renierexpress.com` has no DNS records (no NS, A or MX on 2026-10-14), and the numbers are placeholders. Places in the text that told members to email support link to the Contact page instead.
+- **Registration** asks members to agree to the Terms of Service and Privacy Policy, with links, as the app does. The backend does not record this consent.
+- **Copy audit:**
+  - Removed the decorative eyebrow and intro line from the delivery guide.
+  - Deleted an unused `StarterPage` component whose text told members to use the mobile app.
+  - Other short lines under headings are real instructions and stay.
+- **Docs:**
+  - The September notes moved to `docs/history/`.
+  - The new short `docs/DEPLOYMENT.md` covers build, environment, health checks, release checklist and rollback. The old one is `docs/history/DEPLOYMENT-2026-09.md`.
+  - The README points to the current docs.
+- **Start-up check:** `npm start` now runs the existing configuration check and refuses a missing or insecure `RENIER_API_BASE_URL`/`WEB_ORIGIN` or an invalid flag. Messages name the variable, never the value. Before this, the check was only exercised by its own test.
+
+Evidence:
+- Lint, format check, typecheck, build, runtime-config (10) and 324 unit tests PASS.
+- Full WebKit run: 189 passed, 2 skipped, 21 failed. 19 are the baseline, and the other 2 are the known load timeouts, which passed 18/18 on repeat.
+- The browser test now checks every content page's heading and text, the "More information" links, and that none of the app's non-working contacts appear.
+- `npm start` was checked to refuse missing and insecure configuration.
+- The desktop Terms and phone Contact pages were checked in the browser pane, with no horizontal scroll.
 
 ### Phase 7: check against the real backend
 
-State: NOT STARTED
+State: BLOCKED on the owner signing in. The checks that need no account are DONE (2026-10-14).
 
-Run on the Railway staging API with designated accounts, with owner OK. Check the full flows: register, confirm email, approval, onboarding, book (scheduled and same-day), track, cancel, reschedule, rate, addresses, notifications, change email and password, and password reset. Cross-check each in the mobile app. Then set the synced commit at the top of this file.
+Done without an account:
+- `renier-express` has no new commits after `e160a3b`.
+- `npm run contracts:update` against staging found no added or removed endpoints and no DTO field changes. All 324 unit tests, including the contract test, pass against the refreshed snapshot.
+- On a local preview pointed at `https://renier-api-staging.up.railway.app`:
+  - `/api/live` 200;
+  - `/api/health` 200 (`api: reachable`);
+  - `/member` redirects to `/login?returnTo=%2Fmember`;
+  - `/api/auth/session` returns 401 "Please sign in to continue."
+
+Needs the owner. Signing in sends the password to the staging API, so the owner types it in the browser pane. Steps marked **(write)** create or change staging data and need the owner's go-ahead.
+
+1. Sign in with a designated approved member. Check that Home, Orders (All and each filter), an order's detail, saved addresses, the bell inbox and Profile counts match the same account in the mobile app.
+2. Email confirmation reminder: if the account is unconfirmed, the reminder shows. **(write)** Confirm it with the emailed code.
+3. **(write)** Change email: request a code to a new address, then cancel. Optionally confirm.
+4. **(write)** Password reset from the sign-in page with the emailed code, then sign in with the new password.
+5. **(write)** A scheduled booking with parcel details and COD. Check it in the mobile app and as admin, then cancel it.
+6. **(write)** Reschedule and rate an order, if a delivered test order is available.
+7. **(write)** Add, edit and delete a saved address. Check it in the app.
+8. Phase 5 same-day checks (refusal path, then full path with a rider), with `RENIER_API_INTRADAY_V1=true`.
+9. A pending test account sees Pending approval, the email reminder and Profile only.
+
+After both phases pass: set `RENIER_API_INTRADAY_V1=true` for deployment, mark Phases 5 and 7 DONE, and update the synced commit if `renier-express` has moved.
 
 ## WebKit test baseline
 
@@ -297,6 +339,9 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
   - The app's own `closedOrderStatuses` (delivered, cancelled, returned_to_sender) is correct; the website uses it.
 - The mobile email-confirmation banner says an unconfirmed email blocks self-service password reset. It does not: `forgotPassword` sends a code to any registered address, and a successful reset marks the email confirmed.
 - The mobile delivery estimate shows "~N min" without counting from `etaComputedAt`. The backend measures the minutes from the calculation time, so the app's figure goes stale while the order is out for delivery.
+- The app's support contacts do not work: `renierexpress.com` has no DNS records, so `support@` and `privacy@` cannot receive mail, and `+63 2 8700 0000` and `+63 917 000 0000` look like placeholders. They appear in the app's Contact support, Privacy Policy and Terms of Service. The website leaves them out until real contacts are provided.
+- The app's Help says same-day pickup gets "a rider assigned within 30 minutes" and that password reset sends "a reset email". The backend gives a nearby rider 10 minutes to accept, and sends a 6-digit code.
+- The app's Help and Terms hard-code a PHP 100 fee and an 8:00 PM cutoff. Both are admin settings in the backend and can change.
 - The mobile app only ever loads the newest 50 orders for Home, Orders and Profile. The website reads up to 200 and pages through all orders under All.
 
 - Registration names: the mobile form accepts names like "Jose P. Rizal" (periods, digits), but the backend's `RegisterDto` accepts letters, spaces, apostrophes and hyphens only. Such names fail on the app at submit. The website follows the backend.
@@ -310,3 +355,4 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
 - 2026-10-13: Phase 3 DONE (commit `361217a`). Fixture tests only. No staging calls.
 - 2026-10-13: Phase 4 DONE (commit `9426621`). Fixture tests only. No staging calls.
 - 2026-10-13: Phase 5 code check DONE (commit `6529c7b`). Live staging check BLOCKED on owner. No staging calls.
+- 2026-10-14: Phase 6 DONE (commit `6d3cab8`). Phase 7 account-free checks DONE: read-only Swagger download, `/api/health`, and signed-out guards against staging. Signed-in checks BLOCKED on owner. No staging data read or changed.
