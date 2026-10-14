@@ -30,17 +30,16 @@ async function type(page: Page, target: Locator, value: string) {
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type(value);
 }
-// Native date controls have month/day/year segments in the test browser locale.
+// Native date fields have month, day and year segments (en-US). WebKit moves to
+// the next segment when the separator is typed; Chromium moves on by itself once
+// a segment is complete, and would skip one on a separator or arrow key.
 async function date(page: Page, target: Locator, value: string) {
   await tabUntil(page, target);
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   const [year, month, day] = value.split("-");
-  await page.keyboard.type(month);
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.type(day);
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.type(year);
+  const chromium = page.context().browser()?.browserType().name() === "chromium";
+  await page.keyboard.type(chromium ? `${month}${day}${year}` : `${month}/${day}/${year}`);
   await expect(target).toHaveValue(value);
 }
 
