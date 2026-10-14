@@ -92,7 +92,9 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
   }
   function go(next: number) {
     setStep(next);
-    requestAnimationFrame(() => heading.current?.focus());
+    // This heading stays mounted across steps. Focus it before the next field
+    // can receive input; a deferred frame can steal focus after typing starts.
+    heading.current?.focus();
   }
   async function advance() {
     if (locked.current) return;

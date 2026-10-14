@@ -428,8 +428,7 @@ it("completes a COD booking from two newly chosen map locations through confirma
   await user.type(screen.getByLabelText("Recipient name"), "Recipient");
   await user.type(screen.getByLabelText("Recipient mobile number"), "09123456789");
   await user.click(screen.getByRole("button", { name: "Continue" }));
-  // advance() schedules focus on the heading for the next animation frame.
-  // Wait for that handoff before starting keyboard input.
+  // Wait for the step and its focus handoff before starting keyboard input.
   await waitFor(() =>
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Book a delivery" })),
   );
