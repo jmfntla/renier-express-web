@@ -89,6 +89,8 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
   await page.goto("/member/profile");
   await other.goto("/member/orders");
   await expect(other.getByRole("heading", { name: "Orders", exact: true })).toBeVisible();
+  const profileReads = expectRequests(page, "GET", "/member/profile");
+  const pageReloaded = page.waitForRequest((request) => request.isNavigationRequest());
   const otherReloaded = other.waitForRequest((request) => request.isNavigationRequest());
   await page.locator("#current-password").fill("current-pass");
   await page.getByLabel("New password", { exact: true }).fill("Replacement-pass1");
@@ -103,6 +105,17 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
   await expect.poll(() => tokensSeen(id)).toContain(replaced);
   expect(await sessionCookie(context)).toMatchObject({ value: replaced, httpOnly: true });
   expect(await other.evaluate(() => document.cookie)).not.toContain(replaced);
+  await pageReloaded;
+  await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+  await expect(page.getByLabel("New password", { exact: true })).toHaveValue("");
+  // The rotated cookie and refreshed session suffice; an unnecessary RSC refresh
+  // could be cancelled by a queued sibling sign-out (see docs/PLAN.md).
+  expect(
+    profileReads.requests.filter(
+      (request) =>
+        request.headers()["rsc"] === "1" && request.headers()["next-router-prefetch"] !== "1",
+    ),
+  ).toEqual([]);
   await other.close();
 });
 

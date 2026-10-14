@@ -118,7 +118,11 @@ export function ProfileSettings() {
       const send = () => api<T>(`/api/customer/me/${path}`, { method, body });
       const result = path === "change-password" ? await sessionLock(send) : await send();
       await query.invalidateQueries({ queryKey: [member.id, "session"] });
-      router.refresh();
+      // Password rotation changes the HttpOnly cookie, not server-rendered profile
+      // fields. Starting an RSC refresh here races the session broadcast reload
+      // or a queued sign-out in another tab, surfacing an aborted response as an
+      // uncaught React error.
+      if (path !== "change-password") router.refresh();
       return result;
     } catch (e) {
       const lost = !(e instanceof ClientError) || e.status === 0 || e.status >= 500;
