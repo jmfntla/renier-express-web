@@ -1,6 +1,8 @@
-// Fixture builders for browser tests. Each builder checks its result against the
+// Fixture builders for browser tests. Each builder parses its result with the
 // website's own Zod schema and rejects fields the schema does not know, so a
-// fixture cannot drift from the contract the website accepts.
+// fixture cannot drift from the contract. The result is the parsed output: what
+// the website's /api routes return to the browser after the server has parsed
+// the backend's answer (for example, null optional fields become absent).
 import { z } from "zod";
 import { profileSchema } from "@/lib/api/contracts";
 import { orderDetail, orderPage, orderSummary } from "@/lib/api/bookings";
@@ -21,8 +23,12 @@ function knownKeys(schema: z.ZodType): Set<string> | undefined {
   return schema instanceof z.ZodObject ? new Set(Object.keys(schema.shape)) : undefined;
 }
 
-/** Parses `value` with `schema`, refuses unknown top-level fields, and returns `value` unchanged. */
-export function checked<T extends z.ZodType>(schema: T, value: Input<T>, name: string): Input<T> {
+/** Parses `value` with `schema`, refuses unknown top-level fields, and returns the parsed value. */
+export function checked<T extends z.ZodType>(
+  schema: T,
+  value: Input<T>,
+  name: string,
+): z.output<T> {
   const keys = knownKeys(schema);
   if (keys && value && typeof value === "object") {
     const unknown = Object.keys(value).filter((key) => !keys.has(key));
@@ -33,7 +39,7 @@ export function checked<T extends z.ZodType>(schema: T, value: Input<T>, name: s
   if (!result.success)
     throw new Error(`${name} fixture does not match the website contract:
 ${z.prettifyError(result.error)}`);
-  return value;
+  return result.data;
 }
 
 export const PROFILE_DEFAULTS = {

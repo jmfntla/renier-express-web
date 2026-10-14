@@ -1,24 +1,8 @@
-import { test, expect } from "@playwright/test";
-const preferences = {
-  booking: { inApp: true, push: true },
-  delivery: { inApp: true, push: true },
-  account: { inApp: true, push: true },
-  marketing: { inApp: false, push: false },
-};
-test.beforeEach(async ({ context, page }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-push",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-  await page.route("**/api/customer/me/notification-preferences", (route) =>
-    route.fulfill({ json: preferences }),
-  );
+import { test, expect, factories, signInAs } from "./support";
+
+test.beforeEach(async ({ context, api }) => {
+  await signInAs(context);
+  api.set({ "GET /api/customer/me/notification-preferences": { json: factories.preferences() } });
 });
 test("default-off browser push leaves the inbox and account channel settings usable", async ({
   page,
@@ -41,13 +25,16 @@ test("default-off browser push leaves the inbox and account channel settings usa
     .toBe(0);
   await page.screenshot({ path: info.outputPath("browser-push-unavailable.png"), fullPage: true });
 });
-test("denied browser permission does not change global push preferences", async ({ page }) => {
+test("denied browser permission does not change global push preferences", async ({ page, api }) => {
+  await page.goto("/login");
+  test.skip(
+    !(await page.evaluate(() => "Notification" in window)),
+    "This browser has no Notification API (iPhone Safari offers it only to Home Screen web apps).",
+  );
   await page.addInitScript(() => {
     Object.defineProperty(Notification, "permission", { get: () => "denied" });
   });
-  await page.route("**/api/push", (route) =>
-    route.fulfill({ json: { available: true, registered: false } }),
-  );
+  api.set({ "GET /api/push": { json: { available: true, registered: false } } });
   await page.goto("/member/notification-preferences");
   await expect(page.getByText(/Notifications are blocked/)).toBeVisible();
   await expect(
