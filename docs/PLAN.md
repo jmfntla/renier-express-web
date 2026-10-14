@@ -313,11 +313,25 @@ After both phases pass: set `RENIER_API_INTRADAY_V1=true` for deployment, mark P
 
 ### Phase 8: QA testing
 
-State: IN PROGRESS (started 2026-10-14 on branch `feature/qa-automation`, from `dev` at `89547e7`). Working through FE1, FE2 (with W1, W2), FE7, FE3, FE4, FE6, FE8, FE5, FE9 and W7. W3, the live staging suite, stays NOT STARTED: it needs staging test accounts from the owner.
+State: IN PROGRESS (branch `feature/qa-automation` from `dev` at `89547e7`; not pushed). Paused at a clean checkpoint on 2026-10-14 after commit `b12ada0`.
+
+| Item | State | Notes |
+| --- | --- | --- |
+| FE1 shared support | DONE | `tests/browser/support/`: schema-checked `factories`, `mockApi` (every `/api` call answered or reported), `signInAs` with account kinds, `tab()` (Option+Tab in WebKit), `pressEnterOn`, `expectRequests`, `expectNoHorizontalScroll`, automatic `guards`. Fixture backend (`tests/fixtures/upstream.cjs`) gained pending, rejected, suspended and rider accounts, test-only sign-in, password token rotation and a local control port (3003). Self-tests in `support.spec.ts`. |
+| FE2 move specs (W1, W2) | DONE | All specs use the support layer. WebKit baseline empty; load timeouts gone. |
+| FE7 gaps (W5 fixture part) | DONE | `account-status.spec.ts`, `content-pages.spec.ts`, `untrusted-text.spec.ts`, Terms checkbox in `registration-recovery.spec.ts`. |
+| FE3 inventory | DONE | `inventory/states.ts` (53 states), `inventory.spec.ts`, snapshots in `tests/browser/inventory/{desktop,mobile}/`, `coverage.json`, `npm run test:inventory-coverage` (822/822 controls, P1 625/625). `controls.spec.ts` covers the controls the inventory found untested. |
+| FE4 axe and keyboard (W4) | IN PROGRESS | Done: `accessibility.spec.ts` (axe WCAG 2.2 A/AA in every state, 320 px reflow and reduced motion on the phone project). Remaining: keyboard-only journeys. |
+| FE6 component tests, FE8 coverage | NOT STARTED | |
+| FE5 visual, FE9 WebKit in CI (W6) | NOT STARTED | Can only be fully verified in CI. |
+| W7 run-record template | NOT STARTED | |
+| W3 live staging suite | NOT STARTED | Needs staging test accounts from the owner. |
+
+Website defects found and fixed by this work (each its own commit): profile photo initials when a server-rendered photo link has expired (`8b21d84`); signed-out visitors return to the page they opened (`4255b91`); every button has an explicit type (`cf822ff`); text links in button rows are 24 px targets (`2fab86f`); map canvas ARIA role (`2f40e5c`); long select options no longer widen the page at 320 px (`0f1d896`).
+
+Test evidence at the checkpoint (WebKit, Node 24): lint, format check, typecheck, build, 325 unit tests and the inventory coverage check pass. Last full browser run: 399 passed, 3 skipped (2 opt-in live Maps, 1 Notification API absent on iPhone WebKit), 0 failed, before `accessibility.spec.ts` was added. Accessibility plus inventory: 423 of 424 passed over two repeats; the one failure was a missing wait in the same-day inventory state, fixed in `b12ada0` and then passing 60 of 60 over five repeats.
 
 The QA plan is [QA-PLAN.md](QA-PLAN.md). It defines quality for this website, six test layers (static, unit and contract, fixture browser, live staging, cross-client, and accessibility, security, performance and devices), test accounts and data, 82 test cases with their current coverage, an 8-step cross-client script, verdicts and severities, the release gate, and the work needed to run it (W1 to W8).
-
-Next: W1 (make the WebKit run green), W2 (remove load timeouts), W7 (run-record template). W3, the live suite, needs staging test accounts from the owner.
 
 The automated frontend test plan is [FRONTEND-TEST-PLAN.md](FRONTEND-TEST-PLAN.md). It lists every page state and its interactive elements (36 page states and overlays across public pages, the member shell and member pages, each marked covered, partly covered or a gap). It also defines:
 
@@ -341,6 +355,8 @@ Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e
 The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are gone (W2): unanswered API calls no longer reach the test server, because `mockApi` answers every `/api` request in the browser.
 
 ## Findings to report to the owner
+
+- The wordmark's red (#d33f49) on the public pages' background measures 4.48:1, just under the 4.5:1 AA ratio for its size. Logotypes are exempt (WCAG 1.4.3), so the axe scan excludes it; consider a slightly darker red if the brand allows.
 
 - Mobile app status grouping is inconsistent with the backend's terminal states:
   - Home treats any status containing "deliver" or "fail" as finished, so `out_for_delivery` and `failed_attempt` orders show under Recent instead of Ongoing.
@@ -366,3 +382,4 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 - 2026-10-13: Phase 4 DONE (commit `9426621`). Fixture tests only. No staging calls.
 - 2026-10-13: Phase 5 code check DONE (commit `6529c7b`). Live staging check BLOCKED on owner. No staging calls.
 - 2026-10-14: Phase 6 DONE (commit `6d3cab8`). Phase 7 account-free checks DONE: read-only Swagger download, `/api/health`, and signed-out guards against staging. Signed-in checks BLOCKED on owner. No staging data read or changed.
+- 2026-10-14: Phase 8 started on `feature/qa-automation`; FE1, FE2, FE7, FE3 done and FE4 part 1 committed (up to `b12ada0`). Fixture tests only; no staging calls.
