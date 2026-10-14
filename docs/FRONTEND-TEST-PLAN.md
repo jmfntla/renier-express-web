@@ -14,7 +14,7 @@ For every interactive element, an automated test proves that:
 4. **It does the right thing:** navigates to the right place, or sends exactly the expected request (method, path, body) exactly once, or sends nothing. Then the page shows the outcome.
 5. **It does not break anything else:** no console errors, no unexpected network calls, no sideways scrolling, and no change to its appearance unless intended.
 
-The fixture suite now includes shared support, 53 inventory states with 822/822 controls mapped to tests, axe scans and eight keyboard journeys. There are 374 unit/component tests; the latest full WebKit run passed 529 browser cases with three functional skips and 212 local visual skips (CI only). Linux visual reference review and CI browser verification remain pending (see PLAN.md).
+The fixture suite now includes shared support, 53 inventory states with 822/822 controls mapped to tests, axe scans and eight keyboard journeys. There are 384 unit/component tests; the latest full WebKit run passed 529 browser cases with three functional skips and 212 local visual skips (CI only). Linux visual reference review and CI browser verification remain pending (see PLAN.md).
 
 ## 2. Tools
 
