@@ -572,6 +572,7 @@ export const pageStates: PageState[] = [
       await page.getByLabel("What are you sending?").fill("Parcel");
       await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
       await page.getByRole("button", { name: "Review booking" }).click();
+      await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
       await page.getByRole("button", { name: "Send pickup request" }).click();
       await expect(page.getByRole("heading", { name: "Waiting for rider response" })).toBeVisible();
     },
