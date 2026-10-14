@@ -340,7 +340,12 @@ function LocationPicker({
         </FormMessage>
       )}
       <div ref={searchElement} />
-      <div className="map-canvas" ref={mapElement} aria-label="Choose a location on the map" />
+      <div
+        className="map-canvas"
+        ref={mapElement}
+        role="group"
+        aria-label="Choose a location on the map"
+      />
       <button
         type="button"
         className="text-button"
