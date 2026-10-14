@@ -1,5 +1,13 @@
-import { test, expect } from "@playwright/test";
-const detail = {
+import {
+  test,
+  expect,
+  expectNoHorizontalScroll,
+  factories,
+  pressEnterOn,
+  signInAs,
+} from "./support";
+
+const detail = factories.orderDetailOf({
   id: "proof-order",
   referenceCode: "REF-PROOF",
   currentStatus: "out_for_delivery",
@@ -18,23 +26,36 @@ const detail = {
   estimatedDeliveryMinutes: 35,
   etaSource: "xgboost",
   etaComputedAt: "2026-09-07T00:00:00Z",
-};
-const proof = {
-  id: "proof-1",
-  photoUrl: "https://media.example.invalid/proof.svg?version=1",
-  capturedAt: "2026-09-07T00:00:00Z",
-  latitude: 0,
-  longitude: 0,
-  remarks: "Received by recipient",
-};
+});
+const proof = factories.proof();
+const detailPath = "GET /api/customer/bookings/proof-order";
 
-test("lost order access removes cached proof and recipient details", async ({ page }) => {
-  let denied = false;
-  await page.route("**/api/customer/bookings/proof-order", (route) =>
-    denied
-      ? route.fulfill({ status: 404, json: { message: "Order not found" } })
-      : route.fulfill({ json: { ...detail, currentStatus: "delivered", pod: proof } }),
+test.beforeEach(async ({ context, api, guards }) => {
+  await signInAs(context);
+  // Signed proof links point at the media host; the test answers them.
+  guards.allowHost("media.example.invalid");
+  api.set({
+    // Rider tracking is not part of these tests.
+    "GET /api/customer/bookings/:id/tracking": {
+      json: factories.tracking({ available: false, rider: null, location: null }),
+    },
+  });
+  await context.route("https://media.example.invalid/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#f8dddd"/><text x="180" y="200" font-size="28">Test delivery proof</text></svg>',
+    }),
   );
+});
+
+test("lost order access removes cached proof and recipient details", async ({ page, api }) => {
+  let denied = false;
+  api.set({
+    [detailPath]: () =>
+      denied
+        ? { status: 404, json: { message: "Order not found" } }
+        : { json: { ...detail, currentStatus: "delivered", pod: proof } },
+  });
   await page.goto("/member/bookings/proof-order");
   const section = page.getByRole("region", { name: "Delivery proof", exact: true });
   await expect(section).toBeVisible();
@@ -44,30 +65,12 @@ test("lost order access removes cached proof and recipient details", async ({ pa
   await expect(page.getByRole("heading", { name: "REF-PROOF" })).toHaveCount(0);
   await expect(page.getByRole("main")).toContainText("Order not found");
 });
-test.beforeEach(async ({ context, page }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-evidence",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-  await page.route("https://media.example.invalid/**", (route) =>
-    route.fulfill({
-      contentType: "image/svg+xml",
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#f8dddd"/><text x="180" y="200" font-size="28">Test delivery proof</text></svg>',
-    }),
-  );
-});
-
 test("cached estimate, parcel details and sender fields show their actual context", async ({
   page,
+  api,
 }) => {
-  await page.route("**/api/customer/bookings/proof-order", (route) =>
-    route.fulfill({
+  api.set({
+    [detailPath]: {
       json: {
         ...detail,
         itemLengthCm: 30,
@@ -78,8 +81,8 @@ test("cached estimate, parcel details and sender fields show their actual contex
         keepUpright: true,
         handlingNotes: "Glass inside",
       },
-    }),
-  );
+    },
+  });
   await page.goto("/member/bookings/proof-order");
   // 35 minutes after 2026-09-07 00:00 UTC is 8:35 AM in the Philippines.
   const estimate = page.getByRole("region", { name: "Delivery estimate" });
@@ -96,9 +99,9 @@ test("cached estimate, parcel details and sender fields show their actual contex
   await expect(page.getByRole("region", { name: "Delivery proof" })).toHaveCount(0);
 });
 
-test("payment totals and status tones match the member contract", async ({ page }) => {
-  await page.route("**/api/customer/bookings/proof-order", (route) =>
-    route.fulfill({
+test("payment totals and status tones match the member contract", async ({ page, api }) => {
+  api.set({
+    [detailPath]: {
       json: {
         ...detail,
         currentStatus: "failed_attempt",
@@ -128,8 +131,8 @@ test("payment totals and status tones match the member contract", async ({ page 
           },
         ],
       },
-    }),
-  );
+    },
+  });
   await page.goto("/member/bookings/proof-order");
   const payment = page.getByRole("heading", { name: "Payment" }).locator("..");
   await expect(payment).toContainText("Cash on delivery");
@@ -145,9 +148,10 @@ test("payment totals and status tones match the member contract", async ({ page 
 
 test("proof enlarges with keyboard, closes with Escape and keeps recorded coordinates", async ({
   page,
+  api,
 }, info) => {
-  await page.route("**/api/customer/bookings/proof-order", (route) =>
-    route.fulfill({
+  api.set({
+    [detailPath]: {
       json: {
         ...detail,
         currentStatus: "delivered",
@@ -158,8 +162,8 @@ test("proof enlarges with keyboard, closes with Escape and keeps recorded coordi
           paymentStatus: "paid",
         },
       },
-    }),
-  );
+    },
+  });
   await page.goto("/member/bookings/proof-order");
   await expect(page.getByRole("region", { name: "Delivery estimate" })).toHaveCount(0);
   const section = page.getByRole("region", { name: "Delivery proof", exact: true });
@@ -169,31 +173,33 @@ test("proof enlarges with keyboard, closes with Escape and keeps recorded coordi
     "https://www.google.com/maps/search/?api=1&query=0,0",
   );
   const enlarge = section.getByRole("button", { name: "Enlarge delivery proof photo" });
-  await enlarge.focus();
-  await page.keyboard.press("Enter");
+  await pressEnterOn(enlarge);
   const dialog = page.getByRole("dialog", { name: "Delivery proof photo" });
   await expect(dialog).toBeVisible();
   await page.screenshot({ path: info.outputPath("proof-viewer.png"), fullPage: true });
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(enlarge).toBeFocused();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expectNoHorizontalScroll(page);
 });
 
-test("expired image refreshes the signed URL and recovers", async ({ page }) => {
+test("expired image refreshes the signed URL and recovers", async ({ page, api, guards }) => {
+  // The first signed link answers 403 on purpose.
+  guards.allowConsoleError(/Failed to load resource.*403.*media\.example\.invalid\/proof\.svg/);
   let reads = 0;
-  await page.route("**/api/customer/bookings/proof-order", (route) => {
-    reads++;
-    return route.fulfill({
-      json: {
-        ...detail,
-        currentStatus: "delivered",
-        pickupProof: {
-          ...proof,
-          photoUrl: `https://media.example.invalid/proof.svg?version=${reads}`,
+  api.set({
+    [detailPath]: () => {
+      reads++;
+      return {
+        json: {
+          ...detail,
+          currentStatus: "delivered",
+          pickupProof: factories.proof({
+            photoUrl: `https://media.example.invalid/proof.svg?version=${reads}`,
+          }),
         },
-      },
-    });
+      };
+    },
   });
   await page.route("https://media.example.invalid/proof.svg?version=1", (route) =>
     route.fulfill({ status: 403, body: "Expired" }),

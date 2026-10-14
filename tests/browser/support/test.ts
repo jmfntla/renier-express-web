@@ -35,7 +35,7 @@ type Finding = {
 };
 
 export class Guards {
-  private readonly hosts = new Set([TEST_HOST]);
+  private readonly hosts: (string | RegExp)[] = [TEST_HOST];
   private readonly allowedConsole: RegExp[] = [];
   private readonly allowedPageErrors: RegExp[] = [];
   private readonly findings: Finding[] = [];
@@ -70,8 +70,14 @@ export class Guards {
   }
 
   /** Allows requests to another host, for example one a test answers with page.route. */
-  allowHost(host: string) {
-    this.hosts.add(host);
+  allowHost(host: string | RegExp) {
+    this.hosts.push(host);
+  }
+
+  private hostAllowed(host: string) {
+    return this.hosts.some((allowed) =>
+      typeof allowed === "string" ? allowed === host : allowed.test(host),
+    );
   }
 
   /** Allows console errors matching `pattern` that the test causes on purpose. */
@@ -115,7 +121,7 @@ export class Guards {
   problems(context: BrowserContext) {
     const problems = takeProblems(context);
     for (const finding of this.findings) {
-      if (finding.kind === "host" && !this.hosts.has(finding.host!))
+      if (finding.kind === "host" && !this.hostAllowed(finding.host!))
         problems.push(`Request to unexpected host: ${finding.text}`);
       if (finding.kind === "console" && !this.consoleAllowed(finding))
         problems.push(`Console error: ${finding.text}`);
