@@ -38,6 +38,7 @@ const defaults: Overrides = {
   // Answered by the test server and tests/fixtures/upstream.cjs.
   "GET /api/auth/session": "passthrough",
   "POST /api/auth/logout": "passthrough",
+  "POST /api/auth/login": "passthrough",
   "GET /api/push": "passthrough",
   "POST /api/customer/me/onboarding/complete": "passthrough",
   // An approved member with no orders, notifications or saved addresses.

@@ -27,6 +27,9 @@ function fixtureProfile(id) {
     : {};
   // "fixture-unconfirmed-*" accounts have not confirmed their email.
   const unconfirmed = id.startsWith("fixture-unconfirmed-") ? { emailVerifiedAt: null } : {};
+  // "fixture-suspended-*" accounts are deactivated; "fixture-rider-*" are not members.
+  const suspended = id.startsWith("fixture-suspended-") ? { isActive: false } : {};
+  const rider = id.startsWith("fixture-rider-") ? { role: "rider" } : {};
   // "fixture-review-*" registrations wait for approval; "fixture-rejected-*" were refused.
   const review = id.startsWith("fixture-review-") ? { registrationStatus: "pending" } : {};
   const rejected = id.startsWith("fixture-rejected-")
@@ -47,10 +50,42 @@ function fixtureProfile(id) {
     ...onboarding,
     ...pendingEmail,
     ...unconfirmed,
+    ...suspended,
+    ...rider,
     ...review,
     ...rejected,
     ...profileOverrides.get(id),
   };
+}
+
+// Sign-in for fixture accounts. The email's local part picks the account kind;
+// FIXTURE_PASSWORD is a test-only value (also in tests/browser/support/constants.ts).
+const FIXTURE_PASSWORD = "Fixture-pass1";
+const loginPrefixes = {
+  member: "fixture-member-",
+  pending: "fixture-review-",
+  rejected: "fixture-rejected-",
+  suspended: "fixture-suspended-",
+  rider: "fixture-rider-",
+};
+function fixtureLogin(body) {
+  const { email, password } = JSON.parse(body ?? "{}");
+  const prefix = loginPrefixes[/^([a-z]+)@example\.invalid$/.exec(email ?? "")?.[1]];
+  if (!prefix || password !== FIXTURE_PASSWORD) {
+    return Response.json(
+      { success: false, error: { message: "Invalid email or password." } },
+      { status: 401 },
+    );
+  }
+  const token = `${prefix}${Math.random().toString(16).slice(2, 10)}`;
+  return Response.json({
+    success: true,
+    data: {
+      accessToken: token,
+      expiresAt: Math.floor(Date.now() / 1000) + 3600,
+      profile: { ...fixtureProfile(token), email },
+    },
+  });
 }
 
 globalThis.fetch = async (input, init) => {
@@ -61,6 +96,7 @@ globalThis.fetch = async (input, init) => {
       success: true,
       data: { status: "ok", privateFixtureDetail: "must-not-leak" },
     });
+  if (url.pathname === "/auth/login" && init?.method === "POST") return fixtureLogin(init.body);
   const token = new Headers(init?.headers).get("authorization");
   if (url.pathname === "/me" && token === "Bearer fixture-service-outage") {
     return Response.json(
