@@ -10,9 +10,15 @@ export default defineConfig({
   testDir: "./tests/browser",
   outputDir,
   fullyParallel: true,
+  retries: process.env.CI ? 1 : 0,
+  failOnFlakyTests: Boolean(process.env.CI),
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   expect: {
     // The interaction inventory (tests/browser/inventory.spec.ts) is reviewed text.
     toMatchAriaSnapshot: { pathTemplate: "{testDir}/inventory/{projectName}/{arg}{ext}" },
+    toHaveScreenshot: {
+      pathTemplate: "{testDir}/visual/{platform}/{browserName}/{projectName}/{arg}{ext}",
+    },
   },
   use: {
     baseURL: "http://localhost:3002",

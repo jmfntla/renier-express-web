@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      update_visual_baselines:
+        description: Generate Linux visual references for review and commit
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,16 +18,17 @@ concurrency:
   group: website-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CI: "true"
+  WEB_ORIGIN: http://localhost:3002
+  RENIER_API_BASE_URL: https://api.example.invalid
+  RENIER_API_INTRADAY_V1: "false"
+  RENIER_API_PUSH_V1: "false"
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      CI: "true"
-      WEB_ORIGIN: http://localhost:3002
-      RENIER_API_BASE_URL: https://api.example.invalid
-      RENIER_API_INTRADAY_V1: "false"
-      RENIER_API_PUSH_V1: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,13 +39,93 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:coverage
+      - run: npm run test:inventory-coverage
       - run: npm run build
       - run: node --test scripts/runtime-config.check.mjs
-      - run: npx playwright install --with-deps chromium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-coverage
+          path: coverage/
+          retention-days: 14
+
+  browsers:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Desktop and mobile fixture regressions
-        run: npm run test:e2e
+        run: npm run test:e2e -- --grep-invert @visual
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
       - name: Default-off compatibility
         env:
           TEST_INTRADAY_V1: "false"
+          PLAYWRIGHT_HTML_REPORT: playwright-report-flags-off
         run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-${{ matrix.browser }}-flags-off
+          path: |
+            playwright-report-flags-off/
+            test-results-flags-off/
+          retention-days: 14
+
+  visual:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VISUAL: "1"
+      PLAYWRIGHT_BROWSER: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Compare reviewed Linux references
+        if: ${{ !inputs.update_visual_baselines }}
+        run: npm run test:e2e -- --grep @visual --project=desktop --update-snapshots=none
+      - name: Generate Linux references for review
+        if: ${{ inputs.update_visual_baselines }}
+        run: npm run test:e2e -- --grep @visual --project=desktop --update-snapshots=all
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_visual_baselines && success() }}
+        with:
+          name: visual-references-for-review
+          path: tests/browser/visual/linux/chromium/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diffs-and-traces
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
