@@ -1,4 +1,5 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, expectRequests } from "./support";
+import type { Page } from "@playwright/test";
 
 async function fill(page: Page) {
   await page.getByLabel("Full name", { exact: true }).fill("Test Member");
@@ -26,22 +27,23 @@ async function png(page: Page, name = "photo.png", width = 3000, height = 1500) 
 
 test("photo converts locally, can be removed, and a failed upload preserves the form", async ({
   page,
+  api,
 }, info) => {
-  let uploads = 0;
-  let registrations = 0;
-  await page.route("**/api/auth/registration-photo", (route) => {
-    uploads++;
-    expect(route.request().postDataBuffer()!.toString("latin1")).toContain(
-      'filename="dcph-id.jpg"',
-    );
-    expect(route.request().postDataBuffer()!.toString("latin1")).toContain("image/jpeg");
-    return uploads === 1
-      ? route.fulfill({ status: 503, json: { message: "Photo upload is unavailable." } })
-      : route.fulfill({ json: { objectPath: "dcph-ids/fixture.jpg" } });
-  });
-  await page.route("**/api/auth/register", (route) => {
-    registrations++;
-    return route.fulfill({ status: 409, json: { message: "Check your account details." } });
+  const uploads = expectRequests(page, "POST", "/api/auth/registration-photo");
+  const registrations = expectRequests(page, "POST", "/api/auth/register");
+  api.set({
+    "POST /api/auth/registration-photo": ({ request }) => {
+      const form = request.postDataBuffer()!.toString("latin1");
+      expect(form).toContain('filename="dcph-id.jpg"');
+      expect(form).toContain("image/jpeg");
+      return uploads.count === 1
+        ? { status: 503, json: { message: "Photo upload is unavailable." } }
+        : { json: { objectPath: "dcph-ids/fixture.jpg" } };
+    },
+    "POST /api/auth/register": {
+      status: 409,
+      json: { message: "Check your account details." },
+    },
   });
   await page.goto("/register");
   await fill(page);
@@ -53,7 +55,7 @@ test("photo converts locally, can be removed, and a failed upload preserves the 
   expect(
     await preview.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]),
   ).toEqual([2200, 1100]);
-  expect(uploads).toBe(0);
+  expect(uploads.count).toBe(0);
   await page.getByRole("button", { name: "Remove photo" }).click();
   await expect(preview).toHaveCount(0);
   await expect(input).toHaveValue("");
@@ -64,7 +66,7 @@ test("photo converts locally, can be removed, and a failed upload preserves the 
   );
   await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("Test Member");
   await expect(preview).toBeVisible();
-  expect(registrations).toBe(0);
+  expect(registrations.count).toBe(0);
   await page.screenshot({
     path: info.outputPath("registration-upload-recovery.png"),
     fullPage: true,
@@ -73,13 +75,13 @@ test("photo converts locally, can be removed, and a failed upload preserves the 
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "Check your account details.",
   );
-  expect(uploads).toBe(2);
-  expect(registrations).toBe(1);
+  expect(uploads.count).toBe(2);
+  expect(registrations.count).toBe(1);
   // A definite registration rejection can be corrected without uploading the same image again.
   await page.getByLabel("Email", { exact: true }).fill("corrected@example.invalid");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
-  await expect.poll(() => registrations).toBe(2);
-  expect(uploads).toBe(2);
+  await registrations.toHaveCount(2);
+  expect(uploads.count).toBe(2);
 });
 
 test("invalid images recover and a stale decode cannot replace the current selection", async ({
@@ -128,22 +130,25 @@ test("invalid images recover and a stale decode cannot replace the current selec
   await expect(input).toHaveValue("");
 });
 
-test("simultaneous submits send one invite validation and one registration", async ({ page }) => {
-  let registrations = 0;
-  let invites = 0;
+test("simultaneous submits send one invite validation and one registration", async ({
+  page,
+  api,
+}) => {
   let finish!: () => void;
   const pending = new Promise<void>((resolve) => {
     finish = resolve;
   });
-  await page.route("**/api/auth/invite?*", async (route) => {
-    invites++;
-    await pending;
-    await route.fulfill({ json: { valid: true, message: "Valid" } });
-  });
-  await page.route("**/api/auth/register", (route) => {
-    registrations++;
-    expect(route.request().postDataJSON()).not.toHaveProperty("dcphIdPhotoPath");
-    return route.fulfill({ status: 409, json: { message: "Account already exists. Sign in." } });
+  const invites = expectRequests(page, "GET", "/api/auth/invite");
+  const registrations = expectRequests(page, "POST", "/api/auth/register");
+  api.set({
+    "GET /api/auth/invite": async () => {
+      await pending;
+      return { json: { valid: true, message: "Valid" } };
+    },
+    "POST /api/auth/register": {
+      status: 409,
+      json: { message: "Account already exists. Sign in." },
+    },
   });
   await page.goto("/register?token=Abcdef1234");
   await fill(page);
@@ -151,30 +156,31 @@ test("simultaneous submits send one invite validation and one registration", asy
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
-  await expect.poll(() => invites).toBe(1);
+  await invites.toHaveCount(1);
   await expect(page.getByRole("button", { name: "Creating account..." })).toBeDisabled();
   await expect(page.getByLabel("Email", { exact: true })).toBeDisabled();
   finish();
   await expect(page.locator("form").getByRole("alert")).toContainText("Account already exists");
   await expect(page.getByRole("button", { name: "Create account", exact: true })).toBeEnabled();
-  expect(registrations).toBe(1);
-  expect(invites).toBe(1);
+  expect(registrations.count).toBe(1);
+  expect(registrations.bodies()[0]).not.toHaveProperty("dcphIdPhotoPath");
+  expect(invites.count).toBe(1);
 });
 
 for (const outcome of ["lost", "unreadable", "invalid-destination"] as const)
   test(`uncertain ${outcome} registration clears secrets and blocks a second account write`, async ({
     page,
+    api,
   }, info) => {
-    let writes = 0;
-    await page.route("**/api/auth/invite?*", (route) =>
-      route.fulfill({ json: { valid: true, message: "Valid" } }),
-    );
-    await page.route("**/api/auth/register", (route) => {
-      writes++;
-      if (outcome === "lost") return route.abort("failed");
-      if (outcome === "unreadable")
-        return route.fulfill({ status: 200, contentType: "text/html", body: "unreadable" });
-      return route.fulfill({ json: { destination: "https://example.invalid/other" } });
+    const writes = expectRequests(page, "POST", "/api/auth/register");
+    api.set({
+      "GET /api/auth/invite": { json: { valid: true, message: "Valid" } },
+      "POST /api/auth/register":
+        outcome === "lost"
+          ? { abort: "failed" }
+          : outcome === "unreadable"
+            ? { status: 200, contentType: "text/html", body: "unreadable" }
+            : { json: { destination: "https://example.invalid/other" } },
     });
     await page.goto("/register?token=Abcdef1234");
     await fill(page);
@@ -190,7 +196,7 @@ for (const outcome of ["lost", "unreadable", "invalid-destination"] as const)
       .evaluate((form) =>
         form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
       );
-    expect(writes).toBe(1);
+    expect(writes.count).toBe(1);
     await expect(page.locator("form").getByRole("alert").locator("..")).toBeFocused();
     if (outcome === "lost")
       await page.screenshot({
@@ -203,15 +209,13 @@ for (const outcome of ["lost", "unreadable", "invalid-destination"] as const)
 
 test("invalid invite prevents creation, then a valid registration follows the returned member destination", async ({
   page,
+  api,
 }) => {
   let valid = false;
-  let writes = 0;
-  await page.route("**/api/auth/invite?*", (route) =>
-    route.fulfill({ json: { valid, message: "This invite is unavailable." } }),
-  );
-  await page.route("**/api/auth/register", (route) => {
-    writes++;
-    return route.fulfill({ json: { destination: "/member" } });
+  const writes = expectRequests(page, "POST", "/api/auth/register");
+  api.set({
+    "GET /api/auth/invite": () => ({ json: { valid, message: "This invite is unavailable." } }),
+    "POST /api/auth/register": { json: { destination: "/member" } },
   });
   // Isolate navigation from session issuance, which is covered by adapter tests.
   await page.route("**/member", (route) =>
@@ -223,21 +227,17 @@ test("invalid invite prevents creation, then a valid registration follows the re
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "This invite is unavailable.",
   );
-  expect(writes).toBe(0);
+  expect(writes.count).toBe(0);
   valid = true;
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await expect(page).toHaveURL(/\/member$/);
-  expect(writes).toBe(1);
+  expect(writes.count).toBe(1);
 });
 
 test("field validation releases the submit lock and focuses the first invalid field", async ({
   page,
 }) => {
-  let writes = 0;
-  await page.route("**/api/auth/register", (route) => {
-    writes++;
-    return route.abort();
-  });
+  const writes = expectRequests(page, "POST", "/api/auth/register");
   await page.goto("/register?token=Abcdef1234");
   await fill(page);
   await page.getByLabel("Email", { exact: true }).fill("invalid");
@@ -245,5 +245,5 @@ test("field validation releases the submit lock and focuses the first invalid fi
   await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
   await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByRole("button", { name: "Create account", exact: true })).toBeEnabled();
-  expect(writes).toBe(0);
+  expect(writes.count).toBe(0);
 });

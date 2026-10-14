@@ -1,8 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./support";
 
 test("CSP allows hydration and navigation while blocking untrusted inline script", async ({
   page,
+  guards,
 }) => {
+  // The test injects a script that the policy must refuse.
+  guards.allowConsoleError(/Content Security Policy|Refused to/);
   const violations: string[] = [];
   page.on("console", (message) => {
     if (/Content Security Policy|Refused to/.test(message.text())) violations.push(message.text());
