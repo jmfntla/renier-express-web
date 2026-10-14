@@ -200,8 +200,8 @@ IDs are `WEB-<area>-<nn>`. **How:** F = fixture browser (L3), U = unit (L2), L =
 | WEB-SEC-05 | Writes from another origin are refused | U | No | P1 | adapter.test |
 | WEB-SEC-06 | Member B cannot read or change Member A's orders or addresses | L | No | P1 | gap (live) |
 | WEB-SEC-07 | Text with HTML or script in names, addresses and notes is shown as text | F | No | P1 | untrusted-text.spec |
-| WEB-SEC-08 | `npm audit` has no high or critical issue in production dependencies | M | No | P2 | FAIL: production audit 2026-10-14 reports 6 high, 1 critical (PLAN.md findings); dependency remediation pending |
-| WEB-SEC-09 | Server-only settings do not appear in the browser bundle | M | No | P2 | gap |
+| WEB-SEC-08 | `npm audit` has no high or critical issue in production dependencies | M | No | P2 | PASS: production audit 2026-10-14 reports 0 after remediation; development-only findings recorded in PLAN.md |
+| WEB-SEC-09 | Server-only settings do not appear in the browser bundle | U, M | No | P2 | npm run test:client-boundary; checks built assets without printing configured values |
 
 ### 5.12 Cross-client script (X)
 
@@ -227,8 +227,8 @@ Run with Member A on the website and in the mobile app, with the rider and admin
 | WEB-A11Y-05 | Reduced motion respected; status colours and text meet AA contrast | F, M | P2 | accessibility.spec (reduced motion and axe contrast), auth.spec; logotype exception in PLAN.md; manual visual checks remain |
 | WEB-BRW-01 | Desktop Safari, Chrome, Edge and Firefox (latest): the P1 cases' happy paths | M | P1 | gap |
 | WEB-BRW-02 | iPhone Safari and Android Chrome: sign in, book with map, track, inbox | M | P1 | gap |
-| WEB-PERF-01 | Lighthouse (mobile) on Sign in, Home, Orders and Book: LCP under 2.5 s, CLS under 0.1, INP under 200 ms | M (to automate) | P2 | gap |
-| WEB-PERF-02 | Usable with throttled "Fast 3G": loading states show, nothing times out | M | P3 | gap |
+| WEB-PERF-01 | Lighthouse (mobile) on Sign in, Home, Orders and Book: LCP under 2.5 s, CLS under 0.1, INP under 200 ms | F, M | P2 | Linux fixture Lighthouse runner and Event Timing samples; CI measurements and field INP pending |
+| WEB-PERF-02 | Usable with throttled "Fast 3G": loading states show, nothing times out | F, M | P3 | performance-network.spec (8 desktop/phone checks); synthetic per-response model, actual network/device acceptance pending |
 
 ## 6. When each layer runs
 
@@ -289,3 +289,5 @@ Use [docs/qa/runs/TEMPLATE.md](qa/runs/TEMPLATE.md). W7 is DONE; item statuses a
 | Owner | Create and hold the staging test accounts; allow write runs; run the rider and admin side of the cross-client script; decide on S3 defects; sign off releases; provide real support contacts. |
 | Developer | Build and maintain the automated layers (W1 to W8), run them, write run records, file defects, fix website defects. |
 | Testers (optional) | Device, browser and VoiceOver passes; exploratory testing around new features. |
+
+Owner account/data/device setup and execution commands are documented in [OWNER-SETUP.md](qa/OWNER-SETUP.md). Manual and cross-client results must be recorded in [cross-client-acceptance.md](qa/cross-client-acceptance.md); missing evidence remains SKIP.

@@ -14,7 +14,7 @@ For every interactive element, an automated test proves that:
 4. **It does the right thing:** navigates to the right place, or sends exactly the expected request (method, path, body) exactly once, or sends nothing. Then the page shows the outcome.
 5. **It does not break anything else:** no console errors, no unexpected network calls, no sideways scrolling, and no change to its appearance unless intended.
 
-The fixture suite now includes shared support, 53 inventory states with 822/822 controls mapped to tests, axe scans and eight keyboard journeys. There are 374 unit/component tests; the latest full WebKit run passed 521 browser cases with three functional skips and 212 local visual skips (CI only). Linux visual reference review and CI browser verification remain pending (see PLAN.md).
+The fixture suite now includes shared support, 53 inventory states with 822/822 controls mapped to tests, axe scans and eight keyboard journeys. There are 374 unit/component tests; the latest full WebKit run passed 529 browser cases with three functional skips and 212 local visual skips (CI only). Linux visual reference review and CI browser verification remain pending (see PLAN.md).
 
 ## 2. Tools
 
@@ -181,6 +181,11 @@ Unit and component coverage is measured with `@vitest/coverage-v8`. Targets: `sr
 | --- | --- |
 | `npm test` | Unit, contract and component tests |
 | `npm run test:coverage` | The same tests with branch thresholds and coverage reports |
+| `npm run test:client-boundary` | Server-only settings absent from built browser assets |
+| `npm run test:live:safety` | Live runner safety and missing-account preflight, no staging access |
+| `npm run test:live` | Staging-only live cases, designated accounts required |
+| `npm run test:performance` | Linux CI Lighthouse and synthetic interaction budgets |
+| `npm run test:performance:network` | WebKit synthetic slow-response journeys |
 | `npm run test:e2e` | All fixture browser tests (WebKit locally with `PLAYWRIGHT_BROWSER=webkit`) |
 | `npm run test:e2e -- inventory` | Interaction inventory |
 | `npm run test:e2e -- accessibility keyboard-journeys` | Axe scans, reflow, reduced motion and keyboard journeys |
