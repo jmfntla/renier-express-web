@@ -991,6 +991,10 @@ input[type="radio"] {
   border: 0;
   background: transparent;
 }
+/* A link in a row of buttons is as tall as a text button (WCAG 2.5.8 target size). */
+.actions > .text-link {
+  padding: 8px 0;
+}
 .form-footer {
   margin: 4px 0 0;
   text-align: center;
