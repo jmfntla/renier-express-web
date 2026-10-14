@@ -1,5 +1,7 @@
 # Implemented adapter contracts
 
+> Partly out of date (2026-10-13). The website no longer uses `GET /bookings/summary`, `GET /notifications/unread-count`, the `view` query parameter or `RENIER_API_QUERY_V1`; sections about B01 describe removed work. The current list of backend calls is `src/lib/server/customer-routes.ts`, checked by `tests/unit/contracts.test.ts`. See [PLAN.md](../PLAN.md).
+
 Baseline: sibling backend commit c2ff0d0659691f48a437be68ceb48abc97ab57c4 plus the uncommitted B01 additions documented below. The deployed API version is not verified.
 Read controllers, DTOs and services again if the commit changes.
 

@@ -1,0 +1,375 @@
+# Plan and progress register
+
+Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-express) (see AGENTS.md).
+
+| | Commit | Date |
+| --- | --- | --- |
+| Website currently matches | `e160a3b` in code; staging checks pending (Phases 5 and 7) | 2026-10-14 |
+| Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
+| Synced commit (check upstream from here) | `e160a3b` (no newer commits on 2026-10-14) | |
+
+Overall state: **IN PROGRESS**. Phases 0 to 4 and 6 are DONE on branch `dev` (not merged into `main`; the latest commits are not pushed yet). Phases 5 and 7 are BLOCKED on staging checks that need the owner to sign in. Everything that can be done without an account is done.
+
+## Goal
+
+A member can do everything in the browser that the mobile app lets them do, against the same backend. The website matches the app's features, rules and statuses, and uses a website layout.
+
+## Owner decisions (2026-10-13)
+
+1. A new AGENTS.md makes `renier-express` the source of truth. This file is the progress register, replacing the missing `PLANFORAGENTS.md`.
+2. The website uses only endpoints that exist on `renier-express` main. Features built on website-only endpoints are rebuilt the way the app does them, or removed.
+3. Help, delivery guidelines, terms, privacy and contact support pages show the same content as the app.
+4. The simulation harness is not active, so the website does not need simulated-clock support.
+
+## How the website differs from the app today
+
+### Things the backend changed that the website hasn't caught up with
+
+| Area | `renier-express` main now | Website now |
+| --- | --- | --- |
+| Forgot password | Emails a 6-digit code. `POST /auth/reset-password {email, code, newPassword}` sets a strong password. Admin help is only the fallback when email fails. | Tells members "our team will contact you". No code step. **Wrong.** |
+| Change email | Emails a code to the new address. `POST /me/change-email/confirm {code}` finishes the change, and `DELETE /me/change-email` cancels it. | Says the email changed immediately. **Wrong.** |
+| Email confirmation | Code sent at registration. `POST /me/verify-email`, `POST /me/resend-verification`. A reminder banner shows until confirmed. Login is not blocked. | Missing |
+| Onboarding | Saved on the account (`POST /me/onboarding/complete`, `onboardingCompletedAt`). Shown once after approval until finished or skipped. | Saved in browser `localStorage`. Optional prompt. |
+| Booking input rules | Phone `09XXXXXXXXX` only. Name pattern. Address 5 to 250 characters, description 3 to 500, COD at most 1,000,000. Pickup and drop-off must differ. | Looser. The backend rejects some bookings the website lets through. |
+| Parcel details | Optional dimensions (all three or none), weight, fragile, keep upright, perishable, handling notes | Missing |
+| Status colours | Separate status palette (green done, blue confirmed, ochre moving, orange retry, red failed, grey cancelled), not the brand red | Older mapping |
+| Delivery estimate | Saved on the order when it goes out for delivery: minutes counted from `etaComputedAt` | Shown, but needs checking against the new meaning |
+
+### Website-only additions that main doesn't support
+
+| Website feature | Problem | Fix (decision 2) |
+| --- | --- | --- |
+| Home totals (`GET /bookings/summary`) | Endpoint doesn't exist | Do what the app does: show active and recent orders from the normal orders list. |
+| Unread badge (`GET /notifications/unread-count`) | Endpoint doesn't exist | Do what the app does: check the first page of notifications for unread items. |
+| Orders filters via `view=` query | Backend only supports `limit`, `offset` and `search` | Do what the app does: filter the loaded orders in the page. |
+| Browser push notifications | The backend can register a web token but cannot remove one at sign-out. On a shared computer, the next person could see the previous member's alerts. | Leave turned off. Members get notifications in the bell inbox (and by email for account codes). Revisit if the backend adds token removal. |
+| Feature flags `RENIER_API_QUERY_V1`, `RENIER_API_INTRADAY_V1`, `RENIER_API_PUSH_V1` | Gated the items above | Remove the query flag and its code. Turn same-day on once it passes a staging check. Push stays off. |
+
+### Member feature checklist (app is the reference)
+
+| Feature | App | Website | Work |
+| --- | --- | --- | --- |
+| Sign in | Yes | Yes | Read `/me` after login to get the email and onboarding state (login response omits them). |
+| Register (ID photo or invite) | Yes | Yes | Match backend name and password rules. Show the email-confirmation step afterwards. |
+| Forgot password | Code reset | Admin wording | Rebuild |
+| Confirm email | Banner and code screen | Missing | Add |
+| Pending / rejected / suspended | Yes | Yes | Add the email banner to Pending |
+| Onboarding | Account-saved, once | localStorage | Rebuild on the account flag |
+| Home | Active and recent orders, unread dot | Gated totals | Rebuild without summary endpoint |
+| Orders | List, search, filter | Yes (filter gated) | Filter in the page |
+| New booking | One form, same-day toggle, parcel details, COD, time window, save addresses before submitting | 3 steps, no parcel details, same-day off | Add parcel details and rules, enable same-day, ask about saving addresses before submit |
+| Same-day result | Sent to a nearby rider, or moved to tomorrow, with the reason shown | Built, but off | Check against main, then enable |
+| Order detail | Live refresh, tracking, proof, cancel, reschedule (delivery date), rate | Yes | Show parcel details, check estimate, new status colours |
+| Saved addresses | Yes | Yes | Same validation rules |
+| Notifications and preferences | Yes | Yes (floating inbox) | Unread from the list |
+| Profile, avatar, change password | Yes | Yes | No change |
+| Change email | Code | Instant (wrong) | Rebuild |
+| Help, guidelines, terms, privacy, contact | Yes | Help only; the rest show "unavailable" | Copy from the app, with website wording |
+| Offline notice | Yes | Yes | No change |
+
+## Phases
+
+Each phase ends with lint, typecheck, build, unit tests and the affected desktop/phone browser tests. Fixtures change together with the contracts they copy.
+
+### Phase 0: groundwork
+
+State: DONE (2026-10-13, commit `2d51579`)
+
+- Kept the uncommitted `README.md` and `playwright.config.ts` edits. They add an optional WebKit browser mode (`PLAYWRIGHT_BROWSER=webkit`), which is how browser tests run on this Mac.
+- The full check suite runs on macOS with Node 24 (`/opt/homebrew/opt/node@24/bin`). Lint, typecheck, build, 179 unit tests and runtime-config checks passed before any changes. Browser tests run on WebKit (see [WebKit test baseline](#webkit-test-baseline)). CI keeps Chromium.
+- Fixed a date-dependent test: the reschedule fixture used a pickup on 2026-10-01, which is now in the past, so the page correctly said the pickup would move. The fixture now uses 2099 dates.
+- README rewritten as a short macOS run/check guide. September docs are marked as history and point here. No doc still tells readers to update `PLANFORAGENTS.md`.
+
+### Phase 1: clean up the code so syncing is easy
+
+State: DONE (2026-10-13, commits `04b27e9`, `d4054c9`, `ddd19bc`, `c4b193e`)
+
+- **Formatting** (`04b27e9`): Prettier (print width 100) with `npm run format` / `format:check`, and a CI formatting step. Lines over 120 characters in `src` fell from 159 to 13 (long strings). No behaviour change.
+- **Route table** (`d4054c9`): every proxied backend endpoint is declared once in `src/lib/server/customer-routes.ts`, grouped by area. `customer-policy.ts` now only matches routes (literal paths before `:params`) and validates query strings. Order and notification schemas moved to `src/lib/api/bookings.ts` and `src/lib/api/notifications.ts`, so client components no longer import from `src/lib/server`. `tests/unit/customer-routes.test.ts` pins the exact list of 26 reachable routes and checks refused paths.
+- **Shared input rules** (`ddd19bc`): `src/lib/api/input-rules.ts` copies the backend's booking rules, the registration DTO and mobile's validators. Booking, same-day, saved address, profile, registration and change-password schemas all use it:
+  - Mobile numbers must be `09XXXXXXXXX`. `+63…`, spaces and dashes are converted first.
+  - Names use the backend name pattern. Registration keeps the backend's stricter letters-only rule.
+  - Address is 5 to 250 characters, item description 3 to 500, notes up to 300, and COD at most 1,000,000.
+  - New passwords must be strong (as on mobile; the backend's change-password minimum is 6).
+  - The booking and address forms now say which field to fix.
+  - Older saved addresses that break today's rules still open in the edit form.
+  - Parcel limits will be added with the parcel details feature (Phase 4).
+- **Profile fields** (`ddd19bc`): `emailVerifiedAt`, `pendingEmail` and `onboardingCompletedAt` are kept from `GET /me`.
+- **Contract check** (`c4b193e`): `npm run contracts:update` saves the staging Swagger document to `tests/contracts/renier-api.openapi.json` and prints added or removed endpoints and changed DTO fields. `tests/unit/contracts.test.ts` checks every backend call the website makes (26 routes plus 9 direct server calls), and that the 13 request bodies send only fields the backend accepts, including all required ones. Three website-only calls are listed for Phase 3: `GET /bookings/summary`, `GET /notifications/unread-count` and `DELETE /notifications/device-token`. The snapshot was taken 2026-10-13 from staging, which already serves the new reset-password, email-code and onboarding endpoints.
+
+Evidence: lint, format check, typecheck, build, runtime-config (10) and **277 unit tests** PASS. Full WebKit browser run: 167 passed, 2 skipped (live Maps), 23 failed. 19 of those are the known WebKit baseline. The other 4 are load timeouts in `intraday.spec.ts` and `shipping.spec.ts`, and those tests pass when re-run on their own (3 repeats). Not run on Chromium locally, by owner choice.
+
+### Phase 2: fix what is wrong today
+
+State: DONE (2026-10-13, commit `394174d`)
+
+- **Password reset** follows the mobile app's two steps, against `POST /auth/forgot-password` and `POST /auth/reset-password`:
+  - The member enters their email, then the 6-digit code and a strong new password (with confirmation).
+  - The final step says "Password updated" and that other devices were signed out, with a link back to sign in.
+  - The website shows the backend's own messages, including the acknowledgement and the wrong or expired code message. Neither step sets a session cookie.
+  - "Request a new code" returns to the email step with the email kept. The backend enforces the 60-second resend cooldown, as on mobile.
+  - Help now describes the code (10-minute expiry).
+- **Change email** follows the mobile app:
+  - "Send code" (new email and current password) calls `POST /me/change-email`. The card then switches to "Confirm your new email".
+  - The code goes to `POST /me/change-email/confirm`. "Use a different email" cancels with `DELETE /me/change-email`.
+  - A change that is still waiting shows when the page loads (`pendingEmail` from `GET /me`).
+  - If a response is lost, the existing "Check saved details" step now compares against the pending address after a request, and the confirmed email after confirming.
+  - Like mobile, there is no separate resend: cancel and send again.
+  - The new email card is `src/features/profile/change-email-card.tsx`.
+- **Same-address check:** `src/lib/api/distinct-addresses.ts` copies the backend rule (same text after normalising, or under 40 m apart). The booking form stops at the first step with the backend's message, for scheduled and same-day bookings. Booking fixtures that used the same coordinates for pickup and recipient now use separate places.
+- **Onboarding** is saved on the account with `POST /me/onboarding/complete` instead of `localStorage`.
+  - Home sends an approved member whose `onboardingCompletedAt` is null to the guide, as the app does once after approval. Links straight to other pages, like an order, still open.
+  - If saving fails, the member can "Continue without saving" (`/member?onboarding=later`). Home then offers the guide link until it is saved.
+  - Pending members are not affected.
+- Also fixed: the change-password hint still said "At least 6 characters". It now states the strong-password rule.
+
+Evidence:
+- Lint, format check, typecheck and build PASS. **293 unit tests** PASS, including new adapter tests for the reset action, same-address cases and the 3 new routes in the route and contract lists.
+- Full WebKit browser run: 178 passed, 2 skipped (live Maps), 22 failed.
+  - 19 failures are the WebKit baseline.
+  - The other 3 are load timeouts (`intraday` "lost response", `shipping` "quote changes"). They passed 12/12 when repeated on their own.
+- New browser tests cover:
+  - the full reset flow, including weak password and wrong code;
+  - email request, confirm (wrong code first) and cancel, and the pending state on load;
+  - the same-place booking stop;
+  - onboarding saved once, and continuing after a failed save.
+- Desktop and phone screenshots of the reset and email-confirm steps were checked.
+
+Not done here: the backend's 503 "could not send the code" message is replaced by the website's generic "service is unavailable" text (true of every 5xx today). Revisit with Phase 4's rate-limit messages.
+
+### Phase 3: remove website-only dependencies
+
+State: DONE (2026-10-13, commit `361217a`)
+
+The website now uses only list endpoints that `renier-express` main provides, and groups the results on the page as the mobile app does.
+
+- **Shared logic** (`src/lib/api/bookings.ts`, `src/features/bookings/recent-orders.ts`):
+  - Closed orders are delivered, cancelled and returned to sender. This is mobile's `closedOrderStatuses`, which matches the backend's terminal states.
+  - Views are All, Ongoing (not closed), Delivered and Cancelled.
+  - `useRecentOrders()` reads `GET /bookings?limit=200&offset=0` (the backend's maximum page), narrowed by `search` when there is one.
+- **Home:** "Ongoing orders (N)" and "Recent orders" (finished), the first 5 of each, as mobile shows them. The count shows `N+` when the member has more than 200 orders. A member with no orders sees one "No orders yet" panel.
+- **Orders:**
+  - All keeps backend paging and search (20 per page).
+  - Ongoing, Delivered and Cancelled filter the recent orders and page through them 20 at a time on the page.
+  - When the account has more than 200 orders, the page says the filter covers the 200 most recent and suggests searching by reference.
+  - The `view` URL parameter is kept for links but never sent to the backend.
+- **Profile:** Total orders is the backend's exact `total`. Ongoing, delivered and cancelled are counted from the recent orders, with a note when they do not cover every order.
+- **Bell:** a dot (no number, like mobile) when any of the latest 20 notifications is unread, read from `GET /notifications?limit=20&offset=0`. Inbox actions, bookings and push refresh it.
+- **Removed:**
+  - routes `GET /bookings/summary` and `GET /notifications/unread-count`, and the `view` query parameter;
+  - `RENIER_API_QUERY_V1` (env check, `.env.example`, CI, Playwright server);
+  - the summary and unread schemas, the `queryV1` props, and the old tests;
+  - 21 dead mocks in browser tests.
+  - `.env.local` on this machine still sets the removed variable; it is now ignored.
+- **Browser push stays off** (`RENIER_API_PUSH_V1=false`). The backend can register a browser's push token, but has no way to remove it at sign-out. On a shared computer, the next person could see the previous member's alerts. The code stays in place but disabled, and its `DELETE /notifications/device-token` call is the only website-only call left in the contract test. Members still get every notification in the bell inbox. Turning push on needs a token-removal endpoint in `renier-express`.
+- `API-CONTRACTS.md` and `DEPLOYMENT.md` now say their B01 sections are out of date. The README points to `customer-routes.ts` as the list of backend calls.
+
+Evidence:
+- Lint, format check, typecheck, build and runtime-config (10) PASS. **296 unit tests** PASS, including new order-grouping tests and adapter tests showing the removed endpoint and `view` are refused before any backend call.
+- Full WebKit browser run: **183 passed**, 2 skipped (live Maps), 19 failed. All 19 are the WebKit baseline; there were no timeouts in this run.
+- New or rewritten browser tests cover:
+  - Home grouping and its single `limit=200` request, with no summary, unread-count or `view` requests;
+  - filtered paging with the 200-order note;
+  - All paging through backend pages;
+  - profile counts;
+  - the unread dot clearing after "Mark all as read".
+- Desktop and phone screenshots of Home and Orders were checked.
+
+### Phase 4: add the missing app features
+
+State: DONE (2026-10-13, commit `9426621`)
+
+- **Email confirmation** (`src/features/profile/email-confirmation.tsx`, page `/member/confirm-email`):
+  - A "Confirm your email" reminder appears on Home, Pending approval and Profile only when `GET /me` returns `emailVerifiedAt: null`. If the field is missing, nothing shows.
+  - The confirm page sends the code to `POST /me/verify-email` and has "Send another code" (`POST /me/resend-verification`). Both are open to pending members.
+  - The backend's messages are shown, including the resend cooldown. The reminder disappears once the session refresh reports the email as confirmed.
+  - Nothing is blocked, as in the backend.
+  - Unlike the app's banner, the website does not claim that an unconfirmed email blocks password reset (see findings).
+- **Parcel details** on scheduled and same-day bookings, as in the app's form:
+  - Optional length, width, height (all three or none), weight, Fragile, Keep upright and handling notes.
+  - Limits come from the backend's `item-handling.dto.ts`, now in `input-rules.ts`: sides 0.1 to 300 cm, weight 0.01 to 100 kg, notes up to 300 characters.
+  - Blank fields and unticked flags are not sent.
+  - The details show on the review step and in the order page's Package section (including Perishable if the backend has it), with one shared formatter.
+  - The item description box is now capped at 500 characters.
+- **Status colours**: tokens copied from mobile `AppStatusColors`, with the grouping from `status_palette.dart`:
+  - success: delivered;
+  - confirmed: confirmed;
+  - pending: order placed;
+  - in progress: batched through out for delivery;
+  - warning: failed attempt, rescheduled;
+  - error: returned to sender;
+  - neutral: cancelled.
+  - Badges and timeline markers use them, and brand red is no longer used for status. The website has no dark theme, so there are no dark variants.
+- **Delivery estimate** shows "Expected around HH:MM (Philippine time)", counted from `etaComputedAt` (the backend's meaning), only while the order is out for delivery. It says when that time has passed, and falls back to "About N minutes from when it was calculated" if the calculation time is missing.
+- **Error messages:**
+  - A 429 now reads "Too many attempts. Wait a minute and try again." instead of the backend's throttler text.
+  - Code-sending routes (`resend-verification`, `change-email`) say "We could not send the code right now. Try again in a few minutes." on a backend 5xx. The backend replaces its own 5xx messages with generic text, so the website cannot pass the real one through. This closes the note from Phase 2.
+- **Not changed:** the app asks to save new addresses before submitting a booking. The website already offers both saves from the booking confirmation, and the owner asked for the same capabilities, not the same placement, so this stays as it is.
+
+Evidence:
+- Lint, format check, typecheck, build and runtime-config (10) PASS. **324 unit tests** PASS, including:
+  - parcel rules, payload and formatting;
+  - the arrival time in Philippine time;
+  - the verify-email route for pending members;
+  - the "could not send" and rate-limit messages.
+- Full WebKit browser run: 187 passed, 2 skipped, 21 failed.
+  - 19 are the WebKit baseline.
+  - 1 is the intraday load timeout.
+  - 1 was a navigation race in the new pending-email test. It is fixed, and the test passed 24/24 when repeated with the intraday test.
+- New browser tests cover:
+  - the email reminder, confirm (wrong code first), resend and cooldown;
+  - parcel validation, review and the request body;
+  - the arrival time and parcel display on the order page;
+  - the confirmed status colour.
+- Desktop and phone screenshots of the review step and the confirm page were checked.
+
+### Phase 5: same-day booking
+
+State: BLOCKED. The code check is DONE (2026-10-13, commit `6529c7b`). The live staging check is waiting on the owner. `RENIER_API_INTRADAY_V1` stays `false` until then.
+
+How `renier-express` main handles same-day (`intraday.service.ts`), and what the website does:
+
+| Backend behaviour | Website |
+| --- | --- |
+| `POST /bookings/intraday` with the same fields as the website sends (checked by the contract test). Pickup is today; `preferredDeliveryDate` may be today or later. | Sends the member's delivery date and shows pickup as today. |
+| The request is refused with 400 after the daily cutoff. | **New:** the same-day option is disabled once settings report `isPastCutoff`, with "Same-day pickup closes at the daily HH:MM cutoff". |
+| The request is refused with 409 unless an available rider on a route today has a location fix from the last 15 minutes within 15 km of the pickup. There are two messages: no rider out today, or none close enough. | Shows the backend message. The draft is kept, and the member can choose a scheduled pickup themselves. Mobile switches automatically; that is a placement difference, not a capability one. |
+| Otherwise it creates `order_placed` with `intradayExpiresAt` 10 minutes ahead, and returns the order plus the rider's ID and distance. | Shows "Waiting for rider response" with the deadline and polls the order every 15 seconds. The rider's ID and distance are dropped by the response schema. |
+| Accept: `confirmed`, with the history remark "Intra-day insertion accepted by rider". | "Your same-day pickup was accepted." |
+| Decline, or no answer: `confirmed`, pickup moved to tomorrow, delivery set to the later of tomorrow and the requested date. Remark "declined: …" or "timed out …". Expiry runs in a sweep every 60 seconds, so it can show up to about a minute after the deadline. | "Pickup rescheduled" with the new pickup and delivery dates. While waiting, the page says to wait for the updated booking if the deadline passes. |
+| `intraday_expires_at` and status history (with remarks) are part of the order on main (baseline schema). | The website reads both from `GET /bookings/:id`. |
+
+Code changes in this phase:
+- The same-day option is disabled after the cutoff, as above.
+- Two leftover refreshes of the removed `order-summary` query were deleted.
+- Tests now use the backend's real "none close enough" message, and a new test covers the cutoff.
+
+Evidence:
+- Lint, typecheck, build and 324 unit tests PASS.
+- WebKit, same-day on: `intraday` and `order-actions` 28 passed. The only failures are the 2 known focus ones.
+- WebKit, same-day off (as CI's default-off run): 66 passed, 14 same-day tests skipped as intended. The only failures are the 2 known focus ones.
+
+**Live check (needs the owner):** run on Railway staging with `RENIER_API_INTRADAY_V1=true` on a local preview.
+1. Refusal path: sign in as a designated test member and request a same-day pickup when no rider is near. Expect the backend's 409 message. No order is created.
+2. Full path: with a rider signed in on the app, on a route today, sending GPS within 15 km of the pickup, request same-day, then have the rider accept (and, separately, decline or let it expire). Check the website's status updates, and the order in the mobile app. This creates real staging orders.
+
+Signing in must be done by the owner in the browser, because the website forwards credentials to the staging API. Once both paths pass, set `RENIER_API_INTRADAY_V1=true` in the deployment environment and change the default in `.env.example`.
+
+### Phase 6: content pages
+
+State: DONE (2026-10-14, commit `6d3cab8`)
+
+- **Help, Delivery guidelines, Privacy Policy and Terms of Service** now show the mobile app's text (`support_screens.dart`, `terms_of_service_screen.dart`). The content lives in `src/lib/content/support-pages.ts` and is rendered by `src/components/content/support-content.tsx`. FAQ pages use disclosures; Terms uses numbered sections. Each page links to the others, and the public footer links to all of them.
+- **Changes from the app's text** (documented at the top of the content file):
+  - Website wording ("Orders page", "Profile", "notification").
+  - The delivery fee and daily cutoff are admin settings that need sign-in to read, so the pages say the booking form shows the current values. The app hard-codes "PHP 100" and "8:00 PM".
+  - Password reset is described as an emailed code. Same-day pickup is described as a nearby rider accepting within 10 minutes; the app says "a rider will be assigned within 30 minutes".
+- **Contact support** says contact details are not available yet and lists what to include. The app's `support@renierexpress.com`, `privacy@renierexpress.com`, `+63 2 8700 0000` and `+63 917 000 0000` are not published: `renierexpress.com` has no DNS records (no NS, A or MX on 2026-10-14), and the numbers are placeholders. Places in the text that told members to email support link to the Contact page instead.
+- **Registration** asks members to agree to the Terms of Service and Privacy Policy, with links, as the app does. The backend does not record this consent.
+- **Copy audit:**
+  - Removed the decorative eyebrow and intro line from the delivery guide.
+  - Deleted an unused `StarterPage` component whose text told members to use the mobile app.
+  - Other short lines under headings are real instructions and stay.
+- **Docs:**
+  - The September notes moved to `docs/history/`.
+  - The new short `docs/DEPLOYMENT.md` covers build, environment, health checks, release checklist and rollback. The old one is `docs/history/DEPLOYMENT-2026-09.md`.
+  - The README points to the current docs.
+- **Start-up check:** `npm start` now runs the existing configuration check and refuses a missing or insecure `RENIER_API_BASE_URL`/`WEB_ORIGIN` or an invalid flag. Messages name the variable, never the value. Before this, the check was only exercised by its own test.
+
+Evidence:
+- Lint, format check, typecheck, build, runtime-config (10) and 324 unit tests PASS.
+- Full WebKit run: 189 passed, 2 skipped, 21 failed. 19 are the baseline, and the other 2 are the known load timeouts, which passed 18/18 on repeat.
+- The browser test now checks every content page's heading and text, the "More information" links, and that none of the app's non-working contacts appear.
+- `npm start` was checked to refuse missing and insecure configuration.
+- The desktop Terms and phone Contact pages were checked in the browser pane, with no horizontal scroll.
+
+### Phase 7: check against the real backend
+
+State: BLOCKED on the owner signing in. The checks that need no account are DONE (2026-10-14).
+
+Done without an account:
+- `renier-express` has no new commits after `e160a3b`.
+- `npm run contracts:update` against staging found no added or removed endpoints and no DTO field changes. All 324 unit tests, including the contract test, pass against the refreshed snapshot.
+- On a local preview pointed at `https://renier-api-staging.up.railway.app`:
+  - `/api/live` 200;
+  - `/api/health` 200 (`api: reachable`);
+  - `/member` redirects to `/login?returnTo=%2Fmember`;
+  - `/api/auth/session` returns 401 "Please sign in to continue."
+
+Needs the owner. Signing in sends the password to the staging API, so the owner types it in the browser pane. Steps marked **(write)** create or change staging data and need the owner's go-ahead.
+
+1. Sign in with a designated approved member. Check that Home, Orders (All and each filter), an order's detail, saved addresses, the bell inbox and Profile counts match the same account in the mobile app.
+2. Email confirmation reminder: if the account is unconfirmed, the reminder shows. **(write)** Confirm it with the emailed code.
+3. **(write)** Change email: request a code to a new address, then cancel. Optionally confirm.
+4. **(write)** Password reset from the sign-in page with the emailed code, then sign in with the new password.
+5. **(write)** A scheduled booking with parcel details and COD. Check it in the mobile app and as admin, then cancel it.
+6. **(write)** Reschedule and rate an order, if a delivered test order is available.
+7. **(write)** Add, edit and delete a saved address. Check it in the app.
+8. Phase 5 same-day checks (refusal path, then full path with a rider), with `RENIER_API_INTRADAY_V1=true`.
+9. A pending test account sees Pending approval, the email reminder and Profile only.
+
+After both phases pass: set `RENIER_API_INTRADAY_V1=true` for deployment, mark Phases 5 and 7 DONE, and update the synced commit if `renier-express` has moved.
+
+### Phase 8: QA testing
+
+State: NOT STARTED (plan written 2026-10-14)
+
+The QA plan is [QA-PLAN.md](QA-PLAN.md). It defines quality for this website, six test layers (static, unit and contract, fixture browser, live staging, cross-client, and accessibility, security, performance and devices), test accounts and data, 82 test cases with their current coverage, an 8-step cross-client script, verdicts and severities, the release gate, and the work needed to run it (W1 to W8).
+
+Next: W1 (make the WebKit run green), W2 (remove load timeouts), W7 (run-record template). W3, the live suite, needs staging test accounts from the owner.
+
+The automated frontend test plan is [FRONTEND-TEST-PLAN.md](FRONTEND-TEST-PLAN.md). It lists every page state and its interactive elements (36 page states and overlays across public pages, the member shell and member pages, each marked covered, partly covered or a gap). It also defines:
+
+- what a complete test of each control type checks;
+- an interaction inventory of aria snapshots, which fails when a control changes until reviewed, with a measured interaction-coverage number;
+- axe accessibility scans, visual regression, component tests and coverage targets;
+- work items FE1 to FE9.
+
+FE1 and FE2 also deliver QA work items W1 and W2.
+
+## WebKit test baseline
+
+Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). These 19 failures happen on WebKit only. They come from WebKit's Tab-key behaviour, WebKit ignoring `Set-Cookie` on mocked responses, and WebKit's notification-permission emulation. Treat any other failure as real.
+
+| Suite | Test | Projects |
+| --- | --- | --- |
+| auth | keyboard focus stays visible and reduced-motion preferences suppress movement | desktop, mobile |
+| customer-queries | orders table keeps dates and keyboard access at narrow widths with long content | desktop, mobile |
+| notification-delete | deleting one notification preserves the others and restores focus | desktop, mobile |
+| notification-delete | notification deletion supports cancellation, failure recovery and clear-all scope | desktop, mobile |
+| notification-panel | bell opens an inbox without navigation; logo and Help preserve the session | desktop, mobile |
+| order-actions | cancellation supports keyboard navigation and cannot close while the request is pending | desktop, mobile |
+| session-tabs | password replacement refreshes the second tab with the new HttpOnly cookie | desktop, mobile |
+| shipping | address deletion needs confirmation and keeps errors visible | desktop, mobile |
+| website-navigation | website header exposes navigation, bell and keyboard-accessible account links | desktop, mobile |
+| browser-push | denied browser permission does not change global push preferences | mobile |
+
+Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests sometimes time out. Re-run those files on their own before treating a timeout as real.
+
+## Findings to report to the owner
+
+- Mobile app status grouping is inconsistent with the backend's terminal states:
+  - Home treats any status containing "deliver" or "fail" as finished, so `out_for_delivery` and `failed_attempt` orders show under Recent instead of Ongoing.
+  - The Orders "Ongoing" filter hides `failed_attempt` and includes `returned_to_sender`.
+  - Profile "Completed" counts `out_for_delivery`.
+  - The app's own `closedOrderStatuses` (delivered, cancelled, returned_to_sender) is correct; the website uses it.
+- The mobile email-confirmation banner says an unconfirmed email blocks self-service password reset. It does not: `forgotPassword` sends a code to any registered address, and a successful reset marks the email confirmed.
+- The mobile delivery estimate shows "~N min" without counting from `etaComputedAt`. The backend measures the minutes from the calculation time, so the app's figure goes stale while the order is out for delivery.
+- The app's support contacts do not work: `renierexpress.com` has no DNS records, so `support@` and `privacy@` cannot receive mail, and `+63 2 8700 0000` and `+63 917 000 0000` look like placeholders. They appear in the app's Contact support, Privacy Policy and Terms of Service. The website leaves them out until real contacts are provided.
+- The app's Help says same-day pickup gets "a rider assigned within 30 minutes" and that password reset sends "a reset email". The backend gives a nearby rider 10 minutes to accept, and sends a 6-digit code.
+- The app's Help and Terms hard-code a PHP 100 fee and an 8:00 PM cutoff. Both are admin settings in the backend and can change.
+- The mobile app only ever loads the newest 50 orders for Home, Orders and Profile. The website reads up to 200 and pages through all orders under All.
+
+- Registration names: the mobile form accepts names like "Jose P. Rizal" (periods, digits), but the backend's `RegisterDto` accepts letters, spaces, apostrophes and hyphens only. Such names fail on the app at submit. The website follows the backend.
+- Change password: mobile requires a strong password, but the backend only checks 6 characters. The website follows mobile.
+
+## Progress log
+
+- 2026-10-13: Studied `renier-express` main `e160a3b` (backend API, mobile member screens, business rules). Wrote this plan and the new AGENTS.md. No code changed.
+- 2026-10-13: Phase 0 and Phase 1 DONE on `feature/backend-sync-foundation` (5 commits). The only staging access was a read-only GET of the public Swagger document. No backend data was read or changed.
+- 2026-10-13: Phase 2 DONE (commit `394174d`). Fixture tests only. No staging calls.
+- 2026-10-13: Phase 3 DONE (commit `361217a`). Fixture tests only. No staging calls.
+- 2026-10-13: Phase 4 DONE (commit `9426621`). Fixture tests only. No staging calls.
+- 2026-10-13: Phase 5 code check DONE (commit `6529c7b`). Live staging check BLOCKED on owner. No staging calls.
+- 2026-10-14: Phase 6 DONE (commit `6d3cab8`). Phase 7 account-free checks DONE: read-only Swagger download, `/api/health`, and signed-out guards against staging. Signed-in checks BLOCKED on owner. No staging data read or changed.

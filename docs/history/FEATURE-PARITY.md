@@ -1,6 +1,8 @@
 # Customer feature parity
 
-Updated 2026-09-08. Canonical scope: ../../PLANFORAGENTS.md. Source baseline: sibling backend c2ff0d0659691f48a437be68ceb48abc97ab57c4 plus local B01 changes.
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
+
+Updated 2026-09-08. Source baseline: sibling backend c2ff0d0659691f48a437be68ceb48abc97ab57c4 plus local B01 changes.
 
 No feature is marked DONE on synthetic fixtures alone. All shared-API, cross-client and deployment acceptance below is pending. IP = IN PROGRESS; NS = NOT STARTED. B01 website consumers are default-off until the shared API contracts are deployed and verified.
 

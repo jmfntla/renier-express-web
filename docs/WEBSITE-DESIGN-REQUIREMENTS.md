@@ -27,10 +27,10 @@ These requirements record the owner's explicit feedback. Apply them to future UI
 - Do not unmount a pending confirmation when controls lose focus or Escape is pressed. Cancellation restores focus; when success removes the initiating control, focus a useful remaining heading or status.
 - Keep notification read/delete/clear/paging operations functional inside the panel; do not replace them with a static preview.
 - Write task headings, useful instructions, real statuses and actionable errors. No decorative subtitles, developer announcements, demo labels or filler slogans in customer screens.
-- Do not invent customer records, unread totals, contacts or legal text. B01-dependent aggregate counts remain gated until shared-service acceptance.
+- Do not invent customer records, unread totals, contacts or legal text. Counts come only from what the backend returns: Home, Orders filters and Profile group the most recent orders, and say so when older orders are not covered.
 
 ## Review before handoff
 
-Inspect desktop and phone layouts when placement changes. Verify left/right alignment, viewport containment, session-preserving navigation and the affected keyboard interactions. Use fixture tests for mutations unless live actions are explicitly in scope. Update PLANFORAGENTS.md and IMPLEMENTATION-STATUS.md with exact evidence; do not equate fixture checks with live acceptance.
+Inspect desktop and phone layouts when placement changes. Verify left/right alignment, viewport containment, session-preserving navigation and the affected keyboard interactions. Use fixture tests for mutations unless live actions are explicitly in scope. Update docs/PLAN.md with exact evidence; do not equate fixture checks with live acceptance.
 
 Relevant regression suites: notification-panel, notification-delete, website-navigation, auth, session-tabs, shipping and order-actions under tests/browser.

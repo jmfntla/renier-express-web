@@ -1,0 +1,190 @@
+import { describe, expect, it } from "vitest";
+import {
+  blankOr,
+  codAmount,
+  itemDescription,
+  personName,
+  philippineMobile,
+  strongPassword,
+} from "@/lib/api/input-rules";
+import { profileInputSchema, profileSchema } from "@/lib/api/contracts";
+import {
+  addressInput,
+  addressPayload,
+  intradayBookingInput,
+  savedAddress,
+  scheduledBookingInput,
+} from "@/lib/api/shipping";
+
+// Cases follow renier-express backend/src/modules/booking/dto/create-booking.dto.spec.ts.
+const booking = {
+  pickupAddress: "456 Taft Ave, Ermita, Manila",
+  pickupLat: 14.5672,
+  pickupLng: 120.9942,
+  dropoffAddress: "789 EDSA, Quezon City",
+  dropoffLat: 14.6349,
+  dropoffLng: 121.0432,
+  recipientName: "Maria Santos",
+  recipientContact: "09181234567",
+  preferredPickupDate: "2099-05-05",
+  preferredDeliveryDate: "2099-05-05",
+  itemDescription: "Documents and a laptop charger",
+  paymentOnDelivery: false,
+  codAmount: 0,
+};
+
+describe("shared input rules", () => {
+  it("normalizes Philippine mobile numbers to 09XXXXXXXXX", () => {
+    expect(philippineMobile.parse("09171234567")).toBe("09171234567");
+    expect(philippineMobile.parse("+63 917-123-4567")).toBe("09171234567");
+  });
+
+  it.each(["not a number", "0917123456", "091712345678", "19171234567", "", "+6309171234567"])(
+    "rejects the mobile number %j",
+    (value) => {
+      expect(philippineMobile.safeParse(value).success).toBe(false);
+    },
+  );
+
+  it.each([
+    "Ma. Cristina O'Brien-Santos",
+    "Niña Reyes",
+    "Jose P. Rizal",
+    "Store 5",
+    "Rm 302 Maria",
+  ])("accepts the name %j", (value) => {
+    expect(personName.safeParse(value).success).toBe(true);
+  });
+
+  it.each(["", "   ", "A", "<script>alert(1)</script>", "https://evil.test/x", "09171234567"])(
+    "rejects the name %j",
+    (value) => {
+      expect(personName.safeParse(value).success).toBe(false);
+    },
+  );
+
+  it("bounds item descriptions and COD amounts like the backend", () => {
+    expect(itemDescription.safeParse("ab").success).toBe(false);
+    expect(itemDescription.safeParse("x".repeat(501)).success).toBe(false);
+    expect(codAmount.safeParse(1_000_000).success).toBe(true);
+    expect(codAmount.safeParse(1_000_001).success).toBe(false);
+    expect(codAmount.safeParse(10.555).success).toBe(false);
+  });
+
+  it("requires a strong password", () => {
+    expect(strongPassword.safeParse("replacement-pass").success).toBe(false);
+    expect(strongPassword.safeParse("Replacement-pass1").success).toBe(true);
+  });
+
+  it("keeps blank optional fields blank and reports the field's own message", () => {
+    const optionalMobile = blankOr(philippineMobile);
+    expect(optionalMobile.parse("  ")).toBe("");
+    expect(optionalMobile.parse("+639171234567")).toBe("09171234567");
+    const failure = optionalMobile.safeParse("12345");
+    expect(failure.success).toBe(false);
+    expect(failure.error?.issues[0].message).toBe(
+      "Enter an 11-digit mobile number starting with 09.",
+    );
+  });
+});
+
+describe("schemas built on the shared rules", () => {
+  it("accepts a valid scheduled booking and normalizes the recipient number", () => {
+    const parsed = scheduledBookingInput.parse({ ...booking, recipientContact: "+639181234567" });
+    expect(parsed.recipientContact).toBe("09181234567");
+  });
+
+  it.each([
+    ["recipientName", "A"],
+    ["pickupAddress", "Ab"],
+    ["dropoffAddress", "x".repeat(251)],
+    ["itemDescription", "x".repeat(501)],
+  ])("rejects a scheduled booking with an invalid %s", (field, value) => {
+    expect(scheduledBookingInput.safeParse({ ...booking, [field]: value }).success).toBe(false);
+  });
+
+  it("applies the same rules to same-day requests", () => {
+    const sameDay = {
+      pickupAddress: booking.pickupAddress,
+      pickupLatitude: booking.pickupLat,
+      pickupLongitude: booking.pickupLng,
+      dropoffAddress: booking.dropoffAddress,
+      dropoffLatitude: booking.dropoffLat,
+      dropoffLongitude: booking.dropoffLng,
+      recipientName: booking.recipientName,
+      recipientContact: booking.recipientContact,
+      preferredDeliveryDate: booking.preferredDeliveryDate,
+      itemDescription: booking.itemDescription,
+      paymentOnDelivery: true,
+      codAmount: 250,
+    };
+    expect(intradayBookingInput.safeParse(sameDay).success).toBe(true);
+    expect(intradayBookingInput.safeParse({ ...sameDay, codAmount: 2_000_000 }).success).toBe(
+      false,
+    );
+  });
+
+  it("validates address contacts only when they are filled in", () => {
+    const address = {
+      label: "Home",
+      formattedAddress: "456 Taft Ave, Ermita, Manila",
+      latitude: 14.5672,
+      longitude: 120.9942,
+      addressType: "sender",
+      isDefault: false,
+    };
+    expect(addressInput.parse({ ...address, personName: "", contactNumber: "" })).toMatchObject({
+      personName: "",
+      contactNumber: "",
+    });
+    expect(addressInput.safeParse({ ...address, contactNumber: "12345" }).success).toBe(false);
+    expect(addressInput.safeParse({ ...address, notes: "x".repeat(301) }).success).toBe(false);
+  });
+
+  it("still opens older saved addresses that predate the current rules", () => {
+    const legacy = savedAddress.parse({
+      id: "a-1",
+      label: "Old",
+      formattedAddress: "Ab",
+      latitude: 14.5,
+      longitude: 121,
+      contactNumber: "+63 917 123 4567",
+      notes: "x".repeat(1000),
+      isDefault: false,
+      createdAt: "2026-01-01T00:00:00Z",
+    });
+    expect(() => addressPayload(legacy)).not.toThrow();
+  });
+
+  it("checks profile edits with the mobile app's name and number rules", () => {
+    expect(
+      profileInputSchema.parse({ fullName: "Juan Dela Cruz", contactNumber: "+639171234567" }),
+    ).toEqual({ fullName: "Juan Dela Cruz", contactNumber: "09171234567" });
+    expect(
+      profileInputSchema.safeParse({ fullName: "Juan", contactNumber: "1234567" }).success,
+    ).toBe(false);
+  });
+
+  it("keeps the email and onboarding state that GET /me returns", () => {
+    const profile = profileSchema.parse({
+      id: "m-1",
+      fullName: "Juan Dela Cruz",
+      email: "juan@example.com",
+      contactNumber: "09171234567",
+      role: "member",
+      registrationStatus: "approved",
+      isActive: true,
+      createdAt: "2026-01-01T00:00:00Z",
+      emailVerifiedAt: null,
+      pendingEmail: "new@example.com",
+      onboardingCompletedAt: "2026-10-01T00:00:00Z",
+      passwordHash: "secret",
+    });
+    expect(profile).toMatchObject({
+      emailVerifiedAt: null,
+      pendingEmail: "new@example.com",
+      onboardingCompletedAt: "2026-10-01T00:00:00Z",
+    });
+    expect(profile).not.toHaveProperty("passwordHash");
+  });
+});

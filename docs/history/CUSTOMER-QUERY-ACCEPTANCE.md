@@ -1,5 +1,7 @@
 # B01 isolated PostgreSQL query acceptance
 
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
+
 Updated 2026-09-09. Source-level database acceptance complete; shared rollout/ingress acceptance remains.
 
 ## Findings and correction

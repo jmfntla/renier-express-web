@@ -1,5 +1,7 @@
 # Release security and registration recovery
 
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
+
 Updated 2026-09-08. Local implementation evidence; public deployment acceptance remains.
 
 ## Registration recovery

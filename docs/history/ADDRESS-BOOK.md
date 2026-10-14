@@ -1,5 +1,7 @@
 # Member address book
 
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
+
 The member website supports pickup/recipient saved addresses, create/edit/delete, location confirmation, contact details, notes/default metadata and post-booking address saves. This continuation completes search and saved-result recovery without changing the shared API or navigation layout.
 
 Search filters the selected category using label, formatted location, contact name/number and notes, case-insensitively. Clear search restores the category list. A no-match result is distinct from having no saved addresses. Saving a category change selects its destination category so the saved record remains visible; success focuses the Saved addresses heading.

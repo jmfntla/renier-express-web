@@ -10,24 +10,61 @@ export function LogoutButton() {
   const [error, setError] = useState("");
   async function signOut() {
     if (pending.current) return;
-    pending.current = true; setBusy(true); setError("");
+    pending.current = true;
+    setBusy(true);
+    setError("");
     try {
-      await sessionLock(() => pushLock(async () => { await localPushCleanup(); await api("/api/auth/logout", { method: "POST" }); }));
-      announceSessionChange(); window.location.replace("/login");
+      await sessionLock(() =>
+        pushLock(async () => {
+          await localPushCleanup();
+          await api("/api/auth/logout", { method: "POST" });
+        }),
+      );
+      announceSessionChange();
+      window.location.replace("/login");
     } catch (e) {
-      setError((e as Error).message); pending.current = false; setBusy(false);
+      setError((e as Error).message);
+      pending.current = false;
+      setBusy(false);
     }
   }
-  return <>
-    <button className="text-button" onClick={() => { setError(""); dialog.current?.showModal(); }}>Sign out</button>
-    <dialog ref={dialog} aria-labelledby="logout-title" aria-describedby="logout-description" onCancel={event => { if (pending.current) event.preventDefault(); }}>
-      <h2 id="logout-title">Sign out?</h2>
-      <p id="logout-description" className="muted">You will be signed out on this browser.</p>
-      {error && <p role="alert">{error}</p>}
-      <div className="actions">
-        <button className="button secondary" onClick={() => dialog.current?.close()} disabled={busy}>Stay signed in</button>
-        <button className="button" disabled={busy} onClick={signOut}>{busy ? "Signing out..." : "Sign out"}</button>
-      </div>
-    </dialog>
-  </>;
+  return (
+    <>
+      <button
+        className="text-button"
+        onClick={() => {
+          setError("");
+          dialog.current?.showModal();
+        }}
+      >
+        Sign out
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby="logout-title"
+        aria-describedby="logout-description"
+        onCancel={(event) => {
+          if (pending.current) event.preventDefault();
+        }}
+      >
+        <h2 id="logout-title">Sign out?</h2>
+        <p id="logout-description" className="muted">
+          You will be signed out on this browser.
+        </p>
+        {error && <p role="alert">{error}</p>}
+        <div className="actions">
+          <button
+            className="button secondary"
+            onClick={() => dialog.current?.close()}
+            disabled={busy}
+          >
+            Stay signed in
+          </button>
+          <button className="button" disabled={busy} onClick={signOut}>
+            {busy ? "Signing out..." : "Sign out"}
+          </button>
+        </div>
+      </dialog>
+    </>
+  );
 }

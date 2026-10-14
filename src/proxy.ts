@@ -32,7 +32,10 @@ export function proxy(request: NextRequest) {
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("Permissions-Policy", "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()");
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()",
+  );
   response.headers.set("Cache-Control", "private, no-store");
   if (secure) response.headers.set("Strict-Transport-Security", "max-age=31536000");
   return response;
