@@ -247,3 +247,45 @@ test("field validation releases the submit lock and focuses the first invalid fi
   await expect(page.getByRole("button", { name: "Create account", exact: true })).toBeEnabled();
   expect(writes.count).toBe(0);
 });
+
+test("registration requires agreeing to the Terms and Privacy Policy, which open in a new tab", async ({
+  page,
+  context,
+}) => {
+  const registrations = expectRequests(page, "POST", "/api/auth/register");
+  const invites = expectRequests(page, "GET", "/api/auth/invite");
+  await page.goto("/register?token=Abcdef1234");
+  await fill(page);
+  const agreement = page.getByRole("checkbox", {
+    name: "I agree to the Terms of Service and the Privacy Policy.",
+  });
+  await agreement.uncheck();
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await expect(page.locator("form").getByRole("alert")).toContainText(
+    "You need to accept the Terms of Service and Privacy Policy to continue.",
+  );
+  expect(registrations.count + invites.count).toBe(0);
+  // The label text and the Space key both toggle the checkbox.
+  await page.getByText("I agree to the", { exact: false }).click({ position: { x: 4, y: 4 } });
+  await expect(agreement).toBeChecked();
+  await agreement.focus();
+  await page.keyboard.press("Space");
+  await expect(agreement).not.toBeChecked();
+  await page.keyboard.press("Space");
+  await expect(agreement).toBeChecked();
+  // Terms and Privacy are documents: they open in a new tab and the form keeps its values.
+  for (const [name, path] of [
+    ["Terms of Service", "/terms-of-service"],
+    ["Privacy Policy", "/privacy-policy"],
+  ]) {
+    const link = page.locator("form").getByRole("link", { name, exact: true });
+    await expect(link).toHaveAttribute("href", path);
+    await expect(link).toHaveAttribute("target", "_blank");
+    const [document] = await Promise.all([context.waitForEvent("page"), link.click()]);
+    await expect(document.getByRole("heading", { name, level: 1 })).toBeVisible();
+    await document.close();
+  }
+  await expect(page).toHaveURL(/\/register\?token=Abcdef1234$/);
+  await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("Test Member");
+  await expect(agreement).toBeChecked();
+});
