@@ -16,8 +16,10 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <footer className="public-footer">
         <span>Renier Express</span>
         <nav aria-label="Legal">
-          <Link href="/terms-of-service">Terms of service</Link>
-          <Link href="/privacy-policy">Privacy policy</Link>
+          <Link href="/delivery-guidelines">Delivery guidelines</Link>
+          <Link href="/terms-of-service">Terms of Service</Link>
+          <Link href="/privacy-policy">Privacy Policy</Link>
+          <Link href="/contact-support">Contact support</Link>
         </nav>
       </footer>
     </>

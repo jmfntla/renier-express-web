@@ -1,6 +1,6 @@
 # Rating transaction acceptance
 
-> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
 
 2026-09-09. The existing POST /bookings/:id/rating contract is unchanged for web and mobile.
 

@@ -1,10 +1,10 @@
 # Rendered design QA
 
-> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
 
 ## Current owner requirements
 
-Read [WEBSITE-DESIGN-REQUIREMENTS.md](WEBSITE-DESIGN-REQUIREMENTS.md) before UI changes. It supersedes historical placement descriptions below: notifications now live in the bell dropdown, logo navigation preserves member Home, and Help has no account/sign-in shortcuts. Latest panel checks verify right-aligned Mark all as read, keyboard dismissal and active deletion protection. Historical test counts below belong to their individual batches.
+Read [WEBSITE-DESIGN-REQUIREMENTS.md](../WEBSITE-DESIGN-REQUIREMENTS.md) before UI changes. It supersedes historical placement descriptions below: notifications now live in the bell dropdown, logo navigation preserves member Home, and Help has no account/sign-in shortcuts. Latest panel checks verify right-aligned Mark all as read, keyboard dismissal and active deletion protection. Historical test counts below belong to their individual batches.
 
 ## Full fixture regression after Maps isolation (2026-09-09)
 

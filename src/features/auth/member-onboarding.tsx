@@ -63,14 +63,9 @@ export function MemberOnboarding({ returnTo }: { returnTo: string }) {
     failedDestination === "/member" ? "/member?onboarding=later" : (failedDestination ?? "/member");
   return (
     <section className="card delivery-guide" aria-labelledby="delivery-guide-title">
-      <p className="eyebrow">Delivery guide</p>
       <h1 id="delivery-guide-title" ref={heading} tabIndex={-1}>
         How to book and track a delivery
       </h1>
-      <p className="guide-intro">
-        Everything you need for a smooth booking, from preparing the parcel to following delivery
-        updates.
-      </p>
       <ol className="guide-steps">
         {steps.map((step, index) => (
           <li key={step.title}>

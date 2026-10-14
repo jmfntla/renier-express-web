@@ -1,6 +1,6 @@
 # Browser push implementation and rollout
 
-> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
 
 Updated 2026-09-09. F27/B03 implementation is present; live delivery acceptance is pending.
 

@@ -134,7 +134,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
       return;
     }
     if (!agreed) {
-      setError("Confirm that your account information is accurate.");
+      setError("You need to accept the Terms of Service and Privacy Policy to continue.");
       return;
     }
     if (method === "photo" && !photo) {
@@ -349,7 +349,17 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
           />
-          <span>I confirm that my account and membership information is accurate.</span>
+          <span>
+            I agree to the{" "}
+            <Link className="text-link" href="/terms-of-service" target="_blank">
+              Terms of Service
+            </Link>{" "}
+            and the{" "}
+            <Link className="text-link" href="/privacy-policy" target="_blank">
+              Privacy Policy
+            </Link>
+            .
+          </span>
         </label>
         <button className="button full-width" disabled={busy || processing || uncertain}>
           {busy ? "Creating account..." : "Create account"}

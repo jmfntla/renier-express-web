@@ -156,13 +156,22 @@ test("help and legal links resolve without invented contacts", async ({ page }) 
   const recovery = page.getByText("I forgot my password.");
   await recovery.click();
   await expect(page.getByText(/We email a 6-digit code to your account email/)).toBeVisible();
-  for (const path of ["/terms-of-service", "/privacy-policy", "/contact-support"]) {
+  await expect(page.getByRole("button", { name: /account|sign in/i })).toHaveCount(0);
+  // Same content as the mobile app's support screens, without its non-working contacts.
+  for (const [path, heading, text] of [
+    ["/delivery-guidelines", "Delivery guidelines", "What is the maximum parcel weight?"],
+    ["/terms-of-service", "Terms of Service", "1. Acceptance of terms"],
+    ["/privacy-policy", "Privacy Policy", "Do you sell my data?"],
+    ["/contact-support", "Contact support", "Support contact details are not available yet."],
+  ]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
-    await expect(
-      page.getByText("This information is currently unavailable. Please try again later."),
-    ).toBeVisible();
-    await expect(page.getByText(/support@|8700|privacy@/)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+    await expect(page.getByText(text, { exact: false }).first()).toBeVisible();
+    await expect(page.getByText(/support@|privacy@|8700|000 0000|renierexpress\.com/)).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole("navigation", { name: "More information" })).toBeVisible();
   }
   expect((await page.goto("/does-not-exist"))?.status()).toBe(404);
 });

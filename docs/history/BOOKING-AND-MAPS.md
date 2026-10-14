@@ -1,6 +1,6 @@
 # Booking and Maps acceptance
 
-> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
 
 Updated 2026-09-09. This document separates completed website behavior from live Google and shared-service acceptance.
 
@@ -15,7 +15,7 @@ Updated 2026-09-09. This document separates completed website behavior from live
 
 ## Maps configuration and current blocker
 
-Owner confirmed their coworker controls Google Cloud and will report when configured. Give the coworker [GOOGLE-MAPS-SETUP.md](GOOGLE-MAPS-SETUP.md); do not keep requesting access or retrying Google before that update.
+Owner confirmed their coworker controls Google Cloud and will report when configured. Give the coworker [GOOGLE-MAPS-SETUP.md](../GOOGLE-MAPS-SETUP.md); do not keep requesting access or retrying Google before that update.
 
 The owner supplied the existing Maps key on 2026-09-09 and authorized its use for the website. It is now set as `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in ignored `.env.local`; its value must not be copied into documentation or source. `GOOGLE_MAPS_API_KEY` in a mobile/backend environment is not read automatically by Next browser code.
 

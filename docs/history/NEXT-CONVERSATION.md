@@ -1,6 +1,6 @@
 # Resume here — website functionality and booking
 
-> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
 
 Updated 2026-09-09 at the owner's request before moving to another conversation.
 

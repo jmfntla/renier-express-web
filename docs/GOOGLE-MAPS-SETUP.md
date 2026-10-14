@@ -34,7 +34,7 @@ Open that key under **Credentials** and add the three browser APIs to its existi
 2. Search for a public address such as Ayala Triangle Gardens, select a suggestion and check its point/address.
 3. Choose another map point and **Use center of map**; each must resolve an address before **Confirm location** enables. Check outside-service-area rejection against actual backend coverage.
 4. Check browser location permission grant/denial and the ability to continue through address search. Repeat on a phone-sized browser and the actual HTTPS website when available.
-5. Run the opt-in Google acceptance in [BOOKING-AND-MAPS.md](BOOKING-AND-MAPS.md). It uses fixture member/settings and public coordinates, with no real booking writes. Live shared member/rider booking execution remains a separate acceptance step.
+5. Run the opt-in Google acceptance in [BOOKING-AND-MAPS.md](history/BOOKING-AND-MAPS.md). It uses fixture member/settings and public coordinates, with no real booking writes. Live shared member/rider booking execution remains a separate acceptance step.
 
 If it still fails, report only the exact Google error code and the website origin, not the full key-bearing URL. `ApiTargetBlockedMapError` means check allowed APIs; `ApiNotActivatedMapError` means enable the API in the owning project; `RefererNotAllowedMapError` means check the website referrers; `BillingNotEnabledMapError` means check billing. The developer should stop repeated retries until that cause changes.
 

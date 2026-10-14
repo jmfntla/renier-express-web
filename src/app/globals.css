@@ -83,23 +83,6 @@ summary:focus {
 .muted {
   color: var(--text-secondary);
 }
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--teal);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.eyebrow::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
 .button {
   display: inline-flex;
   align-items: center;
@@ -896,7 +879,8 @@ summary:focus {
 }
 .public-footer nav {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 12px 24px;
 }
 .form-stack {
   display: flex;
@@ -1265,21 +1249,8 @@ gmp-place-autocomplete {
 .delivery-guide {
   max-width: 760px;
 }
-.delivery-guide .eyebrow {
-  margin: 0 0 8px;
-  color: var(--primary-pressed);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
 .delivery-guide h1 {
   margin-bottom: 12px;
-}
-.guide-intro {
-  max-width: 620px;
-  margin: 0;
-  color: var(--text-secondary);
 }
 .guide-steps {
   display: grid;
@@ -1596,4 +1567,13 @@ dialog::backdrop {
 
 .narrow-card {
   max-width: 560px;
+}
+
+.support-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }

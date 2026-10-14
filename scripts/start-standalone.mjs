@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { validateRuntime } from "./runtime-config.mjs";
 
 // `next start` loads local env files, while standalone server.js does not.
 // This restores local-preview ergonomics without overriding Railway/runtime env.
@@ -18,6 +19,14 @@ for (let index = 0; index < args.length; index += 1) {
 }
 if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
   console.error("PORT must be an integer from 1 to 65535.");
+  process.exit(1);
+}
+// Refuse to start with a missing or unsafe backend URL, origin or flag.
+// Messages name the variable, never its value.
+try {
+  validateRuntime({ ...process.env, PORT: port });
+} catch (error) {
+  console.error(`Invalid website configuration: ${error.message}`);
   process.exit(1);
 }
 const server = ".next/standalone/server.js";

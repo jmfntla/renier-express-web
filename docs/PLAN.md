@@ -258,7 +258,7 @@ Signing in must be done by the owner in the browser, because the website forward
 
 ### Phase 6: content pages
 
-State: NOT STARTED
+State: IN PROGRESS (started 2026-10-14)
 
 - Copy Help, Delivery guidelines, Terms, Privacy and Contact support from the app, with website wording.
 - Some app text no longer matches the backend: Help says a reset email is sent (it is a code), and says same-day gets a rider "within 30 minutes". Use what the backend actually does on the website and report the differences to the owner for the app.

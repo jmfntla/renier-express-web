@@ -1,6 +1,6 @@
 # Customer feature parity
 
-> Historical record (September 2026). The current plan and progress register is [PLAN.md](PLAN.md); project rules are in [AGENTS.md](../AGENTS.md).
+> Historical record (September 2026). The current plan and progress register is [PLAN.md](../PLAN.md); project rules are in [AGENTS.md](../../AGENTS.md).
 
 Updated 2026-09-08. Source baseline: sibling backend c2ff0d0659691f48a437be68ceb48abc97ab57c4 plus local B01 changes.
 
