@@ -330,22 +330,15 @@ FE1 and FE2 also deliver QA work items W1 and W2.
 
 ## WebKit test baseline
 
-Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). These 19 failures happen on WebKit only. They come from WebKit's Tab-key behaviour, WebKit ignoring `Set-Cookie` on mocked responses, and WebKit's notification-permission emulation. Treat any other failure as real.
+Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). There are no known WebKit failures: any failure is real. The 19 failures listed here before 2026-10-14 were fixed in Phase 8 (FE2, W1):
 
-| Suite | Test | Projects |
-| --- | --- | --- |
-| auth | keyboard focus stays visible and reduced-motion preferences suppress movement | desktop, mobile |
-| customer-queries | orders table keeps dates and keyboard access at narrow widths with long content | desktop, mobile |
-| notification-delete | deleting one notification preserves the others and restores focus | desktop, mobile |
-| notification-delete | notification deletion supports cancellation, failure recovery and clear-all scope | desktop, mobile |
-| notification-panel | bell opens an inbox without navigation; logo and Help preserve the session | desktop, mobile |
-| order-actions | cancellation supports keyboard navigation and cannot close while the request is pending | desktop, mobile |
-| session-tabs | password replacement refreshes the second tab with the new HttpOnly cookie | desktop, mobile |
-| shipping | address deletion needs confirmation and keeps errors visible | desktop, mobile |
-| website-navigation | website header exposes navigation, bell and keyboard-accessible account links | desktop, mobile |
-| browser-push | denied browser permission does not change global push preferences | mobile |
+- Keyboard steps use `tab()` from `tests/browser/support`, which presses Option+Tab in WebKit (macOS Tab skips links and buttons).
+- Tests that check where focus returns open the dialog or menu from the keyboard, because WebKit, like Safari, does not focus a button clicked with the mouse.
+- The password-change cookie test goes through the website server and the fixture backend's real token rotation instead of a mocked `Set-Cookie` (which WebKit ignores).
+- The denied-notification-permission test is skipped where the browser has no Notification API (iPhone WebKit), with that reason.
+- The orders-table scroll test checks that the focused area overflows on iPhone WebKit, where arrow keys never scroll.
 
-Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests sometimes time out. Re-run those files on their own before treating a timeout as real.
+The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are gone (W2): unanswered API calls no longer reach the test server, because `mockApi` answers every `/api` request in the browser.
 
 ## Findings to report to the owner
 
