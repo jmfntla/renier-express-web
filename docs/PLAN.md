@@ -313,7 +313,7 @@ After both phases pass: set `RENIER_API_INTRADAY_V1=true` for deployment, mark P
 
 ### Phase 8: QA testing
 
-State: IN PROGRESS (branch `feature/qa-automation` from `dev` at `89547e7`; not pushed). Paused at a clean checkpoint on 2026-10-14 after commit `b12ada0`.
+State: IN PROGRESS (branch `feature/qa-automation` from `dev` at `89547e7`; not pushed). Continuing on 2026-10-14 from `6b1f180`: keyboard journeys, component tests, coverage, visual/CI wiring and run-record documentation. Upstream fetch confirmed no changes after `e160a3b`. Fixture-only; no staging calls; no push.
 
 | Item | State | Notes |
 | --- | --- | --- |
@@ -321,7 +321,7 @@ State: IN PROGRESS (branch `feature/qa-automation` from `dev` at `89547e7`; not 
 | FE2 move specs (W1, W2) | DONE | All specs use the support layer. WebKit baseline empty; load timeouts gone. |
 | FE7 gaps (W5 fixture part) | DONE | `account-status.spec.ts`, `content-pages.spec.ts`, `untrusted-text.spec.ts`, Terms checkbox in `registration-recovery.spec.ts`. |
 | FE3 inventory | DONE | `inventory/states.ts` (53 states), `inventory.spec.ts`, snapshots in `tests/browser/inventory/{desktop,mobile}/`, `coverage.json`, `npm run test:inventory-coverage` (822/822 controls, P1 625/625). `controls.spec.ts` covers the controls the inventory found untested. |
-| FE4 axe and keyboard (W4) | IN PROGRESS | Done: `accessibility.spec.ts` (axe WCAG 2.2 A/AA in every state, 320 px reflow and reduced motion on the phone project). Remaining: keyboard-only journeys. |
+| FE4 axe and keyboard (W4) | DONE | `accessibility.spec.ts` scans all 53 states. `keyboard-journeys.spec.ts` adds sign-in, scheduled/same-day booking (arrow-key radios, native dates and select typeahead), cancel, reschedule, inbox read/delete/Escape, address edit/delete and profile edit. After the first navigation, interactions use keys only; bounded Tab search never focuses controls programmatically. Address creation/map selection is covered by `location-picker.test.tsx`. |
 | FE6 component tests, FE8 coverage | NOT STARTED | |
 | FE5 visual, FE9 WebKit in CI (W6) | NOT STARTED | Can only be fully verified in CI. |
 | W7 run-record template | NOT STARTED | |
@@ -330,6 +330,8 @@ State: IN PROGRESS (branch `feature/qa-automation` from `dev` at `89547e7`; not 
 Website defects found and fixed by this work (each its own commit): profile photo initials when a server-rendered photo link has expired (`8b21d84`); signed-out visitors return to the page they opened (`4255b91`); every button has an explicit type (`cf822ff`); text links in button rows are 24 px targets (`2fab86f`); map canvas ARIA role (`2f40e5c`); long select options no longer widen the page at 320 px (`0f1d896`).
 
 Test evidence at the checkpoint (WebKit, Node 24): lint, format check, typecheck, build, 325 unit tests and the inventory coverage check pass. Last full browser run: 399 passed, 3 skipped (2 opt-in live Maps, 1 Notification API absent on iPhone WebKit), 0 failed, before `accessibility.spec.ts` was added. Accessibility plus inventory: 423 of 424 passed over two repeats; the one failure was a missing wait in the same-day inventory state, fixed in `b12ada0` and then passing 60 of 60 over five repeats.
+
+Continuation evidence (2026-10-14): keyboard journeys **48/48 PASS** (`--repeat-each=3`, desktop and phone). Full WebKit run including axe and keyboard: **521 passed, 3 skipped, 0 failed, 0 flaky**. No moderate or minor axe findings; no serious or critical findings. The three skips remain the two opt-in live Maps tests and the iPhone Notification API test. Lint, formatting, typecheck, build and inventory coverage pass. Component and coverage work is underway; final counts will be recorded below.
 
 The QA plan is [QA-PLAN.md](QA-PLAN.md). It defines quality for this website, six test layers (static, unit and contract, fixture browser, live staging, cross-client, and accessibility, security, performance and devices), test accounts and data, 82 test cases with their current coverage, an 8-step cross-client script, verdicts and severities, the release gate, and the work needed to run it (W1 to W8).
 
