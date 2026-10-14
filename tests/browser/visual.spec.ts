@@ -16,7 +16,12 @@ for (const width of [390, 1440]) {
         "Visual references are compared in Linux CI; opt in with VISUAL=1.",
       );
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-      await page.clock.setFixedTime(new Date("2026-10-14T06:00:00Z"));
+      // The brand fonts use font-display: optional, so they show only once cached.
+      // Load them first, so every screenshot uses them. The clock stays real:
+      // a browser clock that disagrees with the server breaks hydration; times
+      // and the greeting are masked instead.
+      await page.goto("/login");
+      await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
       await openState(state, { page, context, api, guards });
       await page.evaluate(() => document.fonts.ready);
       await expect(page).toHaveScreenshot(`${state.id}-${width}.png`, {

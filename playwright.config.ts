@@ -17,7 +17,8 @@ export default defineConfig({
     // The interaction inventory (tests/browser/inventory.spec.ts) is reviewed text.
     toMatchAriaSnapshot: { pathTemplate: "{testDir}/inventory/{projectName}/{arg}{ext}" },
     toHaveScreenshot: {
-      pathTemplate: "{testDir}/visual/{platform}/{browserName}/{projectName}/{arg}{ext}",
+      // Playwright has no browser placeholder, so the browser is named here.
+      pathTemplate: `{testDir}/visual/{platform}/${webkit ? "webkit" : "chromium"}/{projectName}/{arg}{ext}`,
     },
   },
   use: {

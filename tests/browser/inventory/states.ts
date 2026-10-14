@@ -368,6 +368,8 @@ export const pageStates: PageState[] = [
         /^Failed to load resource: .*\(http:\/\/localhost:3002\/\S*[?&]_rsc=/,
       );
       await memberPage(state, "/member/orders", ["heading", { name: "Orders", exact: true }]);
+      // Let the order list load before the connection drops.
+      await expect(state.page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
       await state.context.setOffline(true);
       await expect(state.page.getByText("You are offline.", { exact: false })).toBeVisible();
     },
