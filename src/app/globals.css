@@ -1165,6 +1165,10 @@ textarea {
 textarea {
   resize: vertical;
 }
+/* iPhone WebKit lets a long option widen the page past a 320 px screen (WCAG 1.4.10). */
+select {
+  overflow: hidden;
+}
 select:focus-visible,
 textarea:focus-visible {
   outline: 3px solid var(--teal);
