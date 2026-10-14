@@ -256,3 +256,27 @@ test("failed email update preserves entered values and the existing session", as
   ]);
   expect((await sessionCookie(context))?.value).toBe(member.id);
 });
+
+test("personal details save a changed mobile number in the backend's format", async ({
+  page,
+  api,
+}) => {
+  const writes = expectRequests(page, "PATCH", "/api/customer/me/profile");
+  api.set({
+    "PATCH /api/customer/me/profile": ({ body }) => ({
+      json: factories.profile({ ...member, ...(body as object) }),
+    }),
+  });
+  const mobile = page.getByLabel("Mobile number", { exact: true });
+  await mobile.fill("0917 12");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(mobile).toHaveAttribute("aria-invalid", "true");
+  await expect(mobile).toHaveAccessibleDescription(
+    "Enter an 11-digit mobile number starting with 09.",
+  );
+  expect(writes.count).toBe(0);
+  await mobile.fill("+63 917-123-4567");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(page.getByText("Profile updated.", { exact: true })).toBeVisible();
+  await writes.toHaveBodies([{ fullName: "Test Member", contactNumber: "09171234567" }]);
+});
