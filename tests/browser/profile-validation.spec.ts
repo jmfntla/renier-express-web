@@ -1,4 +1,12 @@
-import { test, expect, expectRequests, factories, sessionCookie, signInAs } from "./support";
+import {
+  test,
+  expect,
+  expectInteractive,
+  expectRequests,
+  factories,
+  sessionCookie,
+  signInAs,
+} from "./support";
 
 type Profile = Awaited<ReturnType<typeof signInAs>>;
 let member: Profile;
@@ -9,6 +17,7 @@ const session = (overrides: Partial<Profile> = {}) => ({
 test.beforeEach(async ({ page, context }) => {
   member = await signInAs(context);
   await page.goto("/member/profile");
+  await expectInteractive(page.getByLabel("Full name", { exact: true }));
 });
 
 test("lost profile response stays locked until a fresh read matches, without repeating the write", async ({
@@ -142,6 +151,7 @@ test("a pending email change shows on load and can be cancelled", async ({
   await page.goto("about:blank");
   member = await signInAs(context, "pendingEmail");
   await page.goto("/member/profile");
+  await expectInteractive(page.getByRole("button", { name: "Use a different email" }));
   await expect(page.getByRole("heading", { name: "Confirm your new email" })).toBeVisible();
   const cancels = expectRequests(page, "DELETE", "/api/customer/me/change-email");
   api.set({

@@ -35,11 +35,26 @@ async function type(page: Page, target: Locator, value: string) {
 // a segment is complete, and would skip one on a separator or arrow key.
 async function date(page: Page, target: Locator, value: string) {
   await tabUntil(page, target);
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
+  const engine = page.context().browser()?.browserType().name();
   const [year, month, day] = value.split("-");
-  const chromium = page.context().browser()?.browserType().name() === "chromium";
-  await page.keyboard.type(chromium ? `${month}${day}${year}` : `${month}/${day}/${year}`);
+  if (engine === "webkit" && process.platform !== "darwin") {
+    // Linux WebKit (WPE, used only in CI) has no segmented date field. Type the
+    // ISO date; if the field still ignores typing, set it directly and say so.
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.type(value);
+    if ((await target.inputValue()) !== value) {
+      test.info().annotations.push({
+        type: "keyboard",
+        description: `Linux WebKit date field ignored typing; ${value} set directly. Keyboard date entry is covered on macOS WebKit and Chromium.`,
+      });
+      await target.fill(value);
+    }
+  } else {
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    const typed = engine === "chromium" ? `${month}${day}${year}` : `${month}/${day}/${year}`;
+    await page.keyboard.type(typed);
+  }
   await expect(target).toHaveValue(value);
 }
 

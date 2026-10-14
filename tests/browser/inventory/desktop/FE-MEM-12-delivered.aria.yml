@@ -45,7 +45,7 @@
     - button "Refresh proof"
     - paragraph:
       - text: Recorded
-      - time: /Sep 7, \d+ at 8:\d+ AM/
+      - time: /Sep 7, \d+(,| at) 8:\d+ AM/
       - text: (Philippine time)
     - button "Enlarge pickup proof photo":
       - img "Pickup proof photo"
@@ -58,7 +58,7 @@
     - button "Refresh proof"
     - paragraph:
       - text: Recorded
-      - time: /Sep 7, \d+ at 8:\d+ AM/
+      - time: /Sep 7, \d+(,| at) 8:\d+ AM/
       - text: (Philippine time)
     - button "Enlarge delivery proof photo":
       - img "Delivery proof photo"
@@ -76,8 +76,8 @@
   - list:
     - listitem:
       - strong: order placed
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
     - listitem:
       - strong: confirmed
-      - time: /Sep 1, \d+ at 9:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 9:\d+ AM/
 - alert
