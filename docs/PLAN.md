@@ -313,7 +313,7 @@ After both phases pass: set `RENIER_API_INTRADAY_V1=true` for deployment, mark P
 
 ### Phase 8: QA testing
 
-State: NOT STARTED (plan written 2026-10-14)
+State: IN PROGRESS (started 2026-10-14 on branch `feature/qa-automation`, from `dev` at `89547e7`). Working through FE1, FE2 (with W1, W2), FE7, FE3, FE4, FE6, FE8, FE5, FE9 and W7. W3, the live staging suite, stays NOT STARTED: it needs staging test accounts from the owner.
 
 The QA plan is [QA-PLAN.md](QA-PLAN.md). It defines quality for this website, six test layers (static, unit and contract, fixture browser, live staging, cross-client, and accessibility, security, performance and devices), test accounts and data, 82 test cases with their current coverage, an 8-step cross-client script, verdicts and severities, the release gate, and the work needed to run it (W1 to W8).
 

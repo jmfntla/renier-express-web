@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 const outputDir = process.env.RENIER_WEB_TEST_OUTPUT_DIR || "test-results";
 // Set PLAYWRIGHT_BROWSER=webkit to run without Chrome/Chromium installed.
 const webkit = process.env.PLAYWRIGHT_BROWSER === "webkit";
+const fixtureControlPort = process.env.FIXTURE_CONTROL_PORT || "3003";
+process.env.FIXTURE_CONTROL_PORT = fixtureControlPort;
 
 export default defineConfig({
   testDir: "./tests/browser",
@@ -32,6 +34,8 @@ export default defineConfig({
       RENIER_API_INTRADAY_V1: process.env.TEST_INTRADAY_V1 ?? "true",
       WEB_ORIGIN: "http://localhost:3002",
       RENIER_API_BASE_URL: "https://api.example.invalid",
+      // Test-only account control in tests/fixtures/upstream.cjs (see tests/browser/support).
+      FIXTURE_CONTROL_PORT: fixtureControlPort,
     },
   },
 });
