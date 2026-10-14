@@ -44,7 +44,14 @@ const removed = vi.fn();
 const circles: { center?: { lat: number; lng: number }; map: unknown }[] = [];
 const clients: QueryClient[] = [];
 
-class Autocomplete extends HTMLElement {}
+class Autocomplete extends HTMLElement {
+  constructor() {
+    super();
+    const input = document.createElement("input");
+    input.setAttribute("aria-label", "Search places");
+    this.attachShadow({ mode: "open" }).appendChild(input);
+  }
+}
 customElements.define("test-place-autocomplete", Autocomplete);
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -265,12 +272,11 @@ it("invalidates the previous address as soon as typing starts", async () => {
   mount(<Field value={initial} />);
   await open();
   expect(confirm().disabled).toBe(false);
-  // The SDK custom element emits its own input event outside the DOM input API.
-  act(() =>
-    document
-      .querySelector("test-place-autocomplete")!
-      .dispatchEvent(new Event("input", { bubbles: true })),
-  );
+  // The SDK's shadow input emits a composed input event to the custom element.
+  const search = document
+    .querySelector("test-place-autocomplete")!
+    .shadowRoot!.querySelector("input")!;
+  await user.type(search, "Replacement");
   expect(confirm().disabled).toBe(true);
   await selectPlace("Replacement");
   expect(confirm().disabled).toBe(false);
