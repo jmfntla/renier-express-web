@@ -21,7 +21,8 @@ for (const width of [390, 1440]) {
       // a browser clock that disagrees with the server breaks hydration; times
       // and the greeting are masked instead.
       await page.goto("/login");
-      await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
+      // A fallback face points at a local Arial, which Linux runners may not have.
+      await page.evaluate(() => Promise.allSettled([...document.fonts].map((font) => font.load())));
       await openState(state, { page, context, api, guards });
       await page.evaluate(() => document.fonts.ready);
       await expect(page).toHaveScreenshot(`${state.id}-${width}.png`, {
