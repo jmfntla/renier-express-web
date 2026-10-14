@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LocationField } from "@/features/addresses/location-picker";
@@ -57,7 +58,9 @@ function providerResult(address = "Selected address") {
     results: [{ formatted_address: address, place_id: address, types: ["street_address"] }],
   };
 }
+let user: ReturnType<typeof userEvent.setup>;
 beforeEach(() => {
+  user = userEvent.setup();
   maps.length = 0;
   markers.length = 0;
   circles.length = 0;
@@ -182,7 +185,7 @@ function Field({ value: start }: { value?: LocationSelection }) {
   return <LocationField label="Pickup location" value={value} onChange={setValue} />;
 }
 async function open() {
-  fireEvent.click(screen.getByRole("button", { name: /^(Choose|Change) location$/ }));
+  await user.click(screen.getByRole("button", { name: /^(Choose|Change) location$/ }));
   await waitFor(() =>
     expect(
       (screen.getByRole("button", { name: "Use my current location" }) as HTMLButtonElement)
@@ -224,7 +227,7 @@ it("confirms a searched address and returns keyboard focus", async () => {
   expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Pickup location" }));
   await selectPlace("Searched address");
   expect(confirm().disabled).toBe(false);
-  fireEvent.click(confirm());
+  await user.click(confirm());
   expect(screen.getByText("Searched address")).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Change location" }));
 });
@@ -232,7 +235,7 @@ it("works without a map ID and selects the map center through a keyboard-accessi
   vi.stubEnv("NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID", "");
   const { unmount } = mount();
   await open();
-  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use center of map" })));
+  await act(async () => user.click(screen.getByRole("button", { name: "Use center of map" })));
   expect(confirm().disabled).toBe(false);
   expect(markers).toHaveLength(0);
   expect(circles[0].center).toEqual({ lat: 14.55, lng: 121.02 });
@@ -243,7 +246,7 @@ it("cancel restores the original address and releases provider resources", async
   mount(<Field value={initial} />);
   await open();
   await clickMap();
-  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.getByText("Original address")).toBeTruthy();
   expect(markers[0].map).toBeNull();
   expect(removed).toHaveBeenCalledTimes(3);
@@ -262,7 +265,12 @@ it("invalidates the previous address as soon as typing starts", async () => {
   mount(<Field value={initial} />);
   await open();
   expect(confirm().disabled).toBe(false);
-  fireEvent.input(document.querySelector("test-place-autocomplete")!);
+  // The SDK custom element emits its own input event outside the DOM input API.
+  act(() =>
+    document
+      .querySelector("test-place-autocomplete")!
+      .dispatchEvent(new Event("input", { bubbles: true })),
+  );
   expect(confirm().disabled).toBe(true);
   await selectPlace("Replacement");
   expect(confirm().disabled).toBe(false);
@@ -332,13 +340,13 @@ it("geolocation denial allows another location attempt without rebuilding the ma
   mount();
   await open();
   position.mockImplementationOnce((_success, fail) => fail({ code: 1 }));
-  fireEvent.click(screen.getByRole("button", { name: "Use my current location" }));
+  await user.click(screen.getByRole("button", { name: "Use my current location" }));
   expect(screen.getByText(/Location access was denied/)).toBeTruthy();
   position.mockImplementationOnce((success) =>
     success({ coords: { latitude: 14.55, longitude: 121.02 } }),
   );
-  await act(async () =>
-    fireEvent.click(screen.getByRole("button", { name: "Use my current location" })),
+  await act(
+    async () => await user.click(screen.getByRole("button", { name: "Use my current location" })),
   );
   expect(confirm().disabled).toBe(false);
   expect(maps).toHaveLength(1);
@@ -371,10 +379,10 @@ it("an authorization failure blocks pending and subsequent provider results", as
 it("load failure offers retry and a successful retry creates one usable map", async () => {
   vi.mocked(loadMaps).mockRejectedValueOnce(new Error("Map unavailable"));
   mount();
-  fireEvent.click(screen.getByRole("button", { name: "Choose location" }));
+  await user.click(screen.getByRole("button", { name: "Choose location" }));
   await screen.findByText("Map unavailable");
   expect(confirm().disabled).toBe(true);
-  fireEvent.click(screen.getByRole("button", { name: "Retry map" }));
+  await user.click(screen.getByRole("button", { name: "Retry map" }));
   await waitFor(() => expect(maps).toHaveLength(1));
   await clickMap();
   expect(confirm().disabled).toBe(false);
@@ -399,7 +407,7 @@ it("completes a COD booking from two newly chosen map locations through confirma
   mount(<ScheduledBooking />);
   for (const label of ["Pickup location", "Recipient location"]) {
     const section = screen.getByRole("region", { name: label });
-    fireEvent.click(within(section).getByRole("button", { name: "Choose location" }));
+    await user.click(within(section).getByRole("button", { name: "Choose location" }));
     await waitFor(() =>
       expect(
         (screen.getByRole("button", { name: "Use my current location" }) as HTMLButtonElement)
@@ -409,21 +417,29 @@ it("completes a COD booking from two newly chosen map locations through confirma
     // The recipient is about 400 m from the pickup; the backend rejects the same place.
     const recipient = label === "Recipient location";
     await selectPlace(`${label} address`, recipient ? 14.553 : 14.55, recipient ? 121.022 : 121.02);
-    fireEvent.click(confirm());
+    await user.click(confirm());
   }
-  fireEvent.change(screen.getByLabelText("Recipient name"), { target: { value: "Recipient" } });
-  fireEvent.change(screen.getByLabelText("Recipient mobile number"), {
-    target: { value: "09123456789" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-  fireEvent.change(screen.getByLabelText("What are you sending?"), { target: { value: "Parcel" } });
-  fireEvent.click(screen.getByLabelText("Collect payment for the item on delivery"));
-  fireEvent.change(screen.getByLabelText("Item amount (PHP)"), { target: { value: "250.50" } });
-  fireEvent.change(screen.getByLabelText("Pickup date"), { target: { value: "2030-10-01" } });
-  fireEvent.change(screen.getByLabelText("Delivery date"), { target: { value: "2030-10-02" } });
-  fireEvent.click(screen.getByRole("button", { name: "Review booking" }));
+  await user.type(screen.getByLabelText("Recipient name"), "Recipient");
+  await user.type(screen.getByLabelText("Recipient mobile number"), "09123456789");
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+  // advance() schedules focus on the heading for the next animation frame.
+  // Wait for that handoff before starting keyboard input.
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Book a delivery" })),
+  );
+  await user.type(screen.getByLabelText("What are you sending?"), "Parcel");
+  expect((screen.getByLabelText("What are you sending?") as HTMLTextAreaElement).value).toBe(
+    "Parcel",
+  );
+  await user.click(screen.getByLabelText("Collect payment for the item on delivery"));
+  await user.type(screen.getByLabelText("Item amount (PHP)"), "250.50");
+  await user.click(screen.getByLabelText("Pickup date"));
+  await user.paste("2030-10-01");
+  await user.click(screen.getByLabelText("Delivery date"));
+  await user.paste("2030-10-02");
+  await user.click(screen.getByRole("button", { name: "Review booking" }));
   await screen.findByRole("heading", { name: "Review your booking" });
-  fireEvent.click(screen.getByRole("button", { name: "Confirm booking" }));
+  await user.click(screen.getByRole("button", { name: "Confirm booking" }));
   await screen.findByRole("heading", { name: "Booking confirmed" });
   const writes = vi.mocked(api).mock.calls.filter(([, options]) => options?.method === "POST");
   expect(writes).toHaveLength(1);
