@@ -1,0 +1,39 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - button "Notifications"
+  - button "Account"
+- main:
+  - heading "Booking confirmed" [level=1]
+  - paragraph: REF-NEW
+  - term: Item amount
+  - definition: /₱\d+\.\d+/
+  - term: Delivery fee
+  - definition: /₱\d+\.\d+/
+  - term: Total to collect
+  - definition: /₱\d+\.\d+/
+  - link "View booking":
+    - /url: /member/bookings/order-new
+  - link "Your orders":
+    - /url: /member/orders
+  - heading "Save pickup address" [level=2]
+  - paragraph: Test pickup address
+  - text: Address label
+  - textbox "Address label": Pickup
+  - button "Save address"
+  - heading "Save recipient address" [level=2]
+  - paragraph: Test recipient address
+  - text: Address label
+  - textbox "Address label": Recipient
+  - button "Save address"
+- alert

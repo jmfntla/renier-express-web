@@ -1,0 +1,70 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - button "Notifications"
+  - button "Account"
+- main:
+  - heading "Book a delivery" [level=1]
+  - link "Saved addresses":
+    - /url: /member/saved-addresses
+  - group "Delivery option":
+    - text: ""
+    - radio "Schedule a delivery" [checked]
+    - text: Schedule a delivery
+    - radio "Request same-day pickup"
+    - text: Request same-day pickup
+  - list "Booking progress":
+    - listitem: 1 Pickup and recipient
+    - listitem: 2 Parcel and schedule
+    - listitem: 3 Review
+  - group:
+    - heading "Sender" [level=2]
+    - paragraph: /Test Member \d+/
+    - paragraph: Pickup uses your account name and mobile number.
+    - text: Saved pickup address
+    - combobox "Saved pickup address":
+      - option "Choose a saved address or select a location below" [selected]
+      - option "Home (default)"
+    - region "Pickup location":
+      - heading "Pickup location" [level=3]
+      - paragraph: Search for an address, choose a point on the map, or use your current location. Check the pin before confirming.
+      - alert:
+        - text: Location search is currently unavailable. You can still use your saved locations.
+        - button "Retry map"
+      - button "Use center of map" [disabled]
+      - button "Use my current location" [disabled]
+      - button "Confirm location" [disabled]
+      - button "Cancel"
+    - text: Saved recipient address
+    - combobox "Saved recipient address":
+      - option "Choose a saved address or select a location below" [selected]
+      - option "Office"
+    - region "Recipient location":
+      - heading "Recipient location" [level=3]
+      - paragraph: Choose a location.
+      - button "Choose location"
+    - text: Recipient name
+    - textbox "Recipient name"
+    - text: Recipient mobile number
+    - textbox "Recipient mobile number"
+    - button "Continue"
+  - complementary "Collection summary":
+    - heading "Total to collect" [level=2]
+    - term: Item amount
+    - definition: /₱\d+\.\d+/
+    - term: Delivery fee
+    - definition: /₱\d+\.\d+/
+    - term: Total
+    - definition: /₱\d+\.\d+/
+    - paragraph: Collected from the recipient. The fee and availability are checked again before booking.
+- alert

@@ -1,0 +1,50 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - link "Help":
+    - /url: /help-faqs
+  - button "Notifications"
+  - button "Account": Test Member
+- main:
+  - heading "Notification preferences" [level=1]
+  - link "Inbox":
+    - /url: /member/notifications
+  - paragraph: These settings apply to your account, including the mobile app. In-app notifications appear in your inbox. Push settings apply to your registered devices.
+  - region "This browser":
+    - heading "This browser" [level=2]
+    - paragraph: Browser notifications apply only to this browser. Your account settings below also apply to your other devices.
+    - paragraph: Push notifications in this browser are currently unavailable. You can still use your inbox.
+  - group "Notification categories":
+    - text: ""
+    - heading "Booking updates" [level=2]
+    - 'checkbox "Booking updates: In-app" [checked]'
+    - text: In-app
+    - 'checkbox "Booking updates: Push" [checked]'
+    - text: Push
+    - heading "Delivery updates" [level=2]
+    - 'checkbox "Delivery updates: In-app" [checked]'
+    - text: In-app
+    - 'checkbox "Delivery updates: Push" [checked]'
+    - text: Push
+    - heading "Account and security" [level=2]
+    - 'checkbox "Account and security: In-app" [checked]'
+    - text: In-app
+    - 'checkbox "Account and security: Push" [checked]'
+    - text: Push
+    - heading "Promotions" [level=2]
+    - 'checkbox "Promotions: In-app"'
+    - text: In-app
+    - 'checkbox "Promotions: Push"'
+    - text: Push
+  - button "Refresh preferences"
+- alert

@@ -1,0 +1,38 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - article:
+    - heading "Contact support" [level=1]
+    - paragraph: Support contact details are not available yet.
+    - heading "When you contact support, include" [level=2]
+    - list:
+      - listitem: Your booking reference
+      - listitem: Your registered name or email
+      - listitem: A clear description of the issue
+    - navigation "More information":
+      - link "Help":
+        - /url: /help-faqs
+      - link "Delivery guidelines":
+        - /url: /delivery-guidelines
+      - link "Terms of Service":
+        - /url: /terms-of-service
+      - link "Privacy Policy":
+        - /url: /privacy-policy
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert

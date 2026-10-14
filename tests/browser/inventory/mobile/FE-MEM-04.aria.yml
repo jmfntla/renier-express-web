@@ -1,0 +1,31 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - button "Notifications"
+  - button "Account"
+- main:
+  - region "How to book and track a delivery":
+    - heading "How to book and track a delivery" [level=1]
+    - list:
+      - listitem:
+        - heading "Prepare your delivery" [level=2]
+        - paragraph: Have the pickup and recipient addresses, recipient mobile number and parcel description ready. Saved addresses can fill these details for your next booking.
+      - listitem:
+        - heading "Review before booking" [level=2]
+        - paragraph: Choose the schedule, check the delivery fee and enter an item amount only if it must be collected from the recipient. Confirm the total before submitting. If a response is interrupted, check Orders before trying again.
+      - listitem:
+        - heading "Follow your order" [level=2]
+        - paragraph: Open Orders for delivery updates and available actions. The notification bell opens updates over your current page. Your profile and notification preferences are in the account menu.
+    - button "Book a delivery"
+    - button "Go to Home"
+- alert

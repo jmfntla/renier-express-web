@@ -1,0 +1,27 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - region "Unable to load this page":
+    - heading "Unable to load this page" [level=1]
+    - paragraph: Please try again. If you submitted a booking or account change, check its status before submitting it again.
+    - button "Try again"
+    - link "Go to orders":
+      - /url: /member/orders
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert

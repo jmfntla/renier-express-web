@@ -13,6 +13,7 @@
     "test": "vitest run",
     "contracts:update": "node scripts/update-contract-snapshot.mjs",
     "test:e2e": "node scripts/run-playwright.mjs",
+    "test:inventory-coverage": "node scripts/inventory-coverage.mjs",
     "prebuild": "node scripts/build-push.mjs && node scripts/write-public-config.mjs",
     "postbuild": "node scripts/prepare-standalone.mjs",
     "predev": "node scripts/build-push.mjs"

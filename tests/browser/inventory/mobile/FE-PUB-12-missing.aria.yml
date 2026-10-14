@@ -1,0 +1,28 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - region "Page not found":
+    - heading "Page not found" [level=1]
+    - paragraph: Check the address, or go to your orders to find a delivery.
+    - link "Go to orders":
+      - /url: /member/orders
+    - link "Back to website":
+      - /url: /
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert

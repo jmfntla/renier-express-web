@@ -10,6 +10,10 @@ export default defineConfig({
   testDir: "./tests/browser",
   outputDir,
   fullyParallel: true,
+  expect: {
+    // The interaction inventory (tests/browser/inventory.spec.ts) is reviewed text.
+    toMatchAriaSnapshot: { pathTemplate: "{testDir}/inventory/{projectName}/{arg}{ext}" },
+  },
   use: {
     baseURL: "http://localhost:3002",
     trace: "retain-on-failure",

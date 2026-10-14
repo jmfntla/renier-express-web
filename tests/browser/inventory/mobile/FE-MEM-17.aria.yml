@@ -1,0 +1,27 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - button "Notifications"
+  - button "Account"
+- main:
+  - region "Confirm your email":
+    - heading "Confirm your email" [level=1]
+    - paragraph:
+      - text: Enter the 6-digit code we sent to
+      - strong: member@example.invalid
+      - text: /\. Codes expire after \d+ minutes\./
+    - text: 6-digit code
+    - textbox "6-digit code"
+    - button "Confirm email"
+    - button "Send another code"
+- alert

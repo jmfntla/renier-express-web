@@ -1,0 +1,56 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - link "Help":
+    - /url: /help-faqs
+  - button "Notifications, unread" [expanded]
+  - region "Notification inbox":
+    - heading "Notifications" [level=2]
+    - button "Close notifications"
+    - link "Preferences":
+      - /url: /member/notification-preferences
+    - button "Mark all as read"
+    - article:
+      - heading "Out for delivery" [level=2]
+      - paragraph: Your delivery status has changed.
+      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - button "Mark as read"
+      - button "Delete"
+    - button "Refresh"
+    - button "Clear all"
+    - dialog "Delete notification?":
+      - heading "Delete notification?" [level=2]
+      - paragraph: This deletes “Out for delivery” from your notifications.
+      - button "Cancel"
+      - button "Delete notification"
+  - button "Account": Test Member
+- main:
+  - heading "Orders" [level=1]
+  - navigation "Filter orders":
+    - button "All" [pressed]
+    - button "Ongoing"
+    - button "Delivered"
+    - button "Cancelled"
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
+  - text: 0 orders
+  - heading "No orders yet" [level=2]
+  - paragraph: You have not booked a delivery yet. Your orders will appear here once you do.
+  - link "Book a delivery":
+    - /url: /member/bookings/new
+  - navigation "Order pages":
+    - button "Previous" [disabled]
+    - text: Page 1
+    - button "Next" [disabled]
+- alert

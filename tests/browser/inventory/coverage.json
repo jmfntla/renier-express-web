@@ -1,0 +1,560 @@
+{
+  "about": "Interaction coverage: each control in tests/browser/inventory/<project>/<state>.aria.yml mapped to '<spec file> › <test title>' that exercises it, or 'gap: <reason>'. 'shared' applies on every page unless a state lists the control itself. Checked by npm run test:inventory-coverage.",
+  "shared": {
+    "link \"Skip to content\"": "controls.spec.ts › Skip to content moves keyboard focus into the main content",
+    "link \"Renier Express home\"": "notification-panel.spec.ts › bell opens an inbox without navigation; logo and Help preserve the session",
+    "link \"Home\"": "website-navigation.spec.ts › Orders navigation follows booking routes and clears on other sections",
+    "link \"Orders\"": "website-navigation.spec.ts › Orders navigation follows booking routes and clears on other sections",
+    "link \"Saved addresses\"": "website-navigation.spec.ts › Orders navigation follows booking routes and clears on other sections",
+    "button \"Account\"": "website-navigation.spec.ts › website header exposes navigation, bell and keyboard-accessible account links",
+    "button \"Notifications\"": "notification-panel.spec.ts › bell opens an inbox without navigation; logo and Help preserve the session",
+    "button \"Notifications, unread\"": "customer-queries.spec.ts › inbox mutations refresh the unread dot",
+    "link \"Help\"": "controls.spec.ts › the account menu and header Help keep the session",
+    "link \"Your profile\"": "controls.spec.ts › the account menu and header Help keep the session",
+    "link \"Notification preferences\"": "controls.spec.ts › the account menu and header Help keep the session",
+    "button \"Sign out\"": "session-tabs.spec.ts › signing out clears the other tab and back navigation cannot restore member data",
+    "link \"← Orders\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"All\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"Ongoing\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"Delivered\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"Cancelled\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"Previous\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"Next\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "searchbox \"Search orders\"": "customer-queries.spec.ts › filters group the recent orders on the page and page through them",
+    "searchbox \"Find an order\"": "website-navigation.spec.ts › home works with existing API and responsive website navigation",
+    "link /REF-\\d+/": "website-navigation.spec.ts › recent activity shows actual records and retries a failed read",
+    "button \"Show password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+    "button \"Show confirm password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+    "button \"Show new password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+    "button \"Show confirm new password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+    "button \"Show current password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+    "link \"Forgot password?\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
+    "link \"Create an account\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
+    "link \"Sign in\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
+    "link \"Back to sign in\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
+    "button \"Sign in\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions",
+    "radio \"DCPH ID photo\"": "auth.spec.ts › registration supports invite prefill, photo choice, and validation",
+    "radio \"Invite code\"": "registration-recovery.spec.ts › photo converts locally, can be removed, and a failed upload preserves the form",
+    "checkbox \"I agree to the Terms of Service and the Privacy Policy.\"": "registration-recovery.spec.ts › registration requires agreeing to the Terms and Privacy Policy",
+    "button \"Create account\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+    "textbox \"Full name\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+    "textbox \"Confirm password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+    "textbox \"Invite code\"": "auth.spec.ts › registration supports invite prefill, photo choice, and validation",
+    "button \"Choose your DCPH ID photo\"": "registration-recovery.spec.ts › photo converts locally, can be removed, and a failed upload preserves the form",
+    "button \"Take a photo\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
+    "link \"Sign in to check your account\"": "registration-recovery.spec.ts › registration clears secrets and blocks a second account write",
+    "button \"Send code\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
+    "textbox \"6-digit code\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
+    "button \"Set new password\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
+    "button \"Request a new code\"": "auth.spec.ts › password reset can go back to request a new code",
+    "link \"Delivery guidelines\"": "controls.spec.ts › the public header and Legal footer open their pages",
+    "link \"Terms of Service\"": "controls.spec.ts › the public header and Legal footer open their pages",
+    "link \"Privacy Policy\"": "controls.spec.ts › the public header and Legal footer open their pages",
+    "link \"Contact support\"": "controls.spec.ts › the public header and Legal footer open their pages",
+    "link \"Go to orders\"": "route-recovery.spec.ts › missing page offers guarded orders and help without horizontal overflow",
+    "link \"Back to website\"": "controls.spec.ts › the missing page links back to the website",
+    "button \"Close notifications\"": "controls.spec.ts › inbox items mark as read and open their order; Preferences and Close work",
+    "link \"Preferences\"": "controls.spec.ts › inbox items mark as read and open their order; Preferences and Close work",
+    "button \"Mark all as read\"": "customer-queries.spec.ts › inbox mutations refresh the unread dot",
+    "button \"Mark as read\"": "controls.spec.ts › inbox items mark as read and open their order; Preferences and Close work",
+    "button \"Delete\"": "notification-delete.spec.ts › deleting one notification preserves the others and restores focus",
+    "button \"Clear all\"": "notification-delete.spec.ts › notification deletion supports cancellation, failure recovery and clear-all scope",
+    "link \"View order\"": "controls.spec.ts › inbox items mark as read and open their order; Preferences and Close work",
+    "button \"Load more\"": "notification-panel.spec.ts › inbox recovers from loading and errors, contains long titles, and pages within the dropdown",
+    "button \"Delete notification\"": "notification-delete.spec.ts › deleting one notification preserves the others and restores focus",
+    "button \"Stay signed in\"": "session-tabs.spec.ts › sign-out dialog restores keyboard focus and stays open during a pending request",
+    "link \"Confirm email\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
+    "link \"View all orders\"": "controls.spec.ts › Home's View all orders and Book a delivery links open their pages",
+    "link \"How to book and track a delivery\"": "controls.spec.ts › the delivery guide opens from Home later, and Book a delivery saves it first",
+    "button \"Check status\"": "account-status.spec.ts › a pending registration sees its status and Profile only, and Check status opens Home after approval",
+    "button \"Go to Home\"": "onboarding-offline.spec.ts › a new member sees the guide once and finishing it is saved on the account",
+    "link \"Continue without saving\"": "onboarding-offline.spec.ts › if saving the guide fails, the member can continue and open it again later",
+    "radio \"Schedule a delivery\"": "intraday.spec.ts › switching modes preserves scheduled dates and does not send a booking",
+    "radio \"Request same-day pickup\"": "intraday.spec.ts › switching modes preserves scheduled dates and does not send a booking",
+    "combobox \"Saved pickup address\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "combobox \"Saved recipient address\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "textbox \"Recipient name\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "textbox \"Recipient mobile number\"": "controls.spec.ts › Keep upright and a changed recipient number are sent",
+    "button \"Choose location\"": "controls.spec.ts › the location picker opens from the booking form and Cancel keeps the form",
+    "button \"Continue\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "button \"Retry map\"": "controls.spec.ts › the location picker opens from the booking form and Cancel keeps the form",
+    "button \"Confirm location\"": "controls.spec.ts › the location picker opens from the booking form and Cancel keeps the form",
+    "button \"Use center of map\"": "location-picker.test.tsx › works without a map ID and selects the map center through a keyboard-accessible button",
+    "button \"Use my current location\"": "location-picker.test.tsx › geolocation denial allows another location attempt without rebuilding the map",
+    "textbox \"What are you sending?\"": "shipping.spec.ts › parcel details are optional, checked like the backend and sent with the booking",
+    "textbox \"Length (cm)\"": "shipping.spec.ts › parcel details are optional, checked like the backend and sent with the booking",
+    "textbox \"Width (cm)\"": "shipping.spec.ts › parcel details are optional, checked like the backend and sent with the booking",
+    "textbox \"Height (cm)\"": "shipping.spec.ts › parcel details are optional, checked like the backend and sent with the booking",
+    "textbox \"Weight (kg)\"": "shipping.spec.ts › parcel details are optional, checked like the backend and sent with the booking",
+    "checkbox \"Fragile\"": "shipping.spec.ts › parcel details are optional, checked like the backend and sent with the booking",
+    "checkbox \"Keep upright\"": "controls.spec.ts › Keep upright and a changed recipient number are sent",
+    "textbox \"Handling notes\"": "shipping.spec.ts › parcel details are optional, checked like the backend and sent with the booking",
+    "checkbox \"Collect payment for the item on delivery\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "textbox \"Pickup date\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "textbox \"Delivery date\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "combobox \"Preferred time window\"": "intraday.spec.ts › switching modes preserves scheduled dates and does not send a booking",
+    "button \"Review booking\"": "shipping.spec.ts › parcel details are optional, checked like the backend and sent with the booking",
+    "button \"Confirm booking\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "link \"View booking\"": "shipping.spec.ts › COD submits once and shows returned totals",
+    "link \"Your orders\"": "controls.spec.ts › Keep upright and a changed recipient number are sent",
+    "textbox \"Address label\"": "controls.spec.ts › Keep upright and a changed recipient number are sent",
+    "button \"Refresh request status\"": "intraday.spec.ts › one same-day request shows pending then accepted status on the same order",
+    "button \"Cancel booking\"": "order-actions.spec.ts › cancellation supports keyboard navigation and cannot close while the request is pending",
+    "button \"Reschedule\"": "order-actions.spec.ts › reschedule moves delivery, preserves a valid pickup, checks capacity and shows server-confirmed dates",
+    "button \"Rate delivery\"": "order-actions.spec.ts › rating uses server eligibility, submits once and displays the saved feedback",
+    "button \"Refresh tracking\"": "order-tracking.spec.ts › tracking removes identity on lost ownership and on terminal order state",
+    "link \"Call rider\"": "order-tracking.spec.ts › tracking shows scoped identity and stale time without automatically loading a map",
+    "link \"Open recorded location\"": "order-tracking.spec.ts › tracking shows scoped identity and stale time without automatically loading a map",
+    "button \"Show rider map\"": "order-tracking.spec.ts › tracking shows scoped identity and stale time without automatically loading a map",
+    "button \"Refresh proof\"": "order-evidence.spec.ts › lost order access removes cached proof and recipient details",
+    "button \"Enlarge pickup proof photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close image returns focus",
+    "button \"Enlarge delivery proof photo\"": "order-evidence.spec.ts › proof enlarges with keyboard, closes with Escape and keeps recorded coordinates",
+    "button \"Enlarge recipient signature\"": "controls.spec.ts › each proof image opens in the viewer, and Close image returns focus",
+    "link \"View recorded location\"": "order-evidence.spec.ts › proof enlarges with keyboard, closes with Escape and keeps recorded coordinates",
+    "button \"Confirm cancellation\"": "order-actions.spec.ts › cancellation supports keyboard navigation and cannot close while the request is pending",
+    "radio \"1 star\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
+    "radio \"2 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
+    "radio \"3 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
+    "radio \"4 stars\"": "order-actions.spec.ts › rating uses server eligibility, submits once and displays the saved feedback",
+    "radio \"5 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
+    "textbox \"Comment (optional)\"": "order-actions.spec.ts › rating uses server eligibility, submits once and displays the saved feedback",
+    "button \"Submit rating\"": "order-actions.spec.ts › rating uses server eligibility, submits once and displays the saved feedback",
+    "textbox \"New delivery date\"": "order-actions.spec.ts › reschedule moves delivery, preserves a valid pickup, checks capacity and shows server-confirmed dates",
+    "button \"Confirm reschedule\"": "order-actions.spec.ts › reschedule moves delivery, preserves a valid pickup, checks capacity and shows server-confirmed dates",
+    "button \"Close image\"": "controls.spec.ts › each proof image opens in the viewer, and Close image returns focus",
+    "button \"Delete address\"": "shipping.spec.ts › address deletion needs confirmation and keeps errors visible",
+    "button \"Add address\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
+    "button \"Pickup\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
+    "button \"Recipients\"": "shipping.spec.ts › saved address edit preserves coordinates, place, notes and default metadata",
+    "searchbox \"Search saved addresses\"": "shipping.spec.ts › address search matches contacts and notes within the selected category",
+    "button \"Edit Home\"": "shipping.spec.ts › saved address edit preserves coordinates, place, notes and default metadata",
+    "button \"Delete Home\"": "shipping.spec.ts › address deletion needs confirmation and keeps errors visible",
+    "textbox \"Label\"": "shipping.spec.ts › saved address edit preserves coordinates, place, notes and default metadata",
+    "combobox \"Address type\"": "shipping.spec.ts › saving a different address category opens the saved category",
+    "textbox \"Contact name\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
+    "textbox \"Address notes\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
+    "checkbox \"Mark as a default address\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
+    "button \"Change location\"": "shipping.spec.ts › changing a location invalidates saving until confirmation or cancellation",
+    "button \"Refresh profile photo\"": "profile-overview.spec.ts › expired avatar falls back to initials and refreshes from the session",
+    "button \"Change profile photo\"": "avatar-upload.spec.ts › photo previews locally, cancels without upload and saves one JPEG",
+    "button \"Save changes\"": "profile-validation.spec.ts › repeated profile submissions send one request and failure unlocks correction",
+    "textbox \"Current password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
+    "textbox \"New password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
+    "textbox \"Confirm new password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
+    "button \"Update password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
+    "textbox \"New email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
+    "button \"Confirm new email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
+    "button \"Use a different email\"": "profile-validation.spec.ts › a pending email change shows on load and can be cancelled",
+    "button \"Confirm email\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
+    "button \"Send another code\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
+    "link \"Inbox\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
+    "button \"Refresh preferences\"": "preferences.spec.ts › a failed preference write rolls back the checkbox and offers refresh",
+    "checkbox \"Booking updates: In-app\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
+    "checkbox \"Booking updates: Push\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
+    "checkbox \"Delivery updates: In-app\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
+    "checkbox \"Delivery updates: Push\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
+    "checkbox \"Account and security: In-app\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
+    "checkbox \"Account and security: Push\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
+    "checkbox \"Promotions: In-app\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
+    "checkbox \"Promotions: Push\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox"
+  },
+  "states": {
+    "FE-MEM-01": {
+      "priority": "P1",
+      "controls": {
+        "link \"Book a delivery\"": "controls.spec.ts › Home's View all orders and Book a delivery links open their pages"
+      }
+    },
+    "FE-MEM-01-guide": {
+      "priority": "P2",
+      "controls": {
+        "link \"Book a delivery\"": "controls.spec.ts › Home's View all orders and Book a delivery links open their pages"
+      }
+    },
+    "FE-MEM-02-empty": {
+      "priority": "P1",
+      "controls": {
+        "link \"Book a delivery\"": "controls.spec.ts › Home's View all orders and Book a delivery links open their pages"
+      }
+    },
+    "FE-MEM-02-error": {
+      "priority": "P1",
+      "controls": {
+        "button \"Try again\"": "website-navigation.spec.ts › recent activity shows actual records and retries a failed read",
+        "link \"Book a delivery\"": "controls.spec.ts › Home's View all orders and Book a delivery links open their pages"
+      }
+    },
+    "FE-MEM-03": {
+      "priority": "P1",
+      "controls": {}
+    },
+    "FE-MEM-04": {
+      "priority": "P2",
+      "controls": {
+        "button \"Book a delivery\"": "controls.spec.ts › the delivery guide opens from Home later, and Book a delivery saves it first"
+      }
+    },
+    "FE-MEM-04-failed": {
+      "priority": "P2",
+      "controls": {
+        "button \"Book a delivery\"": "controls.spec.ts › the delivery guide opens from Home later, and Book a delivery saves it first"
+      }
+    },
+    "FE-MEM-05": {
+      "priority": "P1",
+      "controls": {}
+    },
+    "FE-MEM-05-empty": {
+      "priority": "P1",
+      "controls": {
+        "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member can start a booking from the empty Orders page"
+      }
+    },
+    "FE-MEM-06": {
+      "priority": "P1",
+      "controls": {}
+    },
+    "FE-MEM-07": {
+      "priority": "P1",
+      "controls": {
+        "button \"Cancel\"": "controls.spec.ts › the location picker opens from the booking form and Cancel keeps the form"
+      }
+    },
+    "FE-MEM-08": {
+      "priority": "P1",
+      "controls": {
+        "button \"Back\"": "shipping.spec.ts › lost capacity blocks creation and Back preserves entered values"
+      }
+    },
+    "FE-MEM-09": {
+      "priority": "P1",
+      "controls": {
+        "button \"Back\"": "shipping.spec.ts › lost capacity blocks creation and Back preserves entered values"
+      }
+    },
+    "FE-MEM-10": {
+      "priority": "P1",
+      "controls": {
+        "button \"Save address\"": "shipping.spec.ts › post-booking address creation recovers a new record without creating a duplicate"
+      }
+    },
+    "FE-MEM-11": {
+      "priority": "P1",
+      "controls": {
+        "button \"Save address\"": "shipping.spec.ts › post-booking address creation recovers a new record without creating a duplicate"
+      }
+    },
+    "FE-MEM-12-active": {
+      "priority": "P1",
+      "controls": {
+        "button \"Refresh\"": "onboarding-offline.spec.ts › offline detail is read-only, reconnect refreshes, and access denial never restores cached data"
+      }
+    },
+    "FE-MEM-12-delivered": {
+      "priority": "P1",
+      "controls": {
+        "button \"Refresh\"": "onboarding-offline.spec.ts › offline detail is read-only, reconnect refreshes, and access denial never restores cached data"
+      }
+    },
+    "FE-MEM-12-moving": {
+      "priority": "P1",
+      "controls": {
+        "button \"Refresh\"": "onboarding-offline.spec.ts › offline detail is read-only, reconnect refreshes, and access denial never restores cached data"
+      }
+    },
+    "FE-MEM-13-cancel": {
+      "priority": "P1",
+      "controls": {
+        "button \"Close\"": "order-actions.spec.ts › cancellation supports keyboard navigation and cannot close while the request is pending",
+        "button \"Refresh\"": "onboarding-offline.spec.ts › offline detail is read-only, reconnect refreshes, and access denial never restores cached data"
+      }
+    },
+    "FE-MEM-13-rating": {
+      "priority": "P1",
+      "controls": {
+        "button \"Close\"": "controls.spec.ts › the reschedule and rating dialogs close with Close or Escape and send nothing",
+        "button \"Refresh\"": "onboarding-offline.spec.ts › offline detail is read-only, reconnect refreshes, and access denial never restores cached data"
+      }
+    },
+    "FE-MEM-13-reschedule": {
+      "priority": "P1",
+      "controls": {
+        "button \"Close\"": "controls.spec.ts › the reschedule and rating dialogs close with Close or Escape and send nothing",
+        "button \"Refresh\"": "onboarding-offline.spec.ts › offline detail is read-only, reconnect refreshes, and access denial never restores cached data"
+      }
+    },
+    "FE-MEM-14": {
+      "priority": "P2",
+      "controls": {
+        "button \"Refresh\"": "onboarding-offline.spec.ts › offline detail is read-only, reconnect refreshes, and access denial never restores cached data"
+      }
+    },
+    "FE-MEM-15": {
+      "priority": "P1",
+      "controls": {}
+    },
+    "FE-MEM-15-delete": {
+      "priority": "P1",
+      "controls": {
+        "button \"Cancel\"": "shipping.spec.ts › address deletion needs confirmation and keeps errors visible"
+      }
+    },
+    "FE-MEM-15-edit": {
+      "priority": "P1",
+      "controls": {
+        "button \"Cancel\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
+        "button \"Save address\"": "shipping.spec.ts › saved address edit preserves coordinates, place, notes and default metadata",
+        "textbox \"Mobile number\"": "controls.spec.ts › the address form edits contact, mobile, notes and default"
+      }
+    },
+    "FE-MEM-15-new": {
+      "priority": "P1",
+      "controls": {
+        "button \"Cancel\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
+        "button \"Save address\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
+        "textbox \"Mobile number\"": "controls.spec.ts › the address form edits contact, mobile, notes and default"
+      }
+    },
+    "FE-MEM-16": {
+      "priority": "P1",
+      "controls": {
+        "link \"Cancelled orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "link \"Delivered orders: 1\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "link \"Ongoing orders: 2\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "link \"Total orders: 3\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "textbox \"Full name\"": "profile-validation.spec.ts › repeated profile submissions send one request and failure unlocks correction",
+        "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
+      }
+    },
+    "FE-MEM-16-email-code": {
+      "priority": "P1",
+      "controls": {
+        "link \"Cancelled orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "link \"Delivered orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "link \"Ongoing orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "link \"Total orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "textbox \"Full name\"": "profile-validation.spec.ts › repeated profile submissions send one request and failure unlocks correction",
+        "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
+      }
+    },
+    "FE-MEM-17": {
+      "priority": "P2",
+      "controls": {}
+    },
+    "FE-MEM-18": {
+      "priority": "P2",
+      "controls": {}
+    },
+    "FE-PUB-01": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "textbox \"Email\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions",
+        "textbox \"Password\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions"
+      }
+    },
+    "FE-PUB-02-backend": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "textbox \"Email\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions",
+        "textbox \"Password\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions"
+      }
+    },
+    "FE-PUB-02-fields": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "textbox \"Email\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions",
+        "textbox \"Password\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions"
+      }
+    },
+    "FE-PUB-03": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "textbox \"Email\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+        "textbox \"Mobile number\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+        "textbox \"Password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field"
+      }
+    },
+    "FE-PUB-04": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "textbox \"Email\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+        "textbox \"Mobile number\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+        "textbox \"Password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field"
+      }
+    },
+    "FE-PUB-05": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "textbox \"Email\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+        "textbox \"Mobile number\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
+        "textbox \"Password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field"
+      }
+    },
+    "FE-PUB-06": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "textbox \"Email\"": "auth.spec.ts › password reset sends a code, then sets a new password with it"
+      }
+    },
+    "FE-PUB-07": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-08": {
+      "priority": "P1",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-09": {
+      "priority": "P2",
+      "controls": {
+        "disclosure \"Can I book a same-day pickup?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Can I cancel a booking?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Can I use my existing account?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"How do I change my account details?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"How do I place a booking?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"How do I track my delivery?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"How does cash on delivery (COD) work?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"I forgot my password.\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"What areas do you serve?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"What if nobody is home at delivery?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"What is the delivery fee?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Where are my orders?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Why is my account pending?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-10-contact": {
+      "priority": "P2",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-10-guidelines": {
+      "priority": "P2",
+      "controls": {
+        "disclosure \"Can I send liquids?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Do I need special packaging for fragile items?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"How should I package my item?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"What are the maximum dimensions?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"What if my rider does not arrive?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"What is the maximum parcel weight?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"What items are not accepted?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"What should I prepare for pickup?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-10-privacy": {
+      "priority": "P2",
+      "controls": {
+        "disclosure \"Access and correction\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Account deletion\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Account information\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Booking and order data\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Device and usage data\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Do you sell my data?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"How is my data secured?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Legal compliance\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Location data\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Policy updates\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Service delivery\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Service improvement\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "disclosure \"Who can see my booking details?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-10-terms": {
+      "priority": "P2",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-11": {
+      "priority": "P2",
+      "controls": {
+        "button \"Sign out\"": "account-status.spec.ts › a rejected registration sees the reason and can sign out",
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-12-error": {
+      "priority": "P2",
+      "controls": {
+        "button \"Try again\"": "route-recovery.spec.ts › session outage stays recoverable and retry rechecks the server session",
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-PUB-12-missing": {
+      "priority": "P2",
+      "controls": {
+        "link \"Help\"": "controls.spec.ts › the public header and Legal footer open their pages",
+        "link \"Renier Express home\"": "controls.spec.ts › the public header and Legal footer open their pages"
+      }
+    },
+    "FE-SHELL-02": {
+      "priority": "P1",
+      "controls": {
+        "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member can start a booking from the empty Orders page"
+      }
+    },
+    "FE-SHELL-03": {
+      "priority": "P1",
+      "controls": {
+        "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member can start a booking from the empty Orders page"
+      }
+    },
+    "FE-SHELL-04": {
+      "priority": "P1",
+      "controls": {
+        "button \"Refresh\"": "notification-panel.spec.ts › inbox recovers from loading and errors, contains long titles, and pages within the dropdown",
+        "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member can start a booking from the empty Orders page"
+      }
+    },
+    "FE-SHELL-04-paged": {
+      "priority": "P2",
+      "controls": {
+        "button \"Refresh\"": "notification-panel.spec.ts › inbox recovers from loading and errors, contains long titles, and pages within the dropdown",
+        "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member can start a booking from the empty Orders page"
+      }
+    },
+    "FE-SHELL-05": {
+      "priority": "P1",
+      "controls": {
+        "button \"Cancel\"": "notification-delete.spec.ts › notification deletion supports cancellation, failure recovery and clear-all scope",
+        "button \"Refresh\"": "notification-panel.spec.ts › inbox recovers from loading and errors, contains long titles, and pages within the dropdown",
+        "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member can start a booking from the empty Orders page"
+      }
+    },
+    "FE-SHELL-06": {
+      "priority": "P1",
+      "controls": {
+        "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member can start a booking from the empty Orders page"
+      }
+    }
+  }
+}

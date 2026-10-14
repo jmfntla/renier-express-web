@@ -12,3 +12,4 @@ package-lock.json
 docs/
 *.md
 tests/contracts/
+tests/browser/inventory/**/*.aria.yml

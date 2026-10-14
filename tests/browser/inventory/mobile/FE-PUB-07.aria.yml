@@ -1,0 +1,37 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - heading "Reset password" [level=1]
+  - heading "Check your email" [level=2]
+  - status: We sent a 6-digit code.
+  - text: 6-digit code
+  - textbox "6-digit code"
+  - text: New password
+  - textbox "New password"
+  - button "Show new password"
+  - text: Confirm new password
+  - textbox "Confirm new password"
+  - button "Show confirm new password"
+  - text: At least 8 characters, with uppercase, lowercase, a number and a symbol.
+  - button "Set new password"
+  - button "Request a new code"
+  - link "Back to sign in":
+    - /url: /login
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert
