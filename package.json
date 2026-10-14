@@ -16,7 +16,8 @@
     "test:inventory-coverage": "node scripts/inventory-coverage.mjs",
     "prebuild": "node scripts/build-push.mjs && node scripts/write-public-config.mjs",
     "postbuild": "node scripts/prepare-standalone.mjs",
-    "predev": "node scripts/build-push.mjs"
+    "predev": "node scripts/build-push.mjs",
+    "test:coverage": "vitest run --coverage"
   },
   "engines": {
     "node": ">=24.0.0"
@@ -43,6 +44,7 @@
     "@types/node": "24.13.3",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
+    "@vitest/coverage-v8": "4.1.11",
     "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.3.4",

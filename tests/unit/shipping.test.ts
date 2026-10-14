@@ -233,3 +233,44 @@ describe("member presentation parity", () => {
     expect(orderStatusTone(status)).toBe(tone);
   });
 });
+
+// Draft validation protects writes from incomplete, legacy and corrupted form state.
+describe("draft validation boundaries", () => {
+  it.each([
+    [{ pickup: undefined }, "Confirm both"],
+    [{ dropoff: undefined }, "Confirm both"],
+    [{ recipientName: " " }, "recipient's name"],
+    [{ recipientName: "123" }, "Recipient name"],
+    [{ recipientContact: "invalid" }, "Recipient mobile"],
+  ])("rejects incomplete contacts %j", (change, message) => {
+    expect(contactError({ ...draft, ...change })).toContain(message);
+  });
+  it.each([
+    [{ cod: true, itemAmount: "wrong" }, "positive item amount"],
+    [{ itemDescription: " " }, "Describe what"],
+    [{ pickupDate: "" }, "pickup date"],
+    [{ deliveryDate: "" }, "delivery date"],
+    [{ itemDescription: "x".repeat(501) }, "Item description"],
+    [{ pickup: { ...location, formattedAddress: "tiny" } }, "Pickup address"],
+    [{ dropoff: { ...dropoffLocation, latitude: 15 } }, "service area"],
+    [{ timeWindow: "bad" as BookingDraft["timeWindow"] }, "Check your recipient"],
+  ])("scheduled draft refuses %j with an actionable message", (change, message) => {
+    expect(() => prepareBooking({ ...draft, ...change }, settings)).toThrow(message);
+  });
+  it.each([
+    [{ cod: true, itemAmount: "wrong" }, "positive item amount"],
+    [{ itemDescription: " " }, "Describe what"],
+    [{ itemDescription: "x".repeat(501) }, "Item description"],
+    [{ pickup: { ...location, latitude: 15 } }, "service area"],
+    // An invalid flag from a stale draft is rejected by the API schema as well.
+    [{ fragile: "yes" as unknown as boolean }, "Check your recipient details and locations"],
+  ])("same-day draft refuses %j", (change, message) => {
+    expect(() => prepareIntraday({ ...draft, ...change }, settings)).toThrow(message);
+  });
+  it("detects cutoff changes and omits blank time preferences", () => {
+    expect(sameQuote(settings, { ...settings, cutoffTime: "19:00" })).toBe(false);
+    expect(
+      prepareBooking({ ...draft, timeWindow: "" }, settings).timeWindowPreference,
+    ).toBeUndefined();
+  });
+});

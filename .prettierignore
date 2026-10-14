@@ -3,7 +3,8 @@ node_modules/
 releases/
 .release-lock/
 test-results*/
-playwright-report/
+playwright-report*/
+coverage/
 out/
 public/push/worker.js
 public-config.json
