@@ -55,6 +55,7 @@ Fonts are served locally through Fontsource. Keep their licences if you extract 
 
 - [AGENTS.md](AGENTS.md): rules for anyone working on this repo.
 - [docs/PLAN.md](docs/PLAN.md): plan and progress register.
+- [docs/QA-PLAN.md](docs/QA-PLAN.md): how the website is tested, and the release gate.
 - [docs/WEBSITE-DESIGN-REQUIREMENTS.md](docs/WEBSITE-DESIGN-REQUIREMENTS.md): the owner's layout and copy requirements.
 - `src/lib/server/customer-routes.ts`: every backend endpoint the website calls, checked against the backend's Swagger snapshot by `tests/unit/contracts.test.ts` (refresh with `npm run contracts:update`).
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): build, environment and release checklist.

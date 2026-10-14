@@ -311,6 +311,14 @@ Needs the owner. Signing in sends the password to the staging API, so the owner 
 
 After both phases pass: set `RENIER_API_INTRADAY_V1=true` for deployment, mark Phases 5 and 7 DONE, and update the synced commit if `renier-express` has moved.
 
+### Phase 8: QA testing
+
+State: NOT STARTED (plan written 2026-10-14)
+
+The QA plan is [QA-PLAN.md](QA-PLAN.md). It defines quality for this website, six test layers (static, unit and contract, fixture browser, live staging, cross-client, and accessibility, security, performance and devices), test accounts and data, 82 test cases with their current coverage, an 8-step cross-client script, verdicts and severities, the release gate, and the work needed to run it (W1 to W8).
+
+Next: W1 (make the WebKit run green), W2 (remove load timeouts), W7 (run-record template). W3, the live suite, needs staging test accounts from the owner.
+
 ## WebKit test baseline
 
 Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). These 19 failures happen on WebKit only. They come from WebKit's Tab-key behaviour, WebKit ignoring `Set-Cookie` on mocked responses, and WebKit's notification-permission emulation. Treat any other failure as real.
