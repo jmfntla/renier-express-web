@@ -105,7 +105,7 @@ export function ConfirmEmailForm() {
           error={form.formState.errors.code?.message}
           {...form.register("code")}
         />
-        <button className="button" disabled={busy}>
+        <button type="submit" className="button" disabled={busy}>
           {form.formState.isSubmitting ? "Confirming..." : "Confirm email"}
         </button>
         <button type="button" className="button secondary" disabled={busy} onClick={resend}>

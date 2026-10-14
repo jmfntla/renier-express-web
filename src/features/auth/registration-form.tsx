@@ -361,7 +361,11 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
             .
           </span>
         </label>
-        <button className="button full-width" disabled={busy || processing || uncertain}>
+        <button
+          type="submit"
+          className="button full-width"
+          disabled={busy || processing || uncertain}
+        >
           {busy ? "Creating account..." : "Create account"}
         </button>
       </fieldset>

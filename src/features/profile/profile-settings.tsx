@@ -170,6 +170,7 @@ export function ProfileSettings() {
             </Link>
           ) : (
             <button
+              type="button"
               className="button secondary"
               disabled={requestPending}
               onClick={checkSavedDetails}
@@ -228,7 +229,7 @@ export function ProfileSettings() {
               error={profile.formState.errors.contactNumber?.message}
               {...profile.register("contactNumber")}
             />
-            <button className="button" disabled={busy}>
+            <button type="submit" className="button" disabled={busy}>
               Save changes
             </button>
           </form>
@@ -323,7 +324,7 @@ export function ProfileSettings() {
               At least 8 characters, with uppercase, lowercase, a number and a symbol. Your other
               devices will be signed out.
             </small>
-            <button className="button secondary" disabled={busy}>
+            <button type="submit" className="button secondary" disabled={busy}>
               Update password
             </button>
           </form>

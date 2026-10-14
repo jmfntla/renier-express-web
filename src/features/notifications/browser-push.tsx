@@ -139,7 +139,7 @@ export function BrowserPushProvider({
           <Link href={update} onClick={() => setUpdate(null)}>
             Open update
           </Link>{" "}
-          <button className="text-button" onClick={() => setUpdate(null)}>
+          <button type="button" className="text-button" onClick={() => setUpdate(null)}>
             Dismiss
           </button>
         </div>
@@ -184,6 +184,7 @@ export function BrowserPushSettings() {
                 : "Notifications are off in this browser."}
           </p>
           <button
+            type="button"
             className="button secondary"
             disabled={busy || (permission === "denied" && !status.registered)}
             onClick={() => void change(!status.registered)}

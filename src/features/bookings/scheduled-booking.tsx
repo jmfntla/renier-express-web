@@ -621,7 +621,7 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
                   Back
                 </button>
               )}
-              <button className="button" disabled={busy || uncertain}>
+              <button type="submit" className="button" disabled={busy || uncertain}>
                 {busy
                   ? "Please wait..."
                   : step === 3
@@ -641,7 +641,12 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
           {settings.error && (
             <FormMessage>
               Delivery settings could not be refreshed.{" "}
-              <button className="text-button" disabled={busy} onClick={() => settings.refetch()}>
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy}
+                onClick={() => settings.refetch()}
+              >
                 Retry settings
               </button>
             </FormMessage>

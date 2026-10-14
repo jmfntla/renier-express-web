@@ -61,7 +61,7 @@ export function MemberDashboard() {
       {orders.error && (
         <FormMessage>
           Orders could not be refreshed.{" "}
-          <button className="text-button" onClick={() => orders.refetch()}>
+          <button type="button" className="text-button" onClick={() => orders.refetch()}>
             Try again
           </button>
         </FormMessage>

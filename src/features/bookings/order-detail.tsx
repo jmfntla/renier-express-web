@@ -36,7 +36,7 @@ export function OrderDetail({ id }: { id: string }) {
       {query.error && (
         <FormMessage>
           {query.error.message}{" "}
-          <button className="text-button" onClick={() => query.refetch()}>
+          <button type="button" className="text-button" onClick={() => query.refetch()}>
             Try again
           </button>
         </FormMessage>
@@ -163,6 +163,7 @@ export function OrderDetail({ id }: { id: string }) {
             <div className="page-heading">
               <h2>Order history</h2>
               <button
+                type="button"
                 className="text-button"
                 disabled={query.isFetching}
                 onClick={() => query.refetch()}

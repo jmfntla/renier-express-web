@@ -60,7 +60,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
         <h2 ref={heading} tabIndex={-1}>
           Notifications
         </h2>
-        <button className="text-button" onClick={onClose}>
+        <button type="button" className="text-button" onClick={onClose}>
           Close notifications
         </button>
       </div>
@@ -69,6 +69,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
           Preferences
         </Link>
         <button
+          type="button"
           className="text-button"
           disabled={busy || !items.length}
           onClick={() => mutate("/read/all", "PATCH")}
@@ -103,6 +104,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
               )}
               {!item.isRead && (
                 <button
+                  type="button"
                   className="text-button"
                   disabled={busy}
                   onClick={() => mutate(`/${item.id}/read`, "PATCH")}
@@ -110,7 +112,12 @@ export function Inbox({ onClose }: { onClose: () => void }) {
                   Mark as read
                 </button>
               )}
-              <button className="text-button" disabled={busy} onClick={() => confirmDelete(item)}>
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy}
+                onClick={() => confirmDelete(item)}
+              >
                 Delete
               </button>
             </div>
@@ -120,6 +127,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
       {query.hasNextPage && (
         <div className="actions section-gap">
           <button
+            type="button"
             className="button secondary"
             disabled={query.isFetching}
             onClick={() => query.fetchNextPage()}
@@ -130,6 +138,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
       )}
       <div className="actions section-gap inbox-footer">
         <button
+          type="button"
           className="button secondary"
           disabled={query.isFetching}
           onClick={() => query.refetch()}
@@ -137,7 +146,12 @@ export function Inbox({ onClose }: { onClose: () => void }) {
           Refresh
         </button>
         {items.length > 0 && (
-          <button className="text-button" disabled={busy} onClick={() => confirmDelete("all")}>
+          <button
+            type="button"
+            className="text-button"
+            disabled={busy}
+            onClick={() => confirmDelete("all")}
+          >
             Clear all
           </button>
         )}
@@ -161,6 +175,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
         {deleteError && <p role="alert">{deleteError}</p>}
         <div className="actions">
           <button
+            type="button"
             className="button secondary"
             disabled={busy}
             onClick={() => dialog.current?.close()}
@@ -168,6 +183,7 @@ export function Inbox({ onClose }: { onClose: () => void }) {
             Cancel
           </button>
           <button
+            type="button"
             className="button"
             disabled={busy}
             onClick={() => mutate(target === "all" ? "" : `/${target.id}`, "DELETE")}

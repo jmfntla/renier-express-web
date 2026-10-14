@@ -67,7 +67,12 @@ export function IntradayProgress({ id, expiresAt }: { id: string; expiresAt?: st
           {denied ? "Open your orders to check access." : "Refresh before making another request."}
         </p>
       )}
-      <button className="text-button" disabled={query.isFetching} onClick={() => query.refetch()}>
+      <button
+        type="button"
+        className="text-button"
+        disabled={query.isFetching}
+        onClick={() => query.refetch()}
+      >
         Refresh request status
       </button>
     </section>

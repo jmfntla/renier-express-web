@@ -130,6 +130,7 @@ export function SavedAddresses() {
           Saved addresses
         </h1>
         <button
+          type="button"
           className="button"
           onClick={() => {
             setError("");
@@ -142,6 +143,7 @@ export function SavedAddresses() {
       </div>
       <nav className="order-filters" aria-label="Address category">
         <button
+          type="button"
           className="button secondary"
           aria-pressed={category === "sender"}
           onClick={() => setCategory("sender")}
@@ -149,6 +151,7 @@ export function SavedAddresses() {
           Pickup
         </button>
         <button
+          type="button"
           className="button secondary"
           aria-pressed={category === "recipient"}
           onClick={() => setCategory("recipient")}
@@ -175,7 +178,7 @@ export function SavedAddresses() {
       {(error || query.error) && (
         <FormMessage>
           {error || query.error?.message}{" "}
-          <button className="text-button" onClick={() => query.refetch()}>
+          <button type="button" className="text-button" onClick={() => query.refetch()}>
             Refresh addresses
           </button>
         </FormMessage>
@@ -207,6 +210,7 @@ export function SavedAddresses() {
                   {address.notes && <p className="muted address-notes">{address.notes}</p>}
                   <div className="actions">
                     <button
+                      type="button"
                       className="text-button"
                       aria-label={`Edit ${address.label}`}
                       onClick={() => {
@@ -218,6 +222,7 @@ export function SavedAddresses() {
                       Edit
                     </button>
                     <button
+                      type="button"
                       className="text-button"
                       aria-label={`Delete ${address.label}`}
                       disabled={deleting}
@@ -258,12 +263,18 @@ export function SavedAddresses() {
         <p className="muted">{deleteTarget?.formattedAddress}</p>
         {deleteError && <FormMessage>{deleteError}</FormMessage>}
         {deleteUncertain && (
-          <button className="button secondary" disabled={deleting} onClick={checkDeletion}>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={deleting}
+            onClick={checkDeletion}
+          >
             {deleting ? "Checking..." : "Check saved result"}
           </button>
         )}
         <div className="actions">
           <button
+            type="button"
             className="button secondary"
             disabled={deleting}
             onClick={() => dialog.current?.close()}
@@ -271,6 +282,7 @@ export function SavedAddresses() {
             Cancel
           </button>
           <button
+            type="button"
             className="button"
             disabled={deleting || deleteUncertain}
             onClick={() => deleteTarget && remove(deleteTarget)}
@@ -475,7 +487,7 @@ function AddressEditor({
         </label>
       </fieldset>
       <div className="actions">
-        <button className="button" disabled={busy || uncertain || !location}>
+        <button type="submit" className="button" disabled={busy || uncertain || !location}>
           {busy ? "Saving..." : "Save address"}
         </button>
         <button type="button" className="button secondary" disabled={busy} onClick={onCancel}>

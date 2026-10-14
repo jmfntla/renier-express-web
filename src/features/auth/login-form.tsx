@@ -51,7 +51,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
       <Link className="text-link forgot-link" href="/forgot-password">
         Forgot password?
       </Link>
-      <button className="button full-width" disabled={form.formState.isSubmitting}>
+      <button type="submit" className="button full-width" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
       </button>
       <p className="form-footer">

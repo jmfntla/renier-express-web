@@ -42,7 +42,12 @@ export function OrderTracking({ id }: { id: string }) {
     <section className="card section-gap" aria-label="Rider tracking">
       <div className="page-heading">
         <h2>Rider tracking</h2>
-        <button className="text-button" disabled={query.isFetching} onClick={() => query.refetch()}>
+        <button
+          type="button"
+          className="text-button"
+          disabled={query.isFetching}
+          onClick={() => query.refetch()}
+        >
           Refresh tracking
         </button>
       </div>
@@ -121,7 +126,11 @@ export function OrderTracking({ id }: { id: string }) {
             >
               Open recorded location
             </a>
-            <button className="text-button" onClick={() => setShowMap((value) => !value)}>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => setShowMap((value) => !value)}
+            >
               {showMap ? "Hide rider map" : "Show rider map"}
             </button>
           </div>

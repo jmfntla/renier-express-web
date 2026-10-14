@@ -61,7 +61,7 @@ export function ProfileOverview() {
               </time>
             </p>
           )}
-          <button className="text-button" disabled={busy} onClick={refreshPhoto}>
+          <button type="button" className="text-button" disabled={busy} onClick={refreshPhoto}>
             {busy ? "Refreshing photo..." : "Refresh profile photo"}
           </button>
         </div>
@@ -78,7 +78,7 @@ export function ProfileOverview() {
           {stats.error && (
             <p className="notice danger" role="alert">
               Order statistics could not be refreshed.{" "}
-              <button className="text-button" onClick={() => stats.refetch()}>
+              <button type="button" className="text-button" onClick={() => stats.refetch()}>
                 Retry statistics
               </button>
             </p>
