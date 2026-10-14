@@ -1,0 +1,60 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - heading "Create account" [level=1]
+  - group:
+    - text: Full name
+    - textbox "Full name"
+    - text: Mobile number
+    - textbox "Mobile number":
+      - /placeholder: 09XXXXXXXXX
+    - text: Email
+    - textbox "Email"
+    - text: Password
+    - textbox "Password"
+    - button "Show password"
+    - text: Confirm password
+    - textbox "Confirm password"
+    - button "Show confirm password"
+    - text: At least 8 characters, with uppercase, lowercase, a number and a symbol.
+    - group "Membership verification":
+      - text: ""
+      - radio "DCPH ID photo" [checked]
+      - text: DCPH ID photo
+      - radio "Invite code"
+      - text: Invite code Choose your DCPH ID photo
+      - button "Choose your DCPH ID photo"
+      - text: Take a photo
+      - button "Take a photo"
+      - text: Your ID will be reviewed before you can book deliveries.
+    - checkbox "I agree to the Terms of Service and the Privacy Policy."
+    - text: I agree to the
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - text: and the
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - text: .
+    - button "Create account"
+  - paragraph:
+    - text: Already registered?
+    - link "Sign in":
+      - /url: /login
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert

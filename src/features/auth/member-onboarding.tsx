@@ -86,10 +86,20 @@ export function MemberOnboarding({ returnTo }: { returnTo: string }) {
         </div>
       )}
       <div className="actions">
-        <button className="button" disabled={busy} onClick={() => complete("/member/bookings/new")}>
+        <button
+          type="button"
+          className="button"
+          disabled={busy}
+          onClick={() => complete("/member/bookings/new")}
+        >
           Book a delivery
         </button>
-        <button className="button secondary" disabled={busy} onClick={() => complete(destination)}>
+        <button
+          type="button"
+          className="button secondary"
+          disabled={busy}
+          onClick={() => complete(destination)}
+        >
           {destination === "/member" ? "Go to Home" : "Continue to your page"}
         </button>
       </div>

@@ -1,14 +1,7 @@
-import { test, expect, type Page } from "@playwright/test";
-const profile = {
-  id: "fixture-avatar",
-  fullName: "Test Member",
-  email: "member@example.invalid",
-  contactNumber: "09123456789",
-  role: "member",
-  registrationStatus: "approved",
-  isActive: true,
-  createdAt: "2026-09-01T00:00:00Z",
-};
+import { test, expect, expectRequests, signInAs } from "./support";
+import type { Page } from "@playwright/test";
+
+let profile: Awaited<ReturnType<typeof signInAs>>;
 // Real PNG decoded by the browser, converted to JPEG by the product.
 async function photo(page: Page) {
   const base64 = await page.evaluate(() => {
@@ -22,38 +15,28 @@ async function photo(page: Page) {
   });
   return { name: "photo.png", mimeType: "image/png", buffer: Buffer.from(base64, "base64") };
 }
-test.beforeEach(async ({ context, page }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-avatar",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { profile } }));
-  await page.route("**/api/customer/bookings?*", (route) =>
-    route.fulfill({ json: { items: [], total: 0, limit: 200, offset: 0, hasMore: false } }),
-  );
+test.beforeEach(async ({ context, api }) => {
+  profile = await signInAs(context);
+  api.set({ "GET /api/auth/session": () => ({ json: { profile } }) });
 });
 test("photo previews locally, cancels without upload and saves one JPEG", async ({
   page,
+  api,
 }, info) => {
-  let writes = 0;
-  await page.route("**/api/profile-photo", (route) => {
-    writes++;
-    expect(route.request().headers()["content-type"]).toContain("multipart/form-data");
-    expect(route.request().postDataBuffer()!.toString("latin1")).toContain("image/jpeg");
-    return route.fulfill({ json: { profile } });
+  const writes = expectRequests(page, "POST", "/api/profile-photo");
+  api.set({
+    "POST /api/profile-photo": async ({ request }) => {
+      expect(await request.headerValue("content-type")).toContain("multipart/form-data");
+      expect(request.postDataBuffer()!.toString("latin1")).toContain("image/jpeg");
+      return { json: { profile } };
+    },
   });
   await page.goto("/member/profile");
   const input = page.getByLabel("Change profile photo", { exact: true });
   await input.setInputFiles(await photo(page));
   await expect(page.getByRole("img", { name: "New profile photo preview" })).toBeVisible();
   await expect(input).toHaveValue(/photo\.png$/);
-  expect(writes).toBe(0);
+  expect(writes.count).toBe(0);
   await page.getByRole("button", { name: "Cancel photo change" }).click();
   await expect(page.getByRole("img", { name: "New profile photo preview" })).toHaveCount(0);
   await expect(input).toHaveValue("");
@@ -62,15 +45,12 @@ test("photo previews locally, cancels without upload and saves one JPEG", async 
   await page.screenshot({ path: info.outputPath("avatar-preview.png"), fullPage: true });
   await page.getByRole("button", { name: "Save photo", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Profile photo updated.");
-  expect(writes).toBe(1);
+  await writes.toHaveCount(1);
   await expect(input).toHaveValue("");
 });
-test("invalid files show errors and uncertain saves cannot be repeated", async ({ page }) => {
-  let writes = 0;
-  await page.route("**/api/profile-photo", (route) => {
-    writes++;
-    return route.fulfill({ status: 503, json: { message: "Unavailable" } });
-  });
+test("invalid files show errors and uncertain saves cannot be repeated", async ({ page, api }) => {
+  const writes = expectRequests(page, "POST", "/api/profile-photo");
+  api.set({ "POST /api/profile-photo": { status: 503, json: { message: "Unavailable" } } });
   await page.goto("/member/profile");
   const input = page.getByLabel("Change profile photo", { exact: true });
   await input.setInputFiles({
@@ -84,19 +64,20 @@ test("invalid files show errors and uncertain saves cannot be repeated", async (
   await expect(page.getByRole("main").getByRole("alert")).toContainText("may have been saved");
   await expect(page.getByRole("button", { name: "Save photo", exact: true })).toBeDisabled();
   await expect(input).toBeDisabled();
-  expect(writes).toBe(1);
+  await writes.toHaveCount(1);
 });
 
-test("save stays locked while the upload is in flight", async ({ page }) => {
+test("save stays locked while the upload is in flight", async ({ page, api }) => {
   let finish!: () => void;
-  let writes = 0;
   const pending = new Promise<void>((resolve) => {
     finish = resolve;
   });
-  await page.route("**/api/profile-photo", async (route) => {
-    writes++;
-    await pending;
-    await route.fulfill({ json: { profile } });
+  const writes = expectRequests(page, "POST", "/api/profile-photo");
+  api.set({
+    "POST /api/profile-photo": async () => {
+      await pending;
+      return { json: { profile } };
+    },
   });
   await page.goto("/member/profile");
   await page.getByLabel("Change profile photo", { exact: true }).setInputFiles(await photo(page));
@@ -104,7 +85,7 @@ test("save stays locked while the upload is in flight", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Saving photo..." })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Cancel photo change" })).toBeDisabled();
   await expect(page.getByLabel("Change profile photo", { exact: true })).toBeDisabled();
-  expect(writes).toBe(1);
+  expect(writes.count).toBe(1);
   finish();
   await expect(page.getByRole("status")).toContainText("Profile photo updated.");
 });

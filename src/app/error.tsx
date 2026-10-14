@@ -12,7 +12,7 @@ export default function ErrorPage() {
           submitting it again.
         </p>
         <div className="actions">
-          <button className="button" onClick={() => window.location.reload()}>
+          <button type="button" className="button" onClick={() => window.location.reload()}>
             Try again
           </button>
           {/* Reload the document so navigation also recovers a failed client router. */}

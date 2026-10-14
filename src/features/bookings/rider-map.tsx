@@ -87,7 +87,7 @@ export function RiderMap({
       {error ? (
         <div role="alert">
           <p>{error}</p>
-          <button className="text-button" onClick={retry}>
+          <button type="button" className="text-button" onClick={retry}>
             Retry map
           </button>
         </div>
@@ -97,6 +97,7 @@ export function RiderMap({
           <div ref={element} className="rider-map" aria-label="Last recorded rider location map" />
           {ready && (
             <button
+              type="button"
               className="text-button"
               onClick={() => map.current?.setCenter({ lat: latitude, lng: longitude })}
             >

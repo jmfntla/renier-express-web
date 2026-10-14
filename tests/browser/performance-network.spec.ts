@@ -1,0 +1,145 @@
+import { setTimeout as pause } from "node:timers/promises";
+import type { BrowserContext } from "@playwright/test";
+import { test, expect, factories, signInAs, expectRequests, FIXTURE_PASSWORD } from "./support";
+
+// Synthetic response-completion delays work in WebKit as well as Chromium.
+// They model Fast 3G latency and per-response transfer time, not a native
+// network emulator or aggregate link bandwidth (see docs/qa/performance.md).
+const profile = {
+  latencyMs: 562.5,
+  downloadBitsPerSecond: 1_600_000,
+  uploadBitsPerSecond: 750_000,
+};
+async function fast3G(context: BrowserContext) {
+  await context.route("http://localhost:3002/**", async (route) => {
+    const request = route.request();
+    const uploadBytes = Buffer.byteLength(request.postData() ?? "");
+    await pause(profile.latencyMs + (uploadBytes * 8000) / profile.uploadBitsPerSecond);
+    if (new URL(request.url()).pathname.startsWith("/api/")) return route.fallback();
+    const response = await route.fetch();
+    const body = await response.body();
+    await pause((body.length * 8000) / profile.downloadBitsPerSecond);
+    await route.fulfill({ response, body });
+  });
+}
+
+test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
+  test.setTimeout(60000);
+  test.beforeEach(async ({ context }) => fast3G(context));
+  test.afterEach(async ({ page, context }) => {
+    // Drain delayed prefetch/asset responses before the next worker test begins.
+    // Waiting preserves genuine failures; ignoring route errors would hide them.
+    await page.waitForLoadState("networkidle", { timeout: 15000 });
+    await context.unrouteAll({ behavior: "wait" });
+  });
+
+  test("sign in shows progress and sends exactly one request", async ({ page }) => {
+    const writes = expectRequests(page, "POST", "/api/auth/login");
+    await page.goto("/login");
+    await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
+    await page.getByLabel("Password", { exact: true }).fill(FIXTURE_PASSWORD);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Signing in...", exact: true })).toBeDisabled();
+    await expect(page).toHaveURL(/\/member$/, { timeout: 20000 });
+    await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
+    await writes.toHaveCount(1);
+  });
+
+  test("Home displays loading activity then retains usable search", async ({
+    page,
+    context,
+    api,
+  }) => {
+    await signInAs(context);
+    api.set({
+      "GET /api/customer/bookings": { json: factories.ordersPage([factories.orderSummaryOf()]) },
+    });
+    await page.goto("/member");
+    await expect(page.getByRole("status").filter({ hasText: "Loading orders..." })).toBeVisible();
+    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+    await page.getByRole("searchbox", { name: "Find an order" }).fill("REF-001");
+    await expect(page).toHaveURL(/\/member\/orders\?search=REF-001/, { timeout: 15000 });
+    await expect(page.getByRole("searchbox", { name: "Search orders" })).toHaveValue("REF-001");
+    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+  });
+
+  test("Orders loading, search and filters settle without losing input", async ({
+    page,
+    context,
+    api,
+  }) => {
+    await signInAs(context);
+    api.set({
+      "GET /api/customer/bookings": ({ query }) => ({
+        json: factories.ordersPage([factories.orderSummaryOf()], {
+          limit: Number(query.get("limit") ?? 200),
+        }),
+      }),
+    });
+    await page.goto("/member/orders");
+    await expect(page.getByRole("status").filter({ hasText: "Loading orders..." })).toBeVisible();
+    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+    const search = page.getByRole("searchbox", { name: "Search orders" });
+    await search.fill("REF-001");
+    await expect(page).toHaveURL(/search=REF-001/, { timeout: 15000 });
+    await page.getByRole("button", { name: "Ongoing", exact: true }).click();
+    await expect(page).toHaveURL(/view=active/, { timeout: 15000 });
+    await expect(search).toHaveValue("REF-001");
+    await expect(page.getByRole("button", { name: "Ongoing", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+  });
+
+  test("Book loads saved addresses, retains entered details and submits once", async ({
+    page,
+    context,
+    api,
+  }) => {
+    await signInAs(context);
+    const recipient = factories.address({
+      id: "recipient-1",
+      formattedAddress: "Test recipient address",
+      latitude: 14.553,
+      longitude: 121.022,
+      addressType: "recipient",
+      label: "Office",
+      personName: "Test Recipient",
+      contactNumber: "09123456789",
+    });
+    api.set({
+      "GET /api/customer/addresses": { json: [factories.address(), recipient] },
+      "POST /api/customer/bookings": async () => {
+        await pause(1200);
+        return { json: factories.bookingCreatedOf() };
+      },
+    });
+    const writes = expectRequests(page, "POST", "/api/customer/bookings");
+    await page.goto("/member/bookings/new");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Loading saved addresses..." }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Saved pickup address")).toBeVisible();
+    await page.getByLabel("Saved pickup address").selectOption("pickup-1");
+    await page.getByLabel("Saved recipient address").selectOption("recipient-1");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByLabel("What are you sending?").fill("Slow connection parcel");
+    await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
+    await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
+    await page.getByLabel("Preferred time window").selectOption("morning");
+    await page.getByRole("button", { name: "Review booking" }).click();
+    await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
+    await expect(page.getByText("Slow connection parcel", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Confirm booking" }).click();
+    await expect(page.getByRole("button", { name: "Please wait...", exact: true })).toBeDisabled();
+    await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible({
+      timeout: 15000,
+    });
+    await writes.toHaveCount(1);
+    expect(writes.bodies()[0]).toMatchObject({
+      itemDescription: "Slow connection parcel",
+      recipientName: "Test Recipient",
+    });
+  });
+});

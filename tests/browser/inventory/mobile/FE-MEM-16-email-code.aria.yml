@@ -1,0 +1,80 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - button "Notifications"
+  - button "Account"
+- main:
+  - heading "Profile" [level=1]
+  - paragraph: member@example.invalid
+  - text: Verified member
+  - region "Account overview":
+    - heading "Test Member" [level=2]
+    - paragraph:
+      - text: Member since
+      - time: /September 1, \d+/
+    - button "Refresh profile photo"
+    - text: Change profile photo
+    - button "Change profile photo"
+    - paragraph: /JPEG, PNG or WebP, up to \d+ MB\. The photo is resized before upload\./
+    - term: Total orders
+    - definition:
+      - 'link "Total orders: 0"':
+        - /url: /member/orders
+        - text: ""
+    - term: Ongoing orders
+    - definition:
+      - 'link "Ongoing orders: 0"':
+        - /url: /member/orders?view=active
+        - text: ""
+    - term: Delivered orders
+    - definition:
+      - 'link "Delivered orders: 0"':
+        - /url: /member/orders?view=delivered
+        - text: ""
+    - term: Cancelled orders
+    - definition:
+      - 'link "Cancelled orders: 0"':
+        - /url: /member/orders?view=cancelled
+        - text: ""
+  - link "Saved addresses":
+    - /url: /member/saved-addresses
+  - link "Notification preferences":
+    - /url: /member/notification-preferences
+  - heading "Personal details" [level=2]
+  - text: Full name
+  - textbox "Full name": Test Member
+  - text: Mobile number
+  - textbox "Mobile number": /\d+/
+  - button "Save changes"
+  - heading "Confirm your new email" [level=2]
+  - paragraph:
+    - text: Enter the 6-digit code we sent to
+    - strong: new@example.invalid
+    - text: . Your sign-in email stays member@example.invalid until you confirm.
+  - text: 6-digit code
+  - textbox "6-digit code"
+  - button "Confirm new email"
+  - button "Use a different email"
+  - heading "Change password" [level=2]
+  - text: Current password
+  - textbox "Current password"
+  - button "Show current password"
+  - text: New password
+  - textbox "New password"
+  - button "Show new password"
+  - text: Confirm new password
+  - textbox "Confirm new password"
+  - button "Show confirm new password"
+  - text: At least 8 characters, with uppercase, lowercase, a number and a symbol. Your other devices will be signed out.
+  - button "Update password"
+- alert

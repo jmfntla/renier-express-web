@@ -1,5 +1,6 @@
-import { test, expect } from "@playwright/test";
-const order = {
+import { test, expect, expectRequests, factories, signInAs } from "./support";
+
+const order = factories.orderDetailOf({
   id: "offline-order",
   referenceCode: "RE-OFFLINE",
   currentStatus: "confirmed",
@@ -12,42 +13,22 @@ const order = {
   createdAt: "2030-10-01T08:00:00Z",
   itemDescription: "Parcel",
   history: [],
-};
-test.beforeEach(async ({ context, page }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-guide",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-  await page.route("**/api/customer/bookings?*", (route) =>
-    route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 20, hasMore: false } }),
-  );
 });
-const signInAs = (context: import("@playwright/test").BrowserContext, value: string) =>
-  context.addCookies([
-    {
-      name: "renier-session-dev",
-      value,
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
+
+test.beforeEach(async ({ context }) => {
+  await signInAs(context);
+});
+
+// Going offline makes Next.js route prefetches for the page's links fail.
+const OFFLINE_PREFETCH = /^Failed to load resource: .*\(http:\/\/localhost:3002\/\S*[?&]_rsc=/;
+
 test("a new member sees the guide once and finishing it is saved on the account", async ({
   page,
   context,
 }, info) => {
-  await signInAs(context, `fixture-onboarding-${info.project.name}`);
-  let completions = 0;
-  page.on("request", (request) => {
-    if (request.url().endsWith("/api/customer/me/onboarding/complete")) completions++;
-  });
+  await signInAs(context, "onboarding");
+  // Answered by the fixture backend, which then reports the guide as done.
+  const completions = expectRequests(page, "POST", "/api/customer/me/onboarding/complete");
   await page.goto("/member");
   await expect(page).toHaveURL(/\/member\/onboarding$/);
   await expect(
@@ -60,7 +41,7 @@ test("a new member sees the guide once and finishing it is saved on the account"
   await page.getByRole("button", { name: "Go to Home", exact: true }).click();
   await expect(page).toHaveURL(/\/member$/);
   await expect(page.getByRole("link", { name: "How to book and track a delivery" })).toHaveCount(0);
-  expect(completions).toBe(1);
+  await completions.toHaveCount(1);
   // The flag lives on the account, so a later visit goes straight to Home.
   await page.goto("/member");
   await expect(page).toHaveURL(/\/member$/);
@@ -73,11 +54,15 @@ test("a new member sees the guide once and finishing it is saved on the account"
 test("if saving the guide fails, the member can continue and open it again later", async ({
   page,
   context,
-}, info) => {
-  await signInAs(context, `fixture-onboarding-fail-${info.project.name}`);
-  await page.route("**/api/customer/me/onboarding/complete", (route) =>
-    route.fulfill({ status: 503, json: { message: "The service is unavailable." } }),
-  );
+  api,
+}) => {
+  await signInAs(context, "onboarding");
+  api.set({
+    "POST /api/customer/me/onboarding/complete": {
+      status: 503,
+      json: { message: "The service is unavailable." },
+    },
+  });
   await page.goto("/member");
   await expect(page).toHaveURL(/\/member\/onboarding$/);
   await page.getByRole("button", { name: "Go to Home", exact: true }).click();
@@ -106,14 +91,15 @@ test("a member who already finished the guide keeps a safe return destination", 
 test("offline detail is read-only, reconnect refreshes, and access denial never restores cached data", async ({
   page,
   context,
+  api,
+  guards,
 }, info) => {
-  let reads = 0,
-    denied = false;
-  await page.route("**/api/customer/bookings/offline-order", (route) => {
-    reads++;
-    return route.fulfill(
+  guards.allowConsoleError(OFFLINE_PREFETCH);
+  let denied = false;
+  const reads = expectRequests(page, "GET", "/api/customer/bookings/offline-order");
+  api.set({
+    "GET /api/customer/bookings/offline-order": () =>
       denied ? { status: 404, json: { message: "Booking not found" } } : { json: order },
-    );
   });
   await page.goto("/member/bookings/offline-order");
   await expect(page.getByText("Loaded pickup")).toBeVisible();
@@ -124,10 +110,10 @@ test("offline detail is read-only, reconnect refreshes, and access denial never 
   await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toHaveCount(0);
   await expect(page.getByText("Loaded pickup")).toBeVisible();
   await page.screenshot({ path: info.outputPath("offline-detail.png"), fullPage: true });
-  const before = reads;
+  const before = reads.count;
   await context.setOffline(false);
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
-  await expect.poll(() => reads).toBeGreaterThan(before);
+  await expect.poll(() => reads.count).toBeGreaterThan(before);
   await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toBeVisible();
   denied = true;
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
@@ -137,12 +123,10 @@ test("offline detail is read-only, reconnect refreshes, and access denial never 
 test("offline profile submission sends nothing and reconnect does not replay it", async ({
   page,
   context,
+  guards,
 }) => {
-  let writes = 0;
-  await page.route("**/api/customer/me/profile", (route) => {
-    writes++;
-    return route.fulfill({ json: {} });
-  });
+  guards.allowConsoleError(OFFLINE_PREFETCH);
+  const writes = expectRequests(page, "PATCH", "/api/customer/me/profile");
   await page.goto("/member/profile");
   await page.getByLabel("Full name", { exact: true }).fill("Changed name");
   await context.setOffline(true);
@@ -150,9 +134,9 @@ test("offline profile submission sends nothing and reconnect does not replay it"
   await expect(
     page.getByText("You are offline. Reconnect before submitting this change.", { exact: true }),
   ).toBeVisible();
-  expect(writes).toBe(0);
+  expect(writes.count).toBe(0);
   await context.setOffline(false);
   await expect(page.getByRole("button", { name: "Save changes", exact: true })).toBeEnabled();
-  expect(writes).toBe(0);
+  expect(writes.count).toBe(0);
   await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("Changed name");
 });

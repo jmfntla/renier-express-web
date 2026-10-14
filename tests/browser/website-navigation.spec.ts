@@ -1,10 +1,28 @@
-import { test, expect } from "@playwright/test";
+import {
+  test,
+  expect,
+  expectNoHorizontalScroll,
+  expectRequests,
+  factories,
+  signInAs,
+  tab,
+} from "./support";
 
-test("Orders navigation follows booking routes and clears on other sections", async ({ page }) => {
+test.beforeEach(async ({ context }) => {
+  await signInAs(context);
+});
+
+test("Orders navigation follows booking routes and clears on other sections", async ({
+  page,
+  api,
+}) => {
   // Error responses keep this a shell/navigation check without inventing booking data.
-  await page.route("**/api/customer/bookings/order-navigation", (route) =>
-    route.fulfill({ status: 404, json: { message: "Order not found", code: "NOT_FOUND" } }),
-  );
+  api.set({
+    "GET /api/customer/bookings/:id": {
+      status: 404,
+      json: { message: "Order not found", code: "NOT_FOUND" },
+    },
+  });
   const navigation = page.getByRole("navigation", { name: "Customer navigation" });
   for (const path of ["/member/bookings/new", "/member/bookings/order-navigation"]) {
     await page.goto(path);
@@ -28,28 +46,11 @@ test("Orders navigation follows booking routes and clears on other sections", as
   await expect(navigation.getByRole("link", { name: "Orders", exact: true })).not.toHaveAttribute(
     "aria-current",
   );
-  await page.route("**/api/customer/saved-addresses*", (route) => route.fulfill({ json: [] }));
   await navigation.getByRole("link", { name: "Saved addresses", exact: true }).click();
   await expect(
     navigation.getByRole("link", { name: "Saved addresses", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(navigation.locator("[aria-current]")).toHaveCount(1);
-});
-
-test.beforeEach(async ({ context, page }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-navigation",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-  await page.route("**/api/customer/bookings?*", (route) =>
-    route.fulfill({ json: { items: [], total: 0, offset: 0, limit: 5, hasMore: false } }),
-  );
 });
 
 test("website header exposes navigation, bell and keyboard-accessible account links", async ({
@@ -65,7 +66,7 @@ test("website header exposes navigation, bell and keyboard-accessible account li
   await account.focus();
   await page.keyboard.press("Enter");
   await expect(account).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("Tab");
+  await tab(page);
   await expect(header.getByRole("link", { name: "Your profile" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(account).toBeFocused();
@@ -74,40 +75,36 @@ test("website header exposes navigation, bell and keyboard-accessible account li
   await page.mouse.click(5, 350);
   await expect(account).toHaveAttribute("aria-expanded", "false");
   await account.click();
-  await header.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Sign out?" })).toBeVisible();
-  await page.getByRole("button", { name: "Stay signed in" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(header.getByRole("link", { name: "Notification preferences" })).toHaveAttribute(
     "href",
     "/member/notification-preferences",
   );
+  await header.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Sign out?" })).toBeVisible();
+  await page.getByRole("button", { name: "Stay signed in" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/member$/);
 });
 
-test("recent activity shows actual records and retries a failed read", async ({ page }) => {
+test("recent activity shows actual records and retries a failed read", async ({ page, api }) => {
   let unavailable = true;
-  await page.route("**/api/customer/bookings?*", (route) =>
-    unavailable
-      ? route.fulfill({ status: 503, json: { message: "Unavailable", code: "UPSTREAM" } })
-      : route.fulfill({
-          json: {
-            items: [
-              {
+  api.set({
+    "GET /api/customer/bookings": () =>
+      unavailable
+        ? { status: 503, json: { message: "Unavailable", code: "UPSTREAM" } }
+        : {
+            json: factories.ordersPage([
+              factories.orderSummaryOf({
                 id: "order-1",
                 referenceCode: "REF-001",
                 recipientName: "Test Recipient",
                 dropoffAddress: "Test address",
                 preferredDeliveryDate: "2026-10-02",
                 currentStatus: "delivered",
-              },
-            ],
-            total: 1,
-            offset: 0,
-            limit: 200,
-            hasMore: false,
+              }),
+            ]),
           },
-        }),
-  );
+  });
   await page.goto("/member");
   await expect(page.locator('.notice[role="alert"]')).toContainText(
     "Orders could not be refreshed",
@@ -121,7 +118,7 @@ test("recent activity shows actual records and retries a failed read", async ({ 
     "/member/bookings/order-1",
   );
   await expect(recent.getByRole("table")).toContainText("Test Recipient");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expectNoHorizontalScroll(page);
 });
 
 test("home works with existing API and responsive website navigation", async ({ page }, info) => {
@@ -129,15 +126,16 @@ test("home works with existing API and responsive website navigation", async ({ 
   page.on("request", (request) => {
     if (request.url().includes("/api/customer/")) requests.push(request.url());
   });
+  const orderReads = expectRequests(page, "GET", "/api/customer/bookings");
   await page.goto("/member");
   await expect(page.getByRole("region", { name: "Your orders" })).toContainText("No orders yet");
   expect(requests.some((url) => /summary|unread-count|view=/.test(url))).toBe(false);
-  expect(requests.some((url) => url.includes("bookings?limit=200&offset=0"))).toBe(true);
+  expect(orderReads.requests.map((request) => new URL(request.url()).search)).toContain(
+    "?limit=200&offset=0",
+  );
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
+    await expectNoHorizontalScroll(page);
     const bell = await page
       .getByRole("banner")
       .getByRole("button", { name: /^Notifications/ })

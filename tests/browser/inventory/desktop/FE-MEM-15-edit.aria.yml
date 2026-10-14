@@ -1,0 +1,41 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - link "Help":
+    - /url: /help-faqs
+  - button "Notifications"
+  - button "Account": Test Member
+- main:
+  - heading "Edit address" [level=1]
+  - group:
+    - text: Label
+    - textbox "Label": Home
+    - text: Address type
+    - combobox "Address type":
+      - option "Pickup" [selected]
+      - option "Recipient"
+    - region "Address":
+      - heading "Address" [level=3]
+      - paragraph: Test pickup address
+      - button "Change location"
+    - text: Contact name
+    - textbox "Contact name": Pickup Contact
+    - text: Mobile number
+    - textbox "Mobile number": /\d+/
+    - text: Address notes
+    - textbox "Address notes": Keep these saved notes
+    - checkbox "Mark as a default address" [checked]
+    - text: Mark as a default address
+  - button "Save address"
+  - button "Cancel"
+- alert

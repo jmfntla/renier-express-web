@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, expectNoHorizontalScroll, factories, signInAs } from "./support";
 
 // Opt-in only: calls actual Google services, but member/API records are isolated fixtures.
 test.skip(
@@ -9,35 +9,22 @@ test.use({ trace: "off" });
 test("live Google map, Places search and reverse geocoding select a booking location", async ({
   context,
   page,
+  api,
+  guards,
 }, info) => {
   test.setTimeout(60000);
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-maps",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
+  // Real Google Maps, Places and Geocoding. Member data stays on fixtures, and any
+  // write would be an unanswered API request, which fails the test.
+  guards.allowHost(/(^|\.)(googleapis|gstatic|google)\.com$/);
+  await signInAs(context);
+  api.set({
+    "GET /api/customer/settings": {
+      json: factories.settings({
+        coverageAreas: [
+          { name: "Acceptance area", latitude: 14.55, longitude: 121.02, radiusKm: 25 },
+        ],
+      }),
     },
-  ]);
-  await page.route("**/api/customer/**", (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (route.request().method() !== "GET")
-      throw new Error("Live Maps acceptance must not write customer data");
-    if (path.endsWith("/settings"))
-      return route.fulfill({
-        json: {
-          deliveryFeePhp: 125,
-          cutoffTime: "20:00",
-          isPastCutoff: false,
-          earliestBookablePickupDate: "2030-10-01",
-          coverageAreas: [
-            { name: "Acceptance area", latitude: 14.55, longitude: 121.02, radiusKm: 25 },
-          ],
-        },
-      });
-    return route.fulfill({ json: [] });
   });
   await page.goto("/member/bookings/new");
   const pickup = page.getByRole("region", { name: "Pickup location" });
@@ -72,7 +59,7 @@ test("live Google map, Places search and reverse geocoding select a booking loca
   await expect(pickup.getByRole("button", { name: "Confirm location" })).toBeEnabled({
     timeout: 20000,
   });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("live-map.png"), fullPage: true });
   await pickup.getByRole("button", { name: "Confirm location" }).click();
   await expect(pickup.getByRole("button", { name: "Change location" })).toBeFocused();

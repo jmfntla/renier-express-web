@@ -110,6 +110,7 @@ export function NotificationPreferences() {
       )}
       {busy && <p role="status">Saving preferences...</p>}
       <button
+        type="button"
         className="button secondary section-gap"
         disabled={busy || query.isFetching}
         onClick={async () => {

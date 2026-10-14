@@ -1,0 +1,73 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - link "Help":
+    - /url: /help-faqs
+  - button "Notifications"
+  - button "Account": Test Member
+- main:
+  - heading "Orders" [level=1]
+  - navigation "Filter orders":
+    - button "All" [pressed]
+    - button "Ongoing"
+    - button "Delivered"
+    - button "Cancelled"
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
+  - text: /\d+ orders/
+  - 'group "Orders: scrollable table"':
+    - table "Orders":
+      - caption: Orders
+      - rowgroup:
+        - row "Order Recipient / delivery address Delivery date Status":
+          - columnheader "Order"
+          - columnheader "Recipient / delivery address"
+          - columnheader "Delivery date"
+          - columnheader "Status"
+      - rowgroup:
+        - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ confirmed/:
+          - cell /REF-\d+/:
+            - link /REF-\d+/:
+              - /url: /member/bookings/order-20
+          - cell "Test Recipient Test delivery address":
+            - strong: Test Recipient
+            - text: ""
+          - cell /\d+-\d+-\d+/:
+            - time: /\d+-\d+-\d+/
+          - cell "confirmed"
+        - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ confirmed/:
+          - cell /REF-\d+/:
+            - link /REF-\d+/:
+              - /url: /member/bookings/order-21
+          - cell "Test Recipient Test delivery address":
+            - strong: Test Recipient
+            - text: ""
+          - cell /\d+-\d+-\d+/:
+            - time: /\d+-\d+-\d+/
+          - cell "confirmed"
+        - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ confirmed/:
+          - cell /REF-\d+/:
+            - link /REF-\d+/:
+              - /url: /member/bookings/order-22
+          - cell "Test Recipient Test delivery address":
+            - strong: Test Recipient
+            - text: ""
+          - cell /\d+-\d+-\d+/:
+            - time: /\d+-\d+-\d+/
+          - cell "confirmed"
+  - navigation "Order pages":
+    - button "Previous"
+    - text: Page 2
+    - button "Next"
+- alert

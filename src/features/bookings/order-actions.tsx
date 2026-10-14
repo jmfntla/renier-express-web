@@ -199,7 +199,7 @@ export function OrderActions({ order }: { order: OrderDetail }) {
         <section className="notice section-gap" role="status">
           <p>The result of your last change is not confirmed.</p>
           {error && <p>{error}</p>}
-          <button className="button secondary" disabled={busy} onClick={checkOutcome}>
+          <button type="button" className="button secondary" disabled={busy} onClick={checkOutcome}>
             Refresh order status
           </button>
         </section>
@@ -220,6 +220,7 @@ export function OrderActions({ order }: { order: OrderDetail }) {
       <div className="actions section-gap">
         {canReschedule(order.currentStatus) && (
           <button
+            type="button"
             className="button secondary"
             disabled={busy || uncertain}
             onClick={() => open("reschedule")}
@@ -228,12 +229,18 @@ export function OrderActions({ order }: { order: OrderDetail }) {
           </button>
         )}
         {eligible(order, "rating") && (
-          <button className="button" disabled={busy || uncertain} onClick={() => open("rating")}>
+          <button
+            type="button"
+            className="button"
+            disabled={busy || uncertain}
+            onClick={() => open("rating")}
+          >
             Rate delivery
           </button>
         )}
         {canCancel(order.currentStatus) && (
           <button
+            type="button"
             className="text-button"
             disabled={busy || uncertain}
             onClick={() => open("cancel")}
@@ -354,7 +361,7 @@ export function OrderActions({ order }: { order: OrderDetail }) {
                 Refresh order status
               </button>
             ) : (
-              <button className="button" disabled={busy}>
+              <button type="submit" className="button" disabled={busy}>
                 {busy
                   ? "Checking..."
                   : action === "cancel"

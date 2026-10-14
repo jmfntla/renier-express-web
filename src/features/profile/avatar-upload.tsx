@@ -143,10 +143,20 @@ export function AvatarUpload() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={preview} alt="New profile photo preview" />
           <div className="actions">
-            <button className="button" disabled={processing || busy || uncertain} onClick={save}>
+            <button
+              type="button"
+              className="button"
+              disabled={processing || busy || uncertain}
+              onClick={save}
+            >
               {busy ? "Saving photo..." : "Save photo"}
             </button>
-            <button className="button secondary" disabled={busy || uncertain} onClick={clear}>
+            <button
+              type="button"
+              className="button secondary"
+              disabled={busy || uncertain}
+              onClick={clear}
+            >
               Cancel photo change
             </button>
           </div>

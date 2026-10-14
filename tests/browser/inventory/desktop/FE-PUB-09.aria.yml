@@ -1,0 +1,53 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - article:
+    - heading "Help" [level=1]
+    - region "Getting started":
+      - heading "Getting started" [level=2]
+      - group: Can I use my existing account?
+      - group: How do I place a booking?
+      - group: Why is my account pending?
+      - group: Can I book a same-day pickup?
+    - region "Deliveries":
+      - heading "Deliveries" [level=2]
+      - group: What areas do you serve?
+      - group: How do I track my delivery?
+      - group: What if nobody is home at delivery?
+      - group: Can I cancel a booking?
+      - group: Where are my orders?
+    - region "Payments and fees":
+      - heading "Payments and fees" [level=2]
+      - group: What is the delivery fee?
+      - group: How does cash on delivery (COD) work?
+    - region "Account and security":
+      - heading "Account and security" [level=2]
+      - group: How do I change my account details?
+      - group: I forgot my password.
+    - navigation "More information":
+      - link "Delivery guidelines":
+        - /url: /delivery-guidelines
+      - link "Terms of Service":
+        - /url: /terms-of-service
+      - link "Privacy Policy":
+        - /url: /privacy-policy
+      - link "Contact support":
+        - /url: /contact-support
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert

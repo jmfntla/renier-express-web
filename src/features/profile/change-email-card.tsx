@@ -65,7 +65,7 @@ export function ChangeEmailCard({
             error={confirm.formState.errors.code?.message}
             {...confirm.register("code")}
           />
-          <button className="button secondary" disabled={working}>
+          <button type="submit" className="button secondary" disabled={working}>
             Confirm new email
           </button>
           <button
@@ -112,7 +112,7 @@ export function ChangeEmailCard({
           {...request.register("currentPassword")}
         />
         <small className="muted">We will email a 6-digit code to the new address.</small>
-        <button className="button secondary" disabled={working}>
+        <button type="submit" className="button secondary" disabled={working}>
           Send code
         </button>
       </form>

@@ -92,7 +92,9 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
   }
   function go(next: number) {
     setStep(next);
-    requestAnimationFrame(() => heading.current?.focus());
+    // This heading stays mounted across steps. Focus it before the next field
+    // can receive input; a deferred frame can steal focus after typing starts.
+    heading.current?.focus();
   }
   async function advance() {
     if (locked.current) return;
@@ -621,7 +623,7 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
                   Back
                 </button>
               )}
-              <button className="button" disabled={busy || uncertain}>
+              <button type="submit" className="button" disabled={busy || uncertain}>
                 {busy
                   ? "Please wait..."
                   : step === 3
@@ -641,7 +643,12 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
           {settings.error && (
             <FormMessage>
               Delivery settings could not be refreshed.{" "}
-              <button className="text-button" disabled={busy} onClick={() => settings.refetch()}>
+              <button
+                type="button"
+                className="text-button"
+                disabled={busy}
+                onClick={() => settings.refetch()}
+              >
                 Retry settings
               </button>
             </FormMessage>

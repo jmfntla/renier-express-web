@@ -3,11 +3,23 @@ import { defineConfig, devices } from "@playwright/test";
 const outputDir = process.env.RENIER_WEB_TEST_OUTPUT_DIR || "test-results";
 // Set PLAYWRIGHT_BROWSER=webkit to run without Chrome/Chromium installed.
 const webkit = process.env.PLAYWRIGHT_BROWSER === "webkit";
+const fixtureControlPort = process.env.FIXTURE_CONTROL_PORT || "3003";
+process.env.FIXTURE_CONTROL_PORT = fixtureControlPort;
 
 export default defineConfig({
   testDir: "./tests/browser",
   outputDir,
   fullyParallel: true,
+  retries: process.env.CI ? 1 : 0,
+  failOnFlakyTests: Boolean(process.env.CI),
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  expect: {
+    // The interaction inventory (tests/browser/inventory.spec.ts) is reviewed text.
+    toMatchAriaSnapshot: { pathTemplate: "{testDir}/inventory/{projectName}/{arg}{ext}" },
+    toHaveScreenshot: {
+      pathTemplate: "{testDir}/visual/{platform}/{browserName}/{projectName}/{arg}{ext}",
+    },
+  },
   use: {
     baseURL: "http://localhost:3002",
     trace: "retain-on-failure",
@@ -32,6 +44,8 @@ export default defineConfig({
       RENIER_API_INTRADAY_V1: process.env.TEST_INTRADAY_V1 ?? "true",
       WEB_ORIGIN: "http://localhost:3002",
       RENIER_API_BASE_URL: "https://api.example.invalid",
+      // Test-only account control in tests/fixtures/upstream.cjs (see tests/browser/support).
+      FIXTURE_CONTROL_PORT: fixtureControlPort,
     },
   },
 });

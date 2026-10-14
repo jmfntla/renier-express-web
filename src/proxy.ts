@@ -27,6 +27,8 @@ export function proxy(request: NextRequest) {
   // Override caller-supplied values before Next derives its script nonce.
   headers.set("x-nonce", nonce);
   headers.set("Content-Security-Policy", policy);
+  // The requested page, so the member layout can send signed-out visitors back to it.
+  headers.set("x-renier-path", request.nextUrl.pathname + request.nextUrl.search);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set("Content-Security-Policy", policy);
   response.headers.set("X-Frame-Options", "DENY");

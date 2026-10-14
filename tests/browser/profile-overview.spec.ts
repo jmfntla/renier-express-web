@@ -1,22 +1,36 @@
-import { test, expect } from "@playwright/test";
-const profile = {
-  id: "fixture-profile",
-  fullName: "Test Member",
-  email: "member@example.invalid",
-  contactNumber: "09123456789",
-  role: "member",
-  registrationStatus: "approved",
-  isActive: true,
-  createdAt: "2026-09-01T00:00:00Z",
-  avatarUrl: "https://media.example.invalid/avatar.svg?version=1",
-};
+import {
+  test,
+  expect,
+  expectNoHorizontalScroll,
+  expectRequests,
+  factories,
+  signInAs,
+} from "./support";
+
+type Profile = Awaited<ReturnType<typeof signInAs>>;
+let profile: Profile;
+const unavailable = { status: 503, json: { message: "Unavailable" } };
+
+test.beforeEach(async ({ context, api, guards }) => {
+  profile = await signInAs(context, "approved", {
+    profile: { avatarUrl: "https://media.example.invalid/avatar.svg?version=1" },
+  });
+  // Signed photo links point at the media host; the test answers them.
+  guards.allowHost("media.example.invalid");
+  api.set({ "GET /api/auth/session": { json: { profile } } });
+  await context.route("https://media.example.invalid/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#FADBDD"/></svg>',
+    }),
+  );
+});
 
 test("profile save cancels a delayed photo refresh before it can restore stale data", async ({
   page,
+  api,
 }) => {
-  await page.route("**/api/customer/bookings?*", (route) =>
-    route.fulfill({ status: 503, json: { message: "Unavailable" } }),
-  );
+  api.set({ "GET /api/customer/bookings": unavailable });
   await page.goto("/member/profile");
   const overview = page.getByRole("region", { name: "Account overview" });
   await expect(overview.locator("img")).toBeVisible();
@@ -26,18 +40,22 @@ test("profile save cancels a delayed photo refresh before it can restore stale d
   });
   let started = false;
   let updated = false;
+  const updatedProfile = factories.profile({ ...profile, fullName: "Updated Member" });
+  // Page routes run before the context's API answers; the held read must be abortable.
   await page.route("**/api/auth/session", async (route) => {
     if (!updated) {
       started = true;
       await held;
       await route.fulfill({ json: { profile } }).catch(() => {}); // The old request should be aborted.
     } else {
-      await route.fulfill({ json: { profile: { ...profile, fullName: "Updated Member" } } });
+      await route.fulfill({ json: { profile: updatedProfile } });
     }
   });
-  await page.route("**/api/customer/me/profile", (route) => {
-    updated = true;
-    return route.fulfill({ json: { ...profile, fullName: "Updated Member" } });
+  api.set({
+    "PATCH /api/customer/me/profile": () => {
+      updated = true;
+      return { json: updatedProfile };
+    },
   });
   try {
     const aborted = page.waitForEvent("requestfailed", (request) =>
@@ -60,40 +78,11 @@ test("profile save cancels a delayed photo refresh before it can restore stale d
     release();
   }
 });
-test.beforeEach(async ({ context, page }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-profile",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-  await page.route("**/api/auth/session", (route) => route.fulfill({ json: { profile } }));
-  await page.route("https://media.example.invalid/**", (route) =>
-    route.fulfill({
-      contentType: "image/svg+xml",
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#fad bdd"/></svg>'.replace(
-        "#fad bdd",
-        "#FADBDD",
-      ),
-    }),
-  );
-});
+
 test("profile shows membership date and order counts from the recent orders", async ({
   page,
+  api,
 }, info) => {
-  const order = {
-    referenceCode: "REF",
-    recipientName: "Recipient",
-    pickupAddress: "Pickup",
-    dropoffAddress: "Delivery",
-    preferredPickupDate: "2026-10-01",
-    preferredDeliveryDate: "2026-10-02",
-    createdAt: "2026-09-01T00:00:00Z",
-  };
   const statuses = [
     "confirmed",
     "failed_attempt",
@@ -102,22 +91,23 @@ test("profile shows membership date and order counts from the recent orders", as
     "cancelled",
     "returned_to_sender",
   ];
-  let query = "";
-  await page.route("**/api/customer/bookings?*", (route) => {
-    query = new URL(route.request().url()).search;
-    return route.fulfill({
-      json: {
-        items: statuses.map((currentStatus, index) => ({
-          ...order,
-          id: `o-${index}`,
-          currentStatus,
-        })),
-        total: 350,
-        limit: 200,
-        offset: 0,
-        hasMore: true,
-      },
-    });
+  const reads = expectRequests(page, "GET", "/api/customer/bookings");
+  api.set({
+    "GET /api/customer/bookings": {
+      json: factories.ordersPage(
+        statuses.map((currentStatus, index) =>
+          factories.orderSummaryOf({
+            id: `o-${index}`,
+            referenceCode: "REF",
+            recipientName: "Recipient",
+            pickupAddress: "Pickup",
+            dropoffAddress: "Delivery",
+            currentStatus,
+          }),
+        ),
+        { total: 350, hasMore: true },
+      ),
+    },
   });
   await page.goto("/member/profile");
   const overview = page.getByRole("region", { name: "Account overview" });
@@ -131,26 +121,33 @@ test("profile shows membership date and order counts from the recent orders", as
     "/member/orders?view=delivered",
   );
   await expect(overview).toContainText("Counts by status cover your 200 most recent orders.");
-  expect(query).toBe("?limit=200&offset=0");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await reads.toHaveCount(1);
+  expect(new URL(reads.requests[0].url()).search).toBe("?limit=200&offset=0");
+  await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("profile-overview.png"), fullPage: true });
 });
-test("expired avatar falls back to initials and refreshes from the session", async ({ page }) => {
+
+test("expired avatar falls back to initials and refreshes from the session", async ({
+  page,
+  context,
+  api,
+  guards,
+}) => {
+  // The expired photo link answers 403 on purpose.
+  guards.allowConsoleError(/Failed to load resource.*403.*media\.example\.invalid\/avatar\.svg/);
   let refreshed = false;
-  await page.route("**/api/auth/session", (route) =>
-    route.fulfill({
+  api.set({
+    "GET /api/auth/session": () => ({
       json: {
-        profile: {
+        profile: factories.profile({
           ...profile,
           avatarUrl: `https://media.example.invalid/avatar.svg?version=${refreshed ? 2 : 1}`,
-        },
+        }),
       },
     }),
-  );
-  await page.route("**/api/customer/bookings?*", (route) =>
-    route.fulfill({ status: 503, json: { message: "Unavailable" } }),
-  );
-  await page.route("https://media.example.invalid/avatar.svg?version=1", (route) =>
+    "GET /api/customer/bookings": unavailable,
+  });
+  await context.route("https://media.example.invalid/avatar.svg?version=1", (route) =>
     route.fulfill({ status: 403, body: "Expired" }),
   );
   await page.goto("/member/profile");

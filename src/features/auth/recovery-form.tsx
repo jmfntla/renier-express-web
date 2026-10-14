@@ -127,7 +127,7 @@ export function RecoveryForm() {
         <small className="muted">
           At least 8 characters, with uppercase, lowercase, a number and a symbol.
         </small>
-        <button className="button full-width" disabled={reset.formState.isSubmitting}>
+        <button type="submit" className="button full-width" disabled={reset.formState.isSubmitting}>
           {reset.formState.isSubmitting ? "Updating password..." : "Set new password"}
         </button>
         <button
@@ -159,7 +159,7 @@ export function RecoveryForm() {
         error={request.formState.errors.email?.message}
         {...request.register("email")}
       />
-      <button className="button full-width" disabled={request.formState.isSubmitting}>
+      <button type="submit" className="button full-width" disabled={request.formState.isSubmitting}>
         {request.formState.isSubmitting ? "Sending code..." : "Send code"}
       </button>
       <Link href="/login" className="text-link">

@@ -31,6 +31,7 @@ export function LogoutButton() {
   return (
     <>
       <button
+        type="button"
         className="text-button"
         onClick={() => {
           setError("");
@@ -54,13 +55,14 @@ export function LogoutButton() {
         {error && <p role="alert">{error}</p>}
         <div className="actions">
           <button
+            type="button"
             className="button secondary"
             onClick={() => dialog.current?.close()}
             disabled={busy}
           >
             Stay signed in
           </button>
-          <button className="button" disabled={busy} onClick={signOut}>
+          <button type="button" className="button" disabled={busy} onClick={signOut}>
             {busy ? "Signing out..." : "Sign out"}
           </button>
         </div>

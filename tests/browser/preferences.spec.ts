@@ -1,46 +1,42 @@
-import { test, expect } from "@playwright/test";
+import {
+  test,
+  expect,
+  expectNoHorizontalScroll,
+  expectRequests,
+  factories,
+  signInAs,
+} from "./support";
 
-const original = {
-  booking: { inApp: true, push: true },
-  delivery: { inApp: true, push: true },
-  account: { inApp: true, push: true },
-  marketing: { inApp: true, push: false },
-};
+const original = factories.preferences({ marketing: { inApp: true, push: false } });
 test.beforeEach(async ({ context }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-preferences",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
+  await signInAs(context);
 });
 test("preferences change only one channel and persist across refresh without requesting browser permission", async ({
   page,
-  context,
+  api,
 }, info) => {
   let state = structuredClone(original);
-  let writes = 0;
-  let reads = 0;
   await page.addInitScript(() => {
+    // iPhone Safari has no Notification API outside Home Screen web apps.
+    if (!("Notification" in window)) return;
     Notification.requestPermission = async () => {
       throw new Error("Unexpected permission request");
     };
   });
-  // Context routing remains in force after a document reload. The fixture is explicitly
-  // no-store so the second GET verifies the server-confirmed value, not a cached response.
-  await context.route("**/api/customer/me/notification-preferences", async (route) => {
-    if (route.request().method() === "PATCH") {
-      writes++;
-      expect(route.request().postDataJSON()).toEqual({ marketing: { push: true } });
+  const reads = expectRequests(page, "GET", "/api/customer/me/notification-preferences");
+  const writes = expectRequests(page, "PATCH", "/api/customer/me/notification-preferences");
+  // The API answers live on the context, so they stay in force after a reload.
+  // The fixture is explicitly no-store so the second GET verifies the
+  // server-confirmed value, not a cached response.
+  api.set({
+    "GET /api/customer/me/notification-preferences": () => ({
+      json: state,
+      headers: { "cache-control": "no-store" },
+    }),
+    "PATCH /api/customer/me/notification-preferences": () => {
       state = { ...state, marketing: { ...state.marketing, push: true } };
-    } else {
-      reads++;
-    }
-    await route.fulfill({ json: state, headers: { "cache-control": "no-store" } });
+      return { json: state, headers: { "cache-control": "no-store" } };
+    },
   });
   await page.goto("/member/notification-preferences");
   await expect(page.getByRole("checkbox")).toHaveCount(8);
@@ -59,24 +55,30 @@ test("preferences change only one channel and persist across refresh without req
   ]);
   await expect(page.getByText("Preferences updated.", { exact: true })).toBeVisible();
   await expect(push).toBeChecked();
-  // The route asserts every PATCH payload. Do not assert a browser-event count here:
+  // Every PATCH changes only this channel. Do not assert a browser-event count:
   // Chromium may replay a controlled checkbox interaction while the UI is reconciling.
-  expect(writes).toBeGreaterThan(0);
+  expect(writes.count).toBeGreaterThan(0);
+  for (const body of writes.bodies()) expect(body).toEqual({ marketing: { push: true } });
   await page.reload();
-  await expect.poll(() => reads).toBeGreaterThanOrEqual(2);
+  await expect.poll(() => reads.count).toBeGreaterThanOrEqual(2);
   await expect(push).toBeChecked();
   await expect(
     page.getByRole("checkbox", { name: "Promotions: In-app", exact: true }),
   ).toBeChecked();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("preferences.png"), fullPage: true });
 });
-test("a failed preference write rolls back the checkbox and offers refresh", async ({ page }) => {
-  await page.route("**/api/customer/me/notification-preferences", (route) =>
-    route.request().method() === "PATCH"
-      ? route.fulfill({ status: 503, json: { message: "Unavailable" } })
-      : route.fulfill({ json: original }),
-  );
+test("a failed preference write rolls back the checkbox and offers refresh", async ({
+  page,
+  api,
+}) => {
+  api.set({
+    "GET /api/customer/me/notification-preferences": { json: original },
+    "PATCH /api/customer/me/notification-preferences": {
+      status: 503,
+      json: { message: "Unavailable" },
+    },
+  });
   await page.goto("/member/notification-preferences");
   const checkbox = page.getByRole("checkbox", { name: "Booking updates: Push", exact: true });
   await checkbox.click();

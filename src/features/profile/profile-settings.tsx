@@ -118,7 +118,11 @@ export function ProfileSettings() {
       const send = () => api<T>(`/api/customer/me/${path}`, { method, body });
       const result = path === "change-password" ? await sessionLock(send) : await send();
       await query.invalidateQueries({ queryKey: [member.id, "session"] });
-      router.refresh();
+      // Password rotation changes the HttpOnly cookie, not server-rendered profile
+      // fields. Starting an RSC refresh here races the session broadcast reload
+      // or a queued sign-out in another tab, surfacing an aborted response as an
+      // uncaught React error.
+      if (path !== "change-password") router.refresh();
       return result;
     } catch (e) {
       const lost = !(e instanceof ClientError) || e.status === 0 || e.status >= 500;
@@ -170,6 +174,7 @@ export function ProfileSettings() {
             </Link>
           ) : (
             <button
+              type="button"
               className="button secondary"
               disabled={requestPending}
               onClick={checkSavedDetails}
@@ -228,7 +233,7 @@ export function ProfileSettings() {
               error={profile.formState.errors.contactNumber?.message}
               {...profile.register("contactNumber")}
             />
-            <button className="button" disabled={busy}>
+            <button type="submit" className="button" disabled={busy}>
               Save changes
             </button>
           </form>
@@ -323,7 +328,7 @@ export function ProfileSettings() {
               At least 8 characters, with uppercase, lowercase, a number and a symbol. Your other
               devices will be signed out.
             </small>
-            <button className="button secondary" disabled={busy}>
+            <button type="submit" className="button secondary" disabled={busy}>
               Update password
             </button>
           </form>

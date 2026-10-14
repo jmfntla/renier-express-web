@@ -1,0 +1,48 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - article:
+    - heading "Delivery guidelines" [level=1]
+    - region "Packaging requirements":
+      - heading "Packaging requirements" [level=2]
+      - group: How should I package my item?
+      - group: Do I need special packaging for fragile items?
+      - group: Can I send liquids?
+    - region "Size and weight limits":
+      - heading "Size and weight limits" [level=2]
+      - group: What is the maximum parcel weight?
+      - group: What are the maximum dimensions?
+    - region "Prohibited items":
+      - heading "Prohibited items" [level=2]
+      - group: What items are not accepted?
+    - region "Pickup preparation":
+      - heading "Pickup preparation" [level=2]
+      - group: What should I prepare for pickup?
+      - group: What if my rider does not arrive?
+    - navigation "More information":
+      - link "Help":
+        - /url: /help-faqs
+      - link "Terms of Service":
+        - /url: /terms-of-service
+      - link "Privacy Policy":
+        - /url: /privacy-policy
+      - link "Contact support":
+        - /url: /contact-support
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert

@@ -1,0 +1,35 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - heading "Sign in" [level=1]
+  - text: Email
+  - textbox "Email" [invalid]
+  - text: Enter a valid email address. Password
+  - textbox "Password" [invalid]
+  - button "Show password"
+  - text: Enter your password.
+  - link "Forgot password?":
+    - /url: /forgot-password
+  - button "Sign in"
+  - paragraph:
+    - text: No account yet?
+    - link "Create an account":
+      - /url: /register
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert

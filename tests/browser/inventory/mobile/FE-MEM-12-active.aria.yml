@@ -1,0 +1,51 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - button "Notifications"
+  - button "Account"
+- main:
+  - link "← Orders":
+    - /url: /member/orders
+  - heading /REF-\d+/ [level=1]
+  - text: confirmed
+  - heading "Pickup" [level=2]
+  - paragraph: /Test Sender \d+/
+  - paragraph: Test pickup
+  - paragraph: /\d+-\d+-\d+/
+  - heading "Delivery" [level=2]
+  - paragraph: /Test Recipient \d+/
+  - paragraph: Test delivery
+  - paragraph: /\d+-\d+-\d+/
+  - heading "Package" [level=2]
+  - paragraph: Test parcel
+  - heading "Payment" [level=2]
+  - term: Cash on delivery
+  - definition: "Yes"
+  - term: Flat delivery fee
+  - definition: /₱\d+\.\d+/
+  - term: Item amount to collect
+  - definition: /₱\d+\.\d+/
+  - term: Recipient total due
+  - definition: /₱\d+\.\d+/
+  - button "Reschedule"
+  - button "Cancel booking"
+  - heading "Order history" [level=2]
+  - button "Refresh"
+  - list:
+    - listitem:
+      - strong: order placed
+      - time: /Sep 1, \d+ at 8:\d+ AM/
+    - listitem:
+      - strong: confirmed
+      - time: /Sep 1, \d+ at 9:\d+ AM/
+- alert

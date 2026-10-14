@@ -1,0 +1,55 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - article:
+    - heading "Privacy Policy" [level=1]
+    - region "Information we collect":
+      - heading "Information we collect" [level=2]
+      - group: Account information
+      - group: Booking and order data
+      - group: Device and usage data
+      - group: Location data
+    - region "How we use your data":
+      - heading "How we use your data" [level=2]
+      - group: Service delivery
+      - group: Service improvement
+      - group: Legal compliance
+    - region "Data sharing":
+      - heading "Data sharing" [level=2]
+      - group: Do you sell my data?
+      - group: Who can see my booking details?
+    - region "Your rights":
+      - heading "Your rights" [level=2]
+      - group: Access and correction
+      - group: Account deletion
+    - region "Security and updates":
+      - heading "Security and updates" [level=2]
+      - group: How is my data secured?
+      - group: Policy updates
+    - navigation "More information":
+      - link "Help":
+        - /url: /help-faqs
+      - link "Delivery guidelines":
+        - /url: /delivery-guidelines
+      - link "Terms of Service":
+        - /url: /terms-of-service
+      - link "Contact support":
+        - /url: /contact-support
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert

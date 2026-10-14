@@ -87,6 +87,7 @@ export function OrdersList() {
       <nav className="order-filters" aria-label="Filter orders">
         {ORDER_VIEWS.map(({ value, label }) => (
           <button
+            type="button"
             key={value}
             className="button secondary"
             aria-pressed={view === value}
@@ -113,7 +114,7 @@ export function OrdersList() {
       {query.error && (
         <FormMessage>
           {query.error.message}{" "}
-          <button className="text-button" onClick={() => query.refetch()}>
+          <button type="button" className="text-button" onClick={() => query.refetch()}>
             Try again
           </button>
         </FormMessage>
@@ -154,6 +155,7 @@ export function OrdersList() {
           </div>
           <nav className="pagination" aria-label="Order pages">
             <button
+              type="button"
               className="button secondary"
               disabled={offset === 0}
               onClick={() => navigate(Math.max(0, offset - PAGE_SIZE))}
@@ -162,6 +164,7 @@ export function OrdersList() {
             </button>
             <span>Page {Math.floor(offset / PAGE_SIZE) + 1}</span>
             <button
+              type="button"
               className="button secondary"
               disabled={!hasMore}
               onClick={() => navigate(offset + PAGE_SIZE)}

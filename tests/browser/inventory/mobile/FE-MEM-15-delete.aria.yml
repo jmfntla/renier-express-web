@@ -1,0 +1,38 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - button "Notifications"
+  - button "Account"
+- main:
+  - heading "Saved addresses" [level=1]
+  - button "Add address"
+  - navigation "Address category":
+    - button "Pickup" [pressed]
+    - button "Recipients"
+  - text: Search saved addresses
+  - searchbox "Search saved addresses"
+  - article:
+    - heading "Home" [level=2]
+    - text: Default
+    - paragraph: Test pickup address
+    - paragraph: /Pickup Contact · \d+/
+    - paragraph: Keep these saved notes
+    - button "Edit Home"
+    - button "Delete Home"
+  - dialog "Delete saved address?":
+    - heading "Delete saved address?" [level=2]
+    - paragraph: Delete Home from your saved addresses?
+    - paragraph: Test pickup address
+    - button "Cancel"
+    - button "Delete address"
+- alert

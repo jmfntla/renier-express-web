@@ -1,0 +1,16 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+  - button "Account"
+- main:
+  - text: Pending verification
+  - heading "Registration submitted" [level=1]
+  - paragraph: Your DCPH membership is being reviewed. Booking access will open after approval.
+  - button "Check status"
+- alert

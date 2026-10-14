@@ -62,7 +62,7 @@ The same verdicts as the backend's QA suite:
 | SKIP | The case could not run (missing account, data or permission to write). Not a pass. |
 | ERR | The test itself broke. Fix the test before trusting the run. |
 
-The WebKit failures listed in PLAN.md's baseline count as known ERR until work item W1 is done. Any other failure is a FAIL until shown otherwise.
+The WebKit baseline is empty and W1 is DONE. Every failure is a FAIL until shown to be a test ERR; successful retries remain flaky failures in CI.
 
 | Severity | Meaning | Example |
 | --- | --- | --- |
@@ -81,13 +81,13 @@ IDs are `WEB-<area>-<nn>`. **How:** F = fixture browser (L3), U = unit (L2), L =
 | --- | --- | --- | --- | --- | --- |
 | WEB-AUTH-01 | Sign in with valid details lands on Home; wrong password shows the backend message; fields validate | F, L | No | P1 | auth.spec |
 | WEB-AUTH-02 | Admin and rider accounts are refused with "use the mobile app" | U, L | No | P1 | adapter.test |
-| WEB-AUTH-03 | Every member page sends signed-out visitors to sign-in with a safe return path | F, L | No | P1 | auth.spec |
+| WEB-AUTH-03 | Every member page sends signed-out visitors to sign-in with the exact safe return path | F, L | No | P1 | auth.spec (exact returnTo for every guarded page), keyboard-journeys.spec (form sign-in return) |
 | WEB-AUTH-04 | Registration with ID photo: local JPEG conversion, upload, validation, uncertain-result lock | F | No | P1 | registration-recovery.spec |
 | WEB-AUTH-05 | Registration with invite code, including invalid code and prefill from a link | F, L | No (invalid code) | P1 | registration-recovery.spec |
-| WEB-AUTH-06 | Registration requires agreeing to the Terms and Privacy Policy | F | No | P2 | gap |
+| WEB-AUTH-06 | Registration requires agreeing to the Terms and Privacy Policy | F | No | P2 | registration-recovery.spec |
 | WEB-AUTH-07 | Password reset: code request, wrong code, weak password, success, sign in with new password | F, L | Yes | P1 | auth.spec |
-| WEB-AUTH-08 | Pending account sees Pending approval and Profile only; "Check status" updates after approval | F, L, X | No | P1 | gap (polling) |
-| WEB-AUTH-09 | Rejected account sees the reason; suspended account is refused | F, L | No | P2 | gap |
+| WEB-AUTH-08 | Pending account sees Pending approval and Profile only; "Check status" updates after approval | F, L, X | No | P1 | account-status.spec (Check status after approval) |
+| WEB-AUTH-09 | Rejected account sees the reason; suspended account is refused | F, L | No | P2 | account-status.spec |
 | WEB-AUTH-10 | Sign out clears the cookie, other tabs and Back navigation | F | No | P1 | session-tabs.spec |
 | WEB-AUTH-11 | Session expiry mid-task returns to sign-in without losing the return path | F, L | No | P2 | route-recovery.spec |
 
@@ -196,12 +196,12 @@ IDs are `WEB-<area>-<nn>`. **How:** F = fixture browser (L3), U = unit (L2), L =
 | WEB-SEC-01 | Only allow-listed backend routes and query parameters are reachable | U | No | P1 | customer-routes, adapter |
 | WEB-SEC-02 | Every backend call exists and sends only accepted fields | U | No | P1 | contracts.test |
 | WEB-SEC-03 | CSP, security headers and no-store on every response | F, L | No | P1 | security.spec |
-| WEB-SEC-04 | Session cookie is HttpOnly, Secure (HTTPS) and SameSite; no tokens in localStorage or sessionStorage | U, L | No | P1 | adapter.test; gap (storage scan) |
+| WEB-SEC-04 | Session cookie is HttpOnly, Secure (HTTPS) and SameSite; no tokens in localStorage or sessionStorage | U, F, L | No | P1 | adapter.test, account-status.spec (storage scan); HTTPS cookie flags remain unit-verified |
 | WEB-SEC-05 | Writes from another origin are refused | U | No | P1 | adapter.test |
 | WEB-SEC-06 | Member B cannot read or change Member A's orders or addresses | L | No | P1 | gap (live) |
-| WEB-SEC-07 | Text with HTML or script in names, addresses and notes is shown as text | F | No | P1 | gap |
-| WEB-SEC-08 | `npm audit` has no high or critical issue in production dependencies | M | No | P2 | gap |
-| WEB-SEC-09 | Server-only settings do not appear in the browser bundle | M | No | P2 | gap |
+| WEB-SEC-07 | Text with HTML or script in names, addresses and notes is shown as text | F | No | P1 | untrusted-text.spec |
+| WEB-SEC-08 | `npm audit` has no high or critical issue in production dependencies | M | No | P2 | PASS: production audit 2026-10-14 reports 0 after remediation; development-only findings recorded in PLAN.md |
+| WEB-SEC-09 | Server-only settings do not appear in the browser bundle | U, M | No | P2 | npm run test:client-boundary; checks built assets without printing configured values |
 
 ### 5.12 Cross-client script (X)
 
@@ -220,21 +220,21 @@ Run with Member A on the website and in the mobile app, with the rider and admin
 
 | ID | Case | How | P | Now |
 | --- | --- | --- | --- | --- |
-| WEB-A11Y-01 | Automated axe scan of every page and dialog state: no serious or critical issue | F (to build) | P1 | gap |
-| WEB-A11Y-02 | Every flow in this plan can be done with the keyboard alone, with visible focus | F, M | P1 | partly (several specs) |
+| WEB-A11Y-01 | Automated axe scan of every page and dialog state: no serious or critical issue | F | P1 | accessibility.spec (all 53 states) |
+| WEB-A11Y-02 | Every flow in this plan can be done with the keyboard alone, with visible focus | F, M | P1 | keyboard-journeys.spec (eight core journeys), inventory.spec (control reachability); map creation: location-picker.test; full manual keyboard acceptance remains |
 | WEB-A11Y-03 | VoiceOver on macOS Safari and iOS: sign in, book, track, cancel, inbox | M | P1 | gap |
-| WEB-A11Y-04 | 200% zoom and 320 px width: no lost content or sideways scrolling | F, M | P2 | partly (width checks) |
-| WEB-A11Y-05 | Reduced motion respected; status colours and text meet AA contrast | F, M | P2 | auth.spec (motion) |
+| WEB-A11Y-04 | 200% zoom and 320 px width: no lost content or sideways scrolling | F, M | P2 | accessibility.spec (320 CSS px reflow in all states); actual zoom remains manual |
+| WEB-A11Y-05 | Reduced motion respected; status colours and text meet AA contrast | F, M | P2 | accessibility.spec (reduced motion and axe contrast), auth.spec; logotype exception in PLAN.md; manual visual checks remain |
 | WEB-BRW-01 | Desktop Safari, Chrome, Edge and Firefox (latest): the P1 cases' happy paths | M | P1 | gap |
 | WEB-BRW-02 | iPhone Safari and Android Chrome: sign in, book with map, track, inbox | M | P1 | gap |
-| WEB-PERF-01 | Lighthouse (mobile) on Sign in, Home, Orders and Book: LCP under 2.5 s, CLS under 0.1, INP under 200 ms | M (to automate) | P2 | gap |
-| WEB-PERF-02 | Usable with throttled "Fast 3G": loading states show, nothing times out | M | P3 | gap |
+| WEB-PERF-01 | Lighthouse (mobile) on Sign in, Home, Orders and Book: LCP under 2.5 s, CLS under 0.1, INP under 200 ms | F, M | P2 | Linux fixture Lighthouse runner and Event Timing samples; CI measurements and field INP pending |
+| WEB-PERF-02 | Usable with throttled "Fast 3G": loading states show, nothing times out | F, M | P3 | performance-network.spec (8 desktop/phone checks); synthetic per-response model, actual network/device acceptance pending |
 
 ## 6. When each layer runs
 
 | Moment | Runs |
 | --- | --- |
-| Every commit and pull request | L1, L2, L3 (CI on Chromium; locally on WebKit) |
+| Every commit and pull request | L1, L2, L3 (CI jobs configured for Chromium and WebKit; locally WebKit only) |
 | Daily on `dev`, and before merging to `main` | L4 read-only against staging |
 | After `renier-express` changes | `npm run contracts:update`, then L2, L4 read-only and the cross-client script items the change touches |
 | Before a release | Everything: L4 with writes, L5, L6, the device matrix, then sign-off |
@@ -244,7 +244,7 @@ Run with Member A on the website and in the mobile app, with the rider and admin
 
 A release can go out when all of these hold:
 
-1. L1 to L3 pass, apart from the documented WebKit baseline until W1 is done.
+1. L1 to L3 pass on the required browsers, with no known failures or flaky retries.
 2. Every P1 case is PASS on its live or manual layer, with none left SKIP.
 3. No open S1 or S2 defect. Any S3 left open is listed in the run record with a reason.
 4. Axe shows no serious or critical issue, and the VoiceOver walkthrough passes.
@@ -255,8 +255,8 @@ A release can go out when all of these hold:
 
 | ID | Work | Why | Size |
 | --- | --- | --- | --- |
-| W1 | Make the WebKit run green: press Alt+Tab instead of Tab in WebKit (macOS only tabs to links with Option), and run cookie-swap and notification-permission tests only where the browser supports them | Today 19 known failures hide new ones | S |
-| W2 | Stop the occasional load timeouts in `intraday` and `shipping` (wait on the specific response instead of fixed timing, or limit workers) | Flaky tests erode trust in the run | S |
+| W1 | Use shared `tab()` for WebKit, real fixture token rotation for cookie tests, and skip Notification API cases only where unsupported | Keep every WebKit failure actionable | S |
+| W2 | Stop the occasional load timeouts in `intraday` and `shipping` (wait on the specific response instead of fixed timing, or limit workers) | Unhandled calls and missing readiness waits must fail visibly | S |
 | W3 | Build the L4 `live` Playwright project: `npm run test:live`, accounts from `QA_*` environment variables, read-only by default and writes only with `LIVE_ALLOW_WRITES=true`, every created record labelled with the run ID and cleaned up | Fixtures cannot prove the backend agrees | M |
 | W4 | Add `@axe-core/playwright` and scan each page and dialog state in the fixture suite | WEB-A11Y-01 | S |
 | W5 | Add the missing fixture cases: AUTH-06, AUTH-08 polling, AUTH-09, SEC-07, and a storage scan for SEC-04 | Close the gaps in section 5 | S |
@@ -273,7 +273,9 @@ Each run of record is a file `docs/qa/runs/<date>-<run-id>.md` with:
 - the website commit, the `renier-express` commit, the environment and browser versions;
 - a table of case ID, verdict, and notes (with a defect link for each FAIL);
 - the Playwright HTML report and screenshots attached to the run (CI artifacts or a shared folder, not the repository);
-- the totals by verdict and severity, and the sign-off line.
+- the totals by verdict and severity, interaction coverage (all/P1) and unit branch coverage (FE8), and the sign-off line.
+
+Use [docs/qa/runs/TEMPLATE.md](qa/runs/TEMPLATE.md). W7 is DONE; item statuses and exact evidence remain in PLAN.md.
 
 **Defects:**
 - Website defects go in GitHub issues on `WatIsGameDev/RenierExpressWeb`, titled with the case ID and severity.
@@ -287,3 +289,5 @@ Each run of record is a file `docs/qa/runs/<date>-<run-id>.md` with:
 | Owner | Create and hold the staging test accounts; allow write runs; run the rider and admin side of the cross-client script; decide on S3 defects; sign off releases; provide real support contacts. |
 | Developer | Build and maintain the automated layers (W1 to W8), run them, write run records, file defects, fix website defects. |
 | Testers (optional) | Device, browser and VoiceOver passes; exploratory testing around new features. |
+
+Owner account/data/device setup and execution commands are documented in [OWNER-SETUP.md](qa/OWNER-SETUP.md). Manual and cross-client results must be recorded in [cross-client-acceptance.md](qa/cross-client-acceptance.md); missing evidence remains SKIP.

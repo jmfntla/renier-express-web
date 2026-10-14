@@ -1,22 +1,22 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, expectRequests, factories, signInAs } from "./support";
+import type { Page } from "@playwright/test";
 
 const enabled = process.env.TEST_INTRADAY_V1 !== "false";
-const settings = {
-  deliveryFeePhp: 175.5,
-  cutoffTime: "20:00",
-  isPastCutoff: false,
-  earliestBookablePickupDate: "2030-10-01",
-  coverageAreas: [{ name: "Test area", latitude: 14.55, longitude: 121.02, radiusKm: 10 }],
-};
-const pickup = {
+const settings = factories.settings({ deliveryFeePhp: 175.5 });
+const pickup = factories.address({
   id: "pickup",
   label: "Home",
   formattedAddress: "Pickup address",
   latitude: 14.55,
   longitude: 121.02,
   addressType: "sender",
-};
-const recipient = {
+  placeId: null,
+  personName: null,
+  contactNumber: null,
+  notes: null,
+  isDefault: false,
+});
+const recipient = factories.address({
   ...pickup,
   id: "recipient",
   label: "Office",
@@ -27,8 +27,8 @@ const recipient = {
   addressType: "recipient",
   personName: "Recipient",
   contactNumber: "09123456789",
-};
-const order = {
+});
+const order = factories.orderDetailOf({
   id: "same-day-1",
   referenceCode: "RE-20301001-0001",
   currentStatus: "order_placed",
@@ -46,24 +46,29 @@ const order = {
   createdAt: "2030-10-01T08:00:00Z",
   itemDescription: "Parcel",
   history: [],
-};
-
-test.beforeEach(async ({ page, context }) => {
-  await context.addCookies([
-    {
-      name: "renier-session-dev",
-      value: "fixture-intraday",
-      domain: "localhost",
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    },
-  ]);
-  await page.route("**/api/customer/addresses", (route) =>
-    route.fulfill({ json: [pickup, recipient] }),
-  );
-  await page.route("**/api/customer/settings", (route) => route.fulfill({ json: settings }));
 });
+const createdOrder = factories.intradayCreatedOf({
+  id: order.id,
+  referenceCode: order.referenceCode,
+  currentStatus: order.currentStatus,
+  deliveryFeeAmount: 175.5,
+  codAmount: 0,
+  totalCollectionAmount: 175.5,
+  intradayExpiresAt: "2030-10-01T08:10:00Z",
+});
+
+test.beforeEach(async ({ context, api }) => {
+  await signInAs(context);
+  api.set({
+    "GET /api/customer/addresses": { json: [pickup, recipient] },
+    "GET /api/customer/settings": { json: settings },
+    // The same-day order page reads rider tracking.
+    "GET /api/customer/bookings/:id/tracking": {
+      json: factories.tracking({ available: false, rider: null, location: null }),
+    },
+  });
+});
+
 async function review(page: Page) {
   await page.goto("/member/bookings/new");
   await page.getByLabel("Request same-day pickup", { exact: true }).check();
@@ -74,6 +79,7 @@ async function review(page: Page) {
   await expect(page.getByLabel("Pickup date", { exact: true })).toHaveCount(0);
   await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
   await page.getByRole("button", { name: "Review booking" }).click();
+  await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
 }
 
 test("same-day option is gated while scheduled booking remains available", async ({ page }) => {
@@ -85,23 +91,9 @@ test("same-day option is gated while scheduled booking remains available", async
 });
 
 test("switching modes preserves scheduled dates and does not send a booking", async ({ page }) => {
-  test.skip(!enabled);
-  let writes = 0;
-  await page.route("**/api/customer/bookings**", (route) => {
-    if (route.request().method() === "POST") writes++;
-    return route.fulfill({ json: {} });
-  });
-  await page.route("**/api/customer/ai/capacity/*", (route) =>
-    route.fulfill({
-      json: {
-        date: "2030-10-02",
-        remainingCapacity: 10,
-        totalCapacity: 10,
-        usedCapacity: 0,
-        source: "configured",
-      },
-    }),
-  );
+  test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+  const scheduled = expectRequests(page, "POST", "/api/customer/bookings");
+  const sameDay = expectRequests(page, "POST", "/api/customer/bookings/intraday");
   await review(page);
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.getByLabel("Schedule a delivery", { exact: true }).check();
@@ -115,40 +107,21 @@ test("switching modes preserves scheduled dates and does not send a booking", as
   await expect(page.getByLabel("Pickup date", { exact: true })).toHaveValue("2030-10-01");
   await expect(page.getByLabel("Delivery date", { exact: true })).toHaveValue("2030-10-02");
   await expect(page.getByLabel("Preferred time window")).toHaveValue("morning");
-  expect(writes).toBe(0);
+  expect(scheduled.count + sameDay.count).toBe(0);
 });
 
 test("one same-day request shows pending then accepted status on the same order", async ({
   page,
+  api,
 }, info) => {
-  test.skip(!enabled);
-  let writes = 0,
-    accepted = false,
-    capacityReads = 0;
-  await page.route("**/api/customer/ai/capacity/*", (route) => {
-    capacityReads++;
-    return route.abort();
-  });
-  await page.route("**/api/customer/bookings/intraday", (route) => {
-    writes++;
-    expect(route.request().postDataJSON()).toEqual({
-      pickupAddress: pickup.formattedAddress,
-      pickupLatitude: 14.55,
-      pickupLongitude: 121.02,
-      dropoffAddress: recipient.formattedAddress,
-      dropoffLatitude: 14.553,
-      dropoffLongitude: 121.022,
-      recipientName: "Recipient",
-      recipientContact: "09123456789",
-      preferredDeliveryDate: "2030-10-02",
-      itemDescription: "Parcel",
-      paymentOnDelivery: false,
-      codAmount: 0,
-    });
-    return route.fulfill({ json: { order } });
-  });
-  await page.route("**/api/customer/bookings/same-day-1", (route) =>
-    route.fulfill({
+  test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+  let accepted = false;
+  const capacityReads = expectRequests(page, "GET", "/api/customer/ai/capacity/:date");
+  const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
+  api.set({
+    "GET /api/customer/ai/capacity/:date": { abort: "failed" },
+    "POST /api/customer/bookings/intraday": { json: createdOrder },
+    "GET /api/customer/bookings/same-day-1": () => ({
       json: accepted
         ? {
             ...order,
@@ -165,7 +138,7 @@ test("one same-day request shows pending then accepted status on the same order"
           }
         : order,
     }),
-  );
+  });
   await review(page);
   await page.getByRole("button", { name: "Send pickup request" }).click();
   await expect(page.getByRole("heading", { name: "Pickup request sent" })).toBeFocused();
@@ -185,21 +158,33 @@ test("one same-day request shows pending then accepted status on the same order"
   await expect(
     page.getByText("Your same-day pickup was accepted.", { exact: false }),
   ).toBeVisible();
-  expect(writes).toBe(1);
-  expect(capacityReads).toBe(0);
+  await requests.toHaveBodies([
+    {
+      pickupAddress: pickup.formattedAddress,
+      pickupLatitude: 14.55,
+      pickupLongitude: 121.02,
+      dropoffAddress: recipient.formattedAddress,
+      dropoffLatitude: 14.553,
+      dropoffLongitude: 121.022,
+      recipientName: "Recipient",
+      recipientContact: "09123456789",
+      preferredDeliveryDate: "2030-10-02",
+      itemDescription: "Parcel",
+      paymentOnDelivery: false,
+      codAmount: 0,
+    },
+  ]);
+  expect(capacityReads.count).toBe(0);
 });
 
 for (const reason of ["declined: Route full", "timed out; queued for next-day batching"]) {
-  test(`saved request reflects ${reason} without a replacement booking`, async ({ page }) => {
-    test.skip(!enabled);
-    let fallback = false,
-      writes = 0;
-    await page.route("**/api/customer/bookings/intraday", (route) => {
-      writes++;
-      return route.fulfill({ json: { order } });
-    });
-    await page.route("**/api/customer/bookings/same-day-1", (route) =>
-      route.fulfill({
+  test(`saved request reflects ${reason} without a replacement booking`, async ({ page, api }) => {
+    test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+    let fallback = false;
+    const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
+    api.set({
+      "POST /api/customer/bookings/intraday": { json: createdOrder },
+      "GET /api/customer/bookings/same-day-1": () => ({
         json: fallback
           ? {
               ...order,
@@ -218,7 +203,7 @@ for (const reason of ["declined: Route full", "timed out; queued for next-day ba
             }
           : order,
       }),
-    );
+    });
     await review(page);
     await page.getByRole("button", { name: "Send pickup request" }).click();
     await expect(page.getByRole("heading", { name: "Waiting for rider response" })).toBeVisible();
@@ -226,24 +211,25 @@ for (const reason of ["declined: Route full", "timed out; queued for next-day ba
     await page.getByRole("button", { name: "Refresh request status" }).click();
     await expect(page.getByRole("heading", { name: "Pickup rescheduled" })).toBeVisible();
     await expect(page.getByText("Pickup: 2030-10-02.", { exact: false })).toBeVisible();
-    expect(writes).toBe(1);
+    await requests.toHaveCount(1);
   });
 }
 
 test("no-rider response preserves the draft and allows an explicit scheduled choice", async ({
   page,
+  api,
 }) => {
-  test.skip(!enabled);
-  await page.route("**/api/customer/bookings/intraday", (route) =>
-    route.fulfill({
+  test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+  api.set({
+    "POST /api/customer/bookings/intraday": {
       status: 409,
       // renier-express intraday.service.ts refusal when no rider is close enough.
       json: {
         message:
           "Riders are out today, but none is close enough to your pickup address right now. Please try again in a few minutes or book a pickup for tomorrow.",
       },
-    }),
-  );
+    },
+  });
   await review(page);
   await page.getByRole("button", { name: "Send pickup request" }).click();
   await expect(
@@ -256,29 +242,29 @@ test("no-rider response preserves the draft and allows an explicit scheduled cho
   await expect(page.getByLabel("Pickup date", { exact: true })).toBeVisible();
 });
 
-test("lost response cannot resend the same-day request", async ({ page }) => {
-  test.skip(!enabled);
-  let writes = 0;
-  await page.route("**/api/customer/bookings/intraday", (route) => {
-    writes++;
-    return route.abort();
-  });
+test("lost response cannot resend the same-day request", async ({ page, api }) => {
+  test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+  const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
+  api.set({ "POST /api/customer/bookings/intraday": { abort: "failed" } });
   await review(page);
   await page.getByRole("button", { name: "Send pickup request" }).click();
   await expect(page.getByRole("link", { name: "Check your orders" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send pickup request" })).toBeDisabled();
   await expect(page.getByLabel("Schedule a delivery", { exact: true })).toBeDisabled();
-  expect(writes).toBe(1);
+  await requests.toHaveCount(1);
 });
 
-test("same-day pickup is closed after the daily cutoff", async ({ page }) => {
-  test.skip(!enabled);
-  await page.unroute("**/api/customer/settings");
-  await page.route("**/api/customer/settings", (route) =>
-    route.fulfill({
-      json: { ...settings, isPastCutoff: true, earliestBookablePickupDate: "2030-10-02" },
-    }),
-  );
+test("same-day pickup is closed after the daily cutoff", async ({ page, api }) => {
+  test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+  api.set({
+    "GET /api/customer/settings": {
+      json: factories.settings({
+        ...settings,
+        isPastCutoff: true,
+        earliestBookablePickupDate: "2030-10-02",
+      }),
+    },
+  });
   await page.goto("/member/bookings/new");
   const sameDay = page.getByLabel("Request same-day pickup", { exact: true });
   await expect(sameDay).toBeDisabled();

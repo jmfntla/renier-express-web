@@ -1,0 +1,55 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - navigation "Customer navigation":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - link "Help":
+    - /url: /help-faqs
+  - button "Notifications"
+  - button "Account": Test Member
+- main:
+  - heading "Book a delivery" [level=1]
+  - link "Saved addresses":
+    - /url: /member/saved-addresses
+  - group "Delivery option":
+    - text: ""
+    - radio "Schedule a delivery" [checked] [disabled]
+    - text: Schedule a delivery
+    - radio "Request same-day pickup" [disabled]
+    - text: Request same-day pickup
+  - list "Booking progress":
+    - listitem: 1 Pickup and recipient
+    - listitem: 2 Parcel and schedule
+    - listitem: 3 Review
+  - group:
+    - heading "Review your booking" [level=2]
+    - heading "Pickup" [level=3]
+    - paragraph: /Test Member · \d+/
+    - paragraph: Test pickup address
+    - paragraph: /\d+-\d+-\d+/
+    - heading "Recipient" [level=3]
+    - paragraph: /Test Recipient · \d+/
+    - paragraph: Test recipient address
+    - paragraph: /\d+-\d+-\d+ · No time preference/
+    - heading "Parcel" [level=3]
+    - paragraph: Test parcel
+    - button "Back"
+    - button "Confirm booking"
+  - complementary "Collection summary":
+    - heading "Total to collect" [level=2]
+    - term: Item amount
+    - definition: /₱\d+\.\d+/
+    - term: Delivery fee
+    - definition: /₱\d+\.\d+/
+    - term: Total
+    - definition: /₱\d+\.\d+/
+    - paragraph: Collected from the recipient. The fee and availability are checked again before booking.
+- alert

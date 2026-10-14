@@ -96,6 +96,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
               }}
             >
               <button
+                type="button"
                 ref={trigger}
                 className="account-trigger"
                 aria-label="Account"

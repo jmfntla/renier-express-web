@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
 | Synced commit (check upstream from here) | `e160a3b` (no newer commits on 2026-10-14) | |
 
-Overall state: **IN PROGRESS**. Phases 0 to 4 and 6 are DONE on branch `dev` (not merged into `main`; the latest commits are not pushed yet). Phases 5 and 7 are BLOCKED on staging checks that need the owner to sign in. Everything that can be done without an account is done.
+Overall state: **IN PROGRESS**. Phases 0 to 4 and 6 are DONE and merged into `main` through PR #1 (`217137c`). Phases 5 and 7 are BLOCKED on staging checks that need the owner to sign in. Phase 8 (QA) is implemented and in [PR #2](https://github.com/WatIsGameDev/RenierExpressWeb/pull/2); its CI is blocked on GitHub Actions billing and its live checks on staging test accounts. Everything that can be done without an account is done.
 
 ## Goal
 
@@ -313,41 +313,70 @@ After both phases pass: set `RENIER_API_INTRADAY_V1=true` for deployment, mark P
 
 ### Phase 8: QA testing
 
-State: NOT STARTED (plan written 2026-10-14)
+State: IN PROGRESS. All work items are implemented on branch `feature/qa-automation` (from `dev` at `89547e7`), which is pushed with [PR #2](https://github.com/WatIsGameDev/RenierExpressWeb/pull/2) open against `main`. What remains needs the owner: CI has never run, because GitHub Actions refuses to start jobs until the account's billing or spending limit is fixed (Settings → Billing & plans), and the live and manual acceptance cases need staging test accounts. Upstream had no changes after `e160a3b` on 2026-10-14. No staging calls have been made.
+
+| Item | State | Notes |
+| --- | --- | --- |
+| FE1 shared support | DONE | `tests/browser/support/`: schema-checked `factories`, `mockApi` (every `/api` call answered or reported), `signInAs` with account kinds, `tab()` (Option+Tab in WebKit), `pressEnterOn`, `expectRequests`, `expectNoHorizontalScroll`, automatic `guards`. Fixture backend (`tests/fixtures/upstream.cjs`) gained pending, rejected, suspended and rider accounts, test-only sign-in, password token rotation and a local control port (3003). Self-tests in `support.spec.ts`. |
+| FE2 move specs (W1, W2) | DONE | All specs use the support layer. WebKit baseline empty; load timeouts gone. |
+| FE7 gaps (W5 fixture part) | DONE | `account-status.spec.ts`, `content-pages.spec.ts`, `untrusted-text.spec.ts`, Terms checkbox in `registration-recovery.spec.ts`. |
+| FE3 inventory | DONE | `inventory/states.ts` (53 states), `inventory.spec.ts`, snapshots in `tests/browser/inventory/{desktop,mobile}/`, `coverage.json`, `npm run test:inventory-coverage` (822/822 controls, P1 625/625). `controls.spec.ts` covers the controls the inventory found untested. |
+| FE4 axe and keyboard (W4) | DONE | `18ad9ce`. `accessibility.spec.ts` scans all 53 states. `keyboard-journeys.spec.ts` adds sign-in, scheduled/same-day booking (arrow-key radios, native dates and select typeahead), cancel, reschedule, inbox read/delete/Escape, address edit/delete and profile edit. After the first navigation, interactions use keys only; bounded Tab search never focuses controls programmatically. Address creation/map selection is covered by `location-picker.test.tsx`. |
+| FE6 component tests | DONE | `6079fc3`, with SDK shadow-input refinement `25586d4`. user-event `14.6.7` (released 2026-09-02) pinned exactly. New component suites cover Field, PasswordField, FormMessage, ChangeEmailCard, OrderTable, ParcelLines, DeliveryEstimate, RecoveryForm, ConfirmEmailForm and EmailConfirmationNotice. Location picker uses user-event for DOM interactions; provider events remain SDK simulations. DeliveryEstimate extracted unchanged into `src/components/orders/` for direct testing. 337 unit/component tests pass. |
+| FE8 coverage | DONE | `7eb436e`. `@vitest/coverage-v8` `4.1.11`, `npm run test:coverage`, 90% branch gates for `src/lib/**` and feature non-JSX `.ts` helpers, 100% for booking drafts. JSX is explicitly excluded from logic coverage. New boundary tests cover draft validation, API errors/offline behavior, browser session locking, server page guards, recent-order queries and push worker lifecycle. 374 tests PASS; library branches **346/381 (90.81%)**, feature helpers **91/91 (100%)**, booking drafts **76/76 (100%)**. Thresholds still pass at `0c0bece` (see current evidence below). Generated coverage reports are ignored by lint and formatting. |
+| FE5 visual | BLOCKED (GitHub Actions billing) | Implementation committed in `9c4a91b`: `visual.spec.ts` covers 53 states at 390/1440 px, clock frozen, date/time/avatar/greeting masks, 0.2% pixel ratio. Normal comparisons never create references. Local runs skip unless `VISUAL=1`. Linux references must be generated in the workflow, reviewed and committed; comparison not verified locally. |
+| FE9 CI (W6) | BLOCKED (GitHub Actions billing) | Implementation committed in `9c4a91b`: static/coverage/inventory job, Chromium and WebKit desktop/phone matrix, default-off checks and visual job. CI retries once, reports/fails flakiness, uploads reports/traces/diffs on failure and coverage always. Manual workflow input generates reviewable references as an artifact. Owner authorized pushing this QA branch and opening its PR on 2026-10-14. The workflow has not run: every attempt ([38531187554](https://github.com/WatIsGameDev/RenierExpressWeb/actions/runs/38531187554), [38531334394](https://github.com/WatIsGameDev/RenierExpressWeb/actions/runs/38531334394), [38532388426](https://github.com/WatIsGameDev/RenierExpressWeb/actions/runs/38532388426)) was refused before any step because of the account's billing or spending limit. |
+| W7 run-record template | DONE | `95c63c4`, `docs/qa/runs/TEMPLATE.md`: commits, environment/browser versions, case verdicts and defect links, totals/severities, interaction and branch coverage, external report/artifact links and owner sign-off. |
+| W3 live staging suite | DONE (implementation); execution BLOCKED | 26 WebKit desktop/phone live cases, staging-only/read-only default, persisted run-labelled records and no uncertain write retries. 8 safety checks PASS; missing Member A refuses execution before server start. Owner has no QA accounts yet. Setup and exact commands: `docs/qa/OWNER-SETUP.md`; manual/cross-client acceptance worksheet remains SKIP. |
+| W8 Lighthouse budgets | BLOCKED (GitHub Actions billing) | Lighthouse 13.5.0 and Linux-only fixture runner implemented: 12 cold-cache mobile audits, strict LCP/CLS budgets, synthetic Event Timing checks and external reports. Fast3G model 8/8 WebKit checks PASS. Actual Lighthouse measurements await CI; field INP and real devices remain unverified. |
+
+Website defects found and fixed by this work (each its own commit): profile photo initials when a server-rendered photo link has expired (`8b21d84`); signed-out visitors return to the page they opened (`4255b91`); every button has an explicit type (`cf822ff`); text links in button rows are 24 px targets (`2fab86f`); map canvas ARIA role (`2f40e5c`); long select options no longer widen the page at 320 px (`0f1d896`); password changes no longer start a redundant server refresh that races the session broadcast reload or a queued sign-out (`3989ca7`); booking step focus no longer interrupts fast parcel entry (`12aa9d1`).
+
+Current evidence, re-checked on 2026-10-14 at `0c0bece` (Node 24, WebKit only, fixtures only):
+
+- `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm run build` PASS.
+- `npm test`: **384/384** unit and component tests PASS. `npm run test:coverage`: all thresholds PASS; combined statements 93.83%, branches 92.58%, functions 94.36%, lines 94.83%.
+- `npm run test:inventory-coverage`: **822/822** controls overall, **625/625** P1.
+- Full browser run `PLAYWRIGHT_BROWSER=webkit npm run test:e2e -- --workers=4`: **529 passed, 215 skipped, 0 failed**. The skips are the **212 visual cases** reserved for Linux CI and **3 functional skips** (two opt-in live Maps cases and the iPhone Notification API case). This includes axe in all 53 states with no serious or critical finding; the logotype exclusion stays in place.
+- `npm audit --omit=dev`: **0 vulnerabilities** (fixed in `fdb62fd`). The development-only audit findings are listed under findings.
+- Earlier timing confidence (reported by the continuation session): keyboard journeys 48/48, session/profile suites 78/78, parcel-entry and keyboard-booking cases 24/24, each over three repeats on desktop and phone.
+- Not verified yet, because CI has never run: Linux visual references, the Chromium and WebKit CI matrix, artifact uploads and Lighthouse measurements. Normal visual comparisons fail when references are missing; the workflow's baseline-generation input produces them as an artifact to review and commit.
+
+Two intermittent failures surfaced during repeated full runs and were fixed in separate commits; neither became a baseline exception:
+
+- `3989ca7`: a redundant profile RSC refresh after password rotation raced the session broadcast reload or a queued sibling sign-out, producing an uncaught WebKit `Load failed` (the failing run had 520 pass, 1 fail, 215 skip). Password changes now use the existing session refresh, HttpOnly cookie rotation and tab broadcasts without that extra server refresh. The cookie regression asserts both tab reloads and no redundant non-prefetch RSC request. Session/profile suites then passed 78/78.
+- `12aa9d1`: deferred booking-heading focus interrupted fast parcel description entry (the failing run had 519 pass, 2 fail, 215 skip). The persistent heading is now focused synchronously before the next field can receive input. The affected cases then passed 24/24, and the final full suite passed as above.
+
 
 The QA plan is [QA-PLAN.md](QA-PLAN.md). It defines quality for this website, six test layers (static, unit and contract, fixture browser, live staging, cross-client, and accessibility, security, performance and devices), test accounts and data, 82 test cases with their current coverage, an 8-step cross-client script, verdicts and severities, the release gate, and the work needed to run it (W1 to W8).
 
-Next: W1 (make the WebKit run green), W2 (remove load timeouts), W7 (run-record template). W3, the live suite, needs staging test accounts from the owner.
-
-The automated frontend test plan is [FRONTEND-TEST-PLAN.md](FRONTEND-TEST-PLAN.md). It lists every page state and its interactive elements (36 page states and overlays across public pages, the member shell and member pages, each marked covered, partly covered or a gap). It also defines:
+The automated frontend test plan is [FRONTEND-TEST-PLAN.md](FRONTEND-TEST-PLAN.md). It lists every page state and its interactive elements (53 inventory states across public pages, the member shell, member pages and overlays), with the covering specs and remaining manual acceptance gaps. It also defines:
 
 - what a complete test of each control type checks;
 - an interaction inventory of aria snapshots, which fails when a control changes until reviewed, with a measured interaction-coverage number;
 - axe accessibility scans, visual regression, component tests and coverage targets;
 - work items FE1 to FE9.
 
-FE1 and FE2 also deliver QA work items W1 and W2.
+FE1 and FE2 also deliver QA work items W1 and W2. FE7 delivers the fixture part of W5, FE4 delivers W4, and FE9 implements W6. W7 is DONE. W3 is implemented and waits for the owner's staging test accounts; W6 and W8 are implemented and wait for CI to run.
 
 ## WebKit test baseline
 
-Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). These 19 failures happen on WebKit only. They come from WebKit's Tab-key behaviour, WebKit ignoring `Set-Cookie` on mocked responses, and WebKit's notification-permission emulation. Treat any other failure as real.
+Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). There are no known WebKit failures: any failure is real. The 19 failures listed here before 2026-10-14 were fixed in Phase 8 (FE2, W1):
 
-| Suite | Test | Projects |
-| --- | --- | --- |
-| auth | keyboard focus stays visible and reduced-motion preferences suppress movement | desktop, mobile |
-| customer-queries | orders table keeps dates and keyboard access at narrow widths with long content | desktop, mobile |
-| notification-delete | deleting one notification preserves the others and restores focus | desktop, mobile |
-| notification-delete | notification deletion supports cancellation, failure recovery and clear-all scope | desktop, mobile |
-| notification-panel | bell opens an inbox without navigation; logo and Help preserve the session | desktop, mobile |
-| order-actions | cancellation supports keyboard navigation and cannot close while the request is pending | desktop, mobile |
-| session-tabs | password replacement refreshes the second tab with the new HttpOnly cookie | desktop, mobile |
-| shipping | address deletion needs confirmation and keeps errors visible | desktop, mobile |
-| website-navigation | website header exposes navigation, bell and keyboard-accessible account links | desktop, mobile |
-| browser-push | denied browser permission does not change global push preferences | mobile |
+- Keyboard steps use `tab()` from `tests/browser/support`, which presses Option+Tab in WebKit (macOS Tab skips links and buttons).
+- Tests that check where focus returns open the dialog or menu from the keyboard, because WebKit, like Safari, does not focus a button clicked with the mouse.
+- The password-change cookie test goes through the website server and the fixture backend's real token rotation instead of a mocked `Set-Cookie` (which WebKit ignores).
+- The denied-notification-permission test is skipped where the browser has no Notification API (iPhone WebKit), with that reason.
+- The orders-table scroll test checks that the focused area overflows on iPhone WebKit, where arrow keys never scroll.
 
-Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests sometimes time out. Re-run those files on their own before treating a timeout as real.
+The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are gone (W2): unanswered API calls no longer reach the test server, because `mockApi` answers every `/api` request in the browser.
 
 ## Findings to report to the owner
+
+- Production dependency advisories are resolved in the owner-requested completion work: Next and ESLint config **16.3.8**, compatible sharp/source-map-js refreshes, and scoped Firestore `@grpc/grpc-js` override **1.13.6**. Firebase remains **12.18.0**. `npm audit --omit=dev` now reports **0 vulnerabilities** (WEB-SEC-08 PASS), compared with the initial 6 high/1 critical. The grpc override is within major 1 but exceeds Firebase's tilde pin; the website imports only public Firebase app/messaging, not Firestore. Remove it once Firebase updates its dependency. [grpc maintainer advisory](https://github.com/grpc/grpc-node/security/advisories/GHSA-m9gg-hp2v-232j).
+- Full development dependency audit still reports **5 high findings**, all through `braces → micromatch → fast-glob → Next ESLint`. The [braces advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) has no patched release; npm's proposed ESLint-config downgrade was rejected. This remains a documented development-tool risk; production audit is clean.
+
+- The wordmark's red (#d33f49) on the public pages' background measures 4.48:1, just under the 4.5:1 AA ratio for its size. Logotypes are exempt (WCAG 1.4.3), so the axe scan excludes it; consider a slightly darker red if the brand allows.
 
 - Mobile app status grouping is inconsistent with the backend's terminal states:
   - Home treats any status containing "deliver" or "fail" as finished, so `out_for_delivery` and `failed_attempt` orders show under Recent instead of Ongoing.
@@ -373,3 +402,19 @@ Under a full parallel run, a few `intraday.spec.ts` and `shipping.spec.ts` tests
 - 2026-10-13: Phase 4 DONE (commit `9426621`). Fixture tests only. No staging calls.
 - 2026-10-13: Phase 5 code check DONE (commit `6529c7b`). Live staging check BLOCKED on owner. No staging calls.
 - 2026-10-14: Phase 6 DONE (commit `6d3cab8`). Phase 7 account-free checks DONE: read-only Swagger download, `/api/health`, and signed-out guards against staging. Signed-in checks BLOCKED on owner. No staging data read or changed.
+- 2026-10-14: Phase 8 started on `feature/qa-automation`; FE1, FE2, FE7, FE3 done and FE4 part 1 committed (up to `b12ada0`). Fixture tests only; no staging calls.
+
+- 2026-10-14: Phase 8 continuation: FE4 (`18ad9ce`), FE6 (`6079fc3`) and FE8 (`7eb436e`) committed. FE5/FE9 code and W7 template implemented; Linux visual references and CI execution pending. Fixture-only; no staging calls; no push.
+
+- 2026-10-14: QA follow-up fixes: `25586d4` types into the mocked Maps SDK shadow input; `3989ca7` removes the password-change refresh race (78/78 repeated session/profile checks). `9c4a91b` commits visual comparisons and CI jobs; Linux reference review and CI execution remain pending.
+
+- 2026-10-14: Final Phase 8 local QA checkpoint: W7 `95c63c4`; 374 unit/component tests, coverage thresholds, 822/822 controls and full WebKit 521 pass / 215 skip / 0 fail. FE4, FE6, FE8 and W7 DONE. FE5/FE9 implementation committed; Linux references and CI execution remain IN PROGRESS. W3 and W8 NOT STARTED. Production audit finding recorded; no push or staging calls.
+
+- 2026-10-14: Owner requested completion of all remaining QA/release tasks and authorized parallel subagents. IN PROGRESS: dependency remediation, live-suite implementation, performance automation, CI/visual completion, security bundle checks and release evidence. Specific push authorization, designated live-account configuration, support contacts and owner manual acceptance/sign-off have been requested; dependent actions remain pending. Existing fixture-only checks stay separate from live acceptance.
+
+- 2026-10-14: Completion integration: production audit 0; Next/config16.3.8 and grpc1.13.6 override; Lighthouse13.5.0; 374 unit tests and branch gates PASS, full WebKit **529 pass / 215 skip / 0 fail** after adding eight slow-response journeys; client boundary scan PASS on 33 built assets; live safety 8/8 and discovery26, no-account preflight refuses execution. No staging requests or data changes. Owner authorized push/QA PR; CI/visual/Lighthouse execution next. Real support contacts remain unavailable placeholders at owner's request. Release sign-off remains pending, never filled as PASS.
+
+- 2026-10-14: QA branch pushed and PR [#2](https://github.com/WatIsGameDev/RenierExpressWeb/pull/2) opened (base `main`; earlier dev PR #1 is merged). CI PR run [38531187554](https://github.com/WatIsGameDev/RenierExpressWeb/actions/runs/38531187554) and explicit Linux-baseline run [38531334394](https://github.com/WatIsGameDev/RenierExpressWeb/actions/runs/38531334394) failed before any step: GitHub annotation says recent account payments failed or spending limit needs increasing. No runner assigned; no logs, visual references or Lighthouse measurements exist. FE5/FE9/W8 execution BLOCKED on owner Actions billing or an approved Linux runner. Ubuntu image pinned to 24.04 for repeatable visuals, avoiding the announced ubuntu-latest migration. This is infrastructure failure, not a passing QA result.
+
+- 2026-10-14: Final cleanup hardening rereads the authenticated owner and exact QA run label before deletion/cancellation, refusing a wrong baseline receipt or changed session. Ten offline fake-client regressions PASS; total unit/component tests **384**, live safety **8/8**. Branch coverage remains library90.81%, helpers100%, booking-draft100%; combined statements93.83%, branches92.58%, functions94.36%, lines94.83%. Release-case record `docs/qa/runs/2026-10-14-owner-completion.md` lists82cases:26local PASS,56SKIP awaiting required evidence,0FAIL,0ERR; CI never started because of billing. Owner sign-off stays pending. No staging requests/data changes. PR #2 remains open; no merge or deployment performed.
+- 2026-10-14: Re-checked `0c0bece` locally: all checks PASS, full WebKit 529 pass / 215 skip / 0 fail, production audit 0. Removed contradictory Phase 8 status lines (pushed vs unpushed, audit, W3/W8 state). CI still blocked on GitHub Actions billing. No staging calls.

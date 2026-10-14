@@ -6,19 +6,29 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   supported: vi.fn(),
   close: vi.fn(),
+  listen: vi.fn(),
+  apps: vi.fn(),
+  initialize: vi.fn(),
   unsubscribe: vi.fn(),
   unregister: vi.fn(),
 }));
 vi.mock("@/lib/api/client", () => ({ api: mocks.api }));
-vi.mock("firebase/app", () => ({ getApps: () => [], initializeApp: () => ({}) }));
+vi.mock("firebase/app", () => ({ getApps: mocks.apps, initializeApp: mocks.initialize }));
 vi.mock("firebase/messaging", () => ({
   isSupported: mocks.supported,
   getMessaging: () => ({}),
   getToken: mocks.token,
   deleteToken: mocks.remove,
-  onMessage: vi.fn(),
+  onMessage: mocks.listen,
 }));
-import { disableBrowserPush, registerBrowserPush, localPushCleanup } from "@/lib/push/browser";
+import {
+  disableBrowserPush,
+  registerBrowserPush,
+  localPushCleanup,
+  supportsPush,
+  pushLock,
+  listenToPush,
+} from "@/lib/push/browser";
 import { parsePushData, notificationDestination } from "@/lib/push/message";
 const status = {
   available: true,
@@ -29,6 +39,8 @@ const status = {
 let registration: object;
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.apps.mockReturnValue([]);
+  mocks.initialize.mockReturnValue({});
   mocks.supported.mockResolvedValue(true);
   mocks.token.mockResolvedValue("fcm-token");
   mocks.remove.mockResolvedValue(true);
@@ -132,4 +144,81 @@ it("a delayed renewal cannot re-enable push after another tab disables it", asyn
   mocks.api.mockResolvedValue({ profileId: "member-a", registered: false });
   expect(await registerBrowserPush("member-a", status, true)).toBe(false);
   expect(mocks.token).not.toHaveBeenCalled();
+});
+
+it("checks browser support and serializes push changes with and without Web Locks", async () => {
+  expect(supportsPush()).toBe(true);
+  expect(await pushLock(async () => "locked")).toBe("locked");
+  Object.defineProperty(navigator, "locks", { configurable: true, value: undefined });
+  expect(supportsPush()).toBe(false);
+  expect(await pushLock(async () => "fallback")).toBe("fallback");
+  vi.stubGlobal("isSecureContext", false);
+  expect(supportsPush()).toBe(false);
+});
+it("refuses missing Firebase config, unsupported SDKs and empty tokens", async () => {
+  await expect(
+    registerBrowserPush("member-a", { available: true, registered: false }),
+  ).rejects.toThrow("currently unavailable");
+  mocks.supported.mockResolvedValueOnce(false);
+  await expect(registerBrowserPush("member-a", status)).rejects.toThrow("not supported");
+  mocks.token.mockResolvedValueOnce("");
+  await expect(registerBrowserPush("member-a", status)).rejects.toThrow("Could not register");
+});
+it("reuses the named Firebase app and forwards foreground messages", async () => {
+  const app = { name: "renier-web-push" };
+  mocks.apps.mockReturnValue([app]);
+  const unsubscribe = vi.fn();
+  mocks.listen.mockReturnValue(unsubscribe);
+  const listener = vi.fn();
+  expect(await listenToPush(status, listener)).toBe(unsubscribe);
+  expect(mocks.listen).toHaveBeenCalledWith({}, listener);
+  expect(mocks.initialize).not.toHaveBeenCalled();
+});
+it("waits for worker activation and refuses missing or redundant workers", async () => {
+  const worker = { state: "activated", addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  Object.assign(registration, { active: null, installing: worker });
+  expect(await registerBrowserPush("member-a", status)).toBe(true);
+  expect(worker.removeEventListener).toHaveBeenCalledWith("statechange", expect.any(Function));
+  worker.state = "redundant";
+  await expect(registerBrowserPush("member-a", status)).rejects.toThrow("worker could not start");
+  Object.assign(registration, { installing: null, waiting: null });
+  await expect(registerBrowserPush("member-a", status)).rejects.toThrow("worker could not start");
+});
+it("times out an installing worker without leaving its listener behind", async () => {
+  vi.useFakeTimers();
+  const worker = { state: "installing", addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  Object.assign(registration, { active: null, installing: null, waiting: worker });
+  try {
+    const pending = registerBrowserPush("member-a", status);
+    const assertion = expect(pending).rejects.toThrow("took too long");
+    await vi.advanceTimersByTimeAsync(15000);
+    await assertion;
+    expect(worker.removeEventListener).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it("cleanup ignores other scopes and absent registrations, and reports failed unsubscribe", async () => {
+  vi.mocked(navigator.serviceWorker.getRegistration).mockResolvedValueOnce(undefined);
+  await localPushCleanup();
+  Object.assign(registration, { scope: "https://other.invalid/push/" });
+  await localPushCleanup();
+  expect(mocks.unregister).not.toHaveBeenCalled();
+  Object.assign(registration, { scope: new URL("/push/", window.location.origin).href });
+  mocks.unsubscribe.mockResolvedValueOnce(false);
+  await expect(localPushCleanup(status)).rejects.toThrow("could not be disconnected");
+  expect(mocks.unregister).not.toHaveBeenCalled();
+});
+it("cleanup tolerates browsers without workers and already absent subscriptions", async () => {
+  Object.assign(registration, { pushManager: { getSubscription: async () => null } });
+  await localPushCleanup(status);
+  expect(mocks.unsubscribe).not.toHaveBeenCalled();
+  expect(mocks.unregister).toHaveBeenCalledOnce();
+  const descriptor = Object.getOwnPropertyDescriptor(navigator, "serviceWorker")!;
+  Reflect.deleteProperty(navigator, "serviceWorker");
+  try {
+    await localPushCleanup();
+  } finally {
+    Object.defineProperty(navigator, "serviceWorker", descriptor);
+  }
 });

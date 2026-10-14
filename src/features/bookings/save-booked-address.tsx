@@ -124,7 +124,7 @@ export function SaveBookedAddress({
             onChange={(event) => setLabel(event.target.value)}
           />
           <div className="actions">
-            <button className="button secondary" disabled={busy || uncertain}>
+            <button type="submit" className="button secondary" disabled={busy || uncertain}>
               {busy ? "Saving..." : "Save address"}
             </button>
             {uncertain && (

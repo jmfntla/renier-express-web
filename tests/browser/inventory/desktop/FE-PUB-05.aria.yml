@@ -1,0 +1,63 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+    - text: ""
+  - link "Help":
+    - /url: /help-faqs
+- main:
+  - heading "Create account" [level=1]
+  - alert:
+    - text: Your account may have been created. Sign in to check before registering again.
+    - paragraph:
+      - link "Sign in to check your account":
+        - /url: /login
+  - group:
+    - text: Full name
+    - textbox "Full name" [disabled]: Test Member
+    - text: Mobile number
+    - textbox "Mobile number" [disabled]:
+      - /placeholder: 09XXXXXXXXX
+      - text: /\d+/
+    - text: Email
+    - textbox "Email" [disabled]: member@example.invalid
+    - text: Password
+    - textbox "Password" [disabled]
+    - button "Show password" [disabled]
+    - text: Confirm password
+    - textbox "Confirm password" [disabled]
+    - button "Show confirm password" [disabled]
+    - text: At least 8 characters, with uppercase, lowercase, a number and a symbol.
+    - group "Membership verification":
+      - text: ""
+      - radio "DCPH ID photo" [disabled]
+      - text: DCPH ID photo
+      - radio "Invite code" [checked] [disabled]
+      - text: Invite code Invite code
+      - textbox "Invite code" [disabled]: Abcdef1234
+    - checkbox "I agree to the Terms of Service and the Privacy Policy." [checked] [disabled]
+    - text: I agree to the
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - text: and the
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - text: .
+    - button "Create account" [disabled]
+  - paragraph:
+    - text: Already registered?
+    - link "Sign in":
+      - /url: /login
+- contentinfo:
+  - text: Renier Express
+  - navigation "Legal":
+    - link "Delivery guidelines":
+      - /url: /delivery-guidelines
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - link "Contact support":
+      - /url: /contact-support
+- alert
