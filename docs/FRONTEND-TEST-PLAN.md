@@ -1,0 +1,210 @@
+# Frontend automated test plan
+
+How the website's user interface is tested automatically: every page, every state of each page, and every interactive element on it (buttons, links, fields, checkboxes, menus, dialogs, disclosures, the map picker). It fills in layers L2 and L3 of [QA-PLAN.md](QA-PLAN.md) in detail. Live-backend, cross-client and device testing stay in the QA plan.
+
+Progress is tracked in [PLAN.md](PLAN.md) (Phase 8, items FE1 to FE9).
+
+## 1. Goal
+
+For every interactive element, an automated test proves that:
+
+1. **It is there and identifiable:** found by its role and accessible name, the way a member or screen reader finds it. Tests never use CSS classes or positions.
+2. **It is operable:** works by mouse or touch and by keyboard (Tab or Option+Tab, Enter, Space, Escape, arrow keys where relevant), and is large enough to tap on a phone.
+3. **Its states are right:** enabled, disabled (with the reason shown), busy ("Sending..."), invalid (message tied to the field), success and error.
+4. **It does the right thing:** navigates to the right place, or sends exactly the expected request (method, path, body) exactly once, or sends nothing. Then the page shows the outcome.
+5. **It does not break anything else:** no console errors, no unexpected network calls, no sideways scrolling, and no change to its appearance unless intended.
+
+Today 106 browser tests and 324 unit tests cover most flows (see the QA plan's case tables). What is missing is a systematic guarantee that *every* control is covered, plus accessibility scans, visual checks and shared test tooling. This plan adds those.
+
+## 2. Tools
+
+| Tool | Used for | Status |
+| --- | --- | --- |
+| Playwright (`@playwright/test` 1.63) | Page-level interaction tests in a real browser, aria snapshots, screenshots | In use |
+| Vitest + Testing Library (`@testing-library/react`, jsdom) | Component tests of shared controls and complex widgets in isolation | In use |
+| `@testing-library/user-event` | Realistic typing, clicking and keyboard in component tests (replaces `fireEvent`) | Add with FE6 |
+| `@axe-core/playwright` | Accessibility rules on every page and dialog state | Add with FE4 |
+| `@vitest/coverage-v8` | Line and branch coverage for unit and component tests | Add with FE8 |
+| Playwright `toMatchAriaSnapshot` | The interaction inventory (section 5) | Built in |
+| Playwright `toHaveScreenshot` | Visual regression (section 7) | Built in |
+
+Browsers: WebKit locally (desktop Safari and iPhone 13 sizes), Chromium in CI. FE9 adds WebKit to CI.
+
+## 3. Shared test support (FE1)
+
+Every spec currently repeats its own cookies, route mocks and fixture objects. A shared layer in `tests/browser/support/` makes tests shorter, consistent, and harder to get wrong:
+
+| Helper | What it does |
+| --- | --- |
+| `factories.ts` | Builders for profile, order summary, order detail, notification, saved address, settings and capacity. Each builder **parses its output with the website's own Zod schema**, so a fixture cannot drift from the contract the website accepts. |
+| `mockApi(page, overrides)` | Installs default answers for every `/api/customer/*` and `/api/auth/*` route (an empty but valid member). Tests override only what they need. **Any request without an answer fails the test**, so unexpected calls are caught. |
+| `signInAs(context, account)` | Sets the fixture session for named accounts: approved, pending, onboarding not done, email unconfirmed, pending email change. |
+| `tab(page)` | Presses Tab, or Option+Tab in WebKit, where macOS only tabs to links with Option. Fixes most of the WebKit baseline (see PLAN.md). |
+| `expectRequests(page, method, path)` | Records requests to an endpoint, then asserts the count and body, for example "exactly one POST with this body". |
+| `expectNoHorizontalScroll(page)` | The page is no wider than the viewport. |
+| `guards` fixture | Automatic in every test: fails on uncaught page errors, `console.error`, requests to any host other than the test server (except Google Maps in the opt-in Maps test), and failed asset loads. |
+
+Existing specs move to the helpers gradually, one file at a time, without changing what they assert.
+
+## 4. Pages, states and their controls
+
+Each row is a page in one state, rendered with fixtures. **Controls** lists the interactive elements in that state. **Covered** shows the existing spec, "partly", or "gap". FE7 closes the gaps.
+
+### 4.1 Public pages
+
+| ID | Page and state | Controls | Covered |
+| --- | --- | --- | --- |
+| FE-PUB-01 | Sign in | Email, Password (+ Show), Sign in, Forgot password link, Create account link, Help, footer links | auth.spec |
+| FE-PUB-02 | Sign in, error | Same, with backend error and field errors | auth.spec |
+| FE-PUB-03 | Register, ID photo | Full name, Email, Mobile number, Password, Confirm password (+ Show), verification radios, photo picker, Remove photo, Terms checkbox with Terms and Privacy links, Create account | registration-recovery.spec; Terms checkbox: gap |
+| FE-PUB-04 | Register, invite code | Invite code field (prefilled from link), the rest as above | registration-recovery.spec |
+| FE-PUB-05 | Register, uncertain result | "Check your account" path; submit locked | registration-recovery.spec |
+| FE-PUB-06 | Reset password, email step | Email, Send code, Back to sign in | auth.spec |
+| FE-PUB-07 | Reset password, code step | 6-digit code, New and Confirm password (+ Show), Set new password, Request a new code, Back to sign in | auth.spec |
+| FE-PUB-08 | Reset password, done | Back to sign in | auth.spec |
+| FE-PUB-09 | Help | 13 question disclosures, inline links (Request a password reset, Contact support), "More information" links | auth.spec (partly: two disclosures) |
+| FE-PUB-10 | Delivery guidelines, Privacy, Terms, Contact | Disclosures, inline Contact links, "More information" links, footer | auth.spec (partly: headings only) |
+| FE-PUB-11 | Account status, rejected (suspended accounts are refused at sign-in, FE-PUB-02) | Rejection reason, Sign out | gap |
+| FE-PUB-12 | Missing page; route error | Go to Orders, Help, Try again | route-recovery.spec |
+
+### 4.2 Member shell (on every member page)
+
+| ID | Element | Controls | Covered |
+| --- | --- | --- | --- |
+| FE-SHELL-01 | Navbar | Logo (to Home), Home, Orders, Saved addresses (with `aria-current`), Help, Skip to content | website-navigation.spec |
+| FE-SHELL-02 | Account menu | Account button (expanded state), Your profile, Notification preferences, Help, Sign out; Escape, outside click, Tab out | website-navigation.spec |
+| FE-SHELL-03 | Sign-out dialog | Sign out, Cancel; focus, Escape, pending lock | session-tabs.spec |
+| FE-SHELL-04 | Notification bell and inbox | Bell (unread dot), Close, Preferences, Mark all as read, each notification's link, Mark read and Delete, Refresh, Clear all, Load more; Escape, outside click, Tab out | notification-panel, notification-delete |
+| FE-SHELL-05 | Inbox delete and clear-all dialogs | Delete or Clear all, Cancel; pending lock, failure kept in dialog | notification-delete.spec |
+| FE-SHELL-06 | Offline notice | Shown and hidden with connectivity | onboarding-offline.spec |
+
+### 4.3 Member pages
+
+| ID | Page and state | Controls | Covered |
+| --- | --- | --- | --- |
+| FE-MEM-01 | Home with orders | Book a delivery, Find an order (search navigates after typing), order reference links, View all orders ×2, email reminder link, guide link | customer-queries, website-navigation |
+| FE-MEM-02 | Home, no orders; error | Book a delivery; Try again | website-navigation.spec |
+| FE-MEM-03 | Pending approval | Check status, email reminder link | gap (Check status) |
+| FE-MEM-04 | Delivery guide | Book a delivery, Go to Home or Continue to your page, Continue without saving (after failure) | onboarding-offline.spec |
+| FE-MEM-05 | Orders, each filter, paging | Filter buttons (`aria-pressed`), search, reference links, Previous, Next, Try again, Book a delivery (empty) | customer-queries.spec |
+| FE-MEM-06 | Book, step 1 | Delivery option radios (same-day disabled after cutoff), saved pickup and recipient selects, two location pickers, Recipient name and mobile, Continue | shipping, intraday |
+| FE-MEM-07 | Location picker (dialog) | Place search, map click and drag, Use center of map, Use my current location (and retry), Confirm, Cancel; focus return | location-picker.test (component); live Maps opt-in |
+| FE-MEM-08 | Book, step 2 | What are you sending, Length, Width, Height, Weight, Fragile, Keep upright, Handling notes, COD checkbox, Item amount, Pickup and Delivery dates, Time window select, Back, Review booking | shipping, intraday |
+| FE-MEM-09 | Book, review | Back, Confirm booking or Send pickup request (single submit) | shipping, intraday |
+| FE-MEM-10 | Book, confirmation | View booking, Your orders, Save pickup and recipient address forms (label, Save) | shipping.spec |
+| FE-MEM-11 | Same-day progress | Refresh request status, View booking | intraday.spec |
+| FE-MEM-12 | Order detail | Cancel, Reschedule, Rate (when allowed), proof image buttons, Refresh tracking, Show or Hide rider map, map fullscreen and recenter, rider phone link, recorded location link | order-actions, order-evidence, order-tracking |
+| FE-MEM-13 | Cancel, reschedule and rating dialogs | Confirm, Back; New delivery date; stars and comment; pending lock; uncertain result | order-actions.spec |
+| FE-MEM-14 | Proof viewer dialog | Close, Escape, focus return | order-evidence.spec |
+| FE-MEM-15 | Saved addresses | Pickup and Recipient category buttons, Search, Add address, Edit, Delete; form (Label, Address type, Address picker, Contact name, Mobile number, Address notes, Default, Save, Cancel); delete dialog | shipping.spec |
+| FE-MEM-16 | Profile | Refresh profile photo, photo picker, Save photo, Cancel; Personal details (Save changes); email card (Send code, then code, Confirm, Use a different email); password card (Update password); Check saved details; links to addresses and preferences | profile-validation, profile-overview, avatar-upload |
+| FE-MEM-17 | Confirm email | 6-digit code, Confirm email, Send another code, Go to Home | email-confirmation.spec |
+| FE-MEM-18 | Notification preferences | Eight channel checkboxes, Refresh preferences; browser notifications On/Off (when push is enabled) | preferences, browser-push |
+
+## 5. Interaction inventory (FE3)
+
+A committed, reviewable list of every interactive element on every page state in section 4. A new or changed control cannot reach `main` without someone looking at it. This works like the backend's access matrix, where a new route fails a test until it is reviewed.
+
+How it works:
+
+1. `tests/browser/inventory.spec.ts` opens each page state from section 4 with fixtures (and opens each menu, inbox and dialog).
+2. It records an **aria snapshot** of the page: the role and accessible name of every landmark, heading and control, for example `- button "Confirm booking" [disabled]`. Snapshots are stored as text files in `tests/browser/inventory/`.
+3. A changed control (added, removed, renamed, now disabled) makes the test fail with a readable diff. Accepting the change (`npx playwright test inventory --update-snapshots`) is a deliberate, reviewed step in the pull request.
+4. In the same pass it checks rules that apply to every control:
+   - every button, link, field and checkbox has an accessible name;
+   - every visible control can be reached with the keyboard (it appears in the tab order);
+   - no duplicate element `id`s, and every field's label and error message are connected (`aria-describedby`);
+   - every internal link points at a route that exists and returns 200 or a redirect to sign-in;
+   - buttons inside forms declare `type`;
+   - on the phone project, tap targets are at least 24 × 24 px (WCAG 2.5.8).
+5. Each inventory file lists, beside every control, the ID of the test that exercises it, for example `# covered by: shipping.spec › parcel details are optional…`. A small check (`npm run test:inventory-coverage`) fails if a control has no covering test, or the named test no longer exists.
+
+Result: a measured "interaction coverage" number (controls with a covering test, out of all controls), with a target of 100% for P1 pages before release.
+
+## 6. What every control type must be tested for
+
+These checklists define a "complete" test for a control. Section 4's gaps are closed against them.
+
+| Control | Required checks |
+| --- | --- |
+| Button | Name; when it is disabled and why; click and Enter or Space do the same thing; double click sends one request; busy label while pending; focus after success (as WEBSITE-DESIGN-REQUIREMENTS.md says) |
+| Link | Correct `href`; navigation keeps the session; `aria-current` in navigation; opens in the same tab unless it is a document (Terms, Privacy from registration) |
+| Text field | Label; the shared rule from `input-rules.ts` on submit; message tied with `aria-invalid` and `aria-describedby`; value kept after a server error; `maxlength`, `inputmode` and `autocomplete` correct; normalisation (`+63` becomes `09`) |
+| Password field | Show or Hide toggles visibility with `aria-pressed`; the value never appears in a URL or page text; cleared after an uncertain password change |
+| Checkbox and radio | Clicking the label toggles it; Space toggles it; disabled state has a visible reason; the right value is sent |
+| Select | Options come from data; choosing fills related fields (a saved address fills recipient name and number) |
+| File picker | Type and size limits; preview; Cancel clears it; a stale decode cannot replace a newer choice |
+| Dialog | Focus moves in; Tab stays inside; Escape closes unless a request is pending; focus returns to the opener, or to a heading if the opener is gone; the page behind is inert |
+| Menu and inbox | Open and close with button, Escape and outside click; Tab out closes; items in a logical Tab order; position stays inside the viewport at 320 px |
+| Disclosure | Enter and Space toggle; visible focus outline; content hidden when closed |
+| Table | Caption; a focusable scroll area at narrow widths; reference links work |
+| Pagination and filters | Disabled at the ends; the URL reflects the state; Back restores it |
+| Status and error messages | `role="status"` or `role="alert"`; focused when the page says so; wording comes from the backend where the backend wrote it for members |
+| Map picker | Search result, map click, drag, Use center, Use my location (allowed and denied), Confirm and Cancel, focus return, stale results ignored |
+
+## 7. Visual regression (FE5)
+
+- `toHaveScreenshot` for the key state of each page in section 4 at 390 px and 1440 px, plus open menus, the inbox and each dialog. That is about 60 images.
+- Dates, times and avatars are frozen or masked so that images are stable.
+- Images differ between operating systems, so the reference images are generated and compared in CI (Linux, one browser). Updating them is a reviewed step, as with the inventory.
+- Threshold: a small pixel tolerance for font smoothing; anything larger fails with a diff image in the report.
+
+## 8. Accessibility automation (FE4)
+
+- `@axe-core/playwright` runs in every inventory state (section 5), including open menus and dialogs, with WCAG 2.2 A and AA rules.
+- Serious and critical findings fail the test. Moderate ones are listed in the report and fixed or recorded in PLAN.md.
+- Keyboard-only journeys run for the core flows: sign in, book (both modes), cancel, reschedule, inbox actions, address CRUD and profile edits. Each journey only presses keys after the first navigation.
+- Reduced motion and 200% zoom checks run on the phone project.
+
+## 9. Component tests (FE6)
+
+Some widgets are easier to test thoroughly in isolation with Vitest and Testing Library, using `user-event` for real typing and keyboard:
+
+| Component | Focus |
+| --- | --- |
+| `Field`, `PasswordField`, `FormMessage` | Labels, error wiring, Show and Hide |
+| `ChangeEmailCard` | Both steps, the same-email check, cancel |
+| `OrderTable`, `ParcelLines`, `DeliveryEstimate` | Every status colour, empty parcel, past estimate |
+| `LocationField` and the picker | Already covered with a mocked Maps SDK; move to `user-event` |
+| `RecoveryForm`, `ConfirmEmailForm`, `EmailConfirmationNotice` | Each step and message |
+| Booking draft helpers | Already unit-tested; keep at 100% branches |
+
+Unit and component coverage is measured with `@vitest/coverage-v8`. Targets: `src/lib/**` 90% branches, `src/features/**` logic files (non-JSX helpers) 90%. JSX layout is covered by the browser tests rather than by line coverage.
+
+## 10. Running it
+
+| Command | Runs |
+| --- | --- |
+| `npm test` | Unit, contract and component tests |
+| `npm run test:e2e` | All fixture browser tests (WebKit locally with `PLAYWRIGHT_BROWSER=webkit`) |
+| `npm run test:e2e -- inventory` | Interaction inventory and accessibility scans |
+| `npm run test:e2e -- --grep @visual` | Visual comparisons (CI only) |
+| `npm run test:inventory-coverage` | Every control has a covering test |
+
+**CI** (on every pull request): lint, types, unit with coverage thresholds, full fixture browser suite on Chromium and WebKit (FE9), inventory and axe, visual comparisons. On failure, the Playwright HTML report, traces and diff images are uploaded as artifacts.
+
+**Flaky tests:** CI retries a failed browser test once and reports it as flaky. A flaky test gets an issue and is fixed within a week. It is never silently skipped.
+
+## 11. Work items
+
+| ID | Work | Depends on | Size |
+| --- | --- | --- | --- |
+| FE1 | Shared support: factories (schema-checked), `mockApi` with unhandled-call failure, `signInAs`, `tab`, `expectRequests`, `guards` | none | M |
+| FE2 | Move existing specs onto FE1, file by file; fix the WebKit baseline and the load timeouts on the way | FE1 | M |
+| FE3 | Interaction inventory: page-state visits, aria snapshots, control rules, coverage map and check | FE1 | M |
+| FE4 | Axe scans in every inventory state; keyboard-only journeys | FE3 | S |
+| FE5 | Visual regression in CI with masked dynamic content | FE1 | S |
+| FE6 | Component tests with `user-event` for the components in section 9; coverage thresholds | none | S |
+| FE7 | Close section 4 gaps: Terms checkbox, account-status pages, Pending "Check status", every Help and content disclosure, text with HTML shown as text, no tokens in browser storage | FE1 | S |
+| FE8 | Coverage reporting in CI (`@vitest/coverage-v8`) and the inventory coverage number in the run record | FE3, FE6 | S |
+| FE9 | WebKit project in CI next to Chromium | FE2 | S |
+
+Order: FE1, FE2 (WebKit green), FE7, FE3, FE4, FE6, FE5, FE8, FE9.
+
+## 12. Done when
+
+- Every page state in section 4 is in the inventory, and every control in it has a covering test (100% interaction coverage for P1 pages, 90% overall).
+- Axe reports no serious or critical issue in any state.
+- The full fixture suite passes on Chromium and WebKit with no known failures and no flaky tests.
+- Visual references exist for every key state, and CI compares against them.
+- Unit and component coverage meets the section 9 targets.

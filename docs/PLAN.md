@@ -319,6 +319,15 @@ The QA plan is [QA-PLAN.md](QA-PLAN.md). It defines quality for this website, si
 
 Next: W1 (make the WebKit run green), W2 (remove load timeouts), W7 (run-record template). W3, the live suite, needs staging test accounts from the owner.
 
+The automated frontend test plan is [FRONTEND-TEST-PLAN.md](FRONTEND-TEST-PLAN.md). It lists every page state and its interactive elements (36 page states and overlays across public pages, the member shell and member pages, each marked covered, partly covered or a gap). It also defines:
+
+- what a complete test of each control type checks;
+- an interaction inventory of aria snapshots, which fails when a control changes until reviewed, with a measured interaction-coverage number;
+- axe accessibility scans, visual regression, component tests and coverage targets;
+- work items FE1 to FE9.
+
+FE1 and FE2 also deliver QA work items W1 and W2.
+
 ## WebKit test baseline
 
 Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). These 19 failures happen on WebKit only. They come from WebKit's Tab-key behaviour, WebKit ignoring `Set-Cookie` on mocked responses, and WebKit's notification-permission emulation. Treat any other failure as real.
