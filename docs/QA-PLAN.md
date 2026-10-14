@@ -278,7 +278,7 @@ Each run of record is a file `docs/qa/runs/<date>-<run-id>.md` with:
 Use [docs/qa/runs/TEMPLATE.md](qa/runs/TEMPLATE.md). W7 is DONE; item statuses and exact evidence remain in PLAN.md.
 
 **Defects:**
-- Website defects go in GitHub issues on `WatIsGameDev/RenierExpressWeb`, titled with the case ID and severity.
+- Website defects go in GitHub issues on `jmfntla/renier-express-web`, titled with the case ID and severity.
 - Backend or app defects go to `jmfntla/renier-express`, and are added to PLAN.md's findings.
 - Each defect records the steps, expected and actual result, account type (never the password), environment and evidence.
 
