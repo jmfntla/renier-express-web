@@ -185,9 +185,18 @@ export class RunRecords {
     suffix: string,
     client: APIRequestContext,
   ) {
+    const session = await read(client, "/api/auth/session", z.object({ profile: profileSchema }));
+    if (
+      session.profile.role !== "member" ||
+      session.profile.registrationStatus !== "approved" ||
+      !session.profile.isActive
+    ) {
+      throw new Error("Run-owned records require an approved member session.");
+    }
     const record: CreatedRecord = {
       kind,
       owner,
+      ownerId: session.profile.id,
       label: `QA ${settings.runId} ${suffix}`,
       state: "planned",
     };
@@ -231,6 +240,19 @@ export class RunRecords {
       try {
         const client = this.clients.get(record.owner);
         if (!client) throw new Error("Cleanup needs the designated owner session.");
+        const session = await read(
+          client,
+          "/api/auth/session",
+          z.object({ profile: profileSchema }),
+        );
+        if (
+          !record.ownerId ||
+          session.profile.id !== record.ownerId ||
+          session.profile.role !== "member" ||
+          !session.profile.isActive
+        ) {
+          throw new Error("Cleanup session does not match the persisted record owner.");
+        }
         // A lost creation response is never resent. Find only this run's labelled record.
         if (!record.id) {
           if (record.kind === "address") {
@@ -251,6 +273,22 @@ export class RunRecords {
           }
         }
         if (record.kind === "address") {
+          const before = await read(client, "/api/customer/addresses", z.array(savedAddress));
+          const received = before.find((address) => address.id === record.id);
+          if (received && received.label !== record.label) {
+            throw new Error("Address receipt does not match the exact run label.");
+          }
+          if (!received) {
+            const matches = before.filter((address) => address.label === record.label);
+            if (matches.length > 1)
+              throw new Error("Address label is ambiguous; owner reconciliation required.");
+            if (!matches.length) {
+              record.state = "cleaned";
+              await this.persist();
+              continue; // Already absent from this owner's list; no deletion is sent.
+            }
+            await this.created(record, matches[0].id);
+          }
           const response = await this.mutate(client, "DELETE", `/addresses/${record.id}`);
           if (![200, 404].includes(response.status())) throw new Error("Address cleanup failed.");
           const addresses = await read(client, "/api/customer/addresses", z.array(savedAddress));
@@ -258,6 +296,9 @@ export class RunRecords {
             throw new Error("Address still exists.");
         } else {
           const detail = await read(client, `/api/customer/bookings/${record.id}`, orderDetail);
+          if (detail.itemDescription !== record.label) {
+            throw new Error("Booking receipt does not match the exact run label.");
+          }
           if (detail.currentStatus !== "cancelled") {
             if (!canCancel(detail.currentStatus))
               throw new Error("Booking has progressed; owner cleanup required.");

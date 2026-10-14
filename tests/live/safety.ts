@@ -54,6 +54,7 @@ export type CreatedRecord = {
   kind: "address" | "booking";
   owner: "MEMBER_A" | "MEMBER_B";
   label: string;
+  ownerId?: string;
   id?: string;
   state: "planned" | "attempted" | "created" | "cleaned" | "cleanup-required";
 };
