@@ -57,11 +57,13 @@ jobs:
   browsers:
     needs: checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
+        # Two shards per browser keep each job well inside its time limit.
+        shard: [1, 2]
     env:
       PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
     steps:
@@ -74,22 +76,23 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Desktop and mobile fixture regressions
-        run: npm run test:e2e -- --grep-invert @visual
+        run: npm run test:e2e -- --grep-invert @visual --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() || cancelled()
         with:
-          name: playwright-${{ matrix.browser }}
+          name: playwright-${{ matrix.browser }}-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
       - name: Default-off compatibility
+        if: matrix.shard == 1
         env:
           TEST_INTRADAY_V1: "false"
           PLAYWRIGHT_HTML_REPORT: playwright-report-flags-off
         run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: matrix.shard == 1 && (failure() || cancelled())
         with:
           name: playwright-${{ matrix.browser }}-flags-off
           path: |
