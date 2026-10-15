@@ -11,6 +11,8 @@ export default defineConfig({
   outputDir,
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  // CI runners have 2 CPUs, where Playwright would otherwise run one test at a time.
+  workers: process.env.CI ? 2 : undefined,
   failOnFlakyTests: Boolean(process.env.CI),
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   expect: {
