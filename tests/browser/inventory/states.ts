@@ -3,7 +3,14 @@
 // visual comparisons. IDs are the section 4 row, with a suffix when a row has
 // several states.
 import { expect, type BrowserContext, type Page } from "@playwright/test";
-import { factories, signInAs, type Account, type Guards, type MockApi } from "../support";
+import {
+  expectInteractive,
+  factories,
+  signInAs,
+  type Account,
+  type Guards,
+  type MockApi,
+} from "../support";
 
 export type StateContext = { page: Page; context: BrowserContext; api: MockApi; guards: Guards };
 
@@ -135,6 +142,7 @@ export const pageStates: PageState[] = [
     title: "Sign in with field errors",
     setup: async ({ page }) => {
       await page.goto("/login");
+      await expectInteractive(page.getByRole("button", { name: "Sign in", exact: true }));
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await expect(page.getByText("Enter a valid email address.")).toBeVisible();
     },
@@ -144,6 +152,7 @@ export const pageStates: PageState[] = [
     title: "Sign in with a backend error",
     setup: async ({ page }) => {
       await page.goto("/login");
+      await expectInteractive(page.getByLabel("Email", { exact: true }));
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByLabel("Password", { exact: true }).fill("not-the-password");
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -180,6 +189,7 @@ export const pageStates: PageState[] = [
         "POST /api/auth/register": { abort: "failed" },
       });
       await page.goto("/register?token=Abcdef1234");
+      await expectInteractive(page.getByLabel("Full name", { exact: true }));
       await page.getByLabel("Full name", { exact: true }).fill("Test Member");
       await page.getByLabel("Mobile number", { exact: true }).fill("09123456789");
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
@@ -208,6 +218,7 @@ export const pageStates: PageState[] = [
         "POST /api/auth/forgot-password": { json: { message: "We sent a 6-digit code." } },
       });
       await page.goto("/forgot-password");
+      await expectInteractive(page.getByLabel("Email", { exact: true }));
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByRole("button", { name: "Send code" }).click();
       await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -222,6 +233,7 @@ export const pageStates: PageState[] = [
         "POST /api/auth/reset-password": { json: { message: "Password updated." } },
       });
       await page.goto("/forgot-password");
+      await expectInteractive(page.getByLabel("Email", { exact: true }));
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByRole("button", { name: "Send code" }).click();
       await page.getByLabel("6-digit code").fill("123456");
