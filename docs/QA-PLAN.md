@@ -220,11 +220,11 @@ Run with Member A on the website and in the mobile app, with the rider and admin
 
 | ID | Case | How | P | Now |
 | --- | --- | --- | --- | --- |
-| WEB-A11Y-01 | Automated axe scan of every page and dialog state: no serious or critical issue | F | P1 | accessibility.spec (all 53 states) |
+| WEB-A11Y-01 | Automated axe scan of every page and dialog state: no serious or critical issue | F | P1 | inventory.spec (axe in all 53 states) |
 | WEB-A11Y-02 | Every flow in this plan can be done with the keyboard alone, with visible focus | F, M | P1 | keyboard-journeys.spec (eight core journeys), inventory.spec (control reachability); map creation: location-picker.test; full manual keyboard acceptance remains |
 | WEB-A11Y-03 | VoiceOver on macOS Safari and iOS: sign in, book, track, cancel, inbox | M | P1 | gap |
-| WEB-A11Y-04 | 200% zoom and 320 px width: no lost content or sideways scrolling | F, M | P2 | accessibility.spec (320 CSS px reflow in all states); actual zoom remains manual |
-| WEB-A11Y-05 | Reduced motion respected; status colours and text meet AA contrast | F, M | P2 | accessibility.spec (reduced motion and axe contrast), auth.spec; logotype exception in PLAN.md; manual visual checks remain |
+| WEB-A11Y-04 | 200% zoom and 320 px width: no lost content or sideways scrolling | F, M | P2 | inventory.spec (320 CSS px reflow in all states); actual zoom remains manual |
+| WEB-A11Y-05 | Reduced motion respected; status colours and text meet AA contrast | F, M | P2 | inventory.spec (reduced motion and axe contrast), auth.spec; logotype exception in PLAN.md; manual visual checks remain |
 | WEB-BRW-01 | Desktop Safari, Chrome, Edge and Firefox (latest): the P1 cases' happy paths | M | P1 | gap |
 | WEB-BRW-02 | iPhone Safari and Android Chrome: sign in, book with map, track, inbox | M | P1 | gap |
 | WEB-PERF-01 | Lighthouse (mobile) on Sign in, Home, Orders and Book: LCP under 2.5 s, CLS under 0.1, INP under 200 ms | F, M | P2 | Linux fixture Lighthouse runner and Event Timing samples; CI measurements and field INP pending |
@@ -278,7 +278,7 @@ Each run of record is a file `docs/qa/runs/<date>-<run-id>.md` with:
 Use [docs/qa/runs/TEMPLATE.md](qa/runs/TEMPLATE.md). W7 is DONE; item statuses and exact evidence remain in PLAN.md.
 
 **Defects:**
-- Website defects go in GitHub issues on `WatIsGameDev/RenierExpressWeb`, titled with the case ID and severity.
+- Website defects go in GitHub issues on `jmfntla/renier-express-web`, titled with the case ID and severity.
 - Backend or app defects go to `jmfntla/renier-express`, and are added to PLAN.md's findings.
 - Each defect records the steps, expected and actual result, account type (never the password), environment and evidence.
 

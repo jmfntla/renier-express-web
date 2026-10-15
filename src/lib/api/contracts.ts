@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import * as rules from "./input-rules";
 import { signedMediaUrl } from "./order-evidence";
 

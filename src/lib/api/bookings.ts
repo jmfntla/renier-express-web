@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { ratingResult } from "@/lib/api/order-actions";
 import { proofSchema } from "@/lib/api/order-evidence";
 

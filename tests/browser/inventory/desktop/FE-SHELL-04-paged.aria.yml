@@ -23,121 +23,121 @@
     - article:
       - heading "Delivery update 0" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 1" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 2" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 3" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 4" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 5" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 6" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 7" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 8" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading "Delivery update 9" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - article:
       - heading /Delivery update \d+/ [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - button "Load more"

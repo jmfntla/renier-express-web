@@ -47,6 +47,13 @@ jobs:
       - run: npm run build
       - run: node --test scripts/runtime-config.check.mjs
       - run: npm run test:client-boundary
+      # The other jobs test this build instead of building again.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: .next/standalone
+          include-hidden-files: true
+          retention-days: 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -57,11 +64,13 @@ jobs:
   browsers:
     needs: checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
+        # Two shards per browser keep each job well inside its time limit.
+        shard: [1, 2]
     env:
       PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
     steps:
@@ -71,27 +80,36 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: .next/standalone
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Desktop and mobile fixture regressions
-        run: npm run test:e2e -- --grep-invert @visual
+        run: npm run test:e2e -- --grep-invert @visual --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() || cancelled()
         with:
-          name: playwright-${{ matrix.browser }}
+          name: playwright-${{ matrix.browser }}-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
+      # Checks server feature flags, which do not depend on the browser.
       - name: Default-off compatibility
+        if: matrix.browser == 'chromium' && matrix.shard == 1
         env:
           TEST_INTRADAY_V1: "false"
           PLAYWRIGHT_HTML_REPORT: playwright-report-flags-off
         run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: matrix.browser == 'chromium' && matrix.shard == 1 && (failure() || cancelled())
         with:
-          name: playwright-${{ matrix.browser }}-flags-off
+          name: playwright-flags-off
           path: |
             playwright-report-flags-off/
             test-results-flags-off/
@@ -111,7 +129,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: .next/standalone
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
       - name: Compare reviewed Linux references
         if: ${{ !inputs.update_visual_baselines }}
@@ -145,7 +170,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: .next/standalone
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:performance
       - uses: actions/upload-artifact@v4

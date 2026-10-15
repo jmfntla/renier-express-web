@@ -41,6 +41,8 @@
   --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 24px;
-  --font-heading: "Plus Jakarta Sans Variable", Arial, sans-serif;
-  --font-body: "Be Vietnam Pro", Arial, sans-serif;
+  /* Set by src/app/fonts.ts. Latin Extended comes first: it only covers its own
+     characters, and the Latin font's size-matched fallback would cover them too. */
+  --font-heading: var(--font-heading-ext), var(--font-heading-latin), Arial, sans-serif;
+  --font-body: var(--font-body-ext), var(--font-body-latin), Arial, sans-serif;
 }

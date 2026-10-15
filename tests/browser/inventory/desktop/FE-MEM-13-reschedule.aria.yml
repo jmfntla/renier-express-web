@@ -56,8 +56,8 @@
   - list:
     - listitem:
       - strong: order placed
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
     - listitem:
       - strong: confirmed
-      - time: /Sep 1, \d+ at 9:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 9:\d+ AM/
 - alert

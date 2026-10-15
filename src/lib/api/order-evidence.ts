@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import { latitude, longitude } from "./shipping";
 
 export const signedMediaUrl = z

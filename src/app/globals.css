@@ -1165,9 +1165,16 @@ textarea {
 textarea {
   resize: vertical;
 }
-/* iPhone WebKit lets a long option widen the page past a 320 px screen (WCAG 1.4.10). */
+/* A long option must not widen the page past a 320 px screen (WCAG 1.4.10).
+   Some WebKit builds ignore overflow on a select, so its text is also contained.
+   Fieldsets never shrink below their widest content unless told to. */
 select {
+  max-width: 100%;
   overflow: hidden;
+  contain: paint;
+}
+fieldset {
+  min-width: 0;
 }
 select:focus-visible,
 textarea:focus-visible {

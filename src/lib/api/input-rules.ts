@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 // Member input rules, copied from renier-express so the website accepts exactly
 // what the backend and the mobile app accept:

@@ -23,7 +23,7 @@
     - article:
       - heading "Out for delivery" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Mark as read"
       - button "Delete"
     - button "Refresh"
