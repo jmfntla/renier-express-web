@@ -3,7 +3,13 @@
 //   (see mock-api.ts); tests add answers with `api.set` or page.route.
 // - `guards`: fails the test on uncaught page errors, console errors, requests
 //   to hosts other than the test server, failed asset loads, and unhandled API calls.
-import { test as base, expect, type BrowserContext, type ConsoleMessage } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type BrowserContext,
+  type ConsoleMessage,
+  type Page,
+} from "@playwright/test";
 import { mockApi, type MockApi } from "./mock-api";
 import { TEST_HOST, TEST_ORIGIN } from "./constants";
 import { takeProblems } from "./problems";
@@ -133,7 +139,48 @@ export class Guards {
   }
 }
 
+/**
+ * Waits until React has attached to every link, button and field. A test that
+ * types or clicks earlier acts on the server-rendered page and loses its input,
+ * which happens on slow CI machines.
+ */
+export async function waitForInteractive(page: Page) {
+  try {
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll("a[href], button, input, select, textarea")].every(
+          (element) => Object.keys(element).some((key) => key.startsWith("__reactProps$")),
+        ),
+      undefined,
+      { timeout: 15_000 },
+    );
+  } catch (error) {
+    throw new Error(`The page did not become interactive (React never attached): ${error}`);
+  }
+}
+
+/** page.goto and page.reload wait for the page to become interactive. */
+function waitAfterNavigation(page: Page) {
+  const goto = page.goto.bind(page);
+  const reload = page.reload.bind(page);
+  page.goto = async (...args) => {
+    const response = await goto(...args);
+    await waitForInteractive(page);
+    return response;
+  };
+  page.reload = async (...args) => {
+    const response = await reload(...args);
+    await waitForInteractive(page);
+    return response;
+  };
+}
+
 export const test = base.extend<{ guards: Guards; api: MockApi }>({
+  // Every page in the test's context, including extra tabs a test opens.
+  context: async ({ context }, provide) => {
+    context.on("page", waitAfterNavigation);
+    await provide(context);
+  },
   guards: [
     async ({ context }, use) => {
       const guards = new Guards(context);
