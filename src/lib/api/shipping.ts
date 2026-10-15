@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 import * as rules from "./input-rules";
 
 export const latitude = z.number().min(-90).max(90);

@@ -1,6 +1,6 @@
 import { pushBinding, setPushBinding, unregisterPush } from "@/lib/server/push";
 import { cookies } from "next/headers";
-import { z } from "zod";
+import * as z from "zod";
 import {
   authResultSchema,
   loginSchema,

@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { z } from "zod";
+import * as z from "zod";
 import { ApiError, assertMutation, boundedBody, failure, json, upstream } from "@/lib/server/http";
 import { resolveSession, sessionCookieName } from "@/lib/server/session";
 import { profileSchema } from "@/lib/api/contracts";

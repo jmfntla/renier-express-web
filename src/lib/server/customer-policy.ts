@@ -1,5 +1,5 @@
 import "server-only";
-import { z } from "zod";
+import * as z from "zod";
 import { customerRoutes, type CustomerRoute } from "@/lib/server/customer-routes";
 
 export type MatchedRoute = {
