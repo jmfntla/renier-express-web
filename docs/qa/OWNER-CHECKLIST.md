@@ -4,13 +4,14 @@ The code side is finished. The website matches the current `renier-express` main
 
 Steps 1 and 2 can start straight away. Steps 3 to 7 need the test accounts from step 2, and step 10 needs their results. Details for steps 2 to 7 are in [OWNER-SETUP.md](OWNER-SETUP.md).
 
-## 1. Merge the CI fixes into `main`
+## 1. Get CI green and add the visual references
 
-The code lives in [jmfntla/renier-express-web](https://github.com/jmfntla/renier-express-web). On branch `dev`, CI passes everything except the page-speed budget, and the reviewed visual references are committed. Page speed is still being worked on (details in [PLAN.md](../PLAN.md), Phase 8).
+The QA work is merged into `main`, and the code now lives in [jmfntla/renier-express-web](https://github.com/jmfntla/renier-express-web), where CI runs. Its first run found test failures on Chromium and Linux WebKit and missed the page-speed budget (details in [PLAN.md](../PLAN.md), Phase 8). These are developer fixes, not owner tasks.
 
-1. When page speed passes (or you accept the remaining gap), open a pull request from `dev` into `main` and merge it once every check is green.
-2. If the website is deployed (for example on Railway) from the old repository, reconnect the service to the new one and copy its environment settings.
-3. Each full CI run uses about 11 minutes and roughly 35 billed minutes of your account's 2,000 free minutes a month.
+1. Once those fixes are merged and CI is green, open the **Actions** tab → **Website checks** → **Run workflow**. Pick branch `main`, tick **update_visual_baselines**, and run it.
+2. Download the screenshot artifact it produces and look through the images. If they look right, commit them in a small pull request into `main`.
+3. Re-run **Website checks** on `main` and confirm every job is green.
+4. If the website is deployed (for example on Railway) from the old repository, reconnect the service to the new one and copy its environment settings.
 
 ## 2. Create the test accounts on staging
 
