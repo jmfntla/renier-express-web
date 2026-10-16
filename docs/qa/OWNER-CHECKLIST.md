@@ -4,14 +4,13 @@ The code side is finished. The website matches the current `renier-express` main
 
 Steps 1 and 2 can start straight away. Steps 3 to 7 need the test accounts from step 2, and step 10 needs their results. Details for steps 2 to 7 are in [OWNER-SETUP.md](OWNER-SETUP.md).
 
-## 1. Get CI green and add the visual references
+## 1. Check that CI and Railway deploys are green
 
-The QA work is merged into `main`, and the code now lives in [jmfntla/renier-express-web](https://github.com/jmfntla/renier-express-web), where CI runs. Its first run found test failures on Chromium and Linux WebKit and missed the page-speed budget (details in [PLAN.md](../PLAN.md), Phase 8). These are developer fixes, not owner tasks.
+The code lives in [jmfntla/renier-express-web](https://github.com/jmfntla/renier-express-web), and the CI fixes are merged into `main`. Railway waits for CI and skips the deploy when any check fails. The page-speed budget is report-only until it passes (details in [PLAN.md](../PLAN.md), Phase 8, W8), so it no longer blocks deploys.
 
-1. Once those fixes are merged and CI is green, open the **Actions** tab → **Website checks** → **Run workflow**. Pick branch `main`, tick **update_visual_baselines**, and run it.
-2. Download the screenshot artifact it produces and look through the images. If they look right, commit them in a small pull request into `main`.
-3. Re-run **Website checks** on `main` and confirm every job is green.
-4. If the website is deployed (for example on Railway) from the old repository, reconnect the service to the new one and copy its environment settings.
+1. After each merge into `main`, confirm that **Website checks** is green and that Railway deployed the commit instead of skipping it.
+2. If the website is deployed on Railway from the old repository, reconnect the service to the new one and copy its environment settings.
+3. Each full CI run uses about 11 minutes and roughly 35 billed minutes of your account's 2,000 free minutes a month.
 
 ## 2. Create the test accounts on staging
 
