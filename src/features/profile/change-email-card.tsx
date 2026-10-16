@@ -1,7 +1,7 @@
 "use client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import * as z from "zod";
 import { changeEmailSchema, emailCodeSchema } from "@/lib/api/contracts";
 import { Field, PasswordField } from "@/components/ui/form-controls";
 

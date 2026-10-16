@@ -23,7 +23,7 @@
   - region "Pickup request status":
     - status:
       - heading "Waiting for rider response" [level=2]
-      - paragraph: "/Response deadline: Oct \\d+, \\d+ at \\d+:\\d+ AM \\(Philippine time\\)\\./"
+      - paragraph: "/Response deadline: Oct \\d+, \\d+(,| at) \\d+:\\d+ AM \\(Philippine time\\)\\./"
       - paragraph: If the deadline passes, wait for the updated booking before making another request. A declined or expired pickup moves to the next day; the requested delivery date is kept when it still fits.
     - button "Refresh request status"
   - term: Item amount

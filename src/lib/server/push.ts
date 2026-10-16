@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { z } from "zod";
+import * as z from "zod";
 import type { NextResponse } from "next/server";
 import { upstream } from "./http";
 import { serverEnvironment } from "./env";

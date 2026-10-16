@@ -1,9 +1,6 @@
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource/be-vietnam-pro/400.css";
-import "@fontsource/be-vietnam-pro/500.css";
-import "@fontsource/be-vietnam-pro/600.css";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +12,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   await connection();
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content

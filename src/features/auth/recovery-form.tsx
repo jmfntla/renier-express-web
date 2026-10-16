@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { z } from "zod";
+import * as z from "zod";
 import { recoverySchema, resetPasswordSchema } from "@/lib/api/contracts";
 import { api } from "@/lib/api/client";
 import { Field, FormMessage, PasswordField } from "@/components/ui/form-controls";

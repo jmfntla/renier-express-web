@@ -47,7 +47,7 @@
       - /url: tel:09123456789
     - paragraph:
       - text: "Last recorded:"
-      - time: /Sep 7, \d+ at 8:\d+ AM/
+      - time: /Sep 7, \d+(,| at) 8:\d+ AM/
       - text: (Philippine time)
     - paragraph: This is an older or unverified location. The rider may have moved.
     - paragraph: "/Reported accuracy: approximately \\d+ metres/"
@@ -60,14 +60,14 @@
       - text: Expected around
       - strong: /\d+:\d+ AM/
       - text: (Philippine time)
-    - paragraph: /Model estimate · Calculated Oct \d+, \d+ at 9:\d+ AM \(Philippine time\)/
+    - paragraph: /Model estimate · Calculated Oct \d+, \d+(,| at) 9:\d+ AM \(Philippine time\)/
     - paragraph: The expected time has passed. The rider may still be on the way; check the tracking above.
   - region "Pickup proof":
     - heading "Pickup proof" [level=2]
     - button "Refresh proof"
     - paragraph:
       - text: Recorded
-      - time: /Sep 7, \d+ at 8:\d+ AM/
+      - time: /Sep 7, \d+(,| at) 8:\d+ AM/
       - text: (Philippine time)
     - button "Enlarge pickup proof photo":
       - img "Pickup proof photo"
@@ -80,8 +80,8 @@
   - list:
     - listitem:
       - strong: order placed
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
     - listitem:
       - strong: confirmed
-      - time: /Sep 1, \d+ at 9:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 9:\d+ AM/
 - alert

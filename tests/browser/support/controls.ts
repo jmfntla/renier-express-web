@@ -76,7 +76,34 @@ export async function unreachableControls(page: Page) {
       return `${element.tagName.toLowerCase()} "${label.trim().slice(0, 60)}"`;
     });
   }, FOCUSABLE);
-  // Start from a fixed point: the top of the page, or of the open modal dialog.
+  const reached = new Set<string>();
+  const walk = async (presses: number) => {
+    for (let press = 0; press < presses && reached.size < expected.length; press++) {
+      await tab(page);
+      const key = await page.evaluate(() => {
+        const active = document.activeElement as HTMLElement | null;
+        // Radio groups: any member reaches the group's tab stop.
+        if (active instanceof HTMLInputElement && active.type === "radio") {
+          const group = document.querySelectorAll<HTMLElement>(
+            `input[type="radio"][name="${CSS.escape(active.name)}"]`,
+          );
+          return [...group].map((radio) => radio.dataset.inventoryKey).find(Boolean) ?? "";
+        }
+        return active?.dataset.inventoryKey ?? "";
+      });
+      if (key) reached.add(key);
+    }
+  };
+  // An open menu or inbox closes when focus leaves it. If its trigger has focus
+  // (Chromium focuses a clicked button), first tab on from there into it.
+  const focused = await page.evaluate(() => {
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.dataset.inventoryKey) return active.dataset.inventoryKey;
+    return active && active !== document.body ? "other" : "";
+  });
+  if (focused && focused !== "other") reached.add(focused);
+  if (focused) await walk(expected.length + 10);
+  // Then walk from a fixed point: the top of the page, or of the open modal dialog.
   await page.evaluate(() => {
     const start = document.createElement("span");
     start.tabIndex = -1;
@@ -84,23 +111,8 @@ export async function unreachableControls(page: Page) {
     (document.querySelector("dialog:modal") ?? document.body).prepend(start);
     start.focus();
   });
-  const reached = new Set<string>();
   // A date field has several Tab stops (day, month, year), so allow extra presses.
-  for (let press = 0; press < expected.length * 4 + 20 && reached.size < expected.length; press++) {
-    await tab(page);
-    const key = await page.evaluate(() => {
-      const active = document.activeElement as HTMLElement | null;
-      // Radio groups: any member reaches the group's tab stop.
-      if (active instanceof HTMLInputElement && active.type === "radio") {
-        const group = document.querySelectorAll<HTMLElement>(
-          `input[type="radio"][name="${CSS.escape(active.name)}"]`,
-        );
-        return [...group].map((radio) => radio.dataset.inventoryKey).find(Boolean) ?? "";
-      }
-      return active?.dataset.inventoryKey ?? "";
-    });
-    if (key) reached.add(key);
-  }
+  await walk(expected.length * 4 + 20);
   await page.evaluate(() => document.querySelector("[data-inventory-start]")?.remove());
   await page.evaluate(() =>
     document.querySelectorAll<HTMLElement>("[data-inventory-key]").forEach((element) => {

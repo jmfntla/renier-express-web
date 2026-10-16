@@ -23,7 +23,7 @@
     - article:
       - heading "Out for delivery" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - link "View order":
         - /url: /member/bookings/order-2
       - button "Mark as read"
@@ -31,7 +31,7 @@
     - article:
       - heading "Booking confirmed" [level=2]
       - paragraph: Your delivery status has changed.
-      - time: /Sep 1, \d+ at 8:\d+ AM/
+      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
       - button "Delete"
     - button "Refresh"
     - button "Clear all"
