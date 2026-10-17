@@ -171,7 +171,8 @@ export function ScheduledBooking({ intradayEnabled = false }: { intradayEnabled?
       void client.invalidateQueries({ queryKey: [member.id, "orders"] });
       void client.invalidateQueries({ queryKey: [member.id, "capacity"] });
       void client.invalidateQueries({ queryKey: [member.id, "unread"] });
-      requestAnimationFrame(() => heading.current?.focus());
+      // The effect on `created` focuses the confirmation heading after it renders.
+      // A deferred frame here could move focus away once the member starts typing.
     } catch (e) {
       const unknownResult =
         sent && (!(e instanceof ClientError) || e.status === 0 || e.status >= 500);
