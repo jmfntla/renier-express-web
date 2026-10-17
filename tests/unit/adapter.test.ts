@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 vi.mock("server-only", () => ({}));
 const state = vi.hoisted(() => ({ token: undefined as string | undefined }));
 vi.mock("next/headers", () => ({
@@ -838,5 +838,93 @@ describe("same-day adapter", () => {
     ).toBe(400);
     fetchMock.mockResolvedValue(ok({ ...profile, registrationStatus: "pending" }));
     expect((await customerRequest("bookings/intraday", "POST", body)).status).toBe(403);
+  });
+});
+describe("rejected write logging", () => {
+  let warn: MockInstance<typeof console.warn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    warn.mockRestore();
+  });
+  const login = (headers: Record<string, string>, body: unknown = {}) =>
+    authPost(
+      new Request("https://web.example.invalid/api/auth/login", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body: JSON.stringify(body),
+      }),
+      authContext("login"),
+    );
+  const logged = () => warn.mock.calls.map((call) => call.join(" ")).join("\n");
+
+  it("logs an origin mismatch with both origins and keeps the member response", async () => {
+    const response = await login({
+      origin: "https://attacker.invalid",
+      "x-renier-request": "1",
+      "sec-fetch-site": "same-origin",
+    });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({
+      message: "Reload this page and try again.",
+      code: "ORIGIN",
+    });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(logged()).toContain("reason=origin-mismatch");
+    expect(logged()).toContain('origin="https://attacker.invalid"');
+    expect(logged()).toContain('expected="https://web.example.invalid"');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("logs a missing Origin header as an origin mismatch", async () => {
+    const response = await login({ "x-renier-request": "1" });
+    expect(response.status).toBe(403);
+    expect(logged()).toContain("reason=origin-mismatch");
+    expect(logged()).toContain('origin="(none)"');
+  });
+  it("logs a missing request header separately from an origin mismatch", async () => {
+    const response = await login({ origin: "https://web.example.invalid" });
+    expect(response.status).toBe(403);
+    expect((await response.json()).code).toBe("ORIGIN");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(logged()).toContain("reason=missing-request-header");
+    expect(logged()).not.toContain("origin-mismatch");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("logs a cross-site fetch with its own reason", async () => {
+    const response = await login({
+      origin: "https://web.example.invalid",
+      "x-renier-request": "1",
+      "sec-fetch-site": "cross-site",
+    });
+    expect(response.status).toBe(403);
+    expect((await response.json()).message).toBe("This request is not allowed.");
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(logged()).toContain("reason=cross-site-fetch");
+    expect(logged()).toContain('site="cross-site"');
+  });
+  it("never logs cookies, request bodies or the backend address", async () => {
+    await login(
+      { origin: "https://attacker.invalid", cookie: "__Host-renier-session=cookie-secret" },
+      { email: profile.email, password: "password-secret" },
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(logged()).not.toMatch(/cookie-secret|password-secret|api\.example\.invalid/);
+    expect(logged()).not.toContain(profile.email);
+  });
+  it("does not log accepted writes", async () => {
+    fetchMock.mockResolvedValueOnce(
+      ok({
+        accessToken: "fixture-token",
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        profile,
+      }),
+    );
+    const response = await authPost(
+      request("/api/auth/login", "POST", { email: profile.email, password: "123456" }),
+      authContext("login"),
+    );
+    expect(response.status).toBe(200);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

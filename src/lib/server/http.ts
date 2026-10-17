@@ -33,15 +33,50 @@ export function failure(error: unknown) {
     503,
   );
 }
+// Browsers send Origin on every write. Anything other than WEB_ORIGIN means
+// another site sent the request, or WEB_ORIGIN is not the domain members use.
+function isOwnOrigin(origin: string | null, expected: string) {
+  return origin === expected;
+}
+// The website's client adds this header to every call. A cross-site form post
+// cannot set custom headers, so its absence means the request did not come
+// from the website's own pages.
+function hasRequestHeader(request: Request) {
+  return request.headers.get("x-renier-request") === "1";
+}
+// Browsers that send Sec-Fetch-Site report where the request started. Older
+// browsers omit it, and "none" means the member started it directly.
+function isSameSiteFetch(site: string | null) {
+  return site === null || site === "same-origin" || site === "none";
+}
+// Members only see "Reload this page", so the server log is where a wrong
+// WEB_ORIGIN shows up. Log public origins and the fetch-site value only: never
+// cookies, bodies, other headers or the backend address.
+function logRejectedWrite(request: Request, reason: string, details: Record<string, string>) {
+  const fields = Object.entries(details).map(
+    ([name, value]) => `${name}=${JSON.stringify(value.slice(0, 200))}`,
+  );
+  console.warn(
+    `[mutation-guard] rejected write reason=${reason} method=${request.method} ${fields.join(" ")}`,
+  );
+}
 export function assertMutation(request: Request) {
-  if (
-    request.headers.get("origin") !== serverEnvironment().origin ||
-    request.headers.get("x-renier-request") !== "1"
-  )
+  const expected = serverEnvironment().origin;
+  const origin = request.headers.get("origin");
+  const shownOrigin = origin ?? "(none)";
+  if (!isOwnOrigin(origin, expected)) {
+    logRejectedWrite(request, "origin-mismatch", { origin: shownOrigin, expected });
     throw new ApiError(403, "Reload this page and try again.", "ORIGIN");
+  }
+  if (!hasRequestHeader(request)) {
+    logRejectedWrite(request, "missing-request-header", { origin: shownOrigin });
+    throw new ApiError(403, "Reload this page and try again.", "ORIGIN");
+  }
   const site = request.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin" && site !== "none")
+  if (!isSameSiteFetch(site)) {
+    logRejectedWrite(request, "cross-site-fetch", { origin: shownOrigin, site: site ?? "" });
     throw new ApiError(403, "This request is not allowed.", "ORIGIN");
+  }
 }
 export async function boundedBody(request: Request, limit: number) {
   if (Number(request.headers.get("content-length")) > limit)

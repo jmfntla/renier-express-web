@@ -33,6 +33,24 @@ Health checks:
 
 Never put database credentials, `JWT_SECRET` or other backend secrets in the website's environment. `npm start` validates the configuration and refuses to start with missing or unsafe values.
 
+## Adding or changing a domain
+
+The website refuses every write whose browser origin is not `WEB_ORIGIN`. If members use a domain that `WEB_ORIGIN` does not name, the pages still load, but sign-in, registration, password reset and every booking or profile change fail with "Reload this page and try again.".
+
+When you add a custom domain in Railway, or change the domain members use:
+
+1. Set `WEB_ORIGIN` to that domain, for example `https://renierexpress.jmtf.dev`, and let Railway redeploy.
+2. Add the domain to the Maps browser key's allowed referrers ([GOOGLE-MAPS-SETUP.md](GOOGLE-MAPS-SETUP.md)).
+3. Run this check against the new domain. The empty body fails validation on the website server, so nothing reaches the backend and no account is used:
+
+   ```bash
+   curl -sS -i -X POST https://renierexpress.jmtf.dev/api/auth/login -H 'Origin: https://renierexpress.jmtf.dev' -H 'x-renier-request: 1' -H 'Content-Type: application/json' -H 'Sec-Fetch-Site: same-origin' --data '{}'
+   ```
+
+   A correct setup returns `400` with `"code":"VALIDATION"`. A `403` with `"code":"ORIGIN"` means `WEB_ORIGIN` still names another domain.
+
+Each refused write writes one line to the service log, for example `[mutation-guard] rejected write reason=origin-mismatch method=POST origin="https://renierexpress.jmtf.dev" expected="https://old.example"`. The reason is `origin-mismatch`, `missing-request-header` or `cross-site-fetch`. Many `origin-mismatch` lines with your own domain as `origin` mean `WEB_ORIGIN` is wrong.
+
 ## Before a public release
 
 Track these in [PLAN.md](PLAN.md):
