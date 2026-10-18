@@ -21,6 +21,19 @@ A member can do everything in the browser that the mobile app lets them do, agai
 3. Help, delivery guidelines, terms, privacy and contact support pages show the same content as the app.
 4. The simulation harness is not active, so the website does not need simulated-clock support.
 
+## Owner decisions (2026-10-17, UI overhaul)
+
+1. Contact support stays as a placeholder page until real channels exist. It must not invent contact details, and it must not be a dead end.
+2. Profile photo upload stays, but its UX is redesigned: no separate "Refresh profile photo" control. (It was first recorded as website-only; the mobile app has it too, in `profile_avatar.dart`.)
+3. Saved-address "Default" follows the mobile app, which never shows or sets it (`backend_repository.dart:1628` sends `isDefault: false`). The website removes the Default checkbox and badge.
+4. Audit screenshots are not committed (`docs/ui-audit/screenshots/` is ignored).
+5. Rejected page: a screen that explains the registration was rejected and shows the admin's reason. Requiring a reason is a backend and admin-app change: [jmfntla/renier-express#122](https://github.com/jmfntla/renier-express/pull/122) (open).
+6. Same-day uses the same delivery fee as scheduled bookings.
+7. Support page: placeholder text (lorem ipsum) for now.
+8. Figma prototype before code, in the owner's Starter team. A branding kit comes first for owner review; then the core journeys at 1440px and 390px. Use the mobile app icon and the wordmark. Keep concurrent agents few.
+9. Brand direction (2026-10-18): proposal C, map-first, with Figtree for all type, a refined floating-pill navbar on desktop and the search-first navbar on phones. Order search moves into the navbar on every page; Home's own search box is removed. AGENTS.md and WEBSITE-DESIGN-REQUIREMENTS.md are updated to match.
+10. Defect inventory (2026-10-19): fix rows 1, 2, 3, 6, 8, 11 and 12 in the prototype; registration becomes a four-step flow with a live password checklist (the app keeps one form); the Default address stays removed (row 9). Results in `docs/ui-audit/defect-inventory-check.md`.
+
 ## How the website differs from the app today
 
 ### Things the backend changed that the website hasn't caught up with
@@ -364,6 +377,18 @@ The automated frontend test plan is [FRONTEND-TEST-PLAN.md](FRONTEND-TEST-PLAN.m
 
 FE1 and FE2 also deliver QA work items W1 and W2. FE7 delivers the fixture part of W5, FE4 delivers W4, and FE9 implements W6. W7 is DONE. W3 is implemented and waits for the owner's staging test accounts; W6 and W8 are implemented and wait for CI to run.
 
+### Phase 9: UI and UX overhaul
+
+State: IN PROGRESS (started 2026-10-17, branch `docs/ui-audit`). The owner judged the current UI poorly organised, with controls that serve no member task. The overhaul works from evidence and stops for owner approval between stages.
+
+| Stage | State | Notes |
+| --- | --- | --- |
+| 9.0 Audit: screenshots of every state, control inventory, heuristic evaluation, task flows, axe baseline → `docs/ui-audit.md` | DONE (owner decisions 2026-10-17) | [docs/ui-audit.md](ui-audit.md) and five reports in `docs/ui-audit/`. 106/106 WebKit captures (53 states × desktop and phone); inventory/axe suite 106 passed. Axe: one exempted wordmark-contrast rule. Baseline: 885 interactive elements on desktop, 1,325px mean phone page height, booking 17 steps (app about 13). Four owner decisions listed in the audit. Fixture data only; no staging calls; screenshots kept out of git. |
+| 9.1 Structure: member jobs, route map, per-status Home and order detail, layout principles | DONE, awaiting owner approval | [docs/ui-structure.md](ui-structure.md) reconciles three specs in `docs/ui-structure/`: 12 principles, route map (no route removed, no endpoint added), every screen's blocks, controls, states and wireframes, target numbers. Three owner questions remain (rejected re-registration, same-day fee, support channels). |
+| 9.2 Design system and wireframes | DONE in Figma, awaiting owner review of the prototype | Figma file [Renier Express — Member website](https://www.figma.com/design/yj6GRCIvNkQQ1MbTfXXNyG). Direction C (map-first, Figtree, floating-pill desktop navbar, search-first phone navbar). Clickable prototype on pages `Prototype: Desktop` (1440) and `Prototype: Phone` (390), 17 screens each: sign in; Home (live map, empty, error); Orders (list, empty); order detail (out for delivery on the map, failed attempt, rescheduled, just booked); reschedule dialog; booking on one page; address picker; inbox; Profile; saved addresses; add address. Flows `Member journeys` and `Empty and error states`; 114 desktop and 126 phone links. Scans clean, Figtree only. All data is sample data. Next: owner review and a usability test with 3 to 5 members, then Phase 9.3 build. |
+| 9.3 Build on `feature/ui-overhaul` | NOT STARTED | |
+| 9.4 Verify: checks, axe, before/after numbers, parity, visual baselines, usability script | NOT STARTED | |
+
 ## WebKit test baseline
 
 Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). There are no known WebKit failures: any failure is real. The 19 failures listed here before 2026-10-14 were fixed in Phase 8 (FE2, W1):
@@ -401,8 +426,37 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 
 - Registration names: the mobile form accepts names like "Jose P. Rizal" (periods, digits), but the backend's `RegisterDto` accepts letters, spaces, apostrophes and hyphens only. Such names fail on the app at submit. The website follows the backend.
 - Change password: mobile requires a strong password, but the backend only checks 6 characters. The website follows mobile.
+- Cancel rules (found 2026-10-17, Phase 9.0): BUSINESS-RULES §12.1 and §21.6 say members cannot cancel `batched` or `assigned` orders, but `booking.service.ts:739-747` allows it. The app and the website follow the code. One of them is wrong.
+- Mobile booking detail shows Cancel on `out_for_pickup` (`booking_detail_screen.dart:710-717`), which the backend refuses.
+- Mobile Home puts `out_for_delivery` and `failed_attempt` orders under "Recent" instead of "Ongoing", because of substring matching (`member_home_screen.dart:310`).
+- Same-day bookings charge a hard-coded PHP 100, while the quote uses the settings fee, so the quoted fee can differ from the charge.
+- A parcel goes back to `batched` after it reaches the hub, and members can cancel `batched` orders, so a member can cancel a parcel already at the hub (found in Phase 9.1).
+- The mobile saved-address form has no map picker and saves new addresses at coordinates 0,0.
+- Saved-address labels have no backend length limit; mobile caps them at 40.
+- Rejected members cannot register again with the same email (`auth.service.ts:137`), although the rejected screens tell them to.
 
 ## Progress log
+
+- 2026-10-19: Defect inventory fixes in the prototype (desktop and phone): inbox rows lead with the recipient and use one date pattern, inbox actions have distinct styles, required-field markers on booking and address forms, duplicate-label check state (26), four-step registration with a live password checklist and Show/Hide (21 to 24), pending approval (25). New flow `Create an account`. Scans clean, Figtree only. Rows 13 and 14 (Help and legal pages) are still not prototyped.
+
+- 2026-10-19: Built the clickable C prototype in Figma at 1440 and 390 (17 screens each, wired into two flows). Fixed on the way: re-highlighting the default Home link turned it black (skipped), booking screens highlight no nav link, invented details removed (attempt count out of 3, member-since, password date). Not covered by the prototype: registration, password reset, pending, rejected and suspended pages, Help and legal pages, change email and password steps, same-day progress.
+
+- 2026-10-18: Applied the owner's choices to C: Figtree in all C text styles, refined floating-pill navbar (desktop) and search-first navbar (phone) as components, swapped into the C order and Home screens, Navigation section added to Brand kit C. Docs updated for the font and search decisions.
+
+- 2026-10-18: Owner prefers proposal C and asked for a different navbar, more visible search and more font choices. Figma page `C refinements`: four navbar options at 1440 and 390 (search-first bar, two rows, floating pill, dark bar), all with search in the navbar on every page (submits to the Orders page; `/` focuses it; Home's own search box is removed so search has one entry point), and seven font pairings on identical content (Red Hat, Overpass, Mona Sans, Figtree, Wix Madefor, Hanken Grotesk + Atkinson Hyperlegible, Plus Jakarta Sans + Be Vietnam Pro). Scan clean. Waiting for the owner's picks.
+
+- 2026-10-18: Proposal C (map-first, Red Hat fonts) built as a kit, order detail and Home; Home also built in A and B for comparison. Finding: order list items have no coordinates, so a map on Home can only show an order that is out for delivery (tracking endpoint). Scans clean. Waiting for the owner to choose.
+
+- 2026-10-18: Proposal B (bold and graphic, Barlow Condensed and Barlow, same colours) built as a full kit plus the order detail screen; proposal A's order detail built for comparison. Scans clean. Waiting for the owner to choose.
+
+- 2026-10-18: Brand kit finished for owner review: white-glyph lockup on red, Button and Status badge components, 9 custom solid icons, interface samples, icon and voice sections. Cliché scan clean. No screens built.
+
+- 2026-10-18: Owner cliché list recorded in `WEBSITE-DESIGN-REQUIREMENTS.md`. Brand kit scanned: no gradients, glass, blur, noise, left-border accents or emojis; en dashes in the spacing intro replaced. Specs fixed: 34 em dashes removed from `shell-and-public.md`, order card puts the name before the status chip, delivery guide list without icons, Support placeholder and rejected-page notice per owner decisions 5 and 7, custom icon direction. The Figma file name still contains an em dash; renaming a file is not possible from the plugin API.
+
+- 2026-10-17: Phase 9.2 paused by the owner mid-way through the Figma brand kit (state above). Rejection-reason backend task is [jmfntla/renier-express#122](https://github.com/jmfntla/renier-express/pull/122), open. Nothing committed on `docs/ui-audit`, by owner instruction.
+
+- 2026-10-17: Phase 9.1 structure: three Opus subagents (shell and public, orders and booking, account and addresses), reconciled in `docs/ui-structure.md`. No source changes.
+- 2026-10-17: Phase 9.0 UI/UX audit on `docs/ui-audit`. Six Opus subagents: screenshot and axe capture, backend/mobile ground truth, and four area reviews. Synthesised in `docs/ui-audit.md`. No source changes, no staging calls.
 
 - 2026-10-13: Studied `renier-express` main `e160a3b` (backend API, mobile member screens, business rules). Wrote this plan and the new AGENTS.md. No code changed.
 - 2026-10-13: Phase 0 and Phase 1 DONE on `feature/backend-sync-foundation` (5 commits). The only staging access was a read-only GET of the public Swagger document. No backend data was read or changed.

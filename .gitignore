@@ -17,3 +17,6 @@ public/push/worker.js
 
 releases/
 public-config.json
+
+# UI audit captures (local evidence, 30 MB)
+docs/ui-audit/screenshots/

@@ -4,13 +4,16 @@ These requirements record the owner's explicit feedback. Apply them to future UI
 
 ## Navigation and placement
 
-- Reuse the Renier Express brand colors, typography and identity. Design layout and interaction for a website.
+- Reuse the Renier Express brand colours, status colours and app icon. Design layout and interaction for a website. The chosen direction is proposal C, map-first (owner, 2026-10-18): where live location exists (an order out for delivery, the address picker), the map fills the page and controls sit on solid white panels over it. Elsewhere pages are plain.
+- Type is Figtree for headings and body (owner, 2026-10-18). It replaces the app's Plus Jakarta Sans and Be Vietnam Pro on the website only.
 - Keep Home, Orders and Saved addresses as ordinary top-navigation links. Do not restore a sidebar, bottom mobile tabs or oversized homepage shortcut cards.
 - Keep the notification bell and profile/account control at the top right. Profile links belong in the account dropdown.
+- Desktop navbar: a refined white pill floating over the map or page (logo, page links, search, bell, account). Phone navbar: a solid bar with logo, bell and account, then a full-width search field, then the page links (owner, 2026-10-18).
+- Order search is always visible in the navbar on every page. It searches recent orders by reference or recipient and opens the Orders page with the results; `/` focuses it. It is the only search entry point, so Home has no separate search box.
 - The bell opens a floating, scrollable inbox over the current page. It must not navigate to a dedicated Notifications page. Existing `/member/notifications` links redirect to Home with the inbox open.
 - The logo takes a signed-in member Home. Do not send an authenticated member to Login through the logo or root URL. Navigation must preserve the session.
 - Help must not contain My account or Sign in shortcut buttons. Keep useful FAQ content and task-specific links.
-- Home presents delivery activity, search and real order records. Primary task buttons such as Book a delivery remain appropriate; page access should use navigation links.
+- Home presents delivery activity and real order records; while an order is out for delivery it leads with that order on a live map. Primary task buttons such as Book a delivery remain appropriate; page access should use navigation links.
 
 ## Notification panel alignment
 
@@ -28,6 +31,16 @@ These requirements record the owner's explicit feedback. Apply them to future UI
 - Keep notification read/delete/clear/paging operations functional inside the panel; do not replace them with a static preview.
 - Write task headings, useful instructions, real statuses and actionable errors. No decorative subtitles, developer announcements, demo labels or filler slogans in customer screens.
 - Do not invent customer records, unread totals, contacts or legal text. Counts come only from what the backend returns: Home, Orders filters and Profile group the most recent orders, and say so when older orders are not covered.
+
+## Visual and copy clichés to avoid (owner, 2026-10-18)
+
+The site must not look like a generic template. None of these may appear in a design or in the built site:
+
+- **Styling:** purple-to-blue gradients or gradient text; glassmorphism (frosted, translucent or backdrop-blur cards); cards marked by a coloured left border; grain or noise textures; a low-contrast dark mode. The only gradient allowed is the one inside the app icon image.
+- **Type and copy:** emojis in headings or labels; a badge or pill placed directly above a page's main heading; serif italics used to accent single words (only Plus Jakarta Sans and Be Vietnam Pro are used); em dashes in member-facing copy (use a colon, a comma, parentheses or two sentences); buzzwords such as "seamless", "effortless", "unlock", "supercharge", "all-in-one" or "next-level".
+- **Layout and components:** "three icon boxes in a row" feature grids; stock icons used everywhere without adaptation (icons follow the Renier icon rules in the brand kit and appear only where they add meaning); untouched component-library defaults (no shadcn/ui or similar default look; every component is built on the Renier tokens); decorative dashboard or interface previews.
+
+How these apply here: status is shown as the heading of a status block, never as a badge above it; callouts and notices use a tinted background with a full 1px border or no border; lists of facts or steps are text lists, not grids of icon cards.
 
 ## Review before handoff
 

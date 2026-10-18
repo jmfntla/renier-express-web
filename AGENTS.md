@@ -13,7 +13,7 @@ The website lets Renier Express **members** (customers) use the whole system in 
 | Which endpoints exist, and their request/response shapes and validation | `backend/src/modules/**` (controllers and DTOs), `backend/src/common/validation/input-rules.ts`, Swagger at `https://renier-api-staging.up.railway.app/docs` |
 | Business rules (statuses, cancel/reschedule, capacity, cutoff, same-day) | `docs/architecture/BUSINESS-RULES-AND-PROTOCOLS.md` and the backend services |
 | Which member features exist and how they behave | Mobile app: `mobile/lib/screens/member/`, `screens/auth/`, `screens/common/`, and `mobile/lib/services/backend_repository.dart` (every member API call) |
-| Brand colours, fonts, status colours | `mobile/lib/config/design_tokens.dart` |
+| Brand colours and status colours | `mobile/lib/config/design_tokens.dart` (the website's type is Figtree by owner decision, see `docs/WEBSITE-DESIGN-REQUIREMENTS.md`) |
 | Help, guidelines, terms, privacy and support text | `mobile/lib/screens/common/support_screens.dart`, `terms_of_service_screen.dart` |
 
 Rules:
@@ -45,10 +45,10 @@ Out of scope: admin and rider features, the simulation harness, APK downloads. A
 
 Read `docs/WEBSITE-DESIGN-REQUIREMENTS.md` before UI work. In short:
 
-- Use the mobile brand colours, fonts and identity with a website layout. Top navbar with Home, Orders and Saved addresses. Notification bell and account dropdown at the top right. Navigation stays at the top on phones.
+- Use the mobile brand colours, status colours and app icon with a website layout. Type is Figtree (owner decision 2026-10-18; the app keeps its own fonts). Top navbar with Home, Orders and Saved addresses and an always-visible order search. Notification bell and account dropdown at the top right. Navigation stays at the top on phones.
 - The bell opens a floating inbox over the current page. There is no notifications page; `/member/notifications` redirects to Home with the inbox open.
 - The logo goes to member Home and keeps the session. Help has no My account or Sign in shortcut buttons.
-- Home shows real order activity and search, not shortcut cards.
+- Home shows real order activity, not shortcut cards. Order search lives in the navbar on every page.
 
 ## Member-facing copy
 

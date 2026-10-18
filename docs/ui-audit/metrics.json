@@ -1,0 +1,1062 @@
+[
+  {
+    "stateId": "FE-MEM-01",
+    "project": "desktop",
+    "url": "http://localhost:3002/member",
+    "pageHeight": 1058,
+    "interactive": 16,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-01-guide",
+    "project": "desktop",
+    "url": "http://localhost:3002/member?onboarding=later",
+    "pageHeight": 720,
+    "interactive": 11,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-02-empty",
+    "project": "desktop",
+    "url": "http://localhost:3002/member",
+    "pageHeight": 720,
+    "interactive": 10,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-02-error",
+    "project": "desktop",
+    "url": "http://localhost:3002/member",
+    "pageHeight": 720,
+    "interactive": 11,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-03",
+    "project": "desktop",
+    "url": "http://localhost:3002/member",
+    "pageHeight": 720,
+    "interactive": 6,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-04",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/onboarding",
+    "pageHeight": 860,
+    "interactive": 10,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-04-failed",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/onboarding",
+    "pageHeight": 965,
+    "interactive": 11,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-05",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders?offset=20",
+    "pageHeight": 818,
+    "interactive": 18,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-05-empty",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 774,
+    "interactive": 16,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-06",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1238,
+    "interactive": 18,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-07",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1852,
+    "interactive": 22,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-08",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1397,
+    "interactive": 25,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-09",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 993,
+    "interactive": 13,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-10",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1064,
+    "interactive": 14,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-11",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1362,
+    "interactive": 15,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-12-active",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/order-1",
+    "pageHeight": 1110,
+    "interactive": 12,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-12-delivered",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/order-3",
+    "pageHeight": 2255,
+    "interactive": 18,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-12-moving",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/order-2",
+    "pageHeight": 2304,
+    "interactive": 17,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-13-cancel",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/order-1",
+    "pageHeight": 1110,
+    "interactive": 14,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-13-rating",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/order-3",
+    "pageHeight": 2255,
+    "interactive": 26,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-13-reschedule",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/order-1",
+    "pageHeight": 1110,
+    "interactive": 15,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-14",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/bookings/order-3",
+    "pageHeight": 2255,
+    "interactive": 19,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-15",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/saved-addresses",
+    "pageHeight": 746,
+    "interactive": 14,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-15-delete",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/saved-addresses",
+    "pageHeight": 746,
+    "interactive": 16,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-15-edit",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/saved-addresses",
+    "pageHeight": 999,
+    "interactive": 17,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-15-new",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/saved-addresses",
+    "pageHeight": 999,
+    "interactive": 17,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-16",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/profile",
+    "pageHeight": 1664,
+    "interactive": 30,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-16-email-code",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/profile",
+    "pageHeight": 1680,
+    "interactive": 29,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-17",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/confirm-email",
+    "pageHeight": 720,
+    "interactive": 11,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-18",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/notification-preferences",
+    "pageHeight": 842,
+    "interactive": 18,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-01",
+    "project": "desktop",
+    "url": "http://localhost:3002/login",
+    "pageHeight": 800,
+    "interactive": 13,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-02-backend",
+    "project": "desktop",
+    "url": "http://localhost:3002/login",
+    "pageHeight": 873,
+    "interactive": 13,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-02-fields",
+    "project": "desktop",
+    "url": "http://localhost:3002/login",
+    "pageHeight": 856,
+    "interactive": 13,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-03",
+    "project": "desktop",
+    "url": "http://localhost:3002/register",
+    "pageHeight": 1205,
+    "interactive": 23,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-04",
+    "project": "desktop",
+    "url": "http://localhost:3002/register?token=Abcdef1234",
+    "pageHeight": 1146,
+    "interactive": 22,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-05",
+    "project": "desktop",
+    "url": "http://localhost:3002/register?token=Abcdef1234",
+    "pageHeight": 1271,
+    "interactive": 23,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-06",
+    "project": "desktop",
+    "url": "http://localhost:3002/forgot-password",
+    "pageHeight": 738,
+    "interactive": 10,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-07",
+    "project": "desktop",
+    "url": "http://localhost:3002/forgot-password",
+    "pageHeight": 1126,
+    "interactive": 15,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-08",
+    "project": "desktop",
+    "url": "http://localhost:3002/forgot-password",
+    "pageHeight": 720,
+    "interactive": 8,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-09",
+    "project": "desktop",
+    "url": "http://localhost:3002/help-faqs",
+    "pageHeight": 1590,
+    "interactive": 13,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-10-contact",
+    "project": "desktop",
+    "url": "http://localhost:3002/contact-support",
+    "pageHeight": 720,
+    "interactive": 11,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-10-guidelines",
+    "project": "desktop",
+    "url": "http://localhost:3002/delivery-guidelines",
+    "pageHeight": 1281,
+    "interactive": 12,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-10-privacy",
+    "project": "desktop",
+    "url": "http://localhost:3002/privacy-policy",
+    "pageHeight": 1665,
+    "interactive": 12,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-10-terms",
+    "project": "desktop",
+    "url": "http://localhost:3002/terms-of-service",
+    "pageHeight": 2101,
+    "interactive": 12,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-11",
+    "project": "desktop",
+    "url": "http://localhost:3002/account-status/rejected",
+    "pageHeight": 720,
+    "interactive": 8,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-12-error",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 720,
+    "interactive": 9,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-12-missing",
+    "project": "desktop",
+    "url": "http://localhost:3002/does-not-exist",
+    "pageHeight": 720,
+    "interactive": 9,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-02",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 774,
+    "interactive": 20,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-03",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 774,
+    "interactive": 22,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-04",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 774,
+    "interactive": 25,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-04-paged",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 774,
+    "interactive": 62,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-05",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 774,
+    "interactive": 25,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-06",
+    "project": "desktop",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 843,
+    "interactive": 16,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-01",
+    "project": "mobile",
+    "url": "http://localhost:3002/member",
+    "pageHeight": 1204,
+    "interactive": 15,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-01-guide",
+    "project": "mobile",
+    "url": "http://localhost:3002/member?onboarding=later",
+    "pageHeight": 773,
+    "interactive": 10,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-02-empty",
+    "project": "mobile",
+    "url": "http://localhost:3002/member",
+    "pageHeight": 734,
+    "interactive": 9,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-02-error",
+    "project": "mobile",
+    "url": "http://localhost:3002/member",
+    "pageHeight": 664,
+    "interactive": 10,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-03",
+    "project": "mobile",
+    "url": "http://localhost:3002/member",
+    "pageHeight": 664,
+    "interactive": 5,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-04",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/onboarding",
+    "pageHeight": 1242,
+    "interactive": 9,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-04-failed",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/onboarding",
+    "pageHeight": 1393,
+    "interactive": 10,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-05",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders?offset=20",
+    "pageHeight": 922,
+    "interactive": 17,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-05-empty",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 816,
+    "interactive": 15,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-06",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1715,
+    "interactive": 17,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-07",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 2488,
+    "interactive": 21,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-08",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 2086,
+    "interactive": 24,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-09",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1437,
+    "interactive": 12,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-10",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1046,
+    "interactive": 13,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-11",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/new",
+    "pageHeight": 1417,
+    "interactive": 14,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-12-active",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/order-1",
+    "pageHeight": 1517,
+    "interactive": 11,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-12-delivered",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/order-3",
+    "pageHeight": 2999,
+    "interactive": 17,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-12-moving",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/order-2",
+    "pageHeight": 2907,
+    "interactive": 16,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-13-cancel",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/order-1",
+    "pageHeight": 1517,
+    "interactive": 13,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-13-rating",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/order-3",
+    "pageHeight": 2999,
+    "interactive": 25,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-13-reschedule",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/order-1",
+    "pageHeight": 1517,
+    "interactive": 14,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-14",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/bookings/order-3",
+    "pageHeight": 2999,
+    "interactive": 18,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-15",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/saved-addresses",
+    "pageHeight": 794,
+    "interactive": 13,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-15-delete",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/saved-addresses",
+    "pageHeight": 794,
+    "interactive": 15,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-15-edit",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/saved-addresses",
+    "pageHeight": 1079,
+    "interactive": 16,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-15-new",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/saved-addresses",
+    "pageHeight": 1079,
+    "interactive": 16,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-16",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/profile",
+    "pageHeight": 2178,
+    "interactive": 29,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-16-email-code",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/profile",
+    "pageHeight": 2243,
+    "interactive": 28,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-17",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/confirm-email",
+    "pageHeight": 664,
+    "interactive": 10,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-MEM-18",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/notification-preferences",
+    "pageHeight": 1333,
+    "interactive": 17,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-01",
+    "project": "mobile",
+    "url": "http://localhost:3002/login",
+    "pageHeight": 778,
+    "interactive": 13,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-02-backend",
+    "project": "mobile",
+    "url": "http://localhost:3002/login",
+    "pageHeight": 851,
+    "interactive": 13,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-02-fields",
+    "project": "mobile",
+    "url": "http://localhost:3002/login",
+    "pageHeight": 834,
+    "interactive": 13,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-03",
+    "project": "mobile",
+    "url": "http://localhost:3002/register",
+    "pageHeight": 1445,
+    "interactive": 23,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-04",
+    "project": "mobile",
+    "url": "http://localhost:3002/register?token=Abcdef1234",
+    "pageHeight": 1365,
+    "interactive": 22,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-05",
+    "project": "mobile",
+    "url": "http://localhost:3002/register?token=Abcdef1234",
+    "pageHeight": 1513,
+    "interactive": 23,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-06",
+    "project": "mobile",
+    "url": "http://localhost:3002/forgot-password",
+    "pageHeight": 741,
+    "interactive": 10,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-07",
+    "project": "mobile",
+    "url": "http://localhost:3002/forgot-password",
+    "pageHeight": 1105,
+    "interactive": 15,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-08",
+    "project": "mobile",
+    "url": "http://localhost:3002/forgot-password",
+    "pageHeight": 690,
+    "interactive": 8,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-09",
+    "project": "mobile",
+    "url": "http://localhost:3002/help-faqs",
+    "pageHeight": 1651,
+    "interactive": 13,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-10-contact",
+    "project": "mobile",
+    "url": "http://localhost:3002/contact-support",
+    "pageHeight": 800,
+    "interactive": 11,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-10-guidelines",
+    "project": "mobile",
+    "url": "http://localhost:3002/delivery-guidelines",
+    "pageHeight": 1342,
+    "interactive": 12,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-10-privacy",
+    "project": "mobile",
+    "url": "http://localhost:3002/privacy-policy",
+    "pageHeight": 1702,
+    "interactive": 12,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-10-terms",
+    "project": "mobile",
+    "url": "http://localhost:3002/terms-of-service",
+    "pageHeight": 3110,
+    "interactive": 12,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-11",
+    "project": "mobile",
+    "url": "http://localhost:3002/account-status/rejected",
+    "pageHeight": 685,
+    "interactive": 8,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-12-error",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 685,
+    "interactive": 9,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-PUB-12-missing",
+    "project": "mobile",
+    "url": "http://localhost:3002/does-not-exist",
+    "pageHeight": 685,
+    "interactive": 9,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-02",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 816,
+    "interactive": 19,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-03",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 816,
+    "interactive": 21,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-04",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 816,
+    "interactive": 24,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-04-paged",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 816,
+    "interactive": 61,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-05",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 816,
+    "interactive": 24,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  },
+  {
+    "stateId": "FE-SHELL-06",
+    "project": "mobile",
+    "url": "http://localhost:3002/member/orders",
+    "pageHeight": 930,
+    "interactive": 15,
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "horizontalOverflow": false
+  }
+]
