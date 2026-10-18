@@ -18,14 +18,13 @@ Status key: **Fixed** (the prototype shows the accepted solution), **Partly** (b
 | 10 | Sign in | Keep | **Fixed** | Sign in keeps the same fields and order. | None. |
 | 11 | Register | One long form | **Fixed** | Four steps with a progress bar ("Step 2 of 4 · Password"): Your details, Password, Verify membership, Review and submit. Back keeps entries, the review step has Edit links to each step, and Create account leads to the pending approval screen. A separate "Create an account" flow starts from Sign in. | Owner decision 2026-10-19: the website uses the multi-step flow although the app keeps one form. |
 | 12 | Register | Password rules are static grey text; Show toggle unlabelled | **Fixed** | A live checklist ticks each rule (8 characters, uppercase, lowercase, number, symbol), "Passwords match" confirms the second field, and the toggle shows "Hide" when the password is visible and "Show" when it is hidden. | Build note: the toggle's accessible name switches with it ("Show password" / "Hide password"). |
-| 13 | Help and legal pages | Links repeated inside the page card and in the footer | **Not prototyped; spec agrees** | These pages are not in the prototype. The spec already deletes the in-card links and keeps the footer set (`shell-and-public.md` §4.4–4.6, P3). | Build as specified. |
-| 14 | Help and legal pages | Header "Help" link shown on the Help page itself | **Not prototyped** | These pages are not in the prototype. | Add the rule: a link to the current page is shown as the current page, never as a link to itself (applies to Help in the public header and the account menu). |
+| 13 | Help and legal pages | Links repeated inside the page card and in the footer | **Fixed** | Help, Delivery guidelines, Terms, Privacy and Support (screens 30 to 34) have one link set, in the footer. Answers are shown expanded with an "On this page" index; no links inside the content card. | None. |
+| 14 | Help and legal pages | Header "Help" link shown on the Help page itself | **Fixed** | On the Help page the header shows Help as the current page (tinted, not a link). On the other pages Help is a normal link. | Build rule: a link to the current page is never a link to itself (also applies to the account menu). |
 
 ## Summary
 
-- Fixed: 11 (rows 1 to 8, 10, 11 and 12; row 1 on the website side, row 5 in the design).
+- Fixed: 13 (rows 1 to 8 and 10 to 14; row 1 on the website side, row 5 in the design).
 - Kept as is by owner decision: row 9 (Default address).
-- Not prototyped yet: rows 13 and 14 (Help and legal pages). Row 13 already agrees with the spec; row 14 adds the rule that a link to the current page is shown as the current page.
 
 ## For the backend owner
 
