@@ -26,42 +26,25 @@ test("live Google map, Places search and reverse geocoding select a booking loca
       }),
     },
   });
+  api.set({ "GET /api/customer/addresses": { json: [] } });
   await page.goto("/member/bookings/new");
-  const pickup = page.getByRole("region", { name: "Pickup location" });
-  await pickup.getByRole("button", { name: "Choose location", exact: true }).click();
-  let state = "loading";
-  await expect
-    .poll(
-      async () => {
-        const alert = pickup.getByRole("alert");
-        state = (await pickup.getByRole("button", { name: "Use center of map" }).isEnabled())
-          ? "ready"
-          : (await alert.isVisible())
-            ? await alert.innerText()
-            : "loading";
-        return state;
-      },
-      { timeout: 25000 },
-    )
-    .not.toBe("loading");
-  expect(state).toBe("ready");
-  // Real Geocoding request at a public map point; never the user's physical location.
-  await pickup.getByRole("button", { name: "Use center of map" }).click();
-  await expect(pickup.getByRole("button", { name: "Confirm location" })).toBeEnabled({
-    timeout: 20000,
-  });
-  const search = pickup.locator("gmp-place-autocomplete").getByRole("combobox");
-  await search.fill("Ayala Triangle Gardens Makati");
-  await expect(pickup.getByRole("button", { name: "Confirm location" })).toBeDisabled();
-  const option = pickup.locator("gmp-place-autocomplete").getByRole("option").first();
+  // Real Places search from the address field: choosing a result commits it.
+  const pickup = page.getByRole("combobox", { name: "Pickup address" });
+  await pickup.fill("Ayala Triangle Gardens Makati");
+  const option = page.getByRole("option", { name: /Makati/i }).first();
   await expect(option).toBeVisible({ timeout: 15000 });
   await option.click();
-  await expect(pickup.getByRole("button", { name: "Confirm location" })).toBeEnabled({
-    timeout: 20000,
+  const chosen = page.getByRole("group", { name: "Pickup address" });
+  await expect(chosen).toContainText(/Makati/i, { timeout: 20000 });
+  // Real map and reverse geocoding under the fixed pin; never the user's location.
+  await chosen.getByRole("button", { name: "Adjust on map" }).click();
+  const dialog = page.getByRole("dialog", { name: "Choose pickup address" });
+  await expect(dialog.getByRole("button", { name: "Use this address" })).toBeEnabled({
+    timeout: 25000,
   });
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("live-map.png"), fullPage: true });
-  await pickup.getByRole("button", { name: "Confirm location" }).click();
-  await expect(pickup.getByRole("button", { name: "Change location" })).toBeFocused();
-  await expect(pickup).toContainText(/Makati/i);
+  await dialog.getByRole("button", { name: "Use this address" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(chosen).toContainText(/Makati/i);
 });

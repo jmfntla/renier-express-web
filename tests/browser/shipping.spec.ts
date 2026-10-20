@@ -6,9 +6,7 @@ import {
   factories,
   pressEnterOn,
   signInAs,
-  type Reply,
 } from "./support";
-import type { Page } from "@playwright/test";
 
 const settings = factories.settings({ deliveryFeePhp: 125 });
 const pickup = factories.address();
@@ -26,10 +24,6 @@ const recipient = factories.address({
 });
 type Address = typeof pickup;
 
-const created = (overrides: Parameters<typeof factories.bookingCreatedOf>[0] = {}): Reply => ({
-  json: factories.bookingCreatedOf(overrides),
-});
-
 test.beforeEach(async ({ context, api }) => {
   await signInAs(context);
   api.set({
@@ -40,23 +34,6 @@ test.beforeEach(async ({ context, api }) => {
     }),
   });
 });
-
-async function fillBooking(page: Page, cod = false) {
-  await page.goto("/member/bookings/new");
-  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-  await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-  await expect(page.getByLabel("Recipient name", { exact: true })).toHaveValue("Test Recipient");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("What are you sending?").fill("Test parcel");
-  if (cod) {
-    await page.getByLabel("Collect payment for the item on delivery").check();
-    await page.getByLabel("Item amount (PHP)").fill("250.50");
-  }
-  await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-  await page.getByRole("button", { name: "Review booking" }).click();
-  await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
-}
 
 test("saved address edit preserves coordinates, place, notes and default metadata", async ({
   page,
@@ -196,125 +173,6 @@ test("pending address deletion keeps its dialog open and preserves other address
   }
 });
 
-for (const cod of [false, true])
-  test(`scheduled booking ${cod ? "with" : "without"} COD submits once and shows returned totals`, async ({
-    page,
-    api,
-  }, info) => {
-    const bookings = expectRequests(page, "POST", "/api/customer/bookings");
-    api.set({
-      "POST /api/customer/bookings": async () => {
-        await new Promise((resolve) => setTimeout(resolve, 150));
-        return created({
-          codAmount: cod ? 250.5 : 0,
-          totalCollectionAmount: cod ? 375.5 : 125,
-        });
-      },
-    });
-    await fillBooking(page, cod);
-    await expectNoHorizontalScroll(page);
-    await page.screenshot({
-      path: info.outputPath(`review-${cod ? "cod" : "fee"}.png`),
-      fullPage: true,
-    });
-    await page.getByRole("button", { name: "Confirm booking" }).dblclick();
-    await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
-    await bookings.toHaveCount(1);
-    const body = bookings.bodies()[0] as Record<string, unknown>;
-    expect(body.codAmount).toBe(cod ? 250.5 : 0);
-    expect(body.paymentOnDelivery).toBe(cod);
-    expect(body).not.toHaveProperty("deliveryFeeAmount");
-    expect(body).not.toHaveProperty("senderName");
-    expect(body).not.toHaveProperty("remarks");
-    await expect(page.getByRole("link", { name: "View booking", exact: true })).toHaveAttribute(
-      "href",
-      "/member/bookings/order-new",
-    );
-    // A separate address save failure must never turn a confirmed order into a retry.
-    const addressWrites = expectRequests(page, "POST", "/api/customer/addresses");
-    const unavailable: Reply = { status: 503, json: { message: "Address service unavailable" } };
-    api.set({
-      "GET /api/customer/addresses": unavailable,
-      "POST /api/customer/addresses": unavailable,
-    });
-    await page.getByRole("button", { name: "Save address", exact: true }).first().click();
-    await expect(page.getByText("Address service unavailable", { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Save address", exact: true }).first(),
-    ).toBeEnabled();
-    expect(addressWrites.count).toBe(0);
-    await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
-    expect(bookings.count).toBe(1);
-  });
-
-test("quote changes require another review before creating an order", async ({ page, api }) => {
-  let fee = 125;
-  const bookings = expectRequests(page, "POST", "/api/customer/bookings");
-  api.set({
-    "GET /api/customer/settings": () => ({
-      json: factories.settings({ ...settings, deliveryFeePhp: fee }),
-    }),
-    "POST /api/customer/bookings": created({ deliveryFeeAmount: 150, totalCollectionAmount: 150 }),
-  });
-  await fillBooking(page);
-  fee = 150;
-  await page.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(page.getByText(/Delivery settings changed/)).toBeVisible();
-  expect(bookings.count).toBe(0);
-  await expect(page.getByRole("complementary", { name: "Collection summary" })).toContainText(
-    "150.00",
-  );
-  await page.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
-  await bookings.toHaveCount(1);
-});
-
-test("an uncertain response locks resubmission and preserves the check-orders action", async ({
-  page,
-  api,
-}) => {
-  const bookings = expectRequests(page, "POST", "/api/customer/bookings");
-  api.set({
-    "POST /api/customer/bookings": {
-      status: 503,
-      json: { message: "Connection lost", code: "UNAVAILABLE" },
-    },
-  });
-  await fillBooking(page);
-  await page.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(
-    page.getByText("We could not confirm the result. Check your orders before trying again."),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Confirm booking" })).toBeDisabled();
-  await expect(page.getByRole("link", { name: "Check your orders" })).toHaveAttribute(
-    "href",
-    "/member/orders",
-  );
-  await bookings.toHaveCount(1);
-});
-
-test("lost capacity blocks creation and Back preserves entered values", async ({ page, api }) => {
-  await fillBooking(page, true);
-  const bookings = expectRequests(page, "POST", "/api/customer/bookings");
-  api.set({
-    "GET /api/customer/ai/capacity/:date": {
-      json: factories.capacity({
-        date: "2030-10-02",
-        remainingCapacity: 0,
-        totalCapacity: 100,
-        usedCapacity: 100,
-      }),
-    },
-    "POST /api/customer/bookings": { abort: "failed" },
-  });
-  await page.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(page.getByText(/no available capacity/)).toBeVisible();
-  expect(bookings.count).toBe(0);
-  await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(page.getByLabel("What are you sending?")).toHaveValue("Test parcel");
-  await expect(page.getByLabel("Item amount (PHP)")).toHaveValue("250.50");
-});
-
 test("address search matches contacts and notes within the selected category", async ({
   page,
 }, info) => {
@@ -430,106 +288,4 @@ test("saving a different address category opens the saved category", async ({ pa
     "true",
   );
   await expect(page.getByRole("heading", { name: "Home", exact: true })).toBeVisible();
-});
-
-test("post-booking address creation recovers a new record without creating a duplicate", async ({
-  page,
-  api,
-}) => {
-  let newAddress: Address | undefined;
-  const addressWrites = expectRequests(page, "POST", "/api/customer/addresses");
-  api.set({
-    "GET /api/customer/addresses": () => ({
-      json: [pickup, recipient, ...(newAddress ? [newAddress] : [])],
-    }),
-    "POST /api/customer/addresses": ({ body }) => {
-      newAddress = factories.address({
-        ...(body as Partial<Address>),
-        id: "saved-new",
-        createdAt: "2026-09-09",
-      });
-      return { status: 503, json: { message: "Lost response" } };
-    },
-    "POST /api/customer/bookings": created(),
-  });
-  await fillBooking(page);
-  await page.getByRole("button", { name: "Confirm booking" }).click();
-  const section = page
-    .locator("section")
-    .filter({ has: page.getByRole("heading", { name: "Save pickup address", exact: true }) })
-    .last();
-  await section.getByRole("button", { name: "Save address", exact: true }).click();
-  await expect(section.getByRole("button", { name: "Save address", exact: true })).toBeDisabled();
-  await section.getByRole("button", { name: "Check saved result" }).click();
-  await expect(section.getByRole("status")).toContainText("Address saved.");
-  await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
-  expect(addressWrites.count).toBe(1);
-});
-
-test("the same place for pickup and delivery is stopped before review", async ({ page, api }) => {
-  // About 20 m from the pickup, under the backend's 40 m same-place radius.
-  const nextDoor = {
-    ...recipient,
-    id: "next-door",
-    label: "Next door",
-    latitude: 14.5502,
-    longitude: 121.02,
-  };
-  const bookings = expectRequests(page, "POST", "/api/customer/bookings");
-  api.set({ "GET /api/customer/addresses": { json: [pickup, nextDoor] } });
-  await page.goto("/member/bookings/new");
-  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-  await page.getByLabel("Saved recipient address").selectOption("next-door");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(
-    page.getByText("Pickup and delivery addresses must be different.", { exact: false }),
-  ).toBeVisible();
-  await expect(page.getByLabel("What are you sending?")).toHaveCount(0);
-  expect(bookings.count).toBe(0);
-});
-
-test("parcel details are optional, checked like the backend and sent with the booking", async ({
-  page,
-  api,
-}, info) => {
-  const bookings = expectRequests(page, "POST", "/api/customer/bookings");
-  api.set({ "POST /api/customer/bookings": created() });
-  await page.goto("/member/bookings/new");
-  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-  await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByLabel("What are you sending?").fill("Glass vase");
-  await page.getByLabel("Length (cm)").fill("30");
-  await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-  await page.getByRole("button", { name: "Review booking" }).click();
-  await expect(
-    page.getByText("Parcel size: Enter all three parcel dimensions", { exact: false }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Review your booking" })).toHaveCount(0);
-
-  await page.getByLabel("Width (cm)").fill("20");
-  await page.getByLabel("Height (cm)").fill("15");
-  await page.getByLabel("Weight (kg)").fill("2.5");
-  await page.getByLabel("Fragile", { exact: true }).check();
-  await page.getByLabel("Handling notes").fill("Glass inside");
-  await page.getByRole("button", { name: "Review booking" }).click();
-  await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("30 × 20 × 15 cm · 2.5 kg");
-  await expect(page.getByRole("main")).toContainText("Handling: Fragile");
-  await page.screenshot({ path: info.outputPath("review-parcel.png"), fullPage: true });
-  await page.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
-  await bookings.toHaveCount(1);
-  const body = bookings.bodies()[0];
-  expect(body).toMatchObject({
-    itemDescription: "Glass vase",
-    itemLengthCm: 30,
-    itemWidthCm: 20,
-    itemHeightCm: 15,
-    itemWeightKg: 2.5,
-    isFragile: true,
-    handlingNotes: "Glass inside",
-  });
-  expect(body).not.toHaveProperty("keepUpright");
 });

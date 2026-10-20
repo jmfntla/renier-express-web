@@ -110,31 +110,31 @@ test("saved addresses show markup in labels, contacts and notes as text", async 
   await expectShownAsText(page);
 });
 
-test("a booking description with markup is reviewed as text", async ({ page, context, api }) => {
+test("a booking description with markup is summarised as text", async ({ page, context, api }) => {
   await signInAs(context);
   const pickup = factories.address();
   const recipient = factories.address({
     id: "recipient-1",
-    label: "Office",
-    formattedAddress: "Test recipient address",
+    label: `Office ${MARKUP}`,
+    formattedAddress: `Test recipient address ${MARKUP}`,
     latitude: 14.553,
     longitude: 121.022,
     addressType: "recipient",
-    personName: "Test Recipient",
+    personName: `Test Recipient ${MARKUP}`,
     contactNumber: "09123456789",
   });
   api.set({ "GET /api/customer/addresses": { json: [pickup, recipient] } });
   await page.goto("/member/bookings/new");
-  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-  await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("combobox", { name: "Delivery address" }).click();
+  await page.getByRole("option", { name: /^Office/ }).click();
   await page.getByLabel("What are you sending?").fill(`Parcel ${MARKUP}`);
+  await page.getByText("Add size, weight or handling (optional)").click();
   await page.getByLabel("Handling notes").fill(`Notes ${MARKUP}`);
-  await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-  await page.getByRole("button", { name: "Review booking" }).click();
-  await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
-  await expect(page.getByRole("main")).toContainText(`Parcel ${MARKUP}`);
-  await expect(page.getByRole("main")).toContainText(`Notes ${MARKUP}`);
+  const summary = page.getByRole("complementary", { name: "Summary" });
+  await expect(summary).toContainText(`Test Recipient ${MARKUP}`);
+  await expect(summary).toContainText(`Test recipient address ${MARKUP}`);
+  await expect(page.getByRole("group", { name: "Delivery address" })).toContainText(
+    `Office ${MARKUP}`,
+  );
   await expectShownAsText(page);
 });

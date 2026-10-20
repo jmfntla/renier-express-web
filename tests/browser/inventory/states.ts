@@ -103,23 +103,13 @@ async function memberPage(
   await expect(page.getByRole(...ready).first()).toBeVisible();
 }
 
-async function bookingStepTwo(state: StateContext) {
+async function bookingFilled(state: StateContext) {
   const { page } = state;
   await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-  await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByLabel("What are you sending?")).toBeVisible();
-}
-
-async function bookingReview(state: StateContext) {
-  const { page } = state;
-  await bookingStepTwo(state);
+  await expect(page.getByRole("group", { name: "Pickup address" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Delivery address" }).click();
+  await page.getByRole("option", { name: /^Office/ }).click();
   await page.getByLabel("What are you sending?").fill("Test parcel");
-  await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-  await page.getByRole("button", { name: "Review booking" }).click();
-  await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
 }
 
 async function openDialog(page: Page, button: string, dialog: string) {
@@ -507,90 +497,80 @@ export const pageStates: PageState[] = [
   },
   {
     id: "FE-MEM-06",
-    title: "Book, step 1",
+    title: "Book, saved pickup preselected",
     account: "approved",
     setup: async (state) => {
       await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-      await expect(state.page.getByLabel("Saved pickup address")).toBeVisible();
+      await expect(state.page.getByRole("group", { name: "Pickup address" })).toBeVisible();
     },
   },
   {
     id: "FE-MEM-07",
-    title: "Location picker",
+    title: "Map picker when the map cannot load",
     account: "approved",
     setup: async (state) => {
+      const { page } = state;
       await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-      await state.page
-        .getByRole("region", { name: "Pickup location" })
-        .getByRole("button", { name: "Choose location", exact: true })
-        .click();
+      await page.getByRole("combobox", { name: "Delivery address" }).click();
+      await page.getByRole("option", { name: "Choose on the map" }).click();
       await expect(
-        state.page.getByText(/Location search is currently unavailable|The map could not load/),
+        page
+          .getByRole("dialog", { name: "Choose delivery address" })
+          .getByText("The map couldn't load."),
       ).toBeVisible();
     },
   },
   {
     id: "FE-MEM-08",
-    title: "Book, step 2",
+    title: "Book, filled with item payment and parcel details",
     account: "approved",
-    setup: bookingStepTwo,
+    setup: async (state) => {
+      const { page } = state;
+      await bookingFilled(state);
+      await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
+      await page.getByLabel("Item amount (₱)").fill("250.50");
+      await page.getByText("Add size, weight or handling (optional)").click();
+      await expect(page.getByLabel("Keep upright", { exact: true })).toBeVisible();
+    },
   },
   {
     id: "FE-MEM-09",
-    title: "Book, review",
+    title: "Book, problems at the fields",
     account: "approved",
-    setup: bookingReview,
+    setup: async (state) => {
+      const { page } = state;
+      state.api.set({ "GET /api/customer/addresses": { json: [] } });
+      await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
+      await page.getByRole("button", { name: "Book delivery" }).click();
+      await expect(page.getByText("Choose the pickup address.")).toBeVisible();
+    },
   },
   {
     id: "FE-MEM-10",
-    title: "Book, confirmation",
+    title: "Book, result unknown",
     account: "approved",
     setup: async (state) => {
-      state.api.set({ "POST /api/customer/bookings": { json: factories.bookingCreatedOf() } });
-      await bookingReview(state);
-      await state.page.getByRole("button", { name: "Confirm booking" }).click();
-      await expect(state.page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
+      const { page } = state;
+      state.api.set({
+        "POST /api/customer/bookings": {
+          status: 503,
+          json: { message: "The service is unavailable." },
+        },
+      });
+      await bookingFilled(state);
+      await page.getByRole("button", { name: "Book delivery" }).click();
+      await expect(page.getByRole("link", { name: "Orders page" })).toBeVisible();
     },
   },
   {
     id: "FE-MEM-11",
-    title: "Same-day progress",
+    title: "Book, same-day selected",
     account: "approved",
     setup: async (state) => {
-      const order = factories.orderDetailOf({
-        id: "same-day-1",
-        referenceCode: "RE-SAME-1",
-        currentStatus: "order_placed",
-        intradayExpiresAt: "2026-10-14T02:10:00Z",
-        preferredPickupDate: "2026-10-14",
-        preferredDeliveryDate: "2030-10-02",
-      });
-      state.api.set({
-        "POST /api/customer/bookings/intraday": {
-          json: factories.intradayCreatedOf({
-            id: order.id,
-            referenceCode: order.referenceCode,
-            currentStatus: order.currentStatus,
-            deliveryFeeAmount: 125,
-            codAmount: 0,
-            totalCollectionAmount: 125,
-            intradayExpiresAt: "2026-10-14T02:10:00Z",
-          }),
-        },
-        "GET /api/customer/bookings/same-day-1": { json: order },
-      });
       const { page } = state;
-      await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-      await page.getByLabel("Request same-day pickup", { exact: true }).check();
-      await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-      await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
-      await page.getByLabel("What are you sending?").fill("Parcel");
-      await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-      await page.getByRole("button", { name: "Review booking" }).click();
-      await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
-      await page.getByRole("button", { name: "Send pickup request" }).click();
-      await expect(page.getByRole("heading", { name: "Waiting for rider response" })).toBeVisible();
+      await bookingFilled(state);
+      await page.getByLabel("Same-day pickup", { exact: true }).check();
+      await expect(page.getByRole("button", { name: "Send pickup request" })).toBeVisible();
     },
   },
   {

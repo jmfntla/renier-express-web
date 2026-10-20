@@ -396,6 +396,7 @@
 .switch input {
   position: absolute;
   inset: 0;
+  z-index: 1;
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -809,4 +810,11 @@ fieldset.plain > legend {
 }
 .order-card > * {
   min-width: 0;
+}
+.field select {
+  appearance: none;
+  padding-right: 44px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%237a6363' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right 14px center / 20px no-repeat;
 }

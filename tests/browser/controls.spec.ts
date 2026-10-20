@@ -371,7 +371,7 @@ test("every rating star can be chosen, and the chosen one is sent", async ({
   await ratings.toHaveBodies([{ stars: 2 }]);
 });
 
-test("the location picker opens from the booking form and Cancel keeps the form", async ({
+test("the map picker opens from the booking address search and Cancel keeps the form", async ({
   page,
   context,
   api,
@@ -379,23 +379,28 @@ test("the location picker opens from the booking form and Cancel keeps the form"
   await signInAs(context);
   api.set({ "GET /api/customer/addresses": { json: [] } });
   await page.goto("/member/bookings/new");
-  const region = page.getByRole("region", { name: "Pickup location" });
-  const choose = region.getByRole("button", { name: "Choose location", exact: true });
-  await pressEnterOn(choose);
-  // No Maps key in the fixture build: the picker explains and offers a retry.
-  await expect(
-    region.getByText(/Location search is currently unavailable|The map could not load/),
-  ).toBeVisible();
-  await expect(region.getByRole("button", { name: "Confirm location" })).toBeDisabled();
-  await region.getByRole("button", { name: "Retry map" }).click();
-  await expect(
-    region.getByText(/Location search is currently unavailable|The map could not load/),
-  ).toBeVisible();
-  await region.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(choose).toBeFocused();
+  const search = page.getByRole("combobox", { name: "Delivery address" });
+  await search.focus();
+  await search.press("ArrowDown");
+  await expect(page.getByRole("option", { name: "Choose on the map" })).toBeVisible();
+  // Without saved addresses or typed text the only option is the map.
+  await expect(page.getByRole("option", { name: "Choose on the map" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await search.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Choose delivery address" });
+  // No Maps key in the fixture build: the picker says so and offers a retry.
+  await expect(dialog.getByText("The map couldn't load.")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Use this address" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Try again" }).click();
+  await expect(dialog.getByText("The map couldn't load.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(search).toBeFocused();
 });
 
-test("Keep upright and a changed recipient number are sent, and confirmation saves an address under a new label", async ({
+test("Keep upright and a changed recipient number are sent with the booking", async ({
   page,
   context,
   api,
@@ -413,54 +418,33 @@ test("Keep upright and a changed recipient number are sent, and confirmation sav
     contactNumber: "09123456789",
   });
   const bookings = expectRequests(page, "POST", "/api/customer/bookings");
-  const addresses = expectRequests(page, "POST", "/api/customer/addresses");
-  let saved: unknown[] = [pickup, recipient];
   api.set({
-    "GET /api/customer/addresses": () => ({ json: saved }),
+    "GET /api/customer/addresses": { json: [pickup, recipient] },
     "POST /api/customer/bookings": { json: factories.bookingCreatedOf() },
-    "POST /api/customer/addresses": ({ body }) => {
-      const address = factories.address({
-        ...(body as object),
-        id: "saved-new",
-        createdAt: "2026-10-14",
-      });
-      saved = [...saved, address];
-      return { json: address };
-    },
+    "GET /api/customer/bookings/:id": ({ params }) => ({
+      json: factories.orderDetailOf({ id: params.id }),
+    }),
   });
   await page.goto("/member/bookings/new");
-  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-  await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-  await expect(page.getByLabel("Recipient mobile number")).toHaveValue("09123456789");
-  await page.getByLabel("Recipient mobile number").fill("09170000001");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("group", { name: "Pickup address" })).toContainText("Home");
+  await page.getByRole("combobox", { name: "Delivery address" }).click();
+  await page.getByRole("option", { name: /^Office/ }).click();
+  await expect(page.getByLabel("Recipient mobile")).toHaveValue("09123456789");
+  await page.getByLabel("Recipient mobile").fill("09170000001");
   await page.getByLabel("What are you sending?").fill("Plant");
+  await page.getByText("Add size, weight or handling (optional)").click();
   await page.getByLabel("Keep upright", { exact: true }).check();
-  await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-  await page.getByRole("button", { name: "Review booking" }).click();
-  await expect(page.getByRole("main")).toContainText("Handling: Keep upright");
-  await page.getByRole("button", { name: "Confirm booking" }).click();
-  await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
+  await page
+    .getByRole("complementary", { name: "Summary" })
+    .getByRole("button", { name: "Book delivery" })
+    .click();
+  await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
   await bookings.toHaveCount(1);
   expect(bookings.bodies()[0]).toMatchObject({
     itemDescription: "Plant",
     keepUpright: true,
     recipientContact: "09170000001",
   });
-  await expect(page.getByRole("link", { name: "Your orders" })).toHaveAttribute(
-    "href",
-    "/member/orders",
-  );
-  const section = page
-    .locator("section")
-    .filter({ has: page.getByRole("heading", { name: "Save pickup address", exact: true }) })
-    .last();
-  await section.getByLabel("Address label").fill("Mum's house");
-  await section.getByRole("button", { name: "Save address", exact: true }).click();
-  await expect(section.getByRole("status")).toContainText("Address saved.");
-  await addresses.toHaveCount(1);
-  expect(addresses.bodies()[0]).toMatchObject({ label: "Mum's house", addressType: "sender" });
 });
 
 test("the address form edits contact, mobile, notes and default, and a new address needs a location", async ({

@@ -87,12 +87,12 @@ Each row is a page in one state, rendered with fixtures. **Controls** lists the 
 | FE-MEM-03 | Pending approval | Check status, email reminder link | account-status.spec, email-confirmation.spec |
 | FE-MEM-04 | Delivery guide | Book a delivery, Go to Home or Continue to your page, Continue without saving (after failure) | onboarding-offline.spec |
 | FE-MEM-05 | Orders, each filter, paging | Filter buttons (`aria-pressed`), search, reference links, Previous, Next, Try again, Book a delivery (empty) | customer-queries.spec |
-| FE-MEM-06 | Book, step 1 | Delivery option radios (same-day disabled after cutoff), saved pickup and recipient selects, two location pickers, Recipient name and mobile, Continue | shipping, intraday, keyboard-journeys |
-| FE-MEM-07 | Location picker (dialog) | Place search, map click and drag, Use center of map, Use my current location (and retry), Confirm, Cancel; focus return | location-picker.test (component); live Maps opt-in |
-| FE-MEM-08 | Book, step 2 | What are you sending, Length, Width, Height, Weight, Fragile, Keep upright, Handling notes, COD checkbox, Item amount, Pickup and Delivery dates, Time window select, Back, Review booking | shipping, intraday, keyboard-journeys |
-| FE-MEM-09 | Book, review | Back, Confirm booking or Send pickup request (single submit) | shipping, intraday, keyboard-journeys |
-| FE-MEM-10 | Book, confirmation | View booking, Your orders, Save pickup and recipient address forms (label, Save) | shipping.spec |
-| FE-MEM-11 | Same-day progress | Refresh request status, View booking | intraday.spec |
+| FE-MEM-06 | Book, saved pickup preselected | Service choice cards (same-day closed after cutoff), Pickup and Delivery address comboboxes (saved first, then places, More ways), Adjust on map, Change, Recipient name and mobile, What are you sending, parcel disclosure, item payment switch, Pickup and Delivery dates, Delivery time, Summary with Book delivery | booking, intraday, keyboard-journeys, booking-form.test |
+| FE-MEM-07 | Map picker (dialog), map unavailable | Search, Use my current location, fixed centre pin, Cancel, Use this address; Try again when the map cannot load; focus return | controls, booking, booking-form.test; live Maps opt-in |
+| FE-MEM-08 | Book, filled with item payment and parcel details | Length, Width, Height, Weight, Fragile, Keep upright, Handling notes, Item amount; summary money lines | booking, controls |
+| FE-MEM-09 | Book, problems at the fields | Errors at each field, focus on the first one, nothing sent | booking.spec |
+| FE-MEM-10 | Book, result unknown | Orders page link, Book delivery disabled (never resent) | booking.spec |
+| FE-MEM-11 | Book, same-day selected | Send pickup request (single submit), refusal switches to scheduled | intraday.spec |
 | FE-MEM-12 | Order detail | Cancel, Reschedule, Rate (when allowed), proof image buttons, Refresh tracking, Show or Hide rider map, map fullscreen and recenter, rider phone link, recorded location link | order-actions, order-evidence, order-tracking |
 | FE-MEM-13 | Cancel, reschedule and rating dialogs | Confirm, Back; New delivery date; stars and comment; pending lock; uncertain result | order-actions.spec, keyboard-journeys.spec |
 | FE-MEM-14 | Proof viewer dialog | Close, Escape, focus return | order-evidence.spec |

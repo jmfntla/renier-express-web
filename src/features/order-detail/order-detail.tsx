@@ -16,6 +16,7 @@ import { LiveStatus, RiderRow, trackingDenied, useTracking } from "./live-delive
 import { StatusBlock, type StatusNotice } from "./status-block";
 import { sameDayWaiting } from "./order-story";
 import { bookingKey, bookingPath } from "./use-order-write";
+import { UnsavedAddresses } from "@/features/booking/unsaved-addresses";
 
 function useOrder(id: string) {
   const member = useMember();
@@ -77,10 +78,14 @@ export function OrderDetail({ id }: { id: string }) {
     });
   }
   // After a change, focus the heading once the page shows the new status
-  // (the control that started it may be gone).
+  // (the control that started it may be gone). A rating keeps focus on the
+  // rating it replaced the form with.
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => heading.current?.focus(), 50);
+    const timer = setTimeout(() => {
+      if (document.activeElement?.id === "rating-summary") return;
+      heading.current?.focus();
+    }, 50);
     return () => clearTimeout(timer);
   }, [notice]);
 
@@ -162,6 +167,7 @@ export function OrderDetail({ id }: { id: string }) {
     <div className="page">
       <div className="order-layout">
         <div className="order-main">
+          {bookedNotice && <UnsavedAddresses orderId={order.id} />}
           <div className="card">
             <StatusBlock {...statusProps} />
             {updated}

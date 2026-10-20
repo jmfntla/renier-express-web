@@ -117,32 +117,28 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
         await pause(1200);
         return { json: factories.bookingCreatedOf() };
       },
+      "GET /api/customer/bookings/:id": ({ params }) => ({
+        json: factories.orderDetailOf({ id: params.id }),
+      }),
     });
     const writes = expectRequests(page, "POST", "/api/customer/bookings");
     await page.goto("/member/bookings/new");
-    await expect(
-      page.getByRole("status").filter({ hasText: "Loading saved addresses..." }),
-    ).toBeVisible();
-    await expect(page.getByLabel("Saved pickup address")).toBeVisible();
-    await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-    await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Pickup address" })).toContainText("Home");
+    await page.getByRole("combobox", { name: "Delivery address" }).click();
+    await page.getByRole("option", { name: /^Office/ }).click();
     await page.getByLabel("What are you sending?").fill("Slow connection parcel");
-    await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-    await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-    await page.getByLabel("Preferred time window").selectOption("morning");
-    await page.getByRole("button", { name: "Review booking" }).click();
-    await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
-    await expect(page.getByText("Slow connection parcel", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Confirm booking" }).click();
-    await expect(page.getByRole("button", { name: "Please wait...", exact: true })).toBeDisabled();
-    await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible({
-      timeout: 15000,
-    });
+    await page.getByLabel("Delivery time").selectOption("evening");
+    const summary = page.getByRole("complementary", { name: "Summary" });
+    await summary.getByRole("button", { name: "Book delivery" }).click();
+    // In flight: the button stays put, says so, and cannot send again.
+    await expect(summary.getByRole("button", { name: "Booking…" })).toBeDisabled();
+    await expect(page.getByLabel("What are you sending?")).toHaveValue("Slow connection parcel");
+    await expect(page).toHaveURL(/\/member\/bookings\/order-new$/, { timeout: 15000 });
     await writes.toHaveCount(1);
     expect(writes.bodies()[0]).toMatchObject({
       itemDescription: "Slow connection parcel",
       recipientName: "Test Recipient",
+      timeWindowPreference: "evening",
     });
   });
 });

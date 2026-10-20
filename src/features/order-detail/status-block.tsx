@@ -85,17 +85,17 @@ export function StatusBlock({
     .join(" · ");
   return (
     <section className="status-block" aria-labelledby="order-status">
-      {notice && (
+      {notice && !(outcome && order.currentStatus === "confirmed") && (
         <Notice tone={notice.tone} title={notice.title} headingLevel={2}>
           {notice.text && <p>{notice.text}</p>}
         </Notice>
       )}
-      {!notice && outcome === "accepted" && order.currentStatus === "confirmed" && (
+      {outcome === "accepted" && order.currentStatus === "confirmed" && (
         <Notice tone="success" title="A rider accepted your same-day pickup.">
           <p>Pickup today.</p>
         </Notice>
       )}
-      {!notice && outcome === "moved" && order.currentStatus === "confirmed" && (
+      {outcome === "moved" && order.currentStatus === "confirmed" && (
         <Notice tone="info" title="No rider accepted in time.">
           <p>Pickup moved to {longDate(order.preferredPickupDate, now)}.</p>
         </Notice>

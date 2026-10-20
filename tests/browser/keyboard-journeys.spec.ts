@@ -110,41 +110,36 @@ for (const sameDay of [false, true]) {
     });
     await page.goto("/member/bookings/new");
     if (sameDay) {
-      await tabUntil(page, page.getByLabel("Schedule a delivery", { exact: true }));
+      await tabUntil(page, page.getByLabel("Scheduled pickup", { exact: true }));
       await page.keyboard.press("ArrowRight");
-      await expect(page.getByLabel("Request same-day pickup", { exact: true })).toBeChecked();
+      await expect(page.getByLabel("Same-day pickup", { exact: true })).toBeChecked();
     }
-    await tabUntil(page, page.getByLabel("Saved pickup address"));
-    await page.keyboard.type("Home");
-    await expect(page.getByLabel("Saved pickup address")).toHaveValue(pickup.id);
-    await tabUntil(page, page.getByLabel("Saved recipient address"));
-    await page.keyboard.type("Office");
-    await expect(page.getByLabel("Saved recipient address")).toHaveValue(recipient.id);
-    await activate(page, page.getByRole("button", { name: "Continue", exact: true }));
+    // The saved Home pickup is preselected; the recipient is chosen from the search.
+    await expect(page.getByRole("group", { name: "Pickup address" })).toContainText("Home");
+    const delivery = page.getByRole("combobox", { name: "Delivery address" });
+    await type(page, delivery, "Office");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("group", { name: "Delivery address" })).toContainText("Office");
     await type(page, page.getByLabel("What are you sending?"), "Keyboard parcel");
-    if (!sameDay) await date(page, page.getByLabel("Pickup date", { exact: true }), "2030-10-01");
-    await date(page, page.getByLabel("Delivery date", { exact: true }), "2030-10-02");
     if (!sameDay) {
-      await tabUntil(page, page.getByLabel("Preferred time window"));
-      await page.keyboard.type("Morning");
-      await expect(page.getByLabel("Preferred time window")).toHaveValue("morning");
+      await date(page, page.getByLabel(/^Delivery date/), "2030-10-03");
+      await tabUntil(page, page.getByLabel("Delivery time"));
+      await page.keyboard.type("Afternoon");
+      await expect(page.getByLabel("Delivery time")).toHaveValue("afternoon");
     }
-    await activate(page, page.getByRole("button", { name: "Review booking" }));
-    await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
     await activate(
       page,
-      page.getByRole("button", { name: sameDay ? "Send pickup request" : "Confirm booking" }),
+      page.getByRole("button", { name: sameDay ? "Send pickup request" : "Book delivery" }),
     );
-    await expect(
-      page.getByRole("heading", {
-        name: sameDay ? "Waiting for rider response" : "Booking confirmed",
-      }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
     await writes.toHaveCount(1);
     expect(writes.bodies()[0]).toMatchObject({
       itemDescription: "Keyboard parcel",
-      preferredDeliveryDate: "2030-10-02",
       recipientName: "Test Recipient",
+      ...(sameDay
+        ? {}
+        : { preferredDeliveryDate: "2030-10-03", timeWindowPreference: "afternoon" }),
     });
   });
 }

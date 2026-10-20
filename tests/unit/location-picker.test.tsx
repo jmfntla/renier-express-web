@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LocationField } from "@/features/addresses/location-picker";
-import { ScheduledBooking } from "@/features/bookings/scheduled-booking";
 import { loadMaps } from "@/lib/maps/loader";
 import { api } from "@/lib/api/client";
 import type { LocationSelection } from "@/lib/api/shipping";
@@ -408,55 +407,4 @@ it("a coverage refresh prevents confirmation until the new area is known", async
     await refreshing;
   });
   await waitFor(() => expect(confirm().disabled).toBe(false));
-});
-it("completes a COD booking from two newly chosen map locations through confirmation", async () => {
-  mount(<ScheduledBooking />);
-  for (const label of ["Pickup location", "Recipient location"]) {
-    const section = screen.getByRole("region", { name: label });
-    await user.click(within(section).getByRole("button", { name: "Choose location" }));
-    await waitFor(() =>
-      expect(
-        (screen.getByRole("button", { name: "Use my current location" }) as HTMLButtonElement)
-          .disabled,
-      ).toBe(false),
-    );
-    // The recipient is about 400 m from the pickup; the backend rejects the same place.
-    const recipient = label === "Recipient location";
-    await selectPlace(`${label} address`, recipient ? 14.553 : 14.55, recipient ? 121.022 : 121.02);
-    await user.click(confirm());
-  }
-  await user.type(screen.getByLabelText("Recipient name"), "Recipient");
-  await user.type(screen.getByLabelText("Recipient mobile number"), "09123456789");
-  await user.click(screen.getByRole("button", { name: "Continue" }));
-  // Wait for the step and its focus handoff before starting keyboard input.
-  await waitFor(() =>
-    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Book a delivery" })),
-  );
-  await user.type(screen.getByLabelText("What are you sending?"), "Parcel");
-  expect((screen.getByLabelText("What are you sending?") as HTMLTextAreaElement).value).toBe(
-    "Parcel",
-  );
-  await user.click(screen.getByLabelText("Collect payment for the item on delivery"));
-  await user.type(screen.getByLabelText("Item amount (PHP)"), "250.50");
-  await user.click(screen.getByLabelText("Pickup date"));
-  await user.paste("2030-10-01");
-  await user.click(screen.getByLabelText("Delivery date"));
-  await user.paste("2030-10-02");
-  await user.click(screen.getByRole("button", { name: "Review booking" }));
-  await screen.findByRole("heading", { name: "Review your booking" });
-  await user.click(screen.getByRole("button", { name: "Confirm booking" }));
-  await screen.findByRole("heading", { name: "Booking confirmed" });
-  const writes = vi.mocked(api).mock.calls.filter(([, options]) => options?.method === "POST");
-  expect(writes).toHaveLength(1);
-  expect(writes[0][1]?.body).toMatchObject({
-    pickupAddress: "Pickup location address",
-    pickupLat: 14.55,
-    pickupLng: 121.02,
-    dropoffAddress: "Recipient location address",
-    codAmount: 250.5,
-    paymentOnDelivery: true,
-  });
-  expect(screen.getByRole("link", { name: "View booking" }).getAttribute("href")).toBe(
-    "/member/bookings/created",
-  );
 });

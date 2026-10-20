@@ -17,10 +17,20 @@ export function Stars({ value }: { value: number }) {
   );
 }
 
+// Set while a rating is being sent, so the summary that replaces the form
+// takes focus when it appears.
+let focusSummaryOnMount = false;
+
 /** The member's rating, shown once it exists. */
 export function RatingSummary({ rating }: { rating: Rating }) {
+  const summary = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focusSummaryOnMount) return;
+    focusSummaryOnMount = false;
+    summary.current?.focus();
+  }, []);
   return (
-    <div className="rating-summary" tabIndex={-1} id="rating-summary">
+    <div ref={summary} className="rating-summary" tabIndex={-1} id="rating-summary">
       <p>
         You rated this <Stars value={rating.stars} />
         <span className="sr-only">{rating.stars} of 5 stars</span>
@@ -57,6 +67,7 @@ export function RateDelivery({
   async function submit() {
     if (!stars) return;
     const body = ratingInput.parse({ stars, ...(comment.trim() ? { comment } : {}) });
+    focusSummaryOnMount = true;
     const { outcome } = await write.run<Rating>({
       verb: "rated",
       allowed: (fresh) =>
@@ -73,8 +84,10 @@ export function RateDelivery({
       apply: (fresh, result) => ({ ...fresh, canRate: false, rating: result }),
       happened: (current) => Boolean(current.rating),
     });
-    if (outcome === "done")
-      requestAnimationFrame(() => document.getElementById("rating-summary")?.focus());
+    // The summary may already show, or appear when the order is read again.
+    const shown = document.getElementById("rating-summary");
+    if (outcome !== "done" || shown) focusSummaryOnMount = false;
+    if (outcome === "done") shown?.focus();
   }
 
   return (

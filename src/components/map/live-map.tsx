@@ -24,6 +24,12 @@ function riderMarker() {
   return element;
 }
 
+function originMarker() {
+  const element = document.createElement("div");
+  element.className = "map-origin";
+  return element;
+}
+
 function destinationMarker() {
   const element = document.createElement("div");
   element.className = "map-destination";
@@ -38,12 +44,15 @@ function destinationMarker() {
  */
 export function LiveMap({
   rider,
+  origin,
   destination,
   label,
   onUnavailable,
   className,
 }: {
   rider?: Point;
+  /** The pickup address, drawn as a ring. */
+  origin?: Point;
   destination?: Point;
   label: string;
   onUnavailable: () => void;
@@ -53,7 +62,7 @@ export function LiveMap({
   const map = useRef<google.maps.Map | null>(null);
   const markers = useRef<{ rider?: { setPosition: (point: Point) => void } }>({});
   const [failed, setFailed] = useState(false);
-  const [initial] = useState(() => ({ rider, destination }));
+  const [initial] = useState(() => ({ rider, origin, destination }));
   const unavailable = useRef(onUnavailable);
   useEffect(() => {
     unavailable.current = onUnavailable;
@@ -76,7 +85,9 @@ export function LiveMap({
         )) as [google.maps.MapsLibrary, google.maps.MarkerLibrary];
         if (disposed || !element.current) return;
         const mapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID;
-        const start = initial.rider ?? initial.destination ?? { lat: 14.5995, lng: 120.9842 };
+        const start = initial.rider ??
+          initial.origin ??
+          initial.destination ?? { lat: 14.5995, lng: 120.9842 };
         map.current = new maps.Map(element.current, {
           center: start,
           zoom: 15,
@@ -87,13 +98,25 @@ export function LiveMap({
           gestureHandling: "cooperative",
           clickableIcons: false,
         });
-        const place = (point: Point, kind: "rider" | "destination") => {
+        const place = (point: Point, kind: "rider" | "origin" | "destination") => {
           if (mapId) {
+            const content =
+              kind === "rider"
+                ? riderMarker()
+                : kind === "origin"
+                  ? originMarker()
+                  : destinationMarker();
+            const title =
+              kind === "rider"
+                ? "Rider"
+                : kind === "origin"
+                  ? "Pickup address"
+                  : "Delivery address";
             const marker = new markerLibrary.AdvancedMarkerElement({
               map: map.current,
               position: point,
-              content: kind === "rider" ? riderMarker() : destinationMarker(),
-              title: kind === "rider" ? "Rider" : "Delivery address",
+              content,
+              title,
             });
             cleanups.push(() => (marker.map = null));
             return { setPosition: (next: Point) => (marker.position = next) };
@@ -102,21 +125,24 @@ export function LiveMap({
             map: map.current,
             center: point,
             radius: kind === "rider" ? 18 : 14,
-            strokeColor: "#ffffff",
+            strokeColor: kind === "origin" ? "#3d2424" : "#ffffff",
             strokeWeight: 3,
-            fillColor: kind === "rider" ? "#3d2424" : "#d33f49",
+            fillColor: kind === "rider" ? "#3d2424" : kind === "origin" ? "#ffffff" : "#d33f49",
             fillOpacity: 1,
             clickable: false,
           });
           cleanups.push(() => circle.setMap(null));
           return { setPosition: (next: Point) => circle.setCenter(next) };
         };
+        if (initial.origin) place(initial.origin, "origin");
         if (initial.destination) place(initial.destination, "destination");
         if (initial.rider) markers.current.rider = place(initial.rider, "rider");
-        if (initial.rider && initial.destination) {
+        const points = [initial.rider, initial.origin, initial.destination].filter(
+          (point): point is Point => Boolean(point),
+        );
+        if (points.length > 1) {
           const bounds = new google.maps.LatLngBounds();
-          bounds.extend(initial.rider);
-          bounds.extend(initial.destination);
+          points.forEach((point) => bounds.extend(point));
           map.current.fitBounds(bounds, 64);
         }
       } catch {
