@@ -155,9 +155,7 @@ test("one same-day request shows pending then accepted status on the same order"
   ).toBeVisible();
   await page.getByRole("link", { name: "View booking" }).click();
   await expect(page).toHaveURL(/\/member\/bookings\/same-day-1$/);
-  await expect(
-    page.getByText("Your same-day pickup was accepted.", { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByText("A rider accepted your same-day pickup.")).toBeVisible();
   await requests.toHaveBodies([
     {
       pickupAddress: pickup.formattedAddress,

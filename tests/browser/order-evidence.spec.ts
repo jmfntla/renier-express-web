@@ -35,7 +35,6 @@ test.beforeEach(async ({ context, api, guards }) => {
   // Signed proof links point at the media host; the test answers them.
   guards.allowHost("media.example.invalid");
   api.set({
-    // Rider tracking is not part of these tests.
     "GET /api/customer/bookings/:id/tracking": {
       json: factories.tracking({ available: false, rider: null, location: null }),
     },
@@ -54,18 +53,22 @@ test("lost order access removes cached proof and recipient details", async ({ pa
     [detailPath]: () =>
       denied
         ? { status: 404, json: { message: "Order not found" } }
-        : { json: { ...detail, currentStatus: "delivered", pod: proof } },
+        : { json: { ...detail, currentStatus: "out_for_pickup", pickupProof: proof } },
   });
+  await page.clock.install();
   await page.goto("/member/bookings/proof-order");
-  const section = page.getByRole("region", { name: "Delivery proof", exact: true });
+  const section = page.getByRole("region", { name: "Pickup proof", exact: true });
   await expect(section).toBeVisible();
   denied = true;
-  await section.getByRole("button", { name: "Refresh proof", exact: true }).click();
+  // The next 30-second poll finds the order gone.
+  await page.clock.fastForward(31000);
+  await expect(page.getByRole("heading", { name: "Order not found" })).toBeVisible();
   await expect(section).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "REF-PROOF" })).toHaveCount(0);
-  await expect(page.getByRole("main")).toContainText("Order not found");
+  await expect(page.getByText("Test Recipient")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Go to the Orders page" })).toBeVisible();
 });
-test("cached estimate, parcel details and sender fields show their actual context", async ({
+
+test("the arrival time, declared parcel details and sender show their actual context", async ({
   page,
   api,
 }) => {
@@ -84,22 +87,21 @@ test("cached estimate, parcel details and sender fields show their actual contex
     },
   });
   await page.goto("/member/bookings/proof-order");
-  // 35 minutes after 2026-09-07 00:00 UTC is 8:35 AM in the Philippines.
-  const estimate = page.getByRole("region", { name: "Delivery estimate" });
-  await expect(estimate).toContainText("Expected around 8:35 AM (Philippine time)");
-  await expect(estimate).toContainText("The expected time has passed.");
-  await expect(page.getByRole("main")).toContainText("30 × 20 × 15 cm · 2.5 kg");
-  await expect(page.getByRole("main")).toContainText("Handling: Fragile, Keep upright");
-  await expect(page.getByRole("main")).toContainText("Handling notes: Glass inside");
-  await expect(page.getByRole("region", { name: "Delivery estimate" })).toContainText(
-    "Model estimate",
-  );
-  await expect(page.getByRole("main")).toContainText("Test Sender");
-  await expect(page.getByRole("main")).toContainText("1 failed delivery attempt");
+  // 35 minutes after 2026-09-07 00:00 UTC is 8:35 AM in the Philippines, long past.
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Running late");
+  await expect(main).toContainText("Expected around 8:35 AM");
+  await expect(main).not.toContainText("Model estimate");
+  await expect(main).toContainText("30 × 20 × 15 cm · 2.5 kg");
+  await expect(main).toContainText("Fragile · Keep upright · Glass inside");
+  await expect(main).toContainText("Test Sender · 0912 345 6789");
   await expect(page.getByRole("region", { name: "Delivery proof" })).toHaveCount(0);
 });
 
-test("payment totals and status tones match the member contract", async ({ page, api }) => {
+test("payment rows, status chips and history labels follow the member contract", async ({
+  page,
+  api,
+}) => {
   api.set({
     [detailPath]: {
       json: {
@@ -117,36 +119,32 @@ test("payment totals and status tones match the member contract", async ({ page,
             createdAt: "2026-09-01T00:00:00Z",
             remarks: null,
           },
+          { id: "batched", toStatus: "batched", createdAt: "2026-09-01T06:00:00Z", remarks: null },
           {
             id: "failed",
             toStatus: "failed_attempt",
             createdAt: "2026-09-02T00:00:00Z",
             remarks: "Recipient unavailable",
           },
-          {
-            id: "cancelled",
-            toStatus: "cancelled",
-            createdAt: "2026-09-03T00:00:00Z",
-            remarks: null,
-          },
         ],
       },
     },
   });
   await page.goto("/member/bookings/proof-order");
-  const payment = page.getByRole("heading", { name: "Payment" }).locator("..");
-  await expect(payment).toContainText("Cash on delivery");
-  await expect(payment).toContainText("No");
-  await expect(payment).toContainText("Flat delivery fee");
-  await expect(payment).toContainText("Recipient total due");
-  await expect(payment).not.toContainText("Item amount to collect");
-  await expect(page.locator(".page-heading .status-badge")).toHaveClass(/status-warning/);
-  await expect(page.locator(".timeline li").nth(0)).toHaveClass(/status-confirmed/);
-  await expect(page.locator(".timeline li").nth(1)).toHaveClass(/status-warning/);
-  await expect(page.locator(".timeline li").nth(2)).toHaveClass(/status-neutral/);
+  const details = page.getByRole("region", { name: "Details" });
+  await expect(details).toContainText("Delivery fee₱100.00");
+  await expect(details).toContainText("CollectNothing to collect");
+  await expect(details).toContainText("PaymentPending");
+  await expect(details).not.toContainText("Cash on delivery");
+  const history = page.getByRole("region", { name: "History" }).getByRole("listitem");
+  await expect(history.nth(0)).toContainText("Failed attempt");
+  await expect(history.nth(0)).toContainText("Recipient unavailable");
+  await expect(history.nth(1)).toContainText("Batched (pickup)");
+  await expect(history.nth(2)).toContainText("Confirmed");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Failed attempt");
 });
 
-test("proof enlarges with keyboard, closes with Escape and keeps recorded coordinates", async ({
+test("delivery proof comes first, enlarges with the keyboard and closes back to its thumbnail", async ({
   page,
   api,
 }, info) => {
@@ -155,27 +153,37 @@ test("proof enlarges with keyboard, closes with Escape and keeps recorded coordi
       json: {
         ...detail,
         currentStatus: "delivered",
+        pickupProof: factories.proof({ id: "pickup", remarks: "Handed over at the gate" }),
         pod: {
           ...proof,
+          latitude: 14.6,
+          longitude: 121.0,
           signatureUrl: "https://media.example.invalid/signature.svg",
           amountCollected: 150,
           paymentStatus: "paid",
+          remarks: "Left with the guard",
         },
       },
     },
   });
   await page.goto("/member/bookings/proof-order");
-  await expect(page.getByRole("region", { name: "Delivery estimate" })).toHaveCount(0);
+  const proofs = page.getByRole("heading", { level: 3, name: /proof$/ });
+  await expect(proofs).toHaveText(["Delivery proof", "Pickup proof"]);
   const section = page.getByRole("region", { name: "Delivery proof", exact: true });
-  await expect(section).toContainText("₱150.00");
-  await expect(section.getByRole("link", { name: "View recorded location" })).toHaveAttribute(
+  await expect(section).toContainText("Amount collected₱150.00");
+  await expect(section).toContainText("PaymentPaid");
+  await expect(section).toContainText("Rider noteLeft with the guard");
+  await expect(section.getByRole("link", { name: "View delivery spot on map" })).toHaveAttribute(
     "href",
-    "https://www.google.com/maps/search/?api=1&query=0,0",
+    "https://www.google.com/maps/search/?api=1&query=14.6,121",
   );
+  // The pickup proof has no location link.
+  await expect(page.getByRole("region", { name: "Pickup proof" }).getByRole("link")).toHaveCount(0);
   const enlarge = section.getByRole("button", { name: "Enlarge delivery proof photo" });
   await pressEnterOn(enlarge);
   const dialog = page.getByRole("dialog", { name: "Delivery proof photo" });
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Close photo" })).toBeVisible();
   await page.screenshot({ path: info.outputPath("proof-viewer.png"), fullPage: true });
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
@@ -183,7 +191,11 @@ test("proof enlarges with keyboard, closes with Escape and keeps recorded coordi
   await expectNoHorizontalScroll(page);
 });
 
-test("expired image refreshes the signed URL and recovers", async ({ page, api, guards }) => {
+test("an expired image reads the order again once and shows the new link", async ({
+  page,
+  api,
+  guards,
+}) => {
   // The first signed link answers 403 on purpose.
   guards.allowConsoleError(/Failed to load resource.*403.*media\.example\.invalid\/proof\.svg/);
   let reads = 0;
@@ -193,7 +205,7 @@ test("expired image refreshes the signed URL and recovers", async ({ page, api, 
       return {
         json: {
           ...detail,
-          currentStatus: "delivered",
+          currentStatus: "picked_up",
           pickupProof: factories.proof({
             photoUrl: `https://media.example.invalid/proof.svg?version=${reads}`,
           }),
@@ -206,9 +218,27 @@ test("expired image refreshes the signed URL and recovers", async ({ page, api, 
   );
   await page.goto("/member/bookings/proof-order");
   const section = page.getByRole("region", { name: "Pickup proof", exact: true });
-  await section.getByRole("button", { name: "Refresh image link", exact: true }).click();
-  await expect(section.getByRole("button", { name: "Enlarge pickup proof photo" })).toBeVisible();
   await expect(
     section.getByRole("img", { name: "Pickup proof photo", exact: true }),
   ).toHaveAttribute("src", "https://media.example.invalid/proof.svg?version=2");
+  // No refresh controls.
+  await expect(section.getByRole("button", { name: /Refresh/ })).toHaveCount(0);
+});
+
+test("an image that keeps failing says the photo is unavailable", async ({ page, api, guards }) => {
+  guards.allowConsoleError(/Failed to load resource.*403.*media\.example\.invalid\/broken\.svg/);
+  api.set({
+    [detailPath]: {
+      json: {
+        ...detail,
+        currentStatus: "picked_up",
+        pickupProof: factories.proof({ photoUrl: "https://media.example.invalid/broken.svg" }),
+      },
+    },
+  });
+  await page.route("https://media.example.invalid/broken.svg", (route) =>
+    route.fulfill({ status: 403, body: "Expired" }),
+  );
+  await page.goto("/member/bookings/proof-order");
+  await expect(page.getByText("Photo unavailable right now.")).toBeVisible();
 });

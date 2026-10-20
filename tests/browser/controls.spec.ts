@@ -179,7 +179,7 @@ test("order filters, paging and the order page's back link", async ({ page, cont
   }
   await page.getByRole("main").getByRole("link", { name: "Test Recipient" }).first().click();
   await expect(page).toHaveURL(/\/member\/bookings\/order-0$/);
-  await page.getByRole("link", { name: "← Orders" }).click();
+  await page.goBack();
   await expect(page).toHaveURL(/\/member\/orders$/);
 });
 
@@ -290,7 +290,7 @@ test("each notification channel changes only itself, and Inbox opens the inbox",
   await expect(page.getByRole("region", { name: "Notification inbox" })).toBeVisible();
 });
 
-test("each proof image opens in the viewer, and Close image returns focus", async ({
+test("each proof image opens in the viewer, and Close photo returns focus", async ({
   page,
   context,
   api,
@@ -328,7 +328,7 @@ test("each proof image opens in the viewer, and Close image returns focus", asyn
     await pressEnterOn(opener);
     const viewer = page.getByRole("dialog", { name: dialog });
     await expect(viewer).toBeVisible();
-    await viewer.getByRole("button", { name: "Close image" }).click();
+    await viewer.getByRole("button", { name: "Close photo" }).click();
     await expect(viewer).toBeHidden();
     await expect(opener).toBeFocused();
   }
@@ -350,18 +350,23 @@ test("every rating star can be chosen, and the chosen one is sent", async ({
     },
   });
   await page.goto("/member/bookings/order-3");
-  await page.getByRole("button", { name: "Rate delivery" }).click();
-  for (const name of ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"]) {
+  for (const name of [
+    "1 of 5 stars",
+    "2 of 5 stars",
+    "3 of 5 stars",
+    "4 of 5 stars",
+    "5 of 5 stars",
+  ]) {
     const star = page.getByRole("radio", { name });
     await star.check();
     await expect(star).toBeChecked();
   }
   // Arrow keys move between stars. WebKit does not focus a clicked radio.
-  await page.getByRole("radio", { name: "5 stars" }).focus();
+  await page.getByRole("radio", { name: "5 of 5 stars" }).focus();
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("radio", { name: "2 stars" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "2 of 5 stars" })).toBeChecked();
   await page.getByRole("button", { name: "Submit rating" }).click();
   await ratings.toHaveBodies([{ stars: 2 }]);
 });
@@ -514,41 +519,34 @@ test("the address form edits contact, mobile, notes and default, and a new addre
   await expect(page.getByRole("heading", { name: "Saved addresses", exact: true })).toBeVisible();
 });
 
-test("the reschedule and rating dialogs close with Close or Escape and send nothing", async ({
+test("the reschedule dialog closes with Keep current date or Escape and sends nothing", async ({
   page,
   context,
   api,
 }) => {
   await signInAs(context);
   const writes = expectRequests(page, "PATCH", "/api/customer/bookings/:id/reschedule");
-  const ratings = expectRequests(page, "POST", "/api/customer/bookings/:id/rating");
   api.set({
     "GET /api/customer/bookings/order-1": {
       json: factories.orderDetailOf({ id: "order-1", currentStatus: "confirmed" }),
     },
-    "GET /api/customer/bookings/order-3": {
-      json: factories.orderDetailOf({ id: "order-3", currentStatus: "delivered", canRate: true }),
-    },
-    "GET /api/customer/bookings/:id/tracking": {
-      json: factories.tracking({ available: false, rider: null, location: null }),
-    },
+    "GET /api/customer/ai/capacity/:date": ({ params }) => ({
+      json: factories.capacity({ date: params.date }),
+    }),
   });
-  for (const [path, opener] of [
-    ["/member/bookings/order-1", "Reschedule"],
-    ["/member/bookings/order-3", "Rate delivery"],
-  ]) {
-    await page.goto(path);
-    const trigger = page.getByRole("button", { name: opener, exact: true });
-    await pressEnterOn(trigger);
-    await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
-    await expect(trigger).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toBeHidden();
-  }
-  expect(writes.count + ratings.count).toBe(0);
+  await page.goto("/member/bookings/order-1");
+  const trigger = page.getByRole("button", { name: "Change date", exact: true });
+  await pressEnterOn(trigger);
+  const dialog = page.getByRole("dialog", { name: "Choose a new delivery date" });
+  await dialog.getByRole("button", { name: "Keep current date" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  expect(writes.count).toBe(0);
 });
 
 test("the public header and the footer open their pages", async ({ page }) => {

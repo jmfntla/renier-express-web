@@ -104,21 +104,20 @@ test("offline detail is read-only, reconnect refreshes, and access denial never 
   await page.goto("/member/bookings/offline-order");
   await expect(page.getByText("Loaded pickup")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toBeVisible();
+  await page.clock.install();
   await context.setOffline(true);
-  await expect(page.getByText("You're offline.", { exact: false })).toBeVisible();
-  await expect(page.getByText("Read-only details last loaded", { exact: false })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toHaveCount(0);
+  await expect(page.getByText("You're offline.", { exact: false }).first()).toBeVisible();
+  // Read-only while offline: the action is disabled, the details stay.
+  await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toBeDisabled();
   await expect(page.getByText("Loaded pickup")).toBeVisible();
   await page.screenshot({ path: info.outputPath("offline-detail.png"), fullPage: true });
-  const before = reads.count;
   await context.setOffline(false);
-  await page.getByRole("button", { name: "Refresh", exact: true }).click();
-  await expect.poll(() => reads.count).toBeGreaterThan(before);
-  await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toBeEnabled();
   denied = true;
-  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await page.clock.fastForward(31000);
   await expect(page.getByText("Loaded pickup")).toHaveCount(0);
-  await expect(page.getByText("Booking not found", { exact: false })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Order not found" })).toBeVisible();
+  expect(reads.count).toBeGreaterThan(1);
 });
 test("offline profile submission sends nothing and reconnect does not replay it", async ({
   page,

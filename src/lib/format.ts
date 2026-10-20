@@ -137,3 +137,10 @@ const peso = new Intl.NumberFormat("en-PH", {
 export function money(value: number) {
   return peso.format(value);
 }
+
+/** "0917 555 0198" for an 09XXXXXXXXX mobile number; anything else as given. */
+export function mobileNumber(value: string) {
+  const digits = value.replace(/[\s-]/g, "");
+  const match = /^(09\d{2})(\d{3})(\d{4})$/.exec(digits);
+  return match ? `${match[1]} ${match[2]} ${match[3]}` : value;
+}

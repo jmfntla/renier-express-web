@@ -1,5 +1,6 @@
 // WEB-A11Y-02: after the initial navigation, every interaction uses real keys.
 // Address creation/map interactions are covered by location-picker.test.tsx.
+import { addDays, manilaToday } from "@/lib/format";
 import type { Locator, Page } from "@playwright/test";
 import {
   test,
@@ -151,45 +152,45 @@ for (const sameDay of [false, true]) {
 for (const action of ["cancel", "reschedule"] as const) {
   test(`${action} an order using only the keyboard`, async ({ page, context, api }) => {
     await signInAs(context);
+    // Rescheduling suggests the next valid day: tomorrow, for an order due in the past.
+    const newDate = addDays(manilaToday(), 1);
     let order = factories.orderDetailOf();
     const writes = expectRequests(page, "PATCH", `/api/customer/bookings/order-1/${action}`);
     api.set({
       "GET /api/customer/bookings/order-1": () => ({ json: order }),
-      "GET /api/customer/bookings/order-1/tracking": {
-        json: factories.tracking({ available: false, rider: null, location: null }),
-      },
+      "GET /api/customer/ai/capacity/:date": ({ params }) => ({
+        json: factories.capacity({ date: params.date }),
+      }),
       [`PATCH /api/customer/bookings/order-1/${action}`]: () => {
         order = factories.orderDetailOf({
           ...order,
           ...(action === "cancel"
             ? { currentStatus: "cancelled" }
-            : { preferredDeliveryDate: "2099-10-03" }),
+            : { preferredDeliveryDate: newDate }),
         });
-        return { json: order };
+        return { json: action === "cancel" ? { id: order.id, currentStatus: "cancelled" } : order };
       },
     });
     await page.goto("/member/bookings/order-1");
     const opener = page.getByRole("button", {
-      name: action === "cancel" ? "Cancel booking" : "Reschedule",
+      name: action === "cancel" ? "Cancel booking" : "Change date",
       exact: true,
     });
     await activate(page, opener);
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();
     await page.keyboard.press("Enter");
-    if (action === "reschedule")
-      await date(page, page.getByLabel("New delivery date"), "2099-10-03");
     await activate(
       page,
-      page.getByRole("button", {
-        name: action === "cancel" ? "Confirm cancellation" : "Confirm reschedule",
-      }),
+      action === "cancel"
+        ? page.getByRole("alertdialog").getByRole("button", { name: "Cancel booking" })
+        : page.getByRole("button", { name: /^Move delivery to/ }),
     );
-    await expect(page.getByRole("status")).toContainText(
-      action === "cancel" ? "Booking cancelled." : "Delivery rescheduled.",
+    await expect(page.getByRole("main").getByRole("status").first()).toContainText(
+      action === "cancel" ? "Booking cancelled." : "Delivery moved to",
     );
-    await expect(page.getByRole("status")).toBeFocused();
-    await writes.toHaveBodies([action === "cancel" ? {} : { newDate: "2099-10-03" }]);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    await writes.toHaveBodies([action === "cancel" ? {} : { newDate }]);
   });
 }
 
