@@ -92,9 +92,10 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
   const profileReads = expectRequests(page, "GET", "/member/profile");
   const pageReloaded = page.waitForRequest((request) => request.isNavigationRequest());
   const otherReloaded = other.waitForRequest((request) => request.isNavigationRequest());
+  await page.getByRole("button", { name: "Change password" }).click();
   await page.locator("#current-password").fill("current-pass");
-  await page.getByLabel("New password", { exact: true }).fill("Replacement-pass1");
-  await page.getByLabel("Confirm new password", { exact: true }).fill("Replacement-pass1");
+  await page.locator("#new-password").fill("Replacement-pass1");
+  await page.locator("#confirm-password").fill("Replacement-pass1");
   await page.getByRole("button", { name: "Update password" }).click();
   await changes.toHaveBodies([
     { currentPassword: "current-pass", newPassword: "Replacement-pass1" },
@@ -107,7 +108,7 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
   expect(await other.evaluate(() => document.cookie)).not.toContain(replaced);
   await pageReloaded;
   await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
-  await expect(page.getByLabel("New password", { exact: true })).toHaveValue("");
+  await expect(page.locator("#new-password")).toHaveCount(0);
   // The rotated cookie and refreshed session suffice; an unnecessary RSC refresh
   // could be cancelled by a queued sibling sign-out (see docs/PLAN.md).
   expect(
@@ -140,9 +141,10 @@ test("a queued local sign-out wins after a delayed password cookie rotation", as
   try {
     await page.goto("/member/profile");
     await other.goto("/member/orders");
+    await page.getByRole("button", { name: "Change password" }).click();
     await page.locator("#current-password").fill("current-pass");
-    await page.getByLabel("New password", { exact: true }).fill("Replacement-pass1");
-    await page.getByLabel("Confirm new password", { exact: true }).fill("Replacement-pass1");
+    await page.locator("#new-password").fill("Replacement-pass1");
+    await page.locator("#confirm-password").fill("Replacement-pass1");
     await page.getByRole("button", { name: "Update password" }).click();
     await changes.toHaveCount(1);
     await other.getByRole("button", { name: "Account", exact: true }).click();

@@ -4,6 +4,7 @@ import {
   dateOnly,
   locationSchema,
   moneyCentavos,
+  toLocation,
   withinCoverage,
   type LocationSelection,
   type SavedAddress,
@@ -44,14 +45,7 @@ export function defaultPickup(addresses: SavedAddress[]) {
   return pickups.find((address) => /default|home/i.test(address.label)) ?? pickups[0];
 }
 
-export function toLocation(address: SavedAddress): LocationSelection {
-  return {
-    formattedAddress: address.formattedAddress,
-    latitude: address.latitude,
-    longitude: address.longitude,
-    ...(address.placeId ? { placeId: address.placeId } : {}),
-  };
-}
+export { toLocation };
 
 /** The saved address that already holds this place, if any (mobile _findMatchingSavedAddress). */
 export function matchingSaved(

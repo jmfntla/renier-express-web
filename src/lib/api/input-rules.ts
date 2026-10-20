@@ -77,6 +77,12 @@ export const itemDescription = z
   .min(LIMITS.itemDescription.min, "Describe the item in at least 3 characters.")
   .max(LIMITS.itemDescription.max, "Keep the description under 500 characters.");
 
+export const addressLabel = z
+  .string()
+  .trim()
+  .min(1, "Name this address.")
+  .max(LIMITS.label, "Use 40 characters or fewer.");
+
 export const notes = z.string().trim().max(LIMITS.notes, "Use 300 characters or fewer.");
 
 export const strongPassword = z
@@ -95,10 +101,12 @@ export const strongPassword = z
 export function passwordChecks(value: string) {
   return [
     { label: "At least 8 characters", met: value.length >= LIMITS.password.min },
-    { label: "An uppercase letter", met: /[A-Z]/.test(value) },
-    { label: "A lowercase letter", met: /[a-z]/.test(value) },
+    {
+      label: "An uppercase and a lowercase letter",
+      met: /[A-Z]/.test(value) && /[a-z]/.test(value),
+    },
     { label: "A number", met: /\d/.test(value) },
-    { label: "A symbol", met: /[^A-Za-z0-9]/.test(value) },
+    { label: "A symbol, such as ! or #", met: /[^A-Za-z0-9]/.test(value) },
   ];
 }
 

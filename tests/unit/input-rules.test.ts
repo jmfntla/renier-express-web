@@ -124,21 +124,24 @@ describe("schemas built on the shared rules", () => {
     );
   });
 
-  it("validates address contacts only when they are filled in", () => {
+  it("requires the address contact name and mobile, as mobile does, and caps the label at 40", () => {
     const address = {
       label: "Home",
       formattedAddress: "456 Taft Ave, Ermita, Manila",
       latitude: 14.5672,
       longitude: 120.9942,
       addressType: "sender",
+      personName: "Juan Cruz",
+      contactNumber: "0917 123 4567",
       isDefault: false,
     };
-    expect(addressInput.parse({ ...address, personName: "", contactNumber: "" })).toMatchObject({
-      personName: "",
-      contactNumber: "",
-    });
+    expect(addressInput.parse(address)).toMatchObject({ contactNumber: "09171234567" });
+    expect(addressInput.safeParse({ ...address, personName: "" }).success).toBe(false);
+    expect(addressInput.safeParse({ ...address, contactNumber: "" }).success).toBe(false);
     expect(addressInput.safeParse({ ...address, contactNumber: "12345" }).success).toBe(false);
     expect(addressInput.safeParse({ ...address, notes: "x".repeat(301) }).success).toBe(false);
+    expect(addressInput.safeParse({ ...address, label: "x".repeat(41) }).success).toBe(false);
+    expect(addressInput.safeParse({ ...address, label: "x".repeat(40) }).success).toBe(true);
   });
 
   it("still opens older saved addresses that predate the current rules", () => {

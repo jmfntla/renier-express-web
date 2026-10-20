@@ -2,13 +2,10 @@
   "about": "Interaction coverage: each control in tests/browser/inventory/<project>/<state>.aria.yml mapped to '<spec file> › <test title>' that exercises it, or 'gap: <reason>'. 'shared' applies on every page unless a state lists the control itself. Checked by npm run test:inventory-coverage.",
   "shared": {
     "button \"Account\"": "website-navigation.spec.ts › navbar has search, bell and a keyboard-accessible account menu",
-    "button \"Add address\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
     "button \"All\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Cancel booking\"": "order-actions.spec.ts › cancellation asks first, keeps focus safe, and cannot close while the request is pending",
     "button \"Cancelled\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Change date\"": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
-    "button \"Change location\"": "shipping.spec.ts › changing a location invalidates saving until confirmation or cancellation",
-    "button \"Change profile photo\"": "avatar-upload.spec.ts › photo previews locally, cancels without upload and saves one JPEG",
     "button \"Check status\"": "account-status.spec.ts › a pending registration sees its status and Profile only, and Check status opens Home after approval",
     "button \"Choose your DCPH ID photo\"": "registration-recovery.spec.ts › photo converts locally, can be removed, and a failed upload preserves the form",
     "button \"Clear all\"": "notification-delete.spec.ts › a failed delete puts the row back; Clear all confirms and survives Escape while pending",
@@ -17,8 +14,6 @@
     "button \"Confirm email\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
     "button \"Confirm new email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
     "button \"Create account\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-    "button \"Delete Home\"": "shipping.spec.ts › address deletion needs confirmation and keeps errors visible",
-    "button \"Delete address\"": "shipping.spec.ts › address deletion needs confirmation and keeps errors visible",
     "button \"Delete notification: Booking confirmed\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Delivery update 0\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Delivery update 1\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
@@ -32,7 +27,6 @@
     "button \"Delete notification: Delivery update 9\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Out for delivery\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delivered\"": "controls.spec.ts › order filters, paging and the order page's back link",
-    "button \"Edit Home\"": "shipping.spec.ts › saved address edit preserves coordinates, place, notes and default metadata",
     "button \"Enlarge delivery proof photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Enlarge pickup proof photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Enlarge recipient signature\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
@@ -45,11 +39,7 @@
     "button \"Notifications\"": "notification-panel.spec.ts › bell opens an inbox without navigation; logo and Help preserve the session",
     "button \"Notifications, unread\"": "customer-queries.spec.ts › inbox mutations refresh the unread dot",
     "button \"Ongoing\"": "controls.spec.ts › order filters, paging and the order page's back link",
-    "button \"Pickup\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
     "button \"Previous\"": "controls.spec.ts › order filters, paging and the order page's back link",
-    "button \"Recipients\"": "shipping.spec.ts › saved address edit preserves coordinates, place, notes and default metadata",
-    "button \"Refresh preferences\"": "preferences.spec.ts › a failed preference write rolls back the checkbox and offers refresh",
-    "button \"Refresh profile photo\"": "profile-overview.spec.ts › expired avatar falls back to initials and refreshes from the session",
     "button \"Request a new code\"": "auth.spec.ts › password reset can go back to request a new code",
     "button \"Save changes\"": "profile-validation.spec.ts › repeated profile submissions send one request and failure unlocks correction",
     "button \"Send another code\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
@@ -67,7 +57,6 @@
     "button \"Take a photo\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
     "button \"Update password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
     "button \"Use a different email\"": "profile-validation.spec.ts › a pending email change shows on load and can be cancelled",
-    "button \"Use my current location\"": "location-picker.test.tsx › geolocation denial allows another location attempt without rebuilding the map",
     "button /Delete notification: Delivery update \\d+/": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button /Delivery update 0 \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "button /Delivery update 1 \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
@@ -82,18 +71,8 @@
     "button /Delivery update \\d+ \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "button /Move delivery to [A-Z][a-z]{2} \\d+/": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
     "button /Out for delivery \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
-    "checkbox \"Account and security: In-app\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
-    "checkbox \"Account and security: Push\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
-    "checkbox \"Booking updates: In-app\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
-    "checkbox \"Booking updates: Push\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
-    "checkbox \"Delivery updates: In-app\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
-    "checkbox \"Delivery updates: Push\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
     "checkbox \"I agree to the Terms of Service and the Privacy Policy.\"": "registration-recovery.spec.ts › registration requires agreeing to the Terms and Privacy Policy",
     "checkbox \"Keep upright\"": "controls.spec.ts › Keep upright and a changed recipient number are sent with the booking",
-    "checkbox \"Mark as a default address\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
-    "checkbox \"Promotions: In-app\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
-    "checkbox \"Promotions: Push\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
-    "combobox \"Address type\"": "shipping.spec.ts › saving a different address category opens the saved category",
     "link \"Back to sign in\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
     "link \"Call rider\"": "order-tracking.spec.ts › out for delivery leads with the rider and the live state, never coordinates",
     "link \"Contact support\"": "auth.spec.ts › help and legal links resolve without invented contacts",
@@ -104,8 +83,6 @@
     "link \"Help\"": "controls.spec.ts › the public header and the footer open their pages",
     "link \"Home\"": "website-navigation.spec.ts › Orders navigation follows booking routes; the current page is not a link to itself",
     "link \"How booking works\"": "controls.spec.ts › the delivery guide opens from Home later, and Book a delivery saves it first",
-    "link \"Inbox\"": "controls.spec.ts › each notification channel changes only itself, and Inbox opens the inbox",
-    "link \"Notification preferences\"": "controls.spec.ts › the account menu keeps the session and shows the current page as current",
     "link \"Notification settings\"": "notification-panel.spec.ts › bell opens an inbox without navigation; logo and Help preserve the session",
     "link \"Open in Google Maps\"": "order-tracking.spec.ts › out for delivery leads with the rider and the live state, never coordinates",
     "link \"Orders\"": "website-navigation.spec.ts › Orders navigation follows booking routes; the current page is not a link to itself",
@@ -131,19 +108,14 @@
     "radio \"DCPH ID photo\"": "auth.spec.ts › registration supports invite prefill, photo choice, and validation",
     "radio \"Invite code\"": "registration-recovery.spec.ts › photo converts locally, can be removed, and a failed upload preserves the form",
     "searchbox \"Search orders\"": "website-navigation.spec.ts › Home uses only existing endpoints and the navbar search opens the Orders page",
-    "searchbox \"Search saved addresses\"": "shipping.spec.ts › address search matches contacts and notes within the selected category",
     "textbox \"6-digit code\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
-    "textbox \"Address notes\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
     "textbox \"Comment (optional)\"": "order-actions.spec.ts › rating is inline, needs a star, submits once and shows the saved rating",
     "textbox \"Confirm new password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
     "textbox \"Confirm password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-    "textbox \"Contact name\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
     "textbox \"Current password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
     "textbox \"Full name\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
     "textbox \"Invite code\"": "auth.spec.ts › registration supports invite prefill, photo choice, and validation",
-    "textbox \"Label\"": "shipping.spec.ts › saved address edit preserves coordinates, place, notes and default metadata",
     "textbox \"New delivery date\"": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
-    "textbox \"New email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
     "textbox \"New password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request"
   },
   "states": {
@@ -226,6 +198,7 @@
         "button \"Cancel\"": "controls.spec.ts › the map picker opens from the booking address search and Cancel keeps the form",
         "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
         "button \"Try again\"": "controls.spec.ts › the map picker opens from the booking address search and Cancel keeps the form",
+        "button \"Use my current location\"": "booking-form.test.tsx › Use my current location moves the map there, and a refusal says how to go on",
         "button \"Use this address\"": "controls.spec.ts › the map picker opens from the booking address search and Cancel keeps the form",
         "combobox \"Delivery address\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
@@ -344,56 +317,116 @@
       "priority": "P2"
     },
     "FE-MEM-15": {
-      "priority": "P1"
+      "priority": "P1",
+      "controls": {
+        "button \"Delete Home\"": "addresses.spec.ts › delete needs no confirmation and the card becomes a line naming what was removed",
+        "link \"Add pickup address\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields",
+        "link \"Edit Home\"": "addresses.spec.ts › edit keeps the place and type, sends no Default, and returns to the list",
+        "link \"Pickup addresses (1)\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields",
+        "link \"Recipients (1)\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields"
+      }
     },
     "FE-MEM-15-delete": {
       "priority": "P1",
       "controls": {
-        "button \"Cancel\"": "shipping.spec.ts › address deletion needs confirmation and keeps errors visible"
+        "link \"Add pickup address\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields",
+        "link \"Pickup addresses (0)\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields",
+        "link \"Recipients (1)\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields"
       }
     },
     "FE-MEM-15-edit": {
       "priority": "P1",
       "controls": {
-        "button \"Cancel\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
-        "button \"Save address\"": "shipping.spec.ts › saved address edit preserves coordinates, place, notes and default metadata",
-        "textbox \"Mobile number\"": "controls.spec.ts › the address form edits contact, mobile, notes and default"
+        "button \"Adjust on map\"": "addresses.spec.ts › Adjust on map and Change on the edit form keep the place when closed without a choice",
+        "button \"Change address\"": "addresses.spec.ts › Adjust on map and Change on the edit form keep the place when closed without a choice",
+        "button \"Save address\"": "addresses.spec.ts › edit keeps the place and type, sends no Default, and returns to the list",
+        "link \"Cancel\"": "addresses.spec.ts › Cancel with changes asks first; Keep editing keeps them",
+        "textbox \"Contact mobile\"": "addresses.spec.ts › problems show at their fields: a used label, a missing name and a bad number",
+        "textbox \"Contact name\"": "addresses.spec.ts › problems show at their fields: a used label, a missing name and a bad number",
+        "textbox \"Label\"": "addresses.spec.ts › edit keeps the place and type, sends no Default, and returns to the list",
+        "textbox \"Notes for the rider (optional)\"": "controls.spec.ts › the address form edits contact, mobile and notes, and Cancel without changes leaves"
       }
     },
     "FE-MEM-15-new": {
       "priority": "P1",
       "controls": {
-        "button \"Cancel\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
-        "button \"Choose location\"": "location-picker.test.tsx › load failure offers retry and a successful retry creates one usable map",
-        "button \"Save address\"": "controls.spec.ts › the address form edits contact, mobile, notes and default",
-        "textbox \"Mobile number\"": "controls.spec.ts › the address form edits contact, mobile, notes and default"
+        "button \"Save address\"": "addresses.spec.ts › edit keeps the place and type, sends no Default, and returns to the list",
+        "combobox \"Address\"": "addresses.spec.ts › a new pickup address starts with the member's details and needs a place",
+        "link \"Cancel\"": "addresses.spec.ts › Cancel with changes asks first; Keep editing keeps them",
+        "textbox \"Contact mobile\"": "addresses.spec.ts › problems show at their fields: a used label, a missing name and a bad number",
+        "textbox \"Contact name\"": "addresses.spec.ts › problems show at their fields: a used label, a missing name and a bad number",
+        "textbox \"Label\"": "addresses.spec.ts › edit keeps the place and type, sends no Default, and returns to the list",
+        "textbox \"Notes for the rider (optional)\"": "controls.spec.ts › the address form edits contact, mobile and notes, and Cancel without changes leaves"
       }
     },
     "FE-MEM-16": {
       "priority": "P1",
       "controls": {
-        "link \"Cancelled orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
-        "link \"Delivered orders: 1\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
-        "link \"Ongoing orders: 2\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
-        "link \"Total orders: 3\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "button \"Change email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
+        "button \"Change password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+        "button \"Change photo\"": "avatar-upload.spec.ts › choosing a photo uploads one JPEG straight away",
+        "switch \"Account and security: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Account and security: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Booking updates: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Booking updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Delivery updates: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Delivery updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Promotions: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Promotions: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
         "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
       }
     },
     "FE-MEM-16-email-code": {
       "priority": "P1",
       "controls": {
-        "link \"Cancelled orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
-        "link \"Delivered orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
-        "link \"Ongoing orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
-        "link \"Total orders: 0\"": "profile-overview.spec.ts › profile shows membership date and order counts from the recent orders",
+        "button \"Cancel email change\"": "profile-validation.spec.ts › a pending email change shows on load and can be cancelled",
+        "button \"Change password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+        "button \"Change photo\"": "avatar-upload.spec.ts › choosing a photo uploads one JPEG straight away",
+        "switch \"Account and security: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Account and security: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Booking updates: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Booking updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Delivery updates: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Delivery updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Promotions: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Promotions: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
         "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
       }
     },
     "FE-MEM-17": {
-      "priority": "P2"
+      "priority": "P2",
+      "controls": {
+        "button \"Change email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
+        "button \"Change password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+        "button \"Change photo\"": "avatar-upload.spec.ts › choosing a photo uploads one JPEG straight away",
+        "switch \"Account and security: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Account and security: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Booking updates: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Booking updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Delivery updates: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Delivery updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Promotions: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Promotions: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
+      }
     },
     "FE-MEM-18": {
-      "priority": "P2"
+      "priority": "P2",
+      "controls": {
+        "button \"Cancel\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+        "button \"Change email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
+        "button \"Change photo\"": "avatar-upload.spec.ts › choosing a photo uploads one JPEG straight away",
+        "button \"Show confirmation\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+        "switch \"Account and security: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Account and security: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Booking updates: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Booking updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Delivery updates: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Delivery updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Promotions: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "switch \"Promotions: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
+      }
     },
     "FE-PUB-01": {
       "priority": "P1",

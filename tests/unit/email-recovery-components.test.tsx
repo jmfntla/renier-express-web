@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RecoveryForm } from "@/features/auth/recovery-form";
-import { ConfirmEmailForm, EmailConfirmationReminder } from "@/features/profile/email-confirmation";
+import { EmailConfirmationReminder } from "@/features/profile/email-confirmation";
 import { api } from "@/lib/api/client";
 
 const member = vi.hoisted(() => ({
@@ -77,33 +77,6 @@ it("requests and replaces a reset code, validates passwords, preserves errors an
   expect(screen.getByRole("link", { name: "Back to sign in" }).getAttribute("href")).toBe("/login");
   expect(screen.queryByLabelText("New password")).toBeNull();
 });
-it("validates confirmation, reports wrong code and resend errors, then focuses success", async () => {
-  const user = userEvent.setup();
-  const { client } = mount(<ConfirmEmailForm />);
-  const invalidate = vi.spyOn(client, "invalidateQueries");
-  await user.click(screen.getByRole("button", { name: "Confirm email" }));
-  await screen.findByText("Enter the 6-digit code from your email.");
-  expect(api).not.toHaveBeenCalled();
-  vi.mocked(api).mockRejectedValueOnce(new Error("Wait a minute."));
-  await user.click(screen.getByRole("button", { name: "Send another code" }));
-  expect((await screen.findByRole("alert")).textContent).toBe("Wait a minute.");
-  vi.mocked(api).mockResolvedValueOnce({ message: "Another code sent." });
-  await user.click(screen.getByRole("button", { name: "Send another code" }));
-  expect((await screen.findByRole("status")).textContent).toBe("Another code sent.");
-  vi.mocked(api).mockRejectedValueOnce(new Error("Wrong code."));
-  await user.type(screen.getByLabelText("6-digit code"), "654321");
-  await user.click(screen.getByRole("button", { name: "Confirm email" }));
-  expect((await screen.findByRole("alert")).textContent).toBe("Wrong code.");
-  vi.mocked(api).mockResolvedValueOnce({ message: "Confirmed" });
-  await user.click(screen.getByRole("button", { name: "Confirm email" }));
-  const done = await screen.findByRole("heading", { name: "Email confirmed" });
-  expect(document.activeElement).toBe(done);
-  expect(api).toHaveBeenLastCalledWith("/api/customer/me/verify-email", {
-    method: "POST",
-    body: { code: "654321" },
-  });
-  expect(invalidate).toHaveBeenCalledWith({ queryKey: ["member", "session"] });
-});
 it("the compact reminder opens its code field in place and confirms without leaving", async () => {
   const user = userEvent.setup();
   mount(
@@ -128,11 +101,4 @@ it("the reminder is absent once the email is confirmed", () => {
   member.emailVerifiedAt = "2026-10-14T00:00:00Z";
   mount(<EmailConfirmationReminder />);
   expect(screen.queryByRole("heading", { name: "Confirm your email" })).toBeNull();
-});
-it("already confirmed accounts do not request another code", () => {
-  member.emailVerifiedAt = "2026-10-14T00:00:00Z";
-  mount(<ConfirmEmailForm />);
-  expect(screen.getByRole("heading", { name: "Email confirmed" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/member");
-  expect(api).not.toHaveBeenCalled();
 });

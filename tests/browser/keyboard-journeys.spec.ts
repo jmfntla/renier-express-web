@@ -248,19 +248,16 @@ test("saved address edit and delete using only the keyboard", async ({ page, con
     },
   });
   await page.goto("/member/saved-addresses");
-  await activate(page, page.getByRole("button", { name: "Edit Home" }));
-  await type(page, page.getByLabel("Label", { exact: true }), "Main home");
-  await tabUntil(page, page.getByLabel("Default address"));
-  await page.keyboard.press("Space");
+  await activate(page, page.getByRole("link", { name: "Edit Home" }));
+  await type(page, page.getByLabel(/^Label/), "Main home");
   await activate(page, page.getByRole("button", { name: "Save address", exact: true }));
   await expect(page.getByRole("heading", { name: "Main home" })).toBeVisible();
   await edits.toHaveCount(1);
   expect(edits.bodies()[0]).toMatchObject({ label: "Main home", isDefault: false });
   await activate(page, page.getByRole("button", { name: "Delete Main home" }));
-  await activate(page, page.getByRole("button", { name: "Delete address", exact: true }));
   await deletes.toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "Saved addresses", exact: true })).toBeFocused();
-  await expect(page.getByText("No saved pickup addresses.")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Main home deleted." })).toBeFocused();
+  await expect(page.getByText("No pickup addresses yet.")).toBeVisible();
 });
 
 test("profile edit using only the keyboard", async ({ page, context, api }) => {
@@ -275,6 +272,8 @@ test("profile edit using only the keyboard", async ({ page, context, api }) => {
   await type(page, page.getByLabel("Full name", { exact: true }), "Keyboard Member");
   await type(page, page.getByLabel("Mobile number", { exact: true }), "09171234567");
   await activate(page, page.getByRole("button", { name: "Save changes", exact: true }));
-  await expect(page.getByRole("status")).toContainText("Profile updated.");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Your details were saved." }),
+  ).toBeVisible();
   await writes.toHaveBodies([{ fullName: "Keyboard Member", contactNumber: "09171234567" }]);
 });

@@ -17,7 +17,8 @@ vi.mock("@/lib/push/browser", () => ({
   disableBrowserPush: mocks.disable,
   listenToPush: mocks.listen,
 }));
-import { BrowserPushProvider, BrowserPushSettings } from "@/features/notifications/browser-push";
+import { BrowserPushProvider } from "@/features/notifications/browser-push";
+import { BrowserAlertsRow } from "@/features/notifications/preference-table";
 let registered: boolean;
 let listener: (payload: unknown) => Promise<void>;
 const renderSettings = () =>
@@ -26,7 +27,11 @@ const renderSettings = () =>
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <BrowserPushProvider profileId="member-a">
-        <BrowserPushSettings />
+        <table>
+          <tbody>
+            <BrowserAlertsRow />
+          </tbody>
+        </table>
       </BrowserPushProvider>
     </QueryClientProvider>,
   );
@@ -61,29 +66,30 @@ afterEach(() => {
 });
 it("requests permission only on explicit enable and allows device-only disable", async () => {
   renderSettings();
-  const enable = await screen.findByRole("button", {
-    name: "Enable notifications in this browser",
-  });
+  const alerts = (await screen.findByRole("switch", {
+    name: "Alerts in this browser",
+  })) as HTMLInputElement;
+  expect(alerts.checked).toBe(false);
   expect(mocks.permission).not.toHaveBeenCalled();
   expect(mocks.register).not.toHaveBeenCalled();
-  fireEvent.click(enable);
-  const disable = await screen.findByRole("button", { name: "Disable browser notifications" });
+  fireEvent.click(alerts);
+  await waitFor(() => expect(alerts.checked).toBe(true));
   expect(mocks.permission).toHaveBeenCalledOnce();
   expect(mocks.register).toHaveBeenCalledWith("member-a", expect.any(Object));
-  fireEvent.click(disable);
-  await screen.findByRole("button", { name: "Enable notifications in this browser" });
+  fireEvent.click(alerts);
+  await waitFor(() => expect(alerts.checked).toBe(false));
   expect(mocks.disable).toHaveBeenCalled();
   expect(mocks.api.mock.calls.some((call) => call[0].includes("notification-preferences"))).toBe(
     false,
   );
 });
-it("permission denial makes no token registration and explains browser settings", async () => {
+it("permission denial makes no token registration and removes the row", async () => {
   mocks.permission.mockResolvedValue("denied");
   renderSettings();
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Enable notifications in this browser" }),
+  fireEvent.click(await screen.findByRole("switch", { name: "Alerts in this browser" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("switch", { name: "Alerts in this browser" })).toBeNull(),
   );
-  await screen.findByText(/Notifications are blocked/);
   expect(mocks.register).not.toHaveBeenCalled();
 });
 it("foreground updates deduplicate and reject messages for another account", async () => {
@@ -103,9 +109,7 @@ it("foreground updates deduplicate and reject messages for another account", asy
 it("a failed device operation shows recovery without changing account preferences", async () => {
   mocks.register.mockRejectedValue(new Error("unavailable"));
   renderSettings();
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Enable notifications in this browser" }),
-  );
+  fireEvent.click(await screen.findByRole("switch", { name: "Alerts in this browser" }));
   await screen.findByRole("alert");
   expect(registered).toBe(false);
 });

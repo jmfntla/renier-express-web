@@ -631,7 +631,9 @@ describe("P05/P06 shipping adapter", () => {
     ...location,
     label: "Home",
     addressType: "sender",
-    isDefault: true,
+    personName: "Test Member",
+    contactNumber: "09123456789",
+    isDefault: false,
     notes: "Keep notes",
     placeId: "place-1",
   };

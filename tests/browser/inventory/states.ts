@@ -683,7 +683,7 @@ export const pageStates: PageState[] = [
   },
   {
     id: "FE-MEM-15",
-    title: "Saved addresses",
+    title: "Saved addresses, pickup list",
     account: "approved",
     setup: async (state) => {
       await memberPage(state, "/member/saved-addresses", [
@@ -698,29 +698,36 @@ export const pageStates: PageState[] = [
     title: "Saved addresses, edit form",
     account: "approved",
     setup: async (state) => {
-      await memberPage(state, "/member/saved-addresses", ["button", { name: "Edit Home" }]);
-      await state.page.getByRole("button", { name: "Edit Home" }).click();
-      await expect(state.page.getByRole("heading", { name: "Edit address" })).toBeVisible();
+      await memberPage(state, "/member/saved-addresses/pickup-1/edit", [
+        "heading",
+        { name: "Edit Home" },
+      ]);
     },
   },
   {
     id: "FE-MEM-15-new",
-    title: "Saved addresses, new address form",
+    title: "Saved addresses, new address with problems",
     account: "approved",
     setup: async (state) => {
-      await memberPage(state, "/member/saved-addresses", ["button", { name: "Add address" }]);
-      await state.page.getByRole("button", { name: "Add address" }).click();
-      await expect(state.page.getByRole("heading", { name: "Add address" })).toBeVisible();
+      const { page } = state;
+      await memberPage(state, "/member/saved-addresses/new?type=pickup", [
+        "heading",
+        { name: "Add pickup address" },
+      ]);
+      await page.getByLabel(/^Label/).fill("Home");
+      await page.getByRole("button", { name: "Save address" }).click();
+      await expect(page.getByText("Choose the address.")).toBeVisible();
     },
   },
   {
     id: "FE-MEM-15-delete",
-    title: "Saved addresses, delete dialog",
+    title: "Saved addresses, after a delete",
     account: "approved",
     setup: async (state) => {
+      state.api.set({ "DELETE /api/customer/addresses/pickup-1": { json: { deleted: true } } });
       await memberPage(state, "/member/saved-addresses", ["button", { name: "Delete Home" }]);
       await state.page.getByRole("button", { name: "Delete Home" }).click();
-      await expect(state.page.getByRole("dialog", { name: "Delete saved address?" })).toBeVisible();
+      await expect(state.page.getByText("Home deleted.")).toBeVisible();
     },
   },
   {
@@ -730,7 +737,8 @@ export const pageStates: PageState[] = [
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings": { json: factories.ordersPage(orders) } });
       await memberPage(state, "/member/profile", ["heading", { name: "Profile" }]);
-      await expect(state.page.getByRole("link", { name: "Total orders: 3" })).toBeVisible();
+      await expect(state.page.getByRole("switch", { name: "Booking updates: Push" })).toBeVisible();
+      await expect(state.page.getByRole("term").first()).toHaveText("Ongoing");
     },
   },
   {
@@ -738,26 +746,27 @@ export const pageStates: PageState[] = [
     title: "Profile with an email change waiting for its code",
     account: "pendingEmail",
     setup: async (state) => {
-      await memberPage(state, "/member/profile", ["heading", { name: "Confirm your new email" }]);
+      await memberPage(state, "/member/profile", ["button", { name: "Confirm new email" }]);
     },
   },
   {
     id: "FE-MEM-17",
-    title: "Confirm email",
+    title: "Profile with the email not confirmed",
     account: "unconfirmed",
     setup: async (state) => {
-      await memberPage(state, "/member/confirm-email", ["button", { name: "Confirm email" }]);
+      await memberPage(state, "/member/profile", ["heading", { name: "Confirm your email" }]);
     },
   },
   {
     id: "FE-MEM-18",
-    title: "Notification preferences",
+    title: "Profile, change password open",
     account: "approved",
     setup: async (state) => {
-      await memberPage(state, "/member/notification-preferences", [
-        "checkbox",
-        { name: "Booking updates: Push" },
-      ]);
+      const { page } = state;
+      await memberPage(state, "/member/profile", ["button", { name: "Change password" }]);
+      await page.getByRole("button", { name: "Change password" }).click();
+      await page.locator("#new-password").fill("Malolos2026#");
+      await expect(page.getByRole("list", { name: "Password rules" })).toBeVisible();
     },
   },
 ];

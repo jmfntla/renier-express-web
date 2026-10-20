@@ -263,6 +263,30 @@ it("a search in the map dialog moves the pin to the chosen place", async () => {
   expect(choose).toHaveBeenCalledWith(expect.objectContaining({ latitude: 14.6 }));
 });
 
+it("Use my current location moves the map there, and a refusal says how to go on", async () => {
+  const getCurrentPosition = vi.fn((done: PositionCallback, fail: PositionErrorCallback) => {
+    if (getCurrentPosition.mock.calls.length === 1)
+      done({ coords: { latitude: 14.57, longitude: 121.04 } } as GeolocationPosition);
+    else fail({ code: 1 } as GeolocationPositionError);
+  });
+  Object.defineProperty(navigator, "geolocation", {
+    configurable: true,
+    value: { getCurrentPosition },
+  });
+  mount(<LocationPickerDialog open kind="pickup" onCancel={() => {}} onChoose={() => {}} />);
+  const dialog = await screen.findByRole("dialog", { name: "Choose pickup address" });
+  await waitFor(() => expect(mapHandlers.idle).toBeTruthy());
+  mapHandlers.idle();
+  const locate = within(dialog).getByRole("button", { name: "Use my current location" });
+  await waitFor(() => expect((locate as HTMLButtonElement).disabled).toBe(false));
+  await user.click(locate);
+  await waitFor(() => expect(center).toEqual({ lat: 14.57, lng: 121.04 }));
+  await user.click(locate);
+  expect(
+    await within(dialog).findByText("Location access is off. Search or move the map instead."),
+  ).toBeTruthy();
+});
+
 it("an unnamed spot asks the member to search or move the pin", async () => {
   geocode.mockResolvedValue({ results: [{ formatted_address: "14.56, 121.03", types: [] }] });
   mount(<LocationPickerDialog open kind="pickup" onCancel={() => {}} onChoose={() => {}} />);

@@ -27,7 +27,7 @@ import { useShippingSettings } from "@/components/address/location-picker-dialog
 import { Field, RequiredKey } from "@/components/ui/form-controls";
 import { Notice } from "@/components/ui/notice";
 import { addDays, manilaToday, mobileNumber } from "@/lib/format";
-import { AddressPicker } from "./address-picker";
+import { AddressPicker } from "@/components/address/address-picker";
 import { BookingSummary } from "./booking-summary";
 import {
   ParcelFields,

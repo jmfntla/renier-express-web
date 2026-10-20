@@ -148,56 +148,7 @@ export function BrowserPushProvider({
     </Context>
   );
 }
-export function BrowserPushSettings() {
-  const value = useContext(Context);
-  if (!value) return null;
-  const { status, supported, permission, busy, error, change } = value;
-  return (
-    <section
-      className="card section-gap browser-push-settings"
-      aria-labelledby="browser-push-title"
-    >
-      <h2 id="browser-push-title">This browser</h2>
-      <p>
-        Browser notifications apply only to this browser. Your account settings below also apply to
-        your other devices.
-      </p>
-      {!status ? (
-        <p role="status">Checking browser notifications...</p>
-      ) : !status.available ? (
-        <p>
-          Push notifications in this browser are currently unavailable. You can still use your
-          inbox.
-        </p>
-      ) : !supported ? (
-        <p>
-          This browser does not support push notifications. You can still use your inbox. On
-          supported iPhones and iPads, add the website to your Home Screen and open it there.
-        </p>
-      ) : (
-        <>
-          <p role="status">
-            {permission === "denied"
-              ? "Notifications are blocked. Change this website's notification permission in browser settings to enable them."
-              : status.registered
-                ? "Notifications are enabled in this browser."
-                : "Notifications are off in this browser."}
-          </p>
-          <button
-            type="button"
-            className="button secondary"
-            disabled={busy || (permission === "denied" && !status.registered)}
-            onClick={() => void change(!status.registered)}
-          >
-            {busy
-              ? "Updating browser notifications..."
-              : status.registered
-                ? "Disable browser notifications"
-                : "Enable notifications in this browser"}
-          </button>
-        </>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </section>
-  );
+/** This browser's push state, for the Alerts in this browser row on Profile. */
+export function useBrowserPush() {
+  return useContext(Context);
 }

@@ -31,7 +31,7 @@ test("a member name with markup is shown as text in the header and profile", asy
   await page.goto("/member/profile");
   // The navbar avatar shows initials; they are text too.
   await expect(page.getByRole("button", { name: "Account" })).toContainText("A<");
-  await expect(page.getByRole("region", { name: "Account overview" })).toContainText(MARKUP);
+  await expect(page.getByRole("region", { name: "Your details" })).toContainText(MARKUP);
   await page.getByRole("button", { name: "Account", exact: true }).click();
   await expect(page.locator(".account-email")).toHaveText("member@example.invalid");
   await expectShownAsText(page);
@@ -106,7 +106,7 @@ test("saved addresses show markup in labels, contacts and notes as text", async 
   });
   await page.goto("/member/saved-addresses");
   await expect(page.getByRole("heading", { name: `Home ${MARKUP}` })).toBeVisible();
-  await expect(page.getByRole("button", { name: `Edit Home ${MARKUP}` })).toBeVisible();
+  await expect(page.getByRole("link", { name: `Edit Home ${MARKUP}` })).toBeVisible();
   await expectShownAsText(page);
 });
 

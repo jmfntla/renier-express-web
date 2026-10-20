@@ -66,11 +66,14 @@ export const profileInputSchema = z
   })
   .strict();
 export const changeEmailSchema = z
-  .object({ newEmail: emailSchema, currentPassword: z.string().min(1).max(256) })
+  .object({
+    newEmail: emailSchema,
+    currentPassword: z.string().min(1, "Enter your password.").max(256),
+  })
   .strict();
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1).max(256),
+    currentPassword: z.string().min(1, "Enter your current password.").max(256),
     newPassword: rules.strongPassword,
   })
   .strict()

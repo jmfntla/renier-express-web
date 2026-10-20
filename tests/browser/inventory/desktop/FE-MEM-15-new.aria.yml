@@ -8,35 +8,32 @@
       - /url: /member
     - link "Orders":
       - /url: /member/orders
-    - text: Saved addresses
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
   - search:
     - text: Search orders
     - searchbox "Search orders"
   - button "Notifications"
   - button "Account"
 - main:
-  - heading "Add address" [level=1]
-  - group:
-    - text: Label
-    - textbox "Label"
-    - text: Address type
-    - combobox "Address type":
-      - option "Pickup" [selected]
-      - option "Recipient"
-    - region "Address":
-      - heading "Address" [level=3]
-      - paragraph: Choose a location.
-      - button "Choose location"
-    - text: Contact name
-    - textbox "Contact name"
-    - text: Mobile number
-    - textbox "Mobile number"
-    - text: Address notes
-    - textbox "Address notes"
-    - checkbox "Mark as a default address"
-    - text: Mark as a default address
-  - button "Save address" [disabled]
-  - button "Cancel"
+  - heading "Add pickup address" [level=1]
+  - paragraph: Fields marked * are required.
+  - group "Add pickup address":
+    - text: Add pickup address Label
+    - textbox "Label" [invalid]: Home
+    - text: Give each address its own name, like Home or Shop, so you can tell them apart when booking. You already have a pickup address called Home. Use another name. Address
+    - combobox "Address" [invalid]
+    - text: Choose the address. Contact name
+    - textbox "Contact name": Test Member
+    - text: Contact mobile
+    - textbox "Contact mobile": /\d+/
+    - text: "Format: 09XXXXXXXXX Notes for the rider (optional)"
+    - textbox "Notes for the rider (optional)"
+  - link "Cancel":
+    - /url: /member/saved-addresses?type=pickup
+  - button "Save address"
+  - paragraph: Search or choose on the map
+  - paragraph: The pin appears here once you pick a place.
 - contentinfo:
   - text: Renier Express
   - navigation "Information":

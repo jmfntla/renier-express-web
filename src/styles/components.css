@@ -350,6 +350,7 @@
 .field-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: start;
   gap: var(--space-4);
 }
 .input-with-action {

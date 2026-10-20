@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { LocationSelection, SavedAddress } from "@/lib/api/shipping";
+import { toLocation, type LocationSelection, type SavedAddress } from "@/lib/api/shipping";
 import {
   addressAt,
   createPlaceSearch,
@@ -12,7 +12,6 @@ import { Combobox, type ComboOption } from "@/components/ui/combobox";
 import { FieldLabel } from "@/components/ui/form-controls";
 import { Icon } from "@/components/ui/icon";
 import { LocationPickerDialog } from "@/components/address/location-picker-dialog";
-import { toLocation } from "./booking-rules";
 
 /**
  * One address control per leg (ui-structure.md reconciled decisions). Typing
@@ -87,14 +86,18 @@ export function AddressPicker({
         setSearchProblem("");
       } catch {
         if (current)
-          setSearchProblem("Address search is unavailable. Choose a saved address, or try again.");
+          setSearchProblem(
+            saved.length
+              ? "Address search is unavailable. Choose a saved address, or try again."
+              : "Address search is unavailable. Choose the place on the map, or try again.",
+          );
       }
     }, 300);
     return () => {
       current = false;
       clearTimeout(timer);
     };
-  }, [query, searcher, searchAttempt]);
+  }, [query, searcher, searchAttempt, saved.length]);
 
   function commit(location: LocationSelection, from?: SavedAddress) {
     onChoose(location, from);

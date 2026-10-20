@@ -7,17 +7,11 @@ test.beforeEach(async ({ context, api }) => {
 test("default-off browser push leaves the inbox and account channel settings usable", async ({
   page,
 }, info) => {
-  await page.goto("/member/notification-preferences");
-  await expect(page.getByRole("heading", { name: "This browser" })).toBeVisible();
-  await expect(
-    page.getByText(
-      "Push notifications in this browser are currently unavailable. You can still use your inbox.",
-    ),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Enable notifications in this browser" }),
-  ).toHaveCount(0);
-  await expect(page.getByRole("checkbox", { name: "Booking updates: Push" })).toBeEnabled();
+  await page.goto("/member/profile");
+  // Push is off for the website: no row, no "unavailable" text.
+  await expect(page.getByRole("switch", { name: "Booking updates: Push" })).toBeEnabled();
+  await expect(page.getByRole("switch", { name: "Alerts in this browser" })).toHaveCount(0);
+  await expect(page.getByText(/This browser|unavailable/i)).toHaveCount(0);
   await expect
     .poll(() =>
       page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
@@ -25,7 +19,10 @@ test("default-off browser push leaves the inbox and account channel settings usa
     .toBe(0);
   await page.screenshot({ path: info.outputPath("browser-push-unavailable.png"), fullPage: true });
 });
-test("denied browser permission does not change global push preferences", async ({ page, api }) => {
+test("denied browser permission hides the browser row and keeps account push settings", async ({
+  page,
+  api,
+}) => {
   await page.goto("/login");
   test.skip(
     !(await page.evaluate(() => "Notification" in window)),
@@ -35,12 +32,10 @@ test("denied browser permission does not change global push preferences", async 
     Object.defineProperty(Notification, "permission", { get: () => "denied" });
   });
   api.set({ "GET /api/push": { json: { available: true, registered: false } } });
-  await page.goto("/member/notification-preferences");
-  await expect(page.getByText(/Notifications are blocked/)).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Enable notifications in this browser" }),
-  ).toBeDisabled();
-  await expect(page.getByRole("checkbox", { name: "Booking updates: Push" })).toBeChecked();
+  await page.goto("/member/profile");
+  await expect(page.getByRole("switch", { name: "Booking updates: Push" })).toBeChecked();
+  // Blocked in this browser: the row is left out rather than shown disabled.
+  await expect(page.getByRole("switch", { name: "Alerts in this browser" })).toHaveCount(0);
 });
 test("bundled worker installs without controlling or caching member pages", async ({
   page,
@@ -49,7 +44,7 @@ test("bundled worker installs without controlling or caching member pages", asyn
   const response = await request.get("/push/worker.js");
   expect(response.status()).toBe(200);
   expect(response.headers()["cache-control"]).toContain("no-store");
-  await page.goto("/member/notification-preferences");
+  await page.goto("/member/profile");
   const scope = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.register("/push/worker.js", {
       scope: "/push/",

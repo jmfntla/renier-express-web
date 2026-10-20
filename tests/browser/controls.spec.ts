@@ -13,15 +13,21 @@ import {
 } from "./support";
 import type { Locator, Page } from "@playwright/test";
 
-async function expectPasswordToggle(page: Page, label: string, scope: Page | Locator = page) {
-  const field = scope.getByLabel(label, { exact: true });
-  const show = scope.getByRole("button", { name: `Show ${label.toLowerCase()}`, exact: true });
+async function expectPasswordToggle(
+  page: Page,
+  label: string,
+  scope: Page | Locator = page,
+  toggle = label.toLowerCase(),
+) {
+  // The label may end with the required mark.
+  const field = scope.getByLabel(new RegExp(`^${label}\\s*\\*?$`));
+  const show = scope.getByRole("button", { name: `Show ${toggle}`, exact: true });
   await expect(field).toHaveAttribute("type", "password");
   await expect(show).toHaveText("Show");
   await show.click();
   await expect(field).toHaveAttribute("type", "text");
   // The toggle's text and accessible name switch together.
-  const hide = scope.getByRole("button", { name: `Hide ${label.toLowerCase()}`, exact: true });
+  const hide = scope.getByRole("button", { name: `Hide ${toggle}`, exact: true });
   await expect(hide).toHaveText("Hide");
   await hide.focus();
   await page.keyboard.press("Space");
@@ -57,12 +63,17 @@ test("every password field's Show button reveals and hides the password", async 
   await expectPasswordToggle(page, "Confirm new password");
   await signInAs(context);
   await page.goto("/member/profile");
+  await page.getByRole("button", { name: "Change email" }).click();
   const emailCard = page.locator("form").filter({ has: page.locator("#email-password") });
-  await expectPasswordToggle(page, "Current password", emailCard);
+  await expectPasswordToggle(page, "Password", emailCard);
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Change password" }).click();
   const passwordCard = page.locator("form").filter({ has: page.locator("#current-password") });
   await expectPasswordToggle(page, "Current password", passwordCard);
   await expectPasswordToggle(page, "New password", passwordCard);
-  await expectPasswordToggle(page, "Confirm new password", passwordCard);
+  await expectPasswordToggle(page, "Confirm new password", passwordCard, "confirmation");
+  await passwordCard.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Change password" })).toBeVisible();
 });
 
 test("sign-in, registration and password reset link to each other", async ({ page }) => {
@@ -111,9 +122,6 @@ test("the account menu keeps the session and shows the current page as current",
   const menu = page.locator("#account-menu");
   await menu.getByRole("link", { name: "Profile" }).click();
   await expect(page).toHaveURL(/\/member\/profile$/);
-  await page.getByRole("main").getByRole("link", { name: "Notification preferences" }).click();
-  await expect(page).toHaveURL(/\/member\/notification-preferences$/);
-  await page.goto("/member/profile");
   await account.click();
   await expect(menu.getByRole("link", { name: "Profile" })).toHaveCount(0);
   await expect(menu.locator('[aria-current="page"]')).toHaveText("Profile");
@@ -246,11 +254,7 @@ test("the inbox Close button returns focus to the bell", async ({ page, context,
   await expect(bell).toBeFocused();
 });
 
-test("each notification channel changes only itself, and Inbox opens the inbox", async ({
-  page,
-  context,
-  api,
-}) => {
+test("each notification switch changes only its own channel", async ({ page, context, api }) => {
   await signInAs(context);
   let state = factories.preferences();
   const writes = expectRequests(page, "PATCH", "/api/customer/me/notification-preferences");
@@ -263,7 +267,7 @@ test("each notification channel changes only itself, and Inbox opens the inbox",
       return { json: state };
     },
   });
-  await page.goto("/member/notification-preferences");
+  await page.goto("/member/profile");
   const groups = [
     ["Booking updates", "booking"],
     ["Delivery updates", "delivery"],
@@ -276,18 +280,16 @@ test("each notification channel changes only itself, and Inbox opens the inbox",
       ["In-app", "inApp"],
       ["Push", "push"],
     ] as const) {
-      const checkbox = page.getByRole("checkbox", { name: `${label}: ${channelLabel}` });
+      const control = page.getByRole("switch", { name: `${label}: ${channelLabel}` });
       const before = state[group][channel];
-      await checkbox.click();
+      await control.click();
       expected.push({ [group]: { [channel]: !before } });
       await writes.toHaveCount(expected.length);
-      if (before) await expect(checkbox).not.toBeChecked();
-      else await expect(checkbox).toBeChecked();
+      if (before) await expect(control).not.toBeChecked();
+      else await expect(control).toBeChecked();
+      await expect(control).toBeEnabled();
     }
   expect(writes.bodies()).toEqual(expected);
-  await page.getByRole("main").getByRole("link", { name: "Inbox" }).click();
-  await expect(page).toHaveURL(/\/member\?notifications=open$/);
-  await expect(page.getByRole("region", { name: "Notification inbox" })).toBeVisible();
 });
 
 test("each proof image opens in the viewer, and Close photo returns focus", async ({
@@ -447,7 +449,7 @@ test("Keep upright and a changed recipient number are sent with the booking", as
   });
 });
 
-test("the address form edits contact, mobile, notes and default, and a new address needs a location", async ({
+test("the address form edits contact, mobile and notes, and Cancel without changes leaves", async ({
   page,
   context,
   api,
@@ -463,23 +465,14 @@ test("the address form edits contact, mobile, notes and default, and a new addre
     },
   });
   await page.goto("/member/saved-addresses");
-  await page.getByRole("button", { name: "Recipients", exact: true }).click();
-  await page.getByRole("button", { name: "Pickup", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Pickup", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  // Cancel leaves an edit without saving.
-  await page.getByRole("button", { name: "Edit Home" }).click();
-  await page.getByLabel("Contact name").fill("Someone else");
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Saved addresses", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Edit Home" }).click();
+  await page.getByRole("link", { name: "Cancel", exact: true }).click();
+  await expect(page).toHaveURL(/\/member\/saved-addresses\?type=pickup$/);
   expect(edits.count).toBe(0);
-  await page.getByRole("button", { name: "Edit Home" }).click();
-  await page.getByLabel("Contact name").fill("Maria Santos");
-  await page.getByLabel("Mobile number", { exact: true }).fill("09171234567");
-  await page.getByLabel("Address notes").fill("Blue gate");
-  await page.getByLabel("Mark as a default address").uncheck();
+  await page.getByRole("link", { name: "Edit Home" }).click();
+  await page.getByLabel(/^Contact name/).fill("Maria Santos");
+  await page.getByLabel(/^Contact mobile/).fill("09171234567");
+  await page.getByLabel(/^Notes for the rider/).fill("Blue gate");
   await page.getByRole("button", { name: "Save address", exact: true }).click();
   await edits.toHaveCount(1);
   expect(edits.bodies()[0]).toMatchObject({
@@ -488,19 +481,6 @@ test("the address form edits contact, mobile, notes and default, and a new addre
     notes: "Blue gate",
     isDefault: false,
   });
-  // A new address cannot be saved until a location is chosen on the map.
-  await page.getByRole("button", { name: "Add address" }).click();
-  await expect(page.getByRole("heading", { name: "Add address" })).toBeVisible();
-  await page.getByLabel("Label", { exact: true }).fill("Warehouse");
-  await expect(page.getByRole("button", { name: "Save address", exact: true })).toBeDisabled();
-  const address = page.getByRole("region", { name: "Address", exact: true });
-  await address.getByRole("button", { name: "Choose location", exact: true }).click();
-  await expect(
-    address.getByText(/Location search is currently unavailable|The map could not load/),
-  ).toBeVisible();
-  await address.getByRole("button", { name: "Cancel", exact: true }).click();
-  await page.getByRole("button", { name: "Cancel", exact: true }).last().click();
-  await expect(page.getByRole("heading", { name: "Saved addresses", exact: true })).toBeVisible();
 });
 
 test("the reschedule dialog closes with Keep current date or Escape and sends nothing", async ({
