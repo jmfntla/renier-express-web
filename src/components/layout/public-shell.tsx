@@ -1,27 +1,52 @@
-import { Wordmark } from "@/components/brand/wordmark";
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Logo } from "@/components/brand/logo";
+import { ButtonLink } from "@/components/ui/button";
+import { SiteFooter } from "./site-footer";
 
-export function PublicShell({ children }: { children: React.ReactNode }) {
+/**
+ * The signed-out frame: logo (to Sign in), Help, and Sign in except on the
+ * Sign in page itself. `minimal` keeps only the logo, for account states.
+ */
+export function PublicShell({
+  children,
+  minimal = false,
+}: {
+  children: React.ReactNode;
+  minimal?: boolean;
+}) {
+  const pathname = usePathname();
+  const onHelp = pathname === "/help-faqs";
   return (
-    <>
-      <header className="public-header">
-        <Wordmark />
-        <Link className="text-link" href="/help-faqs">
-          Help
-        </Link>
+    <div className="shell">
+      <header className="public-bar">
+        <div className="public-bar-inner">
+          <Logo href={minimal ? "/" : "/login"} />
+          {!minimal && (
+            <nav className="public-bar-links" aria-label="Main">
+              {onHelp ? (
+                <span className="navbar-link" aria-current="page">
+                  Help
+                </span>
+              ) : (
+                <Link className="navbar-link" href="/help-faqs">
+                  Help
+                </Link>
+              )}
+              {pathname !== "/login" && (
+                <ButtonLink href="/login" variant="secondary" small>
+                  Sign in
+                </ButtonLink>
+              )}
+            </nav>
+          )}
+        </div>
       </header>
-      <main id="main-content" className="landing">
+      <main id="main-content" className="shell-main" tabIndex={-1}>
         {children}
       </main>
-      <footer className="public-footer">
-        <span>Renier Express</span>
-        <nav aria-label="Legal">
-          <Link href="/delivery-guidelines">Delivery guidelines</Link>
-          <Link href="/terms-of-service">Terms of Service</Link>
-          <Link href="/privacy-policy">Privacy Policy</Link>
-          <Link href="/contact-support">Contact support</Link>
-        </nav>
-      </footer>
-    </>
+      <SiteFooter />
+    </div>
   );
 }

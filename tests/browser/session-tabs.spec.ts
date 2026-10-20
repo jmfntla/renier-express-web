@@ -36,7 +36,7 @@ test("sign-out dialog restores keyboard focus and stays open during a pending re
     await page.keyboard.press("Escape");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Stay signed in" })).toBeDisabled();
-    await expect(dialog.getByRole("button", { name: "Signing out..." })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Signing out…" })).toBeDisabled();
     release();
     await expect(dialog.getByRole("alert")).toContainText("Sign out could not be completed");
     await expect(dialog.getByRole("button", { name: "Stay signed in" })).toBeEnabled();
@@ -58,7 +58,7 @@ test("signing out clears the other tab and back navigation cannot restore member
   await page.goto("/member/orders");
   await other.goto("/member/profile");
   await other
-    .getByRole("navigation", { name: "Customer navigation" })
+    .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "Orders", exact: true })
     .click();
   await expect(other.getByRole("heading", { name: "Orders", exact: true })).toBeVisible();
@@ -70,7 +70,7 @@ test("signing out clears the other tab and back navigation cannot restore member
   expect(await sessionCookie(context)).toBeUndefined();
   await other.goBack();
   await expect(other.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
-  await expect(other.getByRole("navigation", { name: "Customer navigation" })).toHaveCount(0);
+  await expect(other.getByRole("link", { name: "Orders", exact: true })).toHaveCount(0);
   await other.close();
 });
 
@@ -148,7 +148,7 @@ test("a queued local sign-out wins after a delayed password cookie rotation", as
     await other.getByRole("button", { name: "Account", exact: true }).click();
     await other.getByRole("button", { name: "Sign out", exact: true }).click();
     await other.getByRole("dialog").getByRole("button", { name: "Sign out", exact: true }).click();
-    await expect(other.getByRole("button", { name: "Signing out..." })).toBeDisabled();
+    await expect(other.getByRole("button", { name: "Signing out…" })).toBeDisabled();
     await logouts.toHaveCount(0);
     releasePassword();
     await logouts.toHaveCount(1);

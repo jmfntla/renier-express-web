@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { PublicShell } from "@/components/layout/public-shell";
+import { SiteShell } from "@/components/layout/site-shell";
 import { FaqSections, SupportLinks, TermsSections } from "@/components/content/support-content";
 import {
   guidelineSections,
@@ -50,12 +50,12 @@ export default async function Page({ params }: { params: Promise<{ content: stri
   if (!Object.hasOwn(pages, content)) notFound();
   const page = pages[content as Slug];
   return (
-    <PublicShell>
+    <SiteShell>
       <article className="card prose">
         <h1>{page.title}</h1>
         {page.body()}
         <SupportLinks current={`/${content}`} />
       </article>
-    </PublicShell>
+    </SiteShell>
   );
 }

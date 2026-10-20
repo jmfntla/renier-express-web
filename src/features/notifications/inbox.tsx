@@ -1,201 +1,333 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import { useMember } from "@/features/auth/member-session";
 import type { Notice } from "@/lib/api/notifications";
-import { FormMessage } from "@/components/ui/form-controls";
-export function Inbox({ onClose }: { onClose: () => void }) {
-  const client = useQueryClient();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const pending = useRef(false);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [target, setTarget] = useState<Notice | "all">("all");
-  const [deleteError, setDeleteError] = useState("");
-  function confirmDelete(value: Notice | "all") {
-    setTarget(value);
-    setDeleteError("");
-    dialog.current?.showModal();
-  }
+import { useMember } from "@/features/auth/member-session";
+import { useOnline } from "@/features/auth/connectivity";
+import { useRecentOrders } from "@/features/bookings/recent-orders";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogActions } from "@/components/ui/dialog";
+import { Icon } from "@/components/ui/icon";
+import { relativeTimestamp } from "@/lib/format";
+import { noticeOrderId, notificationsKey, useNotifications } from "./notification-query";
+
+type Pages = InfiniteData<Notice[], number>;
+
+/**
+ * The floating inbox (shell-and-public.md §3.3). Each row is one link that
+ * marks the notification read and opens its order. Delete removes one row at
+ * once; Clear all asks first.
+ */
+export function Inbox({ onClose }: { onClose: (returnFocus: boolean) => void }) {
   const member = useMember();
+  const approved = member.registrationStatus === "approved";
+  const client = useQueryClient();
+  const router = useRouter();
+  const online = useOnline();
+  const query = useNotifications();
+  // The recipient's name comes from the order; pending members have no orders.
+  const orders = useRecentOrders("", approved);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const clearButton = useRef<HTMLButtonElement>(null);
+  const rows = useRef(new Map<string, HTMLElement>());
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const query = useInfiniteQuery({
-    queryKey: [member.id, "notifications"],
-    initialPageParam: 0,
-    queryFn: ({ pageParam, signal }) =>
-      api<Notice[]>(`/api/customer/notifications?limit=20&offset=${pageParam}`, { signal }),
-    getNextPageParam: (last, pages) => (last.length === 20 ? pages.length * 20 : undefined),
-    refetchInterval: 60000,
-  });
-  async function mutate(path: string, method: string) {
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearError, setClearError] = useState("");
+  const pending = useRef(false);
+  const key = notificationsKey(member.id);
+  const items = query.data?.pages.flat() ?? [];
+  const unread = items.some((item) => !item.isRead);
+  const orderById = new Map((orders.data?.items ?? []).map((order) => [order.id, order]));
+
+  function focusRow(id: string | undefined) {
+    const element = id ? rows.current.get(id) : undefined;
+    (element ?? heading.current)?.focus();
+  }
+
+  async function markAllRead() {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setError("");
-    setDeleteError("");
     try {
-      await api(`/api/customer/notifications${path}`, { method });
-      await Promise.all([
-        query.refetch(),
-        client.invalidateQueries({ queryKey: [member.id, "unread"] }),
-      ]);
-      if (method === "DELETE") {
-        dialog.current?.close();
-        heading.current?.focus();
-      }
+      await api("/api/customer/notifications/read/all", { method: "PATCH" });
+      await query.refetch();
+      setStatus("All notifications marked as read.");
+      heading.current?.focus();
     } catch (e) {
-      if (method === "DELETE") setDeleteError((e as Error).message);
-      else setError((e as Error).message);
+      setError((e as Error).message);
     } finally {
       pending.current = false;
       setBusy(false);
     }
   }
-  const items = query.data?.pages.flat() ?? [];
+
+  async function open(item: Notice, href: string | undefined) {
+    if (!item.isRead) {
+      try {
+        await api(`/api/customer/notifications/${encodeURIComponent(item.id)}/read`, {
+          method: "PATCH",
+        });
+      } catch {
+        // Opening the order still works; the row stays unread and shows so.
+      }
+      void client.invalidateQueries({ queryKey: key });
+    }
+    if (href) {
+      onClose(false);
+      router.push(href);
+    }
+  }
+
+  async function remove(item: Notice) {
+    if (pending.current) return;
+    pending.current = true;
+    setError("");
+    const index = items.findIndex((candidate) => candidate.id === item.id);
+    const next = items[index + 1]?.id ?? items[index - 1]?.id;
+    const before = client.getQueryData<Pages>(key);
+    client.setQueryData<Pages>(key, (data) =>
+      data
+        ? { ...data, pages: data.pages.map((page) => page.filter((n) => n.id !== item.id)) }
+        : data,
+    );
+    focusRow(next);
+    try {
+      await api(`/api/customer/notifications/${encodeURIComponent(item.id)}`, {
+        method: "DELETE",
+      });
+      setStatus("Notification deleted.");
+    } catch (e) {
+      // Put the row back where it was; there is no undo endpoint, so nothing is resent.
+      client.setQueryData(key, before);
+      setError((e as Error).message);
+    } finally {
+      pending.current = false;
+      void client.invalidateQueries({ queryKey: key });
+    }
+  }
+
+  async function clearAll() {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setClearError("");
+    try {
+      await api("/api/customer/notifications", { method: "DELETE" });
+      await query.refetch();
+      setConfirmClear(false);
+      setStatus("All notifications cleared.");
+    } catch (e) {
+      setClearError((e as Error).message);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
+  // After "Load more", focus moves to the first new row once it is on the page.
+  const [focusAfterLoad, setFocusAfterLoad] = useState<string>();
+  useEffect(() => {
+    if (!focusAfterLoad || !rows.current.has(focusAfterLoad)) return;
+    rows.current.get(focusAfterLoad)?.focus();
+    setFocusAfterLoad(undefined);
+  }, [focusAfterLoad, items.length]);
+
+  async function loadMore() {
+    const count = items.length;
+    const result = await query.fetchNextPage();
+    setFocusAfterLoad(result.data?.pages.flat()[count]?.id);
+  }
+
   return (
     <>
-      <div className="inbox-heading">
-        <h2 ref={heading} tabIndex={-1}>
+      <div className="inbox-head">
+        <h2 ref={heading} tabIndex={-1} id="inbox-title" className="type-heading-2">
           Notifications
         </h2>
-        <button type="button" className="text-button" onClick={onClose}>
-          Close notifications
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Close notifications"
+          onClick={() => onClose(true)}
+        >
+          <Icon name="close" />
         </button>
       </div>
       <div className="inbox-toolbar">
-        <Link className="text-link" href="/member/notification-preferences">
-          Preferences
+        <Link
+          className="quiet-link"
+          href="/member/profile#notifications"
+          onClick={() => onClose(false)}
+        >
+          Notification settings
+          <Icon name="chevron" size={16} />
         </Link>
-        <button
-          type="button"
-          className="text-button"
-          disabled={busy || !items.length}
-          onClick={() => mutate("/read/all", "PATCH")}
-        >
-          Mark all as read
-        </button>
-      </div>
-      {(error || query.error) && <FormMessage>{error || query.error?.message}</FormMessage>}
-      {query.isPending && <p role="status">Loading notifications...</p>}
-      {!query.isPending && !query.error && !items.length && (
-        <section className="card empty-panel">
-          <h2>No notifications</h2>
-        </section>
-      )}
-      <div className="order-list">
-        {items.map((item) => (
-          <article key={item.id} className={`card notification ${item.isRead ? "" : "unread"}`}>
-            <h2>{item.title}</h2>
-            <p>{item.body}</p>
-            <time className="muted" dateTime={item.createdAt}>
-              {new Intl.DateTimeFormat("en-PH", {
-                dateStyle: "medium",
-                timeStyle: "short",
-                timeZone: "Asia/Manila",
-              }).format(new Date(item.createdAt))}
-            </time>
-            <div className="actions">
-              {item.data?.orderId && /^[A-Za-z0-9_-]+$/.test(item.data.orderId) && (
-                <Link className="text-link" href={`/member/bookings/${item.data.orderId}`}>
-                  View order
-                </Link>
-              )}
-              {!item.isRead && (
-                <button
-                  type="button"
-                  className="text-button"
-                  disabled={busy}
-                  onClick={() => mutate(`/${item.id}/read`, "PATCH")}
-                >
-                  Mark as read
-                </button>
-              )}
-              <button
-                type="button"
-                className="text-button"
-                disabled={busy}
-                onClick={() => confirmDelete(item)}
-              >
-                Delete
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-      {query.hasNextPage && (
-        <div className="actions section-gap">
-          <button
-            type="button"
-            className="button secondary"
-            disabled={query.isFetching}
-            onClick={() => query.fetchNextPage()}
-          >
-            Load more
-          </button>
-        </div>
-      )}
-      <div className="actions section-gap inbox-footer">
-        <button
-          type="button"
-          className="button secondary"
-          disabled={query.isFetching}
-          onClick={() => query.refetch()}
-        >
-          Refresh
-        </button>
-        {items.length > 0 && (
-          <button
-            type="button"
-            className="text-button"
-            disabled={busy}
-            onClick={() => confirmDelete("all")}
-          >
-            Clear all
-          </button>
+        {unread && (
+          <Button variant="secondary" small disabled={busy || !online} onClick={markAllRead}>
+            Mark all as read
+          </Button>
         )}
       </div>
-      <dialog
-        ref={dialog}
-        aria-labelledby="delete-notification-title"
-        aria-describedby="delete-notification-description"
-        onCancel={(event) => {
-          if (pending.current) event.preventDefault();
-        }}
-      >
-        <h2 id="delete-notification-title">
-          {target === "all" ? "Clear all notifications?" : "Delete notification?"}
-        </h2>
-        <p id="delete-notification-description">
-          {target === "all"
-            ? "This deletes all your notifications, including ones not shown on this page."
-            : `This deletes “${target.title}” from your notifications.`}
+      <p className="sr-only" role="status">
+        {status}
+      </p>
+      {error && (
+        <p className="inbox-error" role="alert">
+          {error}
         </p>
-        {deleteError && <p role="alert">{deleteError}</p>}
-        <div className="actions">
+      )}
+      <div className="inbox-body">
+        {query.isPending && (
+          <ul className="inbox-list" aria-label="Loading notifications">
+            {[0, 1, 2].map((row) => (
+              <li key={row} className="inbox-skeleton">
+                <span className="skeleton-line" />
+                <span className="skeleton-line short" />
+              </li>
+            ))}
+          </ul>
+        )}
+        {query.isError && !items.length && (
+          <div className="inbox-message" role="alert">
+            <p>{query.error.message}</p>
+            <Button variant="secondary" small onClick={() => query.refetch()}>
+              Try again
+            </Button>
+          </div>
+        )}
+        {query.isSuccess && !items.length && (
+          <div className="inbox-message">
+            <p className="type-body-strong">No notifications yet</p>
+            <p className="muted">Booking and delivery updates will appear here.</p>
+          </div>
+        )}
+        {items.length > 0 && (
+          <ul className="inbox-list" aria-labelledby="inbox-title">
+            {items.map((item) => {
+              const orderId = noticeOrderId(item);
+              const order = orderId ? orderById.get(orderId) : undefined;
+              const href = orderId ? `/member/bookings/${orderId}` : undefined;
+              const detail = order ? `${order.recipientName} · ${item.body}` : item.body;
+              const meta = [relativeTimestamp(item.createdAt), order?.referenceCode]
+                .filter(Boolean)
+                .join(" · ");
+              const content = (
+                <>
+                  <span className="inbox-dot" aria-hidden="true" />
+                  <span className="inbox-title">{item.title}</span>
+                  {!item.isRead && <span className="sr-only">(unread)</span>}
+                  <span className="inbox-detail">{detail}</span>
+                  <time className="inbox-meta" dateTime={item.createdAt}>
+                    {meta}
+                  </time>
+                </>
+              );
+              const register = (element: HTMLElement | null) => {
+                if (element) rows.current.set(item.id, element);
+                else rows.current.delete(item.id);
+              };
+              return (
+                <li key={item.id} className="inbox-row" data-unread={!item.isRead}>
+                  {href ? (
+                    <Link
+                      ref={register}
+                      href={href}
+                      className="inbox-target"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        void open(item, href);
+                      }}
+                    >
+                      {content}
+                    </Link>
+                  ) : !item.isRead ? (
+                    <button
+                      ref={register}
+                      type="button"
+                      className="inbox-target"
+                      onClick={() => void open(item, undefined)}
+                    >
+                      {content}
+                    </button>
+                  ) : (
+                    <div ref={register} className="inbox-target" tabIndex={-1}>
+                      {content}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="icon-button inbox-delete"
+                    aria-label={`Delete notification: ${item.title}`}
+                    disabled={!online}
+                    onClick={() => void remove(item)}
+                  >
+                    <Icon name="delete" size={20} />
+                  </button>
+                </li>
+              );
+            })}
+            {query.hasNextPage && (
+              <li className="inbox-more">
+                <Button
+                  variant="secondary"
+                  small
+                  busy={query.isFetchingNextPage}
+                  busyLabel="Loading…"
+                  onClick={() => void loadMore()}
+                >
+                  Load more
+                </Button>
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
+      {items.length > 0 && (
+        <div className="inbox-foot">
           <button
+            ref={clearButton}
             type="button"
-            className="button secondary"
-            disabled={busy}
-            onClick={() => dialog.current?.close()}
+            className="inbox-clear"
+            disabled={busy || !online}
+            onClick={() => {
+              setClearError("");
+              setConfirmClear(true);
+            }}
           >
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="button"
-            disabled={busy}
-            onClick={() => mutate(target === "all" ? "" : `/${target.id}`, "DELETE")}
-          >
-            {busy
-              ? "Deleting..."
-              : target === "all"
-                ? "Delete all notifications"
-                : "Delete notification"}
+            <Icon name="delete" size={16} />
+            Clear all
           </button>
         </div>
-      </dialog>
+      )}
+      <Dialog
+        open={confirmClear}
+        onClose={() => setConfirmClear(false)}
+        busy={busy}
+        role="alertdialog"
+        title="Clear all notifications?"
+        description="This deletes every notification, including older ones not loaded yet. This cannot be undone."
+        returnFocus={items.length ? clearButton : heading}
+      >
+        {clearError && (
+          <p className="field-error" role="alert">
+            {clearError}
+          </p>
+        )}
+        <DialogActions>
+          <Button variant="secondary" disabled={busy} onClick={() => setConfirmClear(false)}>
+            Cancel
+          </Button>
+          <Button variant="danger" busy={busy} busyLabel="Clearing…" onClick={clearAll}>
+            Clear all
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

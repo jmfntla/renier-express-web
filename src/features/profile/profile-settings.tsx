@@ -11,7 +11,8 @@ import { sessionLock } from "@/lib/session/browser";
 import { profileInputSchema, changePasswordSchema, type MemberProfile } from "@/lib/api/contracts";
 import { Field, PasswordField, FormMessage } from "@/components/ui/form-controls";
 import { ChangeEmailCard } from "./change-email-card";
-import { EmailConfirmationNotice } from "./email-confirmation";
+import { EmailConfirmationReminder } from "./email-confirmation";
+import { DirectSignOut } from "@/features/auth/logout-button";
 import { ProfileOverview } from "./profile-overview";
 
 // What a write was meant to do, kept when its response was lost so a fresh
@@ -153,7 +154,7 @@ export function ProfileSettings() {
           {member.registrationStatus === "approved" ? "Verified member" : "Pending verification"}
         </span>
       </div>
-      <EmailConfirmationNotice />
+      <EmailConfirmationReminder />
       <ProfileOverview />
       {uncertain && (
         <section
@@ -169,9 +170,11 @@ export function ProfileSettings() {
               : "Your change may have been saved. Check your saved details before submitting another change."}
           </p>
           {uncertain.kind === "password" ? (
-            <Link className="text-link" href="/login?returnTo=%2Fmember%2Fprofile">
-              Sign in again
-            </Link>
+            <DirectSignOut
+              label="Sign in again"
+              destination="/login?returnTo=%2Fmember%2Fprofile"
+              variant="secondary"
+            />
           ) : (
             <button
               type="button"

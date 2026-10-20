@@ -7,17 +7,6 @@ import { api } from "@/lib/api/client";
 import { safeReturnTo } from "@/lib/api/contracts";
 
 /** Offers the guide again to a member who chose to see it later. */
-export function OnboardingPrompt() {
-  const member = useMember();
-  return member.onboardingCompletedAt === null ? (
-    <p className="section-gap">
-      <Link className="text-link" href="/member/onboarding">
-        How to book and track a delivery
-      </Link>
-    </p>
-  ) : null;
-}
-
 const steps = [
   {
     title: "Prepare your delivery",

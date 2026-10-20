@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RecoveryForm } from "@/features/auth/recovery-form";
-import { ConfirmEmailForm, EmailConfirmationNotice } from "@/features/profile/email-confirmation";
+import { ConfirmEmailForm, EmailConfirmationReminder } from "@/features/profile/email-confirmation";
 import { api } from "@/lib/api/client";
 
 const member = vi.hoisted(() => ({
@@ -104,15 +104,30 @@ it("validates confirmation, reports wrong code and resend errors, then focuses s
   });
   expect(invalidate).toHaveBeenCalledWith({ queryKey: ["member", "session"] });
 });
-it("shows a confirmation notice only for unconfirmed email and links to the form", () => {
-  const { rerender } = mount(<EmailConfirmationNotice />);
-  expect(screen.getByText(/member@example.invalid/)).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Confirm email" }).getAttribute("href")).toBe(
-    "/member/confirm-email",
+it("the compact reminder opens its code field in place and confirms without leaving", async () => {
+  const user = userEvent.setup();
+  mount(
+    <main>
+      <EmailConfirmationReminder compact />
+      <h1>Your deliveries</h1>
+    </main>,
   );
+  expect(screen.getByText(/member@example.invalid/)).toBeTruthy();
+  expect(screen.queryByRole("link")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Confirm email" }));
+  const code = screen.getByLabelText("6-digit code");
+  expect(document.activeElement).toBe(code);
+  expect(code.getAttribute("maxlength")).toBe("6");
+  vi.mocked(api).mockResolvedValueOnce({ message: "ok", emailVerifiedAt: "2026-10-14T00:00:00Z" });
+  await user.type(code, "123456");
+  await user.click(screen.getByRole("button", { name: "Confirm email" }));
+  expect((await screen.findByRole("status")).textContent).toBe("Email confirmed.");
+  expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Your deliveries" }));
+});
+it("the reminder is absent once the email is confirmed", () => {
   member.emailVerifiedAt = "2026-10-14T00:00:00Z";
-  rerender(<EmailConfirmationNotice />);
-  expect(screen.queryByRole("heading")).toBeNull();
+  mount(<EmailConfirmationReminder />);
+  expect(screen.queryByRole("heading", { name: "Confirm your email" })).toBeNull();
 });
 it("already confirmed accounts do not request another code", () => {
   member.emailVerifiedAt = "2026-10-14T00:00:00Z";

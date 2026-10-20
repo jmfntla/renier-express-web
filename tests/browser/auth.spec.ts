@@ -150,7 +150,7 @@ test("help and legal links resolve without invented contacts", async ({ page }) 
   }
   await expect(existingAccount).toBeFocused();
   expect(await existingAccount.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe(
-    "3px",
+    "2px",
   );
   await existingAccount.click();
   await expect(

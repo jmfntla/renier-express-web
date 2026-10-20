@@ -182,7 +182,8 @@ test("uncertain password response clears secrets and offers sign-in without anot
   await expect(page.getByLabel("New password", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Confirm new password", { exact: true })).toHaveValue("");
   await expect(page.getByRole("button", { name: "Check saved details" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Sign in again", exact: true }).click();
+  // Signs this browser out first, so Sign in checks the new password.
+  await page.getByRole("button", { name: "Sign in again", exact: true }).click();
   await expect(page).toHaveURL(/\/login\?returnTo=%2Fmember%2Fprofile/);
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   expect(writes.count).toBe(1);

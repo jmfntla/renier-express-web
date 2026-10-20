@@ -193,7 +193,7 @@ for (const action of ["cancel", "reschedule"] as const) {
   });
 }
 
-test("inbox mark read, delete and Escape using only the keyboard", async ({
+test("inbox mark all read, delete and Escape using only the keyboard", async ({
   page,
   context,
   api,
@@ -201,12 +201,13 @@ test("inbox mark read, delete and Escape using only the keyboard", async ({
   await signInAs(context);
   let items = [factories.notification()];
   const reads = expectRequests(page, "PATCH", "/api/customer/notifications/notice-1/read");
+  const readAll = expectRequests(page, "PATCH", "/api/customer/notifications/read/all");
   const deletes = expectRequests(page, "DELETE", "/api/customer/notifications/notice-1");
   api.set({
     "GET /api/customer/notifications": () => ({ json: items }),
-    "PATCH /api/customer/notifications/notice-1/read": () => {
+    "PATCH /api/customer/notifications/read/all": () => {
       items = items.map((item) => ({ ...item, isRead: true }));
-      return { json: items[0] };
+      return { json: 1 };
     },
     "DELETE /api/customer/notifications/notice-1": () => {
       items = [];
@@ -216,15 +217,17 @@ test("inbox mark read, delete and Escape using only the keyboard", async ({
   await page.goto("/member");
   const bell = page.getByRole("button", { name: /Notifications/ });
   await activate(page, bell);
-  await activate(page, page.getByRole("button", { name: "Mark as read", exact: true }));
-  await reads.toHaveCount(1);
-  await activate(page, page.getByRole("button", { name: "Delete", exact: true }));
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeFocused();
-  await page.keyboard.press("Enter");
-  await activate(page, page.getByRole("button", { name: "Delete notification", exact: true }));
+  await activate(page, page.getByRole("button", { name: "Mark all as read", exact: true }));
+  await readAll.toHaveCount(1);
+  expect(reads.count).toBe(0);
+  await expect(page.getByRole("button", { name: "Mark all as read" })).toHaveCount(0);
+  await activate(
+    page,
+    page.getByRole("button", { name: "Delete notification: Delivery update", exact: true }),
+  );
   await deletes.toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "No notifications" })).toBeVisible();
+  await expect(page.getByText("No notifications yet")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Notifications" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(bell).toBeFocused();
 });

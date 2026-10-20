@@ -15,12 +15,13 @@ export function useOnline() {
     () => true,
   );
 }
+/** A slim bar under the navbar while offline. It goes away on reconnect. */
 export function ConnectivityNotice() {
   const online = useOnline();
   return online ? null : (
-    <div className="notice danger" role="status">
-      You are offline. Loaded details may be out of date. Changes cannot be sent and will not be
-      queued. Reconnect to refresh.
+    <div className="offline-bar" role="status">
+      You&apos;re offline. You can look at what&apos;s loaded, but you can&apos;t book or change
+      anything until you reconnect.
     </div>
   );
 }

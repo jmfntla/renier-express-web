@@ -25,12 +25,12 @@ test("a pending registration sees its status and Profile only, and Check status 
   const member = await signInAs(context, "pending");
   await page.goto("/member");
   await expect(page.getByRole("heading", { name: "Registration submitted" })).toBeVisible();
-  const navigation = page.getByRole("navigation", { name: "Customer navigation" });
-  await expect(navigation.getByRole("link")).toHaveText(["Home"]);
-  await expect(page.getByRole("button", { name: /^Notifications/ })).toHaveCount(0);
+  // No page links and no order search while pending; the bell stays.
+  await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+  await expect(page.getByRole("searchbox", { name: "Search orders" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Notifications/ })).toBeVisible();
   await page.getByRole("button", { name: "Account", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Your profile" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Notification preferences" })).toHaveCount(0);
+  await expect(page.locator("#account-menu").getByRole("link", { name: "Profile" })).toBeVisible();
   await page.keyboard.press("Escape");
   for (const path of ["/member/orders", "/member/bookings/new", "/member/saved-addresses"]) {
     await page.goto(path);
@@ -63,8 +63,12 @@ test("a pending registration sees its status and Profile only, and Check status 
   await check.click();
   await expect(page.getByRole("button", { name: "Checking..." })).toBeDisabled();
   release();
-  await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
-  await expect(navigation.getByRole("link", { name: "Orders", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Orders", exact: true }),
+  ).toBeVisible();
   expect(checks.count).toBeGreaterThan(before);
 });
 

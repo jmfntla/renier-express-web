@@ -71,7 +71,7 @@ test("if saving the guide fails, the member can continue and open it again later
   ).toBeVisible();
   await page.getByRole("link", { name: "Continue without saving" }).click();
   await expect(page).toHaveURL(/\/member\?onboarding=later$/);
-  await expect(page.getByRole("link", { name: "How to book and track a delivery" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "How booking works" })).toBeVisible();
 });
 test("a member who already finished the guide keeps a safe return destination", async ({
   page,
@@ -105,7 +105,7 @@ test("offline detail is read-only, reconnect refreshes, and access denial never 
   await expect(page.getByText("Loaded pickup")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toBeVisible();
   await context.setOffline(true);
-  await expect(page.getByText("You are offline.", { exact: false })).toBeVisible();
+  await expect(page.getByText("You're offline.", { exact: false })).toBeVisible();
   await expect(page.getByText("Read-only details last loaded", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toHaveCount(0);
   await expect(page.getByText("Loaded pickup")).toBeVisible();

@@ -1,21 +1,16 @@
-import { PublicShell } from "@/components/layout/public-shell";
-import Link from "next/link";
+import { MissingPage } from "@/components/layout/missing-page";
+import { SiteShell } from "@/components/layout/site-shell";
+import { optionalPageSession } from "@/lib/server/session";
 
-export default function NotFound() {
+export const metadata = { title: "Page not found" };
+
+/** Unmatched URLs. A signed-in member keeps the member navbar. */
+export default async function NotFound() {
+  const session = await optionalPageSession();
+  const member = session?.profile.registrationStatus === "approved";
   return (
-    <PublicShell>
-      <section className="starter-page card" aria-labelledby="not-found-title">
-        <h1 id="not-found-title">Page not found</h1>
-        <p className="muted">Check the address, or go to your orders to find a delivery.</p>
-        <div className="actions">
-          <Link href="/member/orders" className="button">
-            Go to orders
-          </Link>
-          <Link href="/" className="button secondary">
-            Back to website
-          </Link>
-        </div>
-      </section>
-    </PublicShell>
+    <SiteShell>
+      <MissingPage member={member} />
+    </SiteShell>
   );
 }
