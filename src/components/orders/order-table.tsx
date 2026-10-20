@@ -1,52 +1,63 @@
+"use client";
 import Link from "next/link";
-import type { OrderSummary } from "@/lib/api/bookings";
-import { orderStatusTone } from "@/lib/api/order-actions";
+import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
+import { StatusChip } from "@/components/ui/status-chip";
+import { orderFact, type OrderListItem } from "@/lib/api/order-facts";
+import { orderHref } from "./order-card";
 
-export function OrderTable({ orders, label }: { orders: OrderSummary[]; label: string }) {
+/**
+ * The desktop Orders table (Figma screen 05). The recipient cell holds the
+ * row's one link (the keyboard and screen-reader target); a click anywhere
+ * else on the row follows the same link, unless the member is selecting text.
+ */
+export function OrderTable({ orders }: { orders: OrderListItem[] }) {
+  const router = useRouter();
   return (
-    <div
-      className="activity-table-wrap"
-      role="group"
-      aria-label={`${label}: scrollable table`}
-      tabIndex={0}
-    >
-      <table className="activity-table">
-        <caption className="sr-only">{label}</caption>
+    <div className="order-table-wrap">
+      <table className="order-table">
+        <caption className="sr-only">Orders</caption>
         <thead>
           <tr>
-            <th scope="col">Order</th>
-            <th scope="col">Recipient / delivery address</th>
-            <th scope="col">Delivery date</th>
+            <th scope="col">Recipient</th>
             <th scope="col">Status</th>
+            <th scope="col">Delivery</th>
+            <th scope="col">Reference</th>
+            <th scope="col">Address</th>
+            <td aria-hidden="true" />
           </tr>
         </thead>
         <tbody>
-          {orders.map((order) => (
-            <tr key={order.id}>
-              <td>
-                <Link
-                  className="text-link"
-                  href={`/member/bookings/${encodeURIComponent(order.id)}`}
-                >
-                  {order.referenceCode}
-                </Link>
-              </td>
-              <td>
-                <strong>{order.recipientName}</strong>
-                <span className="activity-address">{order.dropoffAddress}</span>
-              </td>
-              <td>
-                <time dateTime={order.preferredDeliveryDate.slice(0, 10)}>
-                  {order.preferredDeliveryDate.slice(0, 10)}
-                </time>
-              </td>
-              <td>
-                <span className={`status-badge ${orderStatusTone(order.currentStatus)}`}>
-                  {order.currentStatus.replaceAll("_", " ")}
-                </span>
-              </td>
-            </tr>
-          ))}
+          {orders.map((order) => {
+            const href = orderHref(order);
+            return (
+              <tr
+                key={order.id}
+                onClick={(event) => {
+                  if ((event.target as Element).closest("a")) return;
+                  if (window.getSelection()?.toString()) return;
+                  router.push(href);
+                }}
+              >
+                <td>
+                  <Link href={href} className="order-table-main">
+                    {order.recipientName}
+                  </Link>
+                </td>
+                <td>
+                  <StatusChip status={order.currentStatus} />
+                </td>
+                <td>{orderFact(order)}</td>
+                <td className="muted">{order.referenceCode}</td>
+                <td className="muted order-table-address">
+                  <span>{order.dropoffAddress}</span>
+                </td>
+                <td className="order-table-chevron" aria-hidden="true">
+                  <Icon name="chevron" size={20} />
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

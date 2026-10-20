@@ -2,10 +2,11 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /member
-    - text: ""
-  - link "Help":
-    - /url: /help-faqs
+    - /url: /login
+  - navigation "Main":
+    - text: Help
+    - link "Sign in":
+      - /url: /login
 - main:
   - article:
     - heading "Help" [level=1]
@@ -41,13 +42,18 @@
         - /url: /contact-support
 - contentinfo:
   - text: Renier Express
-  - navigation "Legal":
-    - link "Delivery guidelines":
-      - /url: /delivery-guidelines
-    - link "Terms of Service":
-      - /url: /terms-of-service
-    - link "Privacy Policy":
-      - /url: /privacy-policy
-    - link "Contact support":
-      - /url: /contact-support
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

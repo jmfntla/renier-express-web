@@ -3,14 +3,15 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
-    - link "Saved addresses":
-      - /url: /member/saved-addresses
+    - text: Saved addresses
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
   - button "Account"
 - main:
@@ -36,4 +37,20 @@
     - text: Mark as a default address
   - button "Save address"
   - button "Cancel"
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

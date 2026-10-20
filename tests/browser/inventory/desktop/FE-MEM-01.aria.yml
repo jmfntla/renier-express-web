@@ -3,87 +3,76 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
-    - link "Home":
-      - /url: /member
+  - navigation "Main":
+    - text: Home
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
-  - button "Account": Test Member
+  - button "Account"
 - main:
-  - paragraph: /Good (morning|afternoon|evening), Test/
-  - heading "Delivery overview" [level=1]
-  - link "Book a delivery":
-    - /url: /member/bookings/new
   - region "Confirm your email":
     - heading "Confirm your email" [level=2]
-    - paragraph: Enter the 6-digit code we sent to member@example.invalid.
-    - link "Confirm email":
-      - /url: /member/confirm-email
-  - search:
-    - text: Find an order
-    - searchbox "Find an order"
-  - region "Ongoing orders":
-    - heading "Ongoing orders (2)" [level=2]
-    - link "View all orders":
-      - /url: /member/orders?view=active
-    - 'group "Ongoing orders: scrollable table"':
-      - table "Ongoing orders":
-        - caption: Ongoing orders
-        - rowgroup:
-          - row "Order Recipient / delivery address Delivery date Status":
-            - columnheader "Order"
-            - columnheader "Recipient / delivery address"
-            - columnheader "Delivery date"
-            - columnheader "Status"
-        - rowgroup:
-          - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ confirmed/:
-            - cell /REF-\d+/:
-              - link /REF-\d+/:
-                - /url: /member/bookings/order-1
-            - cell "Test Recipient Test delivery address":
-              - strong: Test Recipient
-              - text: ""
-            - cell /\d+-\d+-\d+/:
-              - time: /\d+-\d+-\d+/
-            - cell "confirmed"
-          - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ out for delivery/:
-            - cell /REF-\d+/:
-              - link /REF-\d+/:
-                - /url: /member/bookings/order-2
-            - cell "Test Recipient Test delivery address":
-              - strong: Test Recipient
-              - text: ""
-            - cell /\d+-\d+-\d+/:
-              - time: /\d+-\d+-\d+/
-            - cell "out for delivery"
-  - region "Recent orders":
-    - heading "Recent orders" [level=2]
+    - paragraph:
+      - text: Until
+      - strong: member@example.invalid
+      - text: is confirmed, you can't reset your own password if you forget it.
+    - button "Confirm email"
+  - heading "Your deliveries" [level=1]
+  - paragraph: 1 needs your attention · 1 ongoing
+  - link "Book a delivery":
+    - /url: /member/bookings/new
+  - 'region "Out for delivery: Test Recipient"':
+    - paragraph: Out for delivery
+    - text: ""
+    - paragraph: Today
+    - paragraph: Test Recipient
+    - paragraph: /REF-\d+ · Test delivery address/
+    - link "Track the delivery to Test Recipient":
+      - /url: /member/bookings/order-2
+      - text: ""
+  - region "Ongoing":
+    - heading "Ongoing" [level=2]
+    - list:
+      - listitem:
+        - article:
+          - heading "Test Recipient" [level=3]:
+            - link "Test Recipient":
+              - /url: /member/bookings/order-1
+          - text: Confirmed
+          - paragraph: Delivery Fri, Oct 2
+          - paragraph: /REF-\d+ · Test delivery address/
+  - region "Recent":
+    - heading "Recent" [level=2]
+    - list:
+      - listitem:
+        - article:
+          - heading "Test Recipient" [level=3]:
+            - link "Test Recipient":
+              - /url: /member/bookings/order-3
+          - text: Delivered
+          - paragraph: Delivered Oct 2
+          - paragraph: /REF-\d+ · Test delivery address/
     - link "View all orders":
       - /url: /member/orders
-    - 'group "Recent orders: scrollable table"':
-      - table "Recent orders":
-        - caption: Recent orders
-        - rowgroup:
-          - row "Order Recipient / delivery address Delivery date Status":
-            - columnheader "Order"
-            - columnheader "Recipient / delivery address"
-            - columnheader "Delivery date"
-            - columnheader "Status"
-        - rowgroup:
-          - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ delivered/:
-            - cell /REF-\d+/:
-              - link /REF-\d+/:
-                - /url: /member/bookings/order-3
-            - cell "Test Recipient Test delivery address":
-              - strong: Test Recipient
-              - text: ""
-            - cell /\d+-\d+-\d+/:
-              - time: /\d+-\d+-\d+/
-            - cell "delivered"
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

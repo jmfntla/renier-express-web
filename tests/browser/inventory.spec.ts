@@ -28,12 +28,7 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag2
 
 /** Serious and critical axe findings; the rest are attached to the report. */
 async function seriousAccessibilityIssues(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(WCAG_TAGS)
-    // The wordmark is a logotype, which WCAG 1.4.3 exempts from contrast. Its red
-    // on the public pages measures 4.48:1 (see docs/PLAN.md findings).
-    .exclude(".brand > span")
-    .analyze();
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const describe = (violations: typeof results.violations) =>
     violations.map(
       (violation) =>

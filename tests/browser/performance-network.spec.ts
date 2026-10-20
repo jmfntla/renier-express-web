@@ -41,11 +41,11 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("button", { name: "Signing in...", exact: true })).toBeDisabled();
     await expect(page).toHaveURL(/\/member$/, { timeout: 20000 });
-    await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeVisible();
     await writes.toHaveCount(1);
   });
 
-  test("Home displays loading activity then retains usable search", async ({
+  test("Home displays loading activity then the navbar search opens the results", async ({
     page,
     context,
     api,
@@ -55,12 +55,14 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
       "GET /api/customer/bookings": { json: factories.ordersPage([factories.orderSummaryOf()]) },
     });
     await page.goto("/member");
-    await expect(page.getByRole("status").filter({ hasText: "Loading orders..." })).toBeVisible();
-    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
-    await page.getByRole("searchbox", { name: "Find an order" }).fill("REF-001");
+    await expect(page.getByRole("status", { name: "Loading your orders" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Test Recipient", exact: true })).toBeVisible();
+    const search = page.getByRole("searchbox", { name: "Search orders" });
+    await search.fill("REF-001");
+    await search.press("Enter");
     await expect(page).toHaveURL(/\/member\/orders\?search=REF-001/, { timeout: 15000 });
-    await expect(page.getByRole("searchbox", { name: "Search orders" })).toHaveValue("REF-001");
-    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+    await expect(search).toHaveValue("REF-001");
+    await expect(page.getByRole("link", { name: "Test Recipient", exact: true })).toBeVisible();
   });
 
   test("Orders loading, search and filters settle without losing input", async ({
@@ -77,10 +79,11 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
       }),
     });
     await page.goto("/member/orders");
-    await expect(page.getByRole("status").filter({ hasText: "Loading orders..." })).toBeVisible();
-    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Loading orders" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Test Recipient", exact: true })).toBeVisible();
     const search = page.getByRole("searchbox", { name: "Search orders" });
     await search.fill("REF-001");
+    await search.press("Enter");
     await expect(page).toHaveURL(/search=REF-001/, { timeout: 15000 });
     await page.getByRole("button", { name: "Ongoing", exact: true }).click();
     await expect(page).toHaveURL(/view=active/, { timeout: 15000 });
@@ -89,7 +92,7 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
       "aria-pressed",
       "true",
     );
-    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Test Recipient", exact: true })).toBeVisible();
   });
 
   test("Book loads saved addresses, retains entered details and submits once", async ({

@@ -3,33 +3,38 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
-    - link "Orders":
-      - /url: /member/orders
+    - text: Orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
   - button "Account"
 - main:
   - heading "Orders" [level=1]
-  - navigation "Filter orders":
-    - button "All" [pressed]
-    - button "Ongoing"
-    - button "Delivered"
-    - button "Cancelled"
-  - search:
-    - text: Search orders
-    - searchbox "Search orders"
-  - text: 0 orders
-  - heading "No orders yet" [level=2]
-  - paragraph: You have not booked a delivery yet. Your orders will appear here once you do.
-  - link "Book a delivery":
-    - /url: /member/bookings/new
-  - navigation "Order pages":
-    - button "Previous" [disabled]
-    - text: Page 1
-    - button "Next" [disabled]
+  - region "No orders yet":
+    - heading "No orders yet" [level=2]
+    - paragraph: Book a delivery and it will show here with its status.
+    - link "Book a delivery":
+      - /url: /member/bookings/new
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

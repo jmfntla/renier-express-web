@@ -3,14 +3,16 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
   - button "Account"
 - main:
@@ -76,4 +78,20 @@
   - button "Show confirm new password"
   - text: At least 8 characters, with uppercase, lowercase, a number and a symbol. Your other devices will be signed out.
   - button "Update password"
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

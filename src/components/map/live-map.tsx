@@ -1,0 +1,148 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { loadMaps, mapRequest } from "@/lib/maps/loader";
+
+type Point = { lat: number; lng: number };
+
+// Brand kit C map colours (also in tokens.css as --map-*). Used when no cloud
+// map style is configured; a configured map ID carries its own style.
+const BRAND_STYLE: google.maps.MapTypeStyle[] = [
+  { elementType: "geometry", stylers: [{ color: "#f9f7f7" }] },
+  { featureType: "landscape.man_made", elementType: "geometry", stylers: [{ color: "#f0e8e8" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
+  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#e0f5f2" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#e0f5f2" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#7a6363" }] },
+  { featureType: "poi", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+  { featureType: "poi.business", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+];
+
+function riderMarker() {
+  const element = document.createElement("div");
+  element.className = "map-rider";
+  return element;
+}
+
+function destinationMarker() {
+  const element = document.createElement("div");
+  element.className = "map-destination";
+  return element;
+}
+
+/**
+ * A map with the rider's last location and the delivery point (Brand kit C:
+ * rider in dark brown, destination in brand red). It shows no coordinates or
+ * accuracy. When the map cannot load it calls `onUnavailable` and renders
+ * nothing, so the page shows its text instead of a blank canvas.
+ */
+export function LiveMap({
+  rider,
+  destination,
+  label,
+  onUnavailable,
+  className,
+}: {
+  rider?: Point;
+  destination?: Point;
+  label: string;
+  onUnavailable: () => void;
+  className?: string;
+}) {
+  const element = useRef<HTMLDivElement>(null);
+  const map = useRef<google.maps.Map | null>(null);
+  const markers = useRef<{ rider?: { setPosition: (point: Point) => void } }>({});
+  const [failed, setFailed] = useState(false);
+  const [initial] = useState(() => ({ rider, destination }));
+  const unavailable = useRef(onUnavailable);
+  useEffect(() => {
+    unavailable.current = onUnavailable;
+  }, [onUnavailable]);
+
+  useEffect(() => {
+    let disposed = false;
+    const cleanups: (() => void)[] = [];
+    const fail = () => {
+      if (disposed) return;
+      setFailed(true);
+      unavailable.current();
+    };
+    window.addEventListener("renier-maps-error", fail);
+    void (async () => {
+      try {
+        await loadMaps();
+        const [maps, markerLibrary] = (await mapRequest(
+          Promise.all([google.maps.importLibrary("maps"), google.maps.importLibrary("marker")]),
+        )) as [google.maps.MapsLibrary, google.maps.MarkerLibrary];
+        if (disposed || !element.current) return;
+        const mapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID;
+        const start = initial.rider ?? initial.destination ?? { lat: 14.5995, lng: 120.9842 };
+        map.current = new maps.Map(element.current, {
+          center: start,
+          zoom: 15,
+          mapId,
+          styles: mapId ? undefined : BRAND_STYLE,
+          disableDefaultUI: true,
+          zoomControl: true,
+          gestureHandling: "cooperative",
+          clickableIcons: false,
+        });
+        const place = (point: Point, kind: "rider" | "destination") => {
+          if (mapId) {
+            const marker = new markerLibrary.AdvancedMarkerElement({
+              map: map.current,
+              position: point,
+              content: kind === "rider" ? riderMarker() : destinationMarker(),
+              title: kind === "rider" ? "Rider" : "Delivery address",
+            });
+            cleanups.push(() => (marker.map = null));
+            return { setPosition: (next: Point) => (marker.position = next) };
+          }
+          const circle = new maps.Circle({
+            map: map.current,
+            center: point,
+            radius: kind === "rider" ? 18 : 14,
+            strokeColor: "#ffffff",
+            strokeWeight: 3,
+            fillColor: kind === "rider" ? "#3d2424" : "#d33f49",
+            fillOpacity: 1,
+            clickable: false,
+          });
+          cleanups.push(() => circle.setMap(null));
+          return { setPosition: (next: Point) => circle.setCenter(next) };
+        };
+        if (initial.destination) place(initial.destination, "destination");
+        if (initial.rider) markers.current.rider = place(initial.rider, "rider");
+        if (initial.rider && initial.destination) {
+          const bounds = new google.maps.LatLngBounds();
+          bounds.extend(initial.rider);
+          bounds.extend(initial.destination);
+          map.current.fitBounds(bounds, 64);
+        }
+      } catch {
+        fail();
+      }
+    })();
+    return () => {
+      disposed = true;
+      window.removeEventListener("renier-maps-error", fail);
+      cleanups.forEach((cleanup) => cleanup());
+      markers.current = {};
+      map.current = null;
+    };
+  }, [initial]);
+
+  useEffect(() => {
+    if (rider) markers.current.rider?.setPosition(rider);
+  }, [rider]);
+
+  if (failed) return null;
+  return (
+    <div
+      ref={element}
+      className={className ? `live-map ${className}` : "live-map"}
+      role="img"
+      aria-label={label}
+    />
+  );
+}

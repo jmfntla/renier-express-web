@@ -3,18 +3,18 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
-  - button "Account": Test Member
+  - button "Account"
 - main:
   - heading "Book a delivery" [level=1]
   - link "Saved addresses":
@@ -74,4 +74,20 @@
     - term: Total
     - definition: /₱\d+\.\d+/
     - paragraph: Collected from the recipient. The fee and availability are checked again before booking.
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

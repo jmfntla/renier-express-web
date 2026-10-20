@@ -291,7 +291,9 @@ export const pageStates: PageState[] = [
       guards.allowConsoleError(/Minified React error #441;/);
       await signInAs(context, "approved", { id: "fixture-service-outage" });
       await page.goto("/member/orders");
-      await expect(page.getByRole("heading", { name: "Unable to load this page" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "This page could not be loaded" }),
+      ).toBeVisible();
     },
   },
 
@@ -303,7 +305,7 @@ export const pageStates: PageState[] = [
     setup: async (state) => {
       await memberPage(state, "/member/orders", ["heading", { name: "Orders", exact: true }]);
       await state.page.getByRole("button", { name: "Account", exact: true }).click();
-      await expect(state.page.getByRole("link", { name: "Your profile" })).toBeVisible();
+      await expect(state.page.getByRole("link", { name: "Profile" })).toBeVisible();
     },
   },
   {
@@ -357,7 +359,7 @@ export const pageStates: PageState[] = [
   },
   {
     id: "FE-SHELL-05",
-    title: "Inbox delete dialog",
+    title: "Inbox Clear all dialog",
     account: "approved",
     setup: async (state) => {
       state.api.set({
@@ -367,7 +369,10 @@ export const pageStates: PageState[] = [
       });
       await memberPage(state, "/member/orders", ["heading", { name: "Orders", exact: true }]);
       await state.page.getByRole("button", { name: /^Notifications/ }).click();
-      await openDialog(state.page, "Delete", "Delete notification?");
+      await state.page.getByRole("button", { name: "Clear all", exact: true }).click();
+      await expect(
+        state.page.getByRole("alertdialog", { name: "Clear all notifications?" }),
+      ).toBeVisible();
     },
   },
   {
@@ -383,7 +388,7 @@ export const pageStates: PageState[] = [
       // Let the order list load before the connection drops.
       await expect(state.page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
       await state.context.setOffline(true);
-      await expect(state.page.getByText("You are offline.", { exact: false })).toBeVisible();
+      await expect(state.page.getByText("You're offline.", { exact: false })).toBeVisible();
     },
   },
 
@@ -394,8 +399,8 @@ export const pageStates: PageState[] = [
     account: "unconfirmed",
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings": { json: factories.ordersPage(orders) } });
-      await memberPage(state, "/member", ["heading", { name: "Delivery overview" }]);
-      await expect(state.page.getByRole("region", { name: "Recent orders" })).toBeVisible();
+      await memberPage(state, "/member", ["heading", { name: "Your deliveries" }]);
+      await expect(state.page.getByRole("region", { name: "Recent" })).toBeVisible();
     },
   },
   {
@@ -403,10 +408,7 @@ export const pageStates: PageState[] = [
     title: "Home after skipping the delivery guide",
     account: "onboarding",
     setup: async (state) => {
-      await memberPage(state, "/member?onboarding=later", [
-        "heading",
-        { name: "Delivery overview" },
-      ]);
+      await memberPage(state, "/member?onboarding=later", ["heading", { name: "Your deliveries" }]);
     },
   },
   {
@@ -414,8 +416,8 @@ export const pageStates: PageState[] = [
     title: "Home with no orders",
     account: "approved",
     setup: async (state) => {
-      await memberPage(state, "/member", ["heading", { name: "Delivery overview" }]);
-      await expect(state.page.getByText("No orders yet")).toBeVisible();
+      await memberPage(state, "/member", ["heading", { name: "Your deliveries" }]);
+      await expect(state.page.getByText("Book your first delivery")).toBeVisible();
     },
   },
   {

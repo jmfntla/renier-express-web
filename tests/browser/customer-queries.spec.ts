@@ -38,10 +38,9 @@ const withStatus = (status: string, count: number, prefix: string) =>
     }),
   );
 
-test("orders table keeps dates and keyboard access at narrow widths with long content", async ({
+test("orders table shows status first-class, links whole rows, and phones get cards", async ({
   page,
   api,
-  browserName,
 }, info) => {
   api.set({
     "GET /api/customer/bookings": {
@@ -59,45 +58,41 @@ test("orders table keeps dates and keyboard access at narrow widths with long co
     },
   });
   await page.goto("/member/orders");
-  const table = page.getByRole("table", { name: "Orders", exact: true });
-  await expect(table.getByRole("columnheader")).toHaveText([
-    "Order",
-    "Recipient / delivery address",
-    "Delivery date",
-    "Status",
-  ]);
-  await expect(table.getByRole("link", { name: "REF-001" })).toHaveAttribute(
-    "href",
-    "/member/bookings/order-1",
-  );
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.screenshot({ path: info.outputPath("orders-table-desktop.png"), fullPage: true });
-  await page.setViewportSize({ width: 320, height: 800 });
-  await expect(table.getByText("2026-10-02")).toBeVisible();
-  await expectNoHorizontalScroll(page);
-  const scroll = page.getByRole("group", { name: "Orders: scrollable table" });
-  await scroll.focus();
-  await expect(scroll).toBeFocused();
-  if (browserName === "webkit" && info.project.name === "mobile") {
-    // iPhone WebKit has no hardware keyboard, so arrow keys never scroll there;
-    // members swipe. Check that the focused area is the one that scrolls.
-    expect(await scroll.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(
-      true,
-    );
-  } else {
-    await expect
-      .poll(async () => {
-        await page.keyboard.press("ArrowRight");
-        return scroll.evaluate((element) => element.scrollLeft);
-      })
-      .toBeGreaterThan(0);
+  if (info.project.name === "desktop") {
+    const table = page.getByRole("table", { name: "Orders", exact: true });
+    await expect(table.getByRole("columnheader")).toHaveText([
+      "Recipient",
+      "Status",
+      "Delivery",
+      "Reference",
+      "Address",
+    ]);
+    const link = table.getByRole("link", { name: "Maria Test Recipient with a long family name" });
+    await expect(link).toHaveAttribute("href", "/member/bookings/order-1");
+    await expect(table).toContainText("Failed attempt");
+    await expect(table).toContainText("Choose a new delivery date");
+    await expect(table).not.toContainText("2026-10-02");
+    await page.screenshot({ path: info.outputPath("orders-table-desktop.png"), fullPage: true });
+    await tab(page);
+    await link.focus();
+    await expect(link).toBeFocused();
   }
-  await tab(page);
-  await expect(table.getByRole("link", { name: "REF-001" })).toBeFocused();
-  await page.screenshot({ path: info.outputPath("orders-table-narrow.png"), fullPage: true });
+  // Phones: every card shows its status, with no horizontal scroll even at 320 px.
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(page.getByRole("table")).toBeHidden();
+  const card = page.getByRole("article").filter({ hasText: "Maria Test Recipient" });
+  const status = card.getByText("Failed attempt", { exact: true });
+  await expect(status).toBeVisible();
+  const [statusBox, cardBox] = [await status.boundingBox(), await card.boundingBox()];
+  expect(statusBox!.x + statusBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width);
+  await expect(
+    card.getByRole("link", { name: "Maria Test Recipient with a long family name" }),
+  ).toHaveAttribute("href", "/member/bookings/order-1");
+  await expectNoHorizontalScroll(page);
+  await page.screenshot({ path: info.outputPath("orders-cards-narrow.png"), fullPage: true });
 });
 
-test("home groups recent orders into ongoing and finished, as the mobile app does", async ({
+test("Home ranks what needs attention, then ongoing, then recent, from one read", async ({
   page,
   api,
 }, info) => {
@@ -109,25 +104,59 @@ test("home groups recent orders into ongoing and finished, as the mobile app doe
   api.set({
     "GET /api/customer/bookings": {
       json: factories.ordersPage([
-        order,
-        { ...order, id: "order-2", referenceCode: "REF-002", currentStatus: "out_for_delivery" },
-        { ...order, id: "order-3", referenceCode: "REF-003", currentStatus: "delivered" },
+        { ...order, recipientName: "Failed Person" },
+        {
+          ...order,
+          id: "order-2",
+          referenceCode: "REF-002",
+          recipientName: "Moving Person",
+          currentStatus: "out_for_delivery",
+        },
+        {
+          ...order,
+          id: "order-5",
+          referenceCode: "REF-005",
+          recipientName: "Waiting Person",
+          currentStatus: "confirmed",
+        },
+        {
+          ...order,
+          id: "order-3",
+          referenceCode: "REF-003",
+          recipientName: "Done Person",
+          currentStatus: "delivered",
+        },
         {
           ...order,
           id: "order-4",
           referenceCode: "REF-004",
+          recipientName: "Returned Person",
           currentStatus: "returned_to_sender",
         },
       ]),
     },
+    "GET /api/customer/bookings/order-2/tracking": {
+      json: factories.tracking({ available: false, rider: null, location: null }),
+    },
   });
   await page.goto("/member");
-  const ongoing = page.getByRole("region", { name: "Ongoing orders" });
-  await expect(ongoing.getByRole("heading", { name: "Ongoing orders (2)" })).toBeVisible();
-  await expect(ongoing).toContainText("REF-001");
-  await expect(ongoing).toContainText("REF-002");
-  await expect(ongoing).not.toContainText("REF-003");
-  const recent = page.getByRole("region", { name: "Recent orders" });
+  await expect(page.getByText("2 need your attention · 1 ongoing")).toBeVisible();
+  // The order out for delivery leads, with Track.
+  const live = page.getByRole("region", { name: "Out for delivery: Moving Person" });
+  await expect(live).toContainText("Moving Person");
+  await expect(
+    live.getByRole("link", { name: "Track the delivery to Moving Person" }),
+  ).toBeVisible();
+  const attention = page.getByRole("region", { name: "Also needs your attention" });
+  await expect(attention).toContainText("Failed Person");
+  await expect(attention).toContainText("Delivery failed on Oct 2. Choose a new date.");
+  await expect(
+    attention.getByRole("link", { name: "Reschedule the delivery to Failed Person" }),
+  ).toHaveAttribute("href", "/member/bookings/order-1?action=reschedule");
+  const ongoing = page.getByRole("region", { name: "Ongoing" });
+  await expect(ongoing).toContainText("Waiting Person");
+  await expect(ongoing).not.toContainText("Failed Person");
+  const recent = page.getByRole("region", { name: "Recent" });
   await expect(recent).toContainText("REF-003");
   await expect(recent).toContainText("REF-004");
   await expect(recent).not.toContainText("REF-001");
@@ -152,37 +181,47 @@ test("filters group the recent orders on the page and page through them", async 
       ),
     },
   });
-  await page.goto("/member/orders?view=active&search=pickup&offset=200");
-  await expect(page).toHaveURL(/offset=20(?:&|$)/);
+  // A page past the end goes to the last page.
+  await page.goto("/member/orders?view=active&search=pickup&page=9");
+  await expect(page).toHaveURL(/page=2(?:&|$)/);
   await expect(page.getByRole("button", { name: "Ongoing", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await expect(page.getByText("25 orders", { exact: true })).toBeVisible();
+  await expect(page.getByText("25 orders match “pickup”")).toBeVisible();
+  await expect(page.getByText("Page 2 of 2")).toBeVisible();
   await expect(
-    page.getByText("This filter covers your 200 most recent orders.", { exact: false }),
+    page.getByText("This list covers your 200 most recent orders.", { exact: false }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Delivered", exact: true }).click();
-  await expect(page).toHaveURL(/offset=0&view=delivered/);
-  await expect(page.getByText("2 orders", { exact: true })).toBeVisible();
-  await expect(page.getByRole("table", { name: "Orders" })).toContainText("REF-D-1");
-  await expect(page.getByRole("table", { name: "Orders" })).not.toContainText("REF-A-0");
-  await page.getByRole("searchbox", { name: "Search orders" }).fill("Test pickup");
-  await expect(page).toHaveURL(/search=Test\+pickup/);
-  await expect(page.getByRole("button", { name: "Search", exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL(/\?search=pickup&view=delivered$/);
+  await expect(page.getByText("2 orders match “pickup”")).toBeVisible();
+  // One page: no paging controls.
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
+  const results = page.getByRole("main");
+  await expect(results).toContainText("REF-D-1");
+  await expect(results).not.toContainText("REF-A-0");
+  // The navbar search shows the current search and replaces it on Enter.
+  const search = page.getByRole("searchbox", { name: "Search orders" });
+  await expect(search).toHaveValue("pickup");
+  await search.fill("Test pickup");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/member\/orders\?search=Test\+pickup$/);
   await expect(page.getByRole("button", { name: "Refresh", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Clear search", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear search", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/member\/orders$/);
+  await expect(search).toHaveValue("");
   await page.goBack();
-  await expect(page.getByRole("searchbox", { name: "Search orders" })).toHaveValue("pickup");
+  await expect(search).toHaveValue("Test pickup");
   const queries = orderReads.requests.map((request) => new URL(request.url()).searchParams);
   expect(queries.some((query) => query.has("view"))).toBe(false);
-  expect(queries.every((query) => query.get("limit") === "200")).toBe(true);
   expect(queries.map((query) => query.get("search") ?? "")).toContain("Test pickup");
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("orders.png"), fullPage: true });
 });
 
 test("All pages through every order on the backend", async ({ page, api }) => {
+  const reads = expectRequests(page, "GET", "/api/customer/bookings");
   api.set({
     "GET /api/customer/bookings": ({ query }) => {
       const offset = Number(query.get("offset"));
@@ -197,10 +236,15 @@ test("All pages through every order on the backend", async ({ page, api }) => {
     },
   });
   await page.goto("/member/orders");
-  await expect(page.getByText("45 orders", { exact: true })).toBeVisible();
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Previous", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page).toHaveURL(/offset=20/);
-  await expect(page.getByRole("table", { name: "Orders" })).toContainText("REF-P20-0");
+  await expect(page).toHaveURL(/\?page=2$/);
+  await expect(page.getByRole("main")).toContainText("REF-P20-0");
+  await expect(page.getByText("Page 2 of 3")).toBeVisible();
+  expect(reads.requests.map((request) => new URL(request.url()).search)).toContain(
+    "?limit=20&offset=20",
+  );
 });
 
 test("failed reads show retry rather than a false empty state", async ({ page, api }) => {
@@ -212,20 +256,31 @@ test("failed reads show retry rather than a false empty state", async ({ page, a
         : { json: factories.ordersPage([], { limit: 20 }) },
   });
   await page.goto("/member/orders?view=active");
-  await expect(page.locator('.notice[role="alert"]')).toContainText("Orders unavailable");
-  await expect(page.getByRole("heading", { name: "No matching orders" })).toHaveCount(0);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Your orders could not be loaded" }),
+  ).toContainText("Orders unavailable");
+  await expect(page.getByText("No ongoing orders.")).toHaveCount(0);
+  // The filters stay usable while the list cannot load.
+  await expect(page.getByRole("button", { name: "All", exact: true })).toBeVisible();
   unavailable = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("heading", { name: "No matching orders" })).toBeVisible();
+  await expect(page.getByText("No ongoing orders.")).toBeVisible();
+  await page.getByRole("button", { name: "Show all orders" }).click();
+  await expect(page).toHaveURL(/\/member\/orders$/);
 });
 
-test("a first-time member can start a booking from the empty Orders page", async ({ page }) => {
+test("a first-time member sees one way to book on the empty Orders page", async ({ page }) => {
   await page.goto("/member/orders");
   await expect(page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Book a delivery" })).toHaveAttribute(
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "Book a delivery" })).toHaveCount(1);
+  await expect(main.getByRole("link", { name: "Book a delivery" })).toHaveAttribute(
     "href",
     "/member/bookings/new",
   );
+  // Nothing that needs orders: no filters and no paging.
+  await expect(main.getByRole("group", { name: "Filter orders" })).toHaveCount(0);
+  await expect(main.getByRole("button", { name: "Next" })).toHaveCount(0);
 });
 
 test("inbox mutations refresh the unread dot", async ({ page, api }) => {

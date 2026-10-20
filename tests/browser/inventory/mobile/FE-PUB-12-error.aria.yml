@@ -2,26 +2,33 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /member
-    - text: ""
-  - link "Help":
-    - /url: /help-faqs
+    - /url: /login
+  - navigation "Main":
+    - link "Help":
+      - /url: /help-faqs
+    - link "Sign in":
+      - /url: /login
 - main:
-  - region "Unable to load this page":
-    - heading "Unable to load this page" [level=1]
-    - paragraph: Please try again. If you submitted a booking or account change, check its status before submitting it again.
+  - region "This page could not be loaded":
+    - heading "This page could not be loaded" [level=1]
+    - paragraph: Try again. If you were booking or changing something, check the Orders page before you submit it again.
     - button "Try again"
-    - link "Go to orders":
-      - /url: /member/orders
+    - link "Go to Home":
+      - /url: /
 - contentinfo:
   - text: Renier Express
-  - navigation "Legal":
-    - link "Delivery guidelines":
-      - /url: /delivery-guidelines
-    - link "Terms of Service":
-      - /url: /terms-of-service
-    - link "Privacy Policy":
-      - /url: /privacy-policy
-    - link "Contact support":
-      - /url: /contact-support
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

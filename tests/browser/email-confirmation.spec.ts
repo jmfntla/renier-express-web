@@ -15,8 +15,10 @@ test("an unconfirmed email shows a reminder and is confirmed with the emailed co
   await page.goto("/member");
   const notice = page.getByRole("region", { name: "Confirm your email" });
   await expect(notice).toContainText("member@example.invalid");
-  await notice.getByRole("link", { name: "Confirm email" }).click();
-  await expect(page).toHaveURL(/\/member\/confirm-email$/);
+  // Home's compact reminder opens the code field in place.
+  await notice.getByRole("button", { name: "Confirm email" }).click();
+  await expect(notice.getByLabel("6-digit code")).toBeFocused();
+  await expect(page).toHaveURL(/\/member$/);
 
   const resends = expectRequests(page, "POST", "/api/customer/me/resend-verification");
   api.set({
@@ -58,11 +60,10 @@ test("an unconfirmed email shows a reminder and is confirmed with the emailed co
   ).toBeVisible();
   await page.screenshot({ path: info.outputPath("confirm-email.png"), fullPage: true });
   await page.getByRole("button", { name: "Confirm email" }).click();
-  await expect(page.getByRole("heading", { name: "Email confirmed" })).toBeFocused();
+  // Success stays on the page and focuses the next heading.
+  await expect(page.getByRole("status").filter({ hasText: "Email confirmed." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeFocused();
   await codes.toHaveBodies([{ code: "111111" }, { code: "111111" }]);
-
-  await page.getByRole("link", { name: "Go to Home" }).click();
-  await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Confirm your email" })).toHaveCount(0);
 });
 

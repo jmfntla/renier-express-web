@@ -3,71 +3,78 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
-    - link "Orders":
-      - /url: /member/orders
+    - text: Orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
-  - button "Account": Test Member
+  - button "Account"
 - main:
   - heading "Orders" [level=1]
-  - navigation "Filter orders":
+  - link "Book a delivery":
+    - /url: /member/bookings/new
+  - group "Filter orders":
     - button "All" [pressed]
     - button "Ongoing"
     - button "Delivered"
     - button "Cancelled"
-  - search:
-    - text: Search orders
-    - searchbox "Search orders"
-  - text: /\d+ orders/
-  - 'group "Orders: scrollable table"':
-    - table "Orders":
-      - caption: Orders
-      - rowgroup:
-        - row "Order Recipient / delivery address Delivery date Status":
-          - columnheader "Order"
-          - columnheader "Recipient / delivery address"
-          - columnheader "Delivery date"
-          - columnheader "Status"
-      - rowgroup:
-        - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ confirmed/:
-          - cell /REF-\d+/:
-            - link /REF-\d+/:
-              - /url: /member/bookings/order-20
-          - cell "Test Recipient Test delivery address":
-            - strong: Test Recipient
-            - text: ""
-          - cell /\d+-\d+-\d+/:
-            - time: /\d+-\d+-\d+/
-          - cell "confirmed"
-        - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ confirmed/:
-          - cell /REF-\d+/:
-            - link /REF-\d+/:
-              - /url: /member/bookings/order-21
-          - cell "Test Recipient Test delivery address":
-            - strong: Test Recipient
-            - text: ""
-          - cell /\d+-\d+-\d+/:
-            - time: /\d+-\d+-\d+/
-          - cell "confirmed"
-        - row /REF-\d+ Test Recipient Test delivery address \d+-\d+-\d+ confirmed/:
-          - cell /REF-\d+/:
-            - link /REF-\d+/:
-              - /url: /member/bookings/order-22
-          - cell "Test Recipient Test delivery address":
-            - strong: Test Recipient
-            - text: ""
-          - cell /\d+-\d+-\d+/:
-            - time: /\d+-\d+-\d+/
-          - cell "confirmed"
+  - table "Orders":
+    - caption: Orders
+    - rowgroup:
+      - row "Recipient Status Delivery Reference Address":
+        - columnheader "Recipient"
+        - columnheader "Status"
+        - columnheader "Delivery"
+        - columnheader "Reference"
+        - columnheader "Address"
+    - rowgroup:
+      - row "Test Recipient Confirmed Delivery Fri, Oct 2 REF-0 Test delivery address":
+        - cell "Test Recipient":
+          - link "Test Recipient":
+            - /url: /member/bookings/order-0
+        - cell "Confirmed"
+        - cell "Delivery Fri, Oct 2"
+        - cell "REF-0"
+        - cell "Test delivery address"
+      - row "Test Recipient Confirmed Delivery Fri, Oct 2 REF-1 Test delivery address":
+        - cell "Test Recipient":
+          - link "Test Recipient":
+            - /url: /member/bookings/order-1
+        - cell "Confirmed"
+        - cell "Delivery Fri, Oct 2"
+        - cell "REF-1"
+        - cell "Test delivery address"
+      - row "Test Recipient Confirmed Delivery Fri, Oct 2 REF-2 Test delivery address":
+        - cell "Test Recipient":
+          - link "Test Recipient":
+            - /url: /member/bookings/order-2
+        - cell "Confirmed"
+        - cell "Delivery Fri, Oct 2"
+        - cell "REF-2"
+        - cell "Test delivery address"
   - navigation "Order pages":
-    - button "Previous"
-    - text: Page 2
+    - paragraph: Page 1 of 3
+    - button "Previous" [disabled]
     - button "Next"
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

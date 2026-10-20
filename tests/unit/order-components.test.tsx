@@ -1,47 +1,49 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { OrderTable } from "@/components/orders/order-table";
 import { ParcelLines } from "@/components/orders/parcel-lines";
 import { DeliveryEstimate } from "@/components/orders/delivery-estimate";
 import { orderDetailOf, orderSummaryOf } from "../browser/support/factories";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
-it("renders every status with the brand palette, labelled scroll area and safe order links", async () => {
-  const tones = {
-    delivered: "success",
-    confirmed: "confirmed",
-    order_placed: "pending",
-    batched: "progress",
-    assigned: "progress",
-    picked_up: "progress",
-    in_transit: "progress",
-    arrived_at_hub: "progress",
-    out_for_delivery: "progress",
-    failed_attempt: "warning",
-    rescheduled: "warning",
-    returned_to_sender: "error",
-    cancelled: "neutral",
+it("shows every status with the mobile label and its status role, and safe order links", () => {
+  const roles = {
+    delivered: ["Delivered", "success"],
+    confirmed: ["Confirmed", "confirmed"],
+    order_placed: ["Order placed", "pending"],
+    batched: ["Batched", "progress"],
+    assigned: ["Assigned", "progress"],
+    picked_up: ["Picked up", "progress"],
+    in_transit: ["In transit", "progress"],
+    arrived_at_hub: ["Arrived at hub", "progress"],
+    out_for_delivery: ["Out for delivery", "progress"],
+    failed_attempt: ["Failed attempt", "warning"],
+    rescheduled: ["Rescheduled", "warning"],
+    returned_to_sender: ["Returned to sender", "error"],
+    cancelled: ["Cancelled", "neutral"],
   };
-  const orders = Object.keys(tones).map((status) =>
-    orderSummaryOf({ id: `${status}/id`, referenceCode: status, currentStatus: status }),
+  const orders = Object.keys(roles).map((status) =>
+    orderSummaryOf({
+      id: `${status}/id`,
+      referenceCode: status,
+      recipientName: `Recipient ${status}`,
+      currentStatus: status,
+    }),
   );
-  render(<OrderTable orders={orders} label="Your deliveries" />);
-  expect(screen.getByRole("table", { name: "Your deliveries" })).toBeTruthy();
-  const user = userEvent.setup();
-  await user.tab();
-  expect(document.activeElement).toBe(
-    screen.getByRole("group", { name: "Your deliveries: scrollable table" }),
-  );
-  for (const [status, tone] of Object.entries(tones)) {
-    const link = screen.getByRole("link", { name: status });
+  render(<OrderTable orders={orders} />);
+  expect(screen.getByRole("table", { name: "Orders" })).toBeTruthy();
+  for (const [status, [label, role]] of Object.entries(roles)) {
+    const link = screen.getByRole("link", { name: `Recipient ${status}` });
     expect(link.getAttribute("href")).toBe(`/member/bookings/${status}%2Fid`);
-    const badge = screen.getByText(status.replaceAll("_", " "), { selector: "span.status-badge" });
-    expect(badge.classList.contains(`status-${tone}`)).toBe(true);
+    const row = link.closest("tr")!;
+    const chip = row.querySelector(".status-chip")!;
+    expect(chip.textContent).toBe(label);
+    expect(chip.getAttribute("data-role")).toBe(role);
   }
 });
 it("renders no invented parcel details and treats handling notes as text", () => {

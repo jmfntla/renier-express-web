@@ -69,7 +69,7 @@ test("WEB-AUTH-01 WEB-SEC-04 approved session and browser storage", async ({ con
   expect(Boolean(cookie?.httpOnly && cookie.sameSite === "Lax" && cookie.path === "/")).toBe(true);
   // HTTP local preview cannot establish Secure-on-HTTPS acceptance.
   await page.goto("/member?onboarding=later");
-  await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeVisible();
   const storageSafe = await page.evaluate(() => {
     const forbidden = /token|password|email|profile|account|access.?token|eyJ/i;
     return [localStorage, sessionStorage].every((store) =>
@@ -139,7 +139,7 @@ test("WEB-ORD-01/02/03 WEB-ACC-06 WEB-NOTIF-04 live reads and page rendering", a
     await expect(page.getByRole("link", { name: `${label}: ${count}`, exact: true })).toBeVisible();
   }
   await page.goto("/member?onboarding=later");
-  await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeVisible();
   if (!orders.length) {
     await expect(page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
   } else {
