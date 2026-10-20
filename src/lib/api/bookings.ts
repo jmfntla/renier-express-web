@@ -1,6 +1,8 @@
 import * as z from "zod";
 import { ratingResult } from "@/lib/api/order-actions";
 import { proofSchema } from "@/lib/api/order-evidence";
+import { latitude, longitude } from "@/lib/api/shipping";
+import { clockTime } from "@/lib/format";
 
 export const orderSummary = z.object({
   id: z.string(),
@@ -12,6 +14,19 @@ export const orderSummary = z.object({
   preferredPickupDate: z.string(),
   preferredDeliveryDate: z.string(),
   createdAt: z.string(),
+  // GET /bookings returns full order rows (booking.service.ts listBookingsPage
+  // spreads the order), so Home can rank attention items without extra reads.
+  // Optional: the OpenAPI document has no response schemas to confirm them.
+  updatedAt: z.string().nullish(),
+  failedAttemptCount: z.number().int().nonnegative().optional(),
+  intradayExpiresAt: z.string().nullish(),
+  estimatedDeliveryMinutes: z.number().nonnegative().nullish(),
+  etaComputedAt: z.string().nullish(),
+  // The stored points of the two addresses; the live map marks the destination.
+  pickupLatitude: latitude.nullish(),
+  pickupLongitude: longitude.nullish(),
+  dropoffLatitude: latitude.nullish(),
+  dropoffLongitude: longitude.nullish(),
 });
 export type OrderSummary = z.infer<typeof orderSummary>;
 
@@ -31,10 +46,7 @@ export const orderDetail = orderSummary.extend({
   pod: proofSchema.nullish(),
   orderedByName: z.string().nullish(),
   orderedByContact: z.string().nullish(),
-  failedAttemptCount: z.number().int().nonnegative().optional(),
-  estimatedDeliveryMinutes: z.number().nonnegative().nullish(),
   etaSource: z.string().nullish(),
-  etaComputedAt: z.string().nullish(),
   recipientContact: z.string(),
   itemDescription: z.string(),
   timeWindowPreference: z.string().nullish(),
@@ -135,12 +147,22 @@ export function describeParcel(parcel: ParcelDetails) {
   };
 }
 
+/** The delivery point, unless it was never placed on a map (stored as 0,0). */
+export function dropoffPoint(
+  order: Pick<OrderSummary, "dropoffLatitude" | "dropoffLongitude">,
+): { lat: number; lng: number } | undefined {
+  const lat = order.dropoffLatitude;
+  const lng = order.dropoffLongitude;
+  if (lat == null || lng == null || (lat === 0 && lng === 0)) return undefined;
+  return { lat, lng };
+}
+
 /**
  * When a cached delivery estimate expects the parcel to arrive. The backend
  * counts estimatedDeliveryMinutes from etaComputedAt, not from now.
  */
 export function estimatedArrival(
-  order: Pick<OrderDetail, "estimatedDeliveryMinutes" | "etaComputedAt">,
+  order: Pick<OrderSummary, "estimatedDeliveryMinutes" | "etaComputedAt">,
   now = Date.now(),
 ) {
   if (order.estimatedDeliveryMinutes == null || !order.etaComputedAt) return undefined;
@@ -148,11 +170,7 @@ export function estimatedArrival(
   if (!Number.isFinite(computed)) return undefined;
   const arrival = computed + order.estimatedDeliveryMinutes * 60_000;
   return {
-    time: new Intl.DateTimeFormat("en-PH", {
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone: "Asia/Manila",
-    }).format(arrival),
+    time: clockTime(arrival),
     passed: arrival < now,
   };
 }

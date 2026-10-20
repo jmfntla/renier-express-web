@@ -1,5 +1,5 @@
 :root {
-  /* Source: renier-express/mobile/lib/config/design_tokens.dart */
+  /* Brand colours. Source: renier-express/mobile/lib/config/design_tokens.dart */
   --primary: #d33f49;
   --primary-pressed: #b32d38;
   --primary-tint: #fadbdd;
@@ -13,8 +13,24 @@
   --text-primary: #3d2424;
   --text-secondary: #7a6363;
   --text-tertiary: #b8a8a8;
+  --text-on-brand: #ffffff;
   --border: #f0e8e8;
   --border-strong: #e0d4d4;
+
+  /* Website additions (Brand kit C, Figma). */
+  --border-field: #9a8585; /* field borders, 3.46:1 on white */
+  --focus-ring: #2154b0; /* 2px ring with a 2px offset */
+  --danger: #9f1239; /* destructive confirmations */
+  --link: #b32d38; /* link text; #d33f49 fails as text on the page */
+
+  /* Map colours (Brand kit C). */
+  --map-land: #f9f7f7;
+  --map-block: #f0e8e8;
+  --map-road: #ffffff;
+  --map-park: #e0f5f2;
+  --map-route: #d33f49;
+  --map-rider: #3d2424;
+
   /* Status colours, from mobile/lib/config/design_tokens.dart (AppStatusColors).
      Kept apart from the brand colours: brand red is never a status. */
   --status-success: #0f7a42;
@@ -31,18 +47,40 @@
   --status-neutral-tint: #efebeb;
   --status-pending: #475569;
   --status-pending-tint: #e9edf2;
-  --shadow: 0 8px 32px rgb(61 36 36 / 6%);
+
+  /* Elevation. Cards are flat with a border; only overlays get a shadow. */
+  --shadow-raised: 0 1px 3px rgb(61 36 36 / 6%);
+  --shadow-overlay: 0 8px 32px rgb(61 36 36 / 12%);
+
+  /* Spacing. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  /* Set by src/app/fonts.ts. Latin Extended comes first: it only covers its own
-     characters, and the Latin font's size-matched fallback would cover them too. */
-  --font-heading: var(--font-heading-ext), var(--font-heading-latin), Arial, sans-serif;
-  --font-body: var(--font-body-ext), var(--font-body-latin), Arial, sans-serif;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Shape. */
+  --radius-sm: 12px; /* controls */
+  --radius-md: 16px; /* cards, panels, menus */
+  --radius-lg: 24px; /* dialogs, phone sheets */
+  --radius-full: 999px; /* pills, badges, avatars */
+
+  /* Type: Figtree everywhere. Set by src/app/fonts.ts. Latin Extended comes
+     first: it only covers its own characters, and the Latin font's
+     size-matched fallback would cover them too. */
+  --font-sans: var(--font-figtree-ext), var(--font-figtree-latin), Arial, sans-serif;
+
+  /* Layout. */
+  --page-width: 1376px;
+  --reading-width: 70ch;
+  --gutter: 32px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --gutter: 16px;
+  }
 }
