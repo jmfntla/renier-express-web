@@ -16,50 +16,56 @@
   - button "Notifications"
   - button "Account"
 - main:
-  - link "← Orders":
-    - /url: /member/orders
-  - heading /REF-\d+/ [level=1]
-  - text: confirmed
-  - heading "Pickup" [level=2]
-  - paragraph: /Test Sender \d+/
-  - paragraph: Test pickup
-  - paragraph: /\d+-\d+-\d+/
-  - heading "Delivery" [level=2]
-  - paragraph: /Test Recipient \d+/
-  - paragraph: Test delivery
-  - paragraph: /\d+-\d+-\d+/
-  - heading "Package" [level=2]
-  - paragraph: Test parcel
-  - heading "Payment" [level=2]
-  - term: Cash on delivery
-  - definition: "Yes"
-  - term: Flat delivery fee
-  - definition: /₱\d+\.\d+/
-  - term: Item amount to collect
-  - definition: /₱\d+\.\d+/
-  - term: Recipient total due
-  - definition: /₱\d+\.\d+/
-  - button "Reschedule"
-  - button "Cancel booking"
-  - dialog "Reschedule booking":
-    - heading "Reschedule booking" [level=2]
-    - paragraph: /REF-\d+ · confirmed/
-    - paragraph: Delivery will move to the selected date. Pickup stays on its current date unless it has not happened and that date no longer fits the new delivery schedule.
-    - paragraph: "/Current pickup: \\d+-\\d+-\\d+ · Delivery: \\d+-\\d+-\\d+/"
-    - group:
-      - text: New delivery date
-      - textbox "New delivery date"
-    - button "Close"
-    - button "Confirm reschedule"
-  - heading "Order history" [level=2]
-  - button "Refresh"
-  - list:
-    - listitem:
-      - strong: order placed
-      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
-    - listitem:
-      - strong: confirmed
-      - time: /Sep 1, \d+(,| at) 9:\d+ AM/
+  - region "Confirmed":
+    - paragraph: /REF-\d+ · Booked Sep 1/
+    - heading "Confirmed" [level=1]
+    - paragraph: Pickup on Thu, Oct 1. Delivery on Fri, Oct 2.
+    - button "Change date"
+    - dialog "Choose a new delivery date":
+      - heading "Choose a new delivery date" [level=2]
+      - paragraph: /REF-\d+ to Test Recipient\. Currently Fri, Oct 2\. The pickup on Oct 1 no longer fits, so it moves to [A-Z][a-z]{2} \d+\./
+      - text: ""
+      - textbox "New delivery date": /\d+-\d+-\d+/
+      - text: /\w+, [A-Z][a-z]{2} \d+(, \d+)?\. Earliest \w+, [A-Z][a-z]{2} \d+(, \d+)?\. Space available on [A-Z][a-z]{2} \d+(, \d+)?\./
+      - button "Keep current date"
+      - button /Move delivery to [A-Z][a-z]{2} \d+/
+    - button "Cancel booking"
+  - paragraph: /Updated \d+:\d+ AM/
+  - region "History":
+    - heading "History" [level=2]
+    - list:
+      - listitem:
+        - text: Confirmed
+        - time: /Sep 1, 9:\d+ AM/
+      - listitem:
+        - text: Order placed
+        - time: /Sep 1, 8:\d+ AM/
+  - complementary:
+    - region "Details":
+      - heading "Details" [level=2]
+      - heading "Delivering to" [level=3]
+      - term: Recipient
+      - definition: /Test Recipient · \d+ \d+ \d+/
+      - term: Address
+      - definition: Test delivery
+      - heading "Pickup" [level=3]
+      - term: From
+      - definition: /Test Sender · \d+ \d+ \d+ · Test pickup/
+      - heading "Schedule" [level=3]
+      - term: Pickup
+      - definition: Thu, Oct 1
+      - term: Delivery
+      - definition: Fri, Oct 2 · Any time
+      - heading "Parcel" [level=3]
+      - term: Contents
+      - definition: Test parcel
+      - heading "Payment" [level=3]
+      - term: Delivery fee
+      - definition: /₱\d+\.\d+/
+      - term: Collect
+      - definition: /₱\d+\.\d+ from the recipient/
+      - term: Recipient pays
+      - definition: /₱\d+\.\d+/
 - contentinfo:
   - text: Renier Express
   - navigation "Information":

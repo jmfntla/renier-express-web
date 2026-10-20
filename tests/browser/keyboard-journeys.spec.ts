@@ -154,7 +154,10 @@ for (const action of ["cancel", "reschedule"] as const) {
     await signInAs(context);
     // Rescheduling suggests the next valid day: tomorrow, for an order due in the past.
     const newDate = addDays(manilaToday(), 1);
-    let order = factories.orderDetailOf();
+    let order = factories.orderDetailOf({
+      preferredPickupDate: "2026-10-01",
+      preferredDeliveryDate: "2026-10-02",
+    });
     const writes = expectRequests(page, "PATCH", `/api/customer/bookings/order-1/${action}`);
     api.set({
       "GET /api/customer/bookings/order-1": () => ({ json: order }),

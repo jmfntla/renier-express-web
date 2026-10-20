@@ -16,47 +16,53 @@
   - button "Notifications"
   - button "Account"
 - main:
-  - link "← Orders":
-    - /url: /member/orders
-  - heading /REF-\d+/ [level=1]
-  - text: confirmed
-  - heading "Pickup" [level=2]
-  - paragraph: /Test Sender \d+/
-  - paragraph: Test pickup
-  - paragraph: /\d+-\d+-\d+/
-  - heading "Delivery" [level=2]
-  - paragraph: /Test Recipient \d+/
-  - paragraph: Test delivery
-  - paragraph: /\d+-\d+-\d+/
-  - heading "Package" [level=2]
-  - paragraph: Test parcel
-  - heading "Payment" [level=2]
-  - term: Cash on delivery
-  - definition: "Yes"
-  - term: Flat delivery fee
-  - definition: /₱\d+\.\d+/
-  - term: Item amount to collect
-  - definition: /₱\d+\.\d+/
-  - term: Recipient total due
-  - definition: /₱\d+\.\d+/
-  - button "Reschedule"
-  - button "Cancel booking"
-  - dialog "Cancel this booking?":
-    - heading "Cancel this booking?" [level=2]
-    - paragraph: /REF-\d+ · confirmed/
-    - paragraph: This cancels the booking. You will need to create a new booking if you still need the delivery.
-    - group
-    - button "Close"
-    - button "Confirm cancellation"
-  - heading "Order history" [level=2]
-  - button "Refresh"
-  - list:
-    - listitem:
-      - strong: order placed
-      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
-    - listitem:
-      - strong: confirmed
-      - time: /Sep 1, \d+(,| at) 9:\d+ AM/
+  - region "Confirmed":
+    - paragraph: /REF-\d+ · Booked Sep 1/
+    - heading "Confirmed" [level=1]
+    - paragraph: /Pickup on Thu, Oct 1, \d+\. Delivery on Fri, Oct 2, \d+\./
+    - button "Change date"
+    - button "Cancel booking"
+    - alertdialog "Cancel booking?":
+      - heading "Cancel booking?" [level=2]
+      - paragraph: /Cancel REF-\d+ to Test Recipient\? This can't be undone\. You would need to book again\./
+      - button "Keep booking"
+      - button "Cancel booking"
+  - paragraph: /Updated \d+:\d+ AM/
+  - region "History":
+    - heading "History" [level=2]
+    - list:
+      - listitem:
+        - text: Confirmed
+        - time: /Sep 1, 9:\d+ AM/
+      - listitem:
+        - text: Order placed
+        - time: /Sep 1, 8:\d+ AM/
+  - complementary:
+    - region "Details":
+      - heading "Details" [level=2]
+      - heading "Delivering to" [level=3]
+      - term: Recipient
+      - definition: /Test Recipient · \d+ \d+ \d+/
+      - term: Address
+      - definition: Test delivery
+      - heading "Pickup" [level=3]
+      - term: From
+      - definition: /Test Sender · \d+ \d+ \d+ · Test pickup/
+      - heading "Schedule" [level=3]
+      - term: Pickup
+      - definition: /Thu, Oct 1, \d+/
+      - term: Delivery
+      - definition: /Fri, Oct 2, \d+ · Any time/
+      - heading "Parcel" [level=3]
+      - term: Contents
+      - definition: Test parcel
+      - heading "Payment" [level=3]
+      - term: Delivery fee
+      - definition: /₱\d+\.\d+/
+      - term: Collect
+      - definition: /₱\d+\.\d+ from the recipient/
+      - term: Recipient pays
+      - definition: /₱\d+\.\d+/
 - contentinfo:
   - text: Renier Express
   - navigation "Information":

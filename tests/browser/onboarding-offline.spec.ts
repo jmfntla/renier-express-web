@@ -101,10 +101,10 @@ test("offline detail is read-only, reconnect refreshes, and access denial never 
     "GET /api/customer/bookings/offline-order": () =>
       denied ? { status: 404, json: { message: "Booking not found" } } : { json: order },
   });
+  await page.clock.install();
   await page.goto("/member/bookings/offline-order");
   await expect(page.getByText("Loaded pickup")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toBeVisible();
-  await page.clock.install();
   await context.setOffline(true);
   await expect(page.getByText("You're offline.", { exact: false }).first()).toBeVisible();
   // Read-only while offline: the action is disabled, the details stay.
