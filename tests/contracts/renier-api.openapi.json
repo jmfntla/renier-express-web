@@ -732,6 +732,7 @@
     },
     "/admin/members/{id}/reject": {
       "post": {
+        "description": "Requires a non-blank rejectionReason (trimmed, at most 500 characters). The member sees it on the rejected screen and in the notification.",
         "operationId": "UserController_reject",
         "parameters": [
           {
@@ -749,7 +750,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/VerifyUserDto"
+                "$ref": "#/components/schemas/RejectMemberDto"
               }
             }
           }
@@ -3809,6 +3810,20 @@
           "newPassword"
         ]
       },
+      "RejectMemberDto": {
+        "type": "object",
+        "properties": {
+          "rejectionReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Invalid DCPH ID photo - blurry image",
+            "description": "Shown to the member. Required; surrounding whitespace is trimmed."
+          }
+        },
+        "required": [
+          "rejectionReason"
+        ]
+      },
       "VerifyUserDto": {
         "type": "object",
         "properties": {
@@ -4933,6 +4948,6 @@
   ],
   "x-snapshot": {
     "source": "https://renier-api-staging.up.railway.app/docs-json",
-    "fetchedAt": "2026-10-14T04:00:45.552Z"
+    "fetchedAt": "2026-10-20T10:43:34.121Z"
   }
 }

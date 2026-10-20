@@ -4,9 +4,9 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 
 | | Commit | Date |
 | --- | --- | --- |
-| Website currently matches | `e160a3b` in code; staging checks pending (Phases 5 and 7) | 2026-10-14 |
-| Target (current `renier-express` main) | `e160a3b` (mobile 1.0.11) | 2026-10-04 |
-| Synced commit (check upstream from here) | `e160a3b` (no newer commits on 2026-10-14) | |
+| Website currently matches | `0b85796` in code; staging checks pending (Phases 5 and 7) | 2026-10-20 |
+| Target (current `renier-express` main) | `0b85796` (includes jmfntla/renier-express#122, mandatory rejection reason) | 2026-10-20 |
+| Synced commit (check upstream from here) | `0b85796` | 2026-10-20 |
 
 Overall state: **IN PROGRESS**. Phases 0 to 4 and 6 are DONE and merged into `main` through PR #1 (`217137c`). Phases 5 and 7 are BLOCKED on staging checks that need the owner to sign in. Phase 8 (QA) is merged into `main` ([PR #2](https://github.com/WatIsGameDev/RenierExpressWeb/pull/2), `297c883`). On 2026-10-15 the repository moved to [`jmfntla/renier-express-web`](https://github.com/jmfntla/renier-express-web), where CI runs; its first run found failures to fix (see Phase 8), and the live checks still need staging test accounts. Everything that can be done without an account is done.
 
@@ -386,7 +386,7 @@ State: IN PROGRESS (started 2026-10-17, branch `docs/ui-audit`). The owner judge
 | 9.0 Audit: screenshots of every state, control inventory, heuristic evaluation, task flows, axe baseline → `docs/ui-audit.md` | DONE (owner decisions 2026-10-17) | [docs/ui-audit.md](ui-audit.md) and five reports in `docs/ui-audit/`. 106/106 WebKit captures (53 states × desktop and phone); inventory/axe suite 106 passed. Axe: one exempted wordmark-contrast rule. Baseline: 885 interactive elements on desktop, 1,325px mean phone page height, booking 17 steps (app about 13). Four owner decisions listed in the audit. Fixture data only; no staging calls; screenshots kept out of git. |
 | 9.1 Structure: member jobs, route map, per-status Home and order detail, layout principles | DONE, awaiting owner approval | [docs/ui-structure.md](ui-structure.md) reconciles three specs in `docs/ui-structure/`: 12 principles, route map (no route removed, no endpoint added), every screen's blocks, controls, states and wireframes, target numbers. Three owner questions remain (rejected re-registration, same-day fee, support channels). |
 | 9.2 Design system and wireframes | DONE in Figma, awaiting owner review of the prototype | Figma file [Renier Express — Member website](https://www.figma.com/design/yj6GRCIvNkQQ1MbTfXXNyG). Direction C (map-first, Figtree, floating-pill desktop navbar, search-first phone navbar). Clickable prototype on pages `Prototype: Desktop` (1440) and `Prototype: Phone` (390), 17 screens each: sign in; Home (live map, empty, error); Orders (list, empty); order detail (out for delivery on the map, failed attempt, rescheduled, just booked); reschedule dialog; booking on one page; address picker; inbox; Profile; saved addresses; add address. Flows `Member journeys` and `Empty and error states`; 114 desktop and 126 phone links. Scans clean, Figtree only. All data is sample data. Next: owner review and a usability test with 3 to 5 members, then Phase 9.3 build. |
-| 9.3 Build on `feature/ui-overhaul` | NOT STARTED | |
+| 9.3 Build on `feature/ui-overhaul` | IN PROGRESS (started 2026-10-20) | Upstream `e160a3b..0b85796` reviewed: the only member-facing change is #122 (admins must give a rejection reason; the member profile still exposes `rejectionReason`, older rejections may have none, so the rejected page keeps a fallback). `npm run contracts:update`: no endpoint changes, only the admin `RejectMemberDto` gained `rejectionReason`; no website contract drift, `npm test` 390/390. Build order: foundations, shell, Home and Orders, order detail, booking, Profile and saved addresses, public and account states. |
 | 9.4 Verify: checks, axe, before/after numbers, parity, visual baselines, usability script | NOT STARTED | |
 
 ## WebKit test baseline
