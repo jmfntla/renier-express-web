@@ -421,6 +421,40 @@ Test evidence (2026-10-20, fixtures only, no staging calls): lint, format, typec
 
 Correction to the 2026-10-18 finding: order list items do carry the pickup and drop-off coordinates (`booking.service.ts` `listBookingsPage` spreads the order row; `order.repository.postgres.ts` maps `pickupLatitude` to `dropoffLongitude`). The website's schema stripped them. They are now read as optional fields. Home still shows a map only for an order out for delivery, as designed.
 
+## Owner checklist for blocked items
+
+These items stay BLOCKED until the owner acts. No agent signs in to staging, calls the staging or production API, or changes shared data. Full details: [qa/OWNER-SETUP.md](qa/OWNER-SETUP.md).
+
+**1. Provide accounts** (staging, created in `renier-express`, passwords never in chat or git):
+
+| Account | State |
+| --- | --- |
+| Member A | Approved, email confirmed, with orders out for delivery, failed attempt, delivered (ratable) and cancelled, and one saved address |
+| Member B | A second approved member with one order and one saved address (ownership checks) |
+| Member C | Pending, email unconfirmed |
+| Member D | Rejected, with a reason |
+| Member E | Suspended |
+| Rider and admin | Test accounts in the apps, used by the owner for same-day and status changes |
+
+**2. Configure** `.env.qa-live.local` at the repository root (ignored by git) with `QA_MEMBER_A_EMAIL` / `QA_MEMBER_A_PASSWORD` to `QA_ADMIN_*`, `QA_ORDER_DATA_FILE=test-results/live-input/orders.json` (the existing order IDs, format in OWNER-SETUP.md), `LIVE_ALLOW_WRITES=false` and a new `LIVE_RUN_ID`. For live Maps, a restricted browser key in `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`.
+
+**3. Run, and what marks each item DONE:**
+
+| Item | Command or step (Node 24) | DONE when |
+| --- | --- | --- |
+| W3 live suite, read-only (also the 9.4 live read-only checks and 9.3 step 3 list fields) | `npm run test:live:safety`, `npm run build`, then `node --env-file=.env.qa-live.local scripts/run-live.mjs` | All 26 cases PASS or are SKIP only for an account not provided; the run record is saved under `docs/qa/runs/` from `TEMPLATE.md` |
+| W3 write cases (Phase 7 steps 5 to 7) | After agreeing the run ID and data: `LIVE_ALLOW_WRITES=true`, new `LIVE_RUN_ID`, `QA_WRITE_DATA_FILE` set, then `node --env-file=.env.qa-live.local scripts/run-live.mjs writes.spec.ts` | All write cases PASS and every created record is cancelled or deleted (the cleanup manifest is empty) |
+| Phase 7 signed-in checks 1 to 4 and 9 | The owner signs in on a local preview: `npm run build`, then `RENIER_API_BASE_URL=https://renier-api-staging.up.railway.app WEB_ORIGIN=http://localhost:3001 npm start`, and opens `http://localhost:3001` and follows Phase 7's list, comparing with the mobile app | Each step's result is written in the run record |
+| Phase 5 same-day | Same preview with `RENIER_API_INTRADAY_V1=true`; refusal path, then accept, then decline or expiry with the rider | Both paths behave as in the Phase 5 table and match the mobile app |
+| Turn on same-day | After Phase 5: set `RENIER_API_INTRADAY_V1=true` on the website service in Railway and in `.env.example` | Deployed booking page offers Same-day before the cutoff |
+| 9.3 step 6 photo and email change | On the preview: upload a profile photo; request an email change and cancel it | Both show in the mobile app the same way |
+| Live Maps (9.3 step 5) | `npm run build` with the key, then `TEST_LIVE_MAPS=true PLAYWRIGHT_BROWSER=webkit npm run test:e2e -- maps-live.spec.ts` | The test passes on desktop and phone |
+| Sign-in on `renierexpress.jmtf.dev` | Set `WEB_ORIGIN=https://renierexpress.jmtf.dev` on Railway, redeploy, run the check in DEPLOYMENT.md | Sign-in works on that domain |
+| Usability test | Run [qa/usability-test.md](qa/usability-test.md) with 3 to 5 members | Results added to Phase 9.4 as that script says |
+| Release sign-off | Fill the owner sign-off in the run record | Signed |
+
+After these pass: mark Phases 5 and 7 and W3 DONE, and update the synced commit if `renier-express` has moved.
+
 ## WebKit test baseline
 
 Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`). There are no known WebKit failures: any failure is real. The 19 failures listed here before 2026-10-14 were fixed in Phase 8 (FE2, W1):
