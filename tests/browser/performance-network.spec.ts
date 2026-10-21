@@ -33,10 +33,13 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
   test.setTimeout(60000);
   test.beforeEach(async ({ context }) => fast3G(context));
   test.afterEach(async ({ page, context }) => {
-    // Drain delayed prefetch/asset responses before the next worker test begins.
-    // Waiting preserves genuine failures; ignoring route errors would hide them.
+    // Let delayed prefetch and asset responses finish, then drop the route.
+    // Each test has its own context, so a handler still running after the
+    // test cannot reach the next one. Waiting for every handler could hang
+    // until the test timeout when a prefetch fetch never returns (seen on
+    // Linux WebKit); errors during the test itself still fail it.
     await page.waitForLoadState("networkidle", { timeout: 15000 });
-    await context.unrouteAll({ behavior: "wait" });
+    await context.unrouteAll({ behavior: "ignoreErrors" });
   });
 
   test("sign in shows progress and sends exactly one request", async ({ page }) => {
