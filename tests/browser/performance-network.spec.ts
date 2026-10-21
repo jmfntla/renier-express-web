@@ -19,7 +19,13 @@ async function fast3G(context: BrowserContext) {
     const response = await route.fetch();
     const body = await response.body();
     await pause((body.length * 8000) / profile.downloadBitsPerSecond);
-    await route.fulfill({ response, body });
+    try {
+      await route.fulfill({ response, body });
+    } catch (error) {
+      // The browser dropped the request during the delay (a navigation cancels
+      // a pending prefetch). Any other routing error still fails the test.
+      if (!String(error).includes("Route is already handled")) throw error;
+    }
   });
 }
 
