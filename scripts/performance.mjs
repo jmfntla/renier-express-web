@@ -60,7 +60,7 @@ async function run() {
   const origin = `http://localhost:${sitePort}`;
   const cases = [
     { name: "signin", path: "/login", heading: "Sign in", member: false },
-    { name: "home", path: "/member", heading: "Delivery overview", member: true },
+    { name: "home", path: "/member", heading: "Your deliveries", member: true },
     { name: "orders", path: "/member/orders", heading: "Orders", member: true },
     { name: "book", path: "/member/bookings/new", heading: "Book a delivery", member: true },
   ];
@@ -267,9 +267,8 @@ async function run() {
         await page.getByRole("button", { name: /Show password/ }).click();
       } else {
         if (item.name === "home" || item.name === "orders") {
-          const search = page.getByRole("searchbox", {
-            name: item.name === "home" ? "Find an order" : "Search orders",
-          });
+          // The navbar's order search, on every member page.
+          const search = page.getByRole("searchbox", { name: "Search orders" });
           await search.focus();
           for (let index = 0; index < 8; index++) {
             await page.keyboard.press("R");
@@ -284,9 +283,10 @@ async function run() {
           );
         }
         if (item.name === "book") {
-          await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-          await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-          await page.getByRole("button", { name: "Continue", exact: true }).click();
+          // One-page form: the saved pickup is preselected; choose the saved recipient.
+          await expect(page.getByRole("group", { name: "Pickup address" })).toContainText("Home");
+          await page.getByRole("combobox", { name: "Delivery address" }).click();
+          await page.getByRole("option", { name: /^Office/ }).click();
           await page
             .getByLabel("What are you sending?")
             .pressSequentially("Fixture parcel", { delay: 50 });
