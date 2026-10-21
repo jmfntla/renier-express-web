@@ -45,8 +45,14 @@ test("a pending registration sees its status, keeps checking it, and opens Home 
   api.set({
     "GET /api/auth/session": { status: 503, json: { message: "Status check unavailable." } },
   });
-  await page.clock.runFor(16000);
-  await expect(page.getByText("We couldn't check your status. We'll keep trying.")).toBeVisible();
+  // React may start the 15-second poll just after the page looks ready, so a
+  // first clock run can pass before the timer exists; run it again until it fires.
+  await expect(async () => {
+    await page.clock.runFor(16000);
+    await expect(page.getByText("We couldn't check your status. We'll keep trying.")).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
 
   // Approved: Check now reads the account and Home opens.
   await setAccountFields(member.id, { registrationStatus: "approved" });
