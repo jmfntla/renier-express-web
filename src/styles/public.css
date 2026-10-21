@@ -225,9 +225,28 @@
 
 /* Delivery guide (account-and-addresses.md §5). */
 .guide-page {
-  width: min(100% - 2 * var(--gutter), 640px);
+  width: min(100% - 2 * var(--gutter), 880px);
 }
-.guide-steps li > div {
+.guide-lists {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+.guide-lists section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.guide-facts {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .guide-lists {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
+  }
 }

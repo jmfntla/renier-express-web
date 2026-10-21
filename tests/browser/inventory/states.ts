@@ -473,7 +473,7 @@ export const pageStates: PageState[] = [
     setup: async (state) => {
       await memberPage(state, "/member/onboarding", [
         "heading",
-        { name: "How to book and track a delivery" },
+        { name: "You're verified, Test." },
       ]);
     },
   },
@@ -490,7 +490,7 @@ export const pageStates: PageState[] = [
       });
       await memberPage(state, "/member/onboarding", [
         "heading",
-        { name: "How to book and track a delivery" },
+        { name: "You're verified, Test." },
       ]);
       await state.page.getByRole("button", { name: "Go to Home", exact: true }).click();
       await expect(state.page.getByRole("link", { name: "Continue without saving" })).toBeVisible();

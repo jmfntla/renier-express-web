@@ -19,6 +19,8 @@ test.beforeEach(async ({ context }) => {
   await signInAs(context);
 });
 
+const sameDayEnabled = process.env.TEST_INTRADAY_V1 !== "false";
+
 // Going offline makes Next.js route prefetches for the page's links fail.
 const OFFLINE_PREFETCH = /^Failed to load resource: .*\(http:\/\/localhost:3002\/\S*[?&]_rsc=/;
 
@@ -31,16 +33,28 @@ test("a new member sees the guide once and finishing it is saved on the account"
   const completions = expectRequests(page, "POST", "/api/customer/me/onboarding/complete");
   await page.goto("/member");
   await expect(page).toHaveURL(/\/member\/onboarding$/);
-  await expect(
-    page.getByRole("heading", { name: "How to book and track a delivery" }),
-  ).toBeFocused();
-  await expect(page.getByRole("heading", { name: "Prepare your delivery" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Review before booking" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Follow your order" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You're verified, Test." })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Book a delivery" })).toBeVisible();
+  // Both actions come before the content, so skipping needs no scroll.
+  const skip = await page.getByRole("button", { name: "Go to Home", exact: true }).boundingBox();
+  const content = await page.getByRole("heading", { name: "Booking in 3 steps" }).boundingBox();
+  expect(skip!.y).toBeLessThan(content!.y);
+  const steps = page.getByRole("region", { name: "Booking in 3 steps" }).getByRole("listitem");
+  await expect(steps).toHaveText([/^Your details\./, /^Pick a date\./, /^Confirm\./]);
+  const facts = page.getByRole("region", { name: "Good to know" }).getByRole("listitem");
+  // Same-day pickup is listed only while same-day booking is turned on.
+  const sameDay = sameDayEnabled ? [/^Same-day pickup\./] : [];
+  await expect(facts).toHaveText([
+    /^Saved addresses\./,
+    ...sameDay,
+    /^Delivery window\./,
+    /^Live map\./,
+    /^Updates\./,
+  ]);
   await page.screenshot({ path: info.outputPath("guide.png"), fullPage: true });
   await page.getByRole("button", { name: "Go to Home", exact: true }).click();
   await expect(page).toHaveURL(/\/member$/);
-  await expect(page.getByRole("link", { name: "How to book and track a delivery" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "How booking works" })).toHaveCount(0);
   await completions.toHaveCount(1);
   // The flag lives on the account, so a later visit goes straight to Home.
   await page.goto("/member");
@@ -84,8 +98,11 @@ test("a member who already finished the guide keeps a safe return destination", 
     };
   });
   await page.goto("/member/onboarding?returnTo=%2Fmember%2Forders");
-  await page.getByRole("button", { name: "Continue to your page" }).click();
+  await page.getByRole("button", { name: "Continue to Orders" }).click();
   await expect(page).toHaveURL(/\/member\/orders$/);
+  await page.goto("/member/onboarding?returnTo=%2Fmember%2Fsaved-addresses");
+  await page.getByRole("button", { name: "Continue to Saved addresses" }).click();
+  await expect(page).toHaveURL(/\/member\/saved-addresses$/);
   await page.goto("/member/onboarding?returnTo=https%3A%2F%2Fexample.invalid");
   await page.getByRole("button", { name: "Go to Home", exact: true }).click();
   await expect(page).toHaveURL(/\/member$/);
