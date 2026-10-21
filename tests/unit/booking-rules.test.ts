@@ -108,11 +108,55 @@ describe("booking rules", () => {
     );
     expect(errors).toEqual({ deliveryDate: "Choose today or later." });
   });
+  it("checks each parcel limit, the item amount, dates and address labels", () => {
+    const check = (changes: Partial<BookingDraft>, saves = {}) =>
+      validateDraft({ ...draft, ...changes }, "scheduled", settings, saves, "2026-10-20");
+    expect(check({ weightKg: "heavy" }).parcel).toBe("Use numbers for the size and weight.");
+    expect(check({ lengthCm: "400", widthCm: "10", heightCm: "10" }).parcel).toBe(
+      "Each side must be more than 0 and at most 300 cm.",
+    );
+    expect(check({ weightKg: "150" }).parcel).toBe(
+      "Weight must be more than 0 and at most 100 kg.",
+    );
+    expect(check({ handlingNotes: "x".repeat(301) }).parcel).toBe(
+      "Use 300 characters or fewer for handling notes.",
+    );
+    expect(check({ cod: true, itemAmount: "2000000" }).itemAmount).toBe(
+      "Item amount cannot exceed 1,000,000.",
+    );
+    expect(check({ pickupDate: "" }).pickupDate).toBe("Choose a pickup date.");
+    expect(check({ pickupDate: "2031-06-01", deliveryDate: "2031-06-02" }).pickupDate).toBe(
+      "Choose a date up to Mon, Dec 30, 2030.",
+    );
+    expect(check({ deliveryDate: "" }).deliveryDate).toBe("Choose a delivery date.");
+    expect(check({ deliveryDate: "2030-09-30" }).deliveryDate).toBe(
+      "Delivery can't be before pickup.",
+    );
+    expect(check({}, { recipient: { save: true, label: "x".repeat(41) } }).recipientLabel).toBe(
+      "Use 40 characters or fewer.",
+    );
+    expect(
+      check({}, { recipient: { save: true, label: "Office", notes: "x".repeat(301) } })
+        .recipientNotes,
+    ).toBeTruthy();
+    expect(validateDraft({ ...draft, pickup: undefined }, "scheduled", undefined, {}).pickup).toBe(
+      "Choose the pickup address.",
+    );
+  });
   it("says what changed in the settings and formats the cutoff", () => {
     expect(settingsChange(settings, { ...settings, deliveryFeePhp: 150 })).toBe(
       "The delivery fee changed.",
     );
     expect(settingsChange(settings, settings)).toBeUndefined();
+    expect(settingsChange(settings, { ...settings, cutoffTime: "18:00" })).toBe(
+      "The daily booking cutoff changed.",
+    );
+    expect(settingsChange(settings, { ...settings, coverageAreas: [] })).toBe(
+      "The delivery area changed. Check both addresses.",
+    );
+    expect(
+      settingsChange(settings, { ...settings, earliestBookablePickupDate: "2030-10-03" }),
+    ).toBe("The earliest pickup is now Thu, Oct 3, 2030.");
     expect(cutoffLabel("20:00")).toBe("8:00 PM");
     expect(cutoffLabel("09:30")).toBe("9:30 AM");
   });
