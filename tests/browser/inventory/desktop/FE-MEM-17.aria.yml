@@ -20,9 +20,9 @@
   - region "Confirm your email":
     - heading "Confirm your email" [level=2]
     - paragraph:
-      - text: Until
+      - text: We sent a 6-digit code to
       - strong: member@example.invalid
-      - text: is confirmed, you can't reset your own password if you forget it.
+      - text: . Enter it to confirm this is your email.
     - text: 6-digit code
     - textbox "6-digit code"
     - button "Confirm email"

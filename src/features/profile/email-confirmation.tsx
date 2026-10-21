@@ -80,8 +80,8 @@ export function EmailConfirmationReminder({ compact = false }: { compact?: boole
     >
       <h2 id="email-confirmation-title">Confirm your email</h2>
       <p>
-        Until <strong>{member.email}</strong> is confirmed, you can&apos;t reset your own password
-        if you forget it.
+        We sent a 6-digit code to <strong>{member.email}</strong>. Enter it to confirm this is your
+        email.
       </p>
       {!expanded ? (
         <div className="button-row">

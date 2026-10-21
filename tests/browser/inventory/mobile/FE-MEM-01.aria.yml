@@ -18,9 +18,9 @@
   - region "Confirm your email":
     - heading "Confirm your email" [level=2]
     - paragraph:
-      - text: Until
+      - text: We sent a 6-digit code to
       - strong: member@example.invalid
-      - text: is confirmed, you can't reset your own password if you forget it.
+      - text: . Enter it to confirm this is your email.
     - button "Confirm email"
   - heading "Your deliveries" [level=1]
   - paragraph: 1 needs your attention · 1 ongoing
