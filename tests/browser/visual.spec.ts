@@ -37,6 +37,13 @@ for (const width of [390, 1440]) {
           page.getByRole("heading", { name: /^Good (morning|afternoon|evening)/ }),
           page.getByText(/^\d{4}-\d{2}-\d{2}(?:\b.*)?$/),
           page.getByText(/^(Request expires|Waiting until|Expected around|Calculated )/),
+          // Read from the live clock: when the order was last read, and today's date.
+          page.getByText(/^Updated \d{1,2}:\d{2} [AP]M$/),
+          page.getByText(/^Today, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/),
+          // The reschedule dialog counts its dates from today.
+          page
+            .getByRole("dialog", { name: "Choose a new delivery date" })
+            .locator(".muted, .field-hint, button[type=submit]"),
         ],
       });
     });
