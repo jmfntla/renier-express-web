@@ -12,7 +12,7 @@ test.beforeEach(async ({ context }) => {
   await signInAs(context);
 });
 
-test("Orders navigation follows booking routes; the current page is not a link to itself", async ({
+test("Orders navigation follows order pages, booking marks no link; the current page is not a link to itself", async ({
   page,
   api,
 }) => {
@@ -24,14 +24,15 @@ test("Orders navigation follows booking routes; the current page is not a link t
     },
   });
   const navigation = page.getByRole("navigation", { name: "Main" });
-  for (const path of ["/member/bookings/new", "/member/bookings/order-navigation"]) {
-    await page.goto(path);
-    await expect(navigation.getByRole("link", { name: "Orders", exact: true })).toHaveAttribute(
-      "aria-current",
-      "location",
-    );
-    await expect(navigation.locator("[aria-current]")).toHaveCount(1);
-  }
+  // Booking is its own task (Figma 11): no page link is marked.
+  await page.goto("/member/bookings/new");
+  await expect(navigation.locator("[aria-current]")).toHaveCount(0);
+  await page.goto("/member/bookings/order-navigation");
+  await expect(navigation.getByRole("link", { name: "Orders", exact: true })).toHaveAttribute(
+    "aria-current",
+    "location",
+  );
+  await expect(navigation.locator("[aria-current]")).toHaveCount(1);
   await navigation.getByRole("link", { name: "Orders", exact: true }).click();
   await expect(page).toHaveURL(/\/member\/orders$/);
   await expect(navigation.getByRole("link", { name: "Orders", exact: true })).toHaveCount(0);

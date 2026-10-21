@@ -18,7 +18,12 @@ const pages = [
   },
 ];
 
+// Booking is its own task, so no page link is marked there (Figma 11 and 12),
+// while an order's page belongs to Orders.
+const BOOKING_PATH = "/member/bookings/new";
+
 function inSection(pathname: string, sections: string[]) {
+  if (pathname === BOOKING_PATH) return false;
   return sections.some((section) => pathname === section || pathname.startsWith(`${section}/`));
 }
 
