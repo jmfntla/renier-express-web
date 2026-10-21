@@ -4,14 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMember } from "@/features/auth/member-session";
 import { api } from "@/lib/api/client";
+import type { OrderPage } from "@/lib/api/bookings";
 import {
   matchesOrderView,
   ORDER_VIEWS,
   orderView,
   RECENT_ORDER_LIMIT,
-  type OrderPage,
   type OrderView,
-} from "@/lib/api/bookings";
+} from "@/lib/api/order-rules";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { OrderCard } from "@/components/orders/order-card";

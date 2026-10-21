@@ -1,6 +1,7 @@
 // The one line that says what matters now about an order, for cards, table
 // rows and Home's attention group (orders-and-booking.md §1.1, §2.1).
-import { estimatedArrival, type OrderSummary } from "./bookings";
+import type { OrderSummary } from "./bookings";
+import { estimatedArrival } from "./order-rules";
 import { clockTime, longDate, shortDate, daysFromToday } from "@/lib/format";
 
 /** The list item fields the website reads (the backend list returns full order rows). */

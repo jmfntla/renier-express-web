@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isClosedOrder, matchesOrderView, orderView } from "@/lib/api/bookings";
+import { isClosedOrder, matchesOrderView, orderView } from "@/lib/api/order-rules";
 
 describe("order grouping without a backend status filter", () => {
   it.each([

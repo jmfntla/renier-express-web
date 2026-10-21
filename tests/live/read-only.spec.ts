@@ -1,11 +1,7 @@
 import { z } from "zod";
 import { profileSchema } from "../../src/lib/api/contracts";
-import {
-  orderDetail,
-  orderPage,
-  isClosedOrder,
-  matchesOrderView,
-} from "../../src/lib/api/bookings";
+import { orderDetail, orderPage } from "../../src/lib/api/bookings";
+import { isClosedOrder, matchesOrderView } from "../../src/lib/api/order-rules";
 import { shippingSettings, capacitySchema, savedAddress } from "../../src/lib/api/shipping";
 import { notice, preferences } from "../../src/lib/api/notifications";
 import { trackingSchema } from "../../src/lib/api/order-evidence";

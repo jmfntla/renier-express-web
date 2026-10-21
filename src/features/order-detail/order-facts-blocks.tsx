@@ -1,5 +1,5 @@
 import type { OrderDetail } from "@/lib/api/bookings";
-import { describeParcel } from "@/lib/api/bookings";
+import { describeParcel } from "@/lib/api/order-rules";
 import {
   historyLabel,
   isAfterPickup,

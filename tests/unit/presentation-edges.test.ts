@@ -13,7 +13,7 @@ import {
   timestamp,
 } from "@/lib/format";
 import { attentionFact, orderFact, orderMeta } from "@/lib/api/order-facts";
-import { dropoffPoint, estimatedArrival } from "@/lib/api/bookings";
+import { dropoffPoint, estimatedArrival } from "@/lib/api/order-rules";
 import {
   canCancel,
   canReschedule,

@@ -2,7 +2,7 @@
 // decisions): Needs your attention, Ongoing and Recent. An order appears in at
 // most one group. Rating prompts are not in the attention group: the list does
 // not say whether an order can be rated.
-import { estimatedArrival, isClosedOrder } from "@/lib/api/bookings";
+import { estimatedArrival, isClosedOrder } from "@/lib/api/order-rules";
 import { isSameDayWaiting, type OrderListItem } from "@/lib/api/order-facts";
 
 export const ATTENTION_LIMIT = 5;

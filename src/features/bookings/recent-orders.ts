@@ -2,7 +2,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMember } from "@/features/auth/member-session";
 import { api } from "@/lib/api/client";
-import { RECENT_ORDER_LIMIT, type OrderPage } from "@/lib/api/bookings";
+import type { OrderPage } from "@/lib/api/bookings";
+import { RECENT_ORDER_LIMIT } from "@/lib/api/order-rules";
 
 /**
  * The member's most recent orders (up to the backend's page limit), optionally

@@ -7,7 +7,7 @@ import { LiveMap } from "@/components/map/live-map";
 import { orderHref } from "@/components/orders/order-card";
 import { useMember } from "@/features/auth/member-session";
 import { api } from "@/lib/api/client";
-import { dropoffPoint, estimatedArrival } from "@/lib/api/bookings";
+import { dropoffPoint, estimatedArrival } from "@/lib/api/order-rules";
 import type { OrderTracking } from "@/lib/api/order-evidence";
 import { orderMeta, type OrderListItem } from "@/lib/api/order-facts";
 import { mapsConfigured } from "@/lib/maps/loader";

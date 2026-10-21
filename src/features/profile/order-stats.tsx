@@ -1,5 +1,5 @@
 "use client";
-import { matchesOrderView, RECENT_ORDER_LIMIT, type OrderView } from "@/lib/api/bookings";
+import { matchesOrderView, RECENT_ORDER_LIMIT, type OrderView } from "@/lib/api/order-rules";
 import { useRecentOrders } from "@/features/bookings/recent-orders";
 import { Button } from "@/components/ui/button";
 

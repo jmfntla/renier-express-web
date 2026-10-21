@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { EmailConfirmationReminder } from "@/features/profile/email-confirmation";
+import { EmailReminder } from "@/features/profile/email-reminder";
 import { useMember, useSessionProblem } from "./member-session";
 
 /**
@@ -44,7 +44,7 @@ export function PendingApproval() {
             </Button>
           </div>
         )}
-        <EmailConfirmationReminder />
+        <EmailReminder />
         <div className="stack">
           <h2 className="type-heading-2">What happens next</h2>
           <ol className="numbered-steps">

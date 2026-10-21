@@ -1,7 +1,8 @@
 // What the status block says for each status (orders-and-booking.md §1.1 and
 // §4.2, Figma screens 07, 08, 10, 16 and 42). Pure functions, so every status
 // is covered by unit tests.
-import { estimatedArrival, type OrderDetail } from "@/lib/api/bookings";
+import type { OrderDetail } from "@/lib/api/bookings";
+import { estimatedArrival } from "@/lib/api/order-rules";
 import { isAfterPickup, statusLabel, timeWindowLabel } from "@/lib/api/order-status";
 import { addDays, clockTime, longDate, timestamp, shortDate } from "@/lib/format";
 

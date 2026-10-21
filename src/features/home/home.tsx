@@ -5,8 +5,8 @@ import { Notice } from "@/components/ui/notice";
 import { OrderCard, orderHref } from "@/components/orders/order-card";
 import { useMember } from "@/features/auth/member-session";
 import { useRecentOrders } from "@/features/bookings/recent-orders";
-import { EmailConfirmationReminder } from "@/features/profile/email-confirmation";
-import { RECENT_ORDER_LIMIT } from "@/lib/api/bookings";
+import { EmailReminder } from "@/features/profile/email-reminder";
+import { RECENT_ORDER_LIMIT } from "@/lib/api/order-rules";
 import { attentionFact, orderFact, type OrderListItem } from "@/lib/api/order-facts";
 import { groupHomeOrders } from "./home-groups";
 import { LiveOrderPanel } from "./live-order-panel";
@@ -57,14 +57,17 @@ export function Home() {
 
   return (
     <div className="page home">
-      <EmailConfirmationReminder compact />
+      <EmailReminder compact />
       <div className="page-head">
         <div>
           <h1>Your deliveries</h1>
-          {groups && !empty && (
+          {/* The line keeps its space while orders load, so the button below it does not move. */}
+          {!empty && (
             <p className="muted">
-              {summaryLine(groups.attentionTotal, groups.ongoingTotal, partial) ||
-                "No deliveries in progress."}
+              {groups
+                ? summaryLine(groups.attentionTotal, groups.ongoingTotal, partial) ||
+                  "No deliveries in progress."
+                : "\u00a0"}
             </p>
           )}
         </div>

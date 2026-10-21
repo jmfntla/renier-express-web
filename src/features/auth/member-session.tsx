@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-quer
 import { useRouter, usePathname } from "next/navigation";
 import { api, ClientError } from "@/lib/api/client";
 import { sessionOperationPending } from "@/lib/session/browser";
-import { type MemberProfile } from "@/lib/api/contracts";
+import type { MemberProfile } from "@/lib/api/contracts";
 const SessionContext = createContext<MemberProfile | null>(null);
 const SessionProblemContext = createContext(false);
 /** True when the account status could not be refreshed (not a signed-out session). */

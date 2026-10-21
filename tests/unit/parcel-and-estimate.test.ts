@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeParcel, estimatedArrival } from "@/lib/api/bookings";
+import { describeParcel, estimatedArrival } from "@/lib/api/order-rules";
 import { scheduledBookingInput } from "@/lib/api/shipping";
 import { emptyParcel, parcelPayload, type BookingDraft } from "@/features/bookings/booking-draft";
 
