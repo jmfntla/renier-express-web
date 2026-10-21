@@ -40,6 +40,8 @@ describe("date edge cases", () => {
     expect(shortDate("2026-10-20T16:30:00Z", NOW)).toBe("Oct 21");
     expect(longDate("2026-10-20T16:30:00Z", NOW)).toBe("Wed, Oct 21");
     expect(longDate("unknown", NOW)).toBe("Date unavailable");
+    expect(shortDate("2026-02-30", NOW)).toBe("Date unavailable");
+    expect(addDays("2026-13-01", 1)).toBe("2026-13-01");
     // An unreadable time keeps the written calendar day.
     expect(shortDate("2026-10-20Tlater", NOW)).toBe("Oct 20");
   });
