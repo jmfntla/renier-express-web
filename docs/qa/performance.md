@@ -45,6 +45,8 @@ Latest Linux CI measurement: PR #6 run [39647354119](https://github.com/jmfntla/
 | Orders | 2.00, 2.00, 2.16 | 0 | Passes |
 | Book | 2.31, 2.38, 2.91 | 0.037 | Fails (one run over 2.5 s) |
 
-Interaction samples pass on Home, Orders and Book. On sign-in one typing sample took 664 ms (budget 200 ms). The CI step stays report-only until every budget passes; see W8 in `docs/PLAN.md` for what changed and what is next.
+Final PR #6 run [39653170348](https://github.com/jmfntla/renier-express-web/actions/runs/39653170348) (commit `763c63c`): sign in 1.89, 2.57, 1.18 s; Home 2.09, 2.00, 2.00 s; Orders 2.01, 2.09, 2.00 s; Book 2.91, 3.01, 2.90 s; CLS unchanged; every interaction sample passes. Home and Orders pass in both runs; Book fails in both.
+
+In the first run, interaction samples pass on Home, Orders and Book. On sign-in one typing sample took 664 ms (budget 200 ms). The CI step stays report-only until every budget passes; see W8 in `docs/PLAN.md` for what changed and what is next.
 
 The WebKit slow-response suite (`performance-network.spec.ts`) passes on desktop and phone (120/120 over five repeats together with `account-status.spec.ts`, 2026-10-22). This document makes no claim about real devices, staging performance, production backend latency or field INP.
