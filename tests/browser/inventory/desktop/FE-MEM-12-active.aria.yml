@@ -22,7 +22,7 @@
     - paragraph: /Pickup on Thu, Oct 1, \d+\. Delivery on Fri, Oct 2, \d+\./
     - button "Change date"
     - button "Cancel booking"
-  - paragraph: /Updated \d+:\d+ AM/
+  - paragraph: /Updated \d+:\d+ (AM|PM)/
   - region "History":
     - heading "History" [level=2]
     - list:

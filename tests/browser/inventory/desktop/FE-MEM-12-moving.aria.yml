@@ -20,13 +20,13 @@
   - region "Out for delivery":
     - paragraph: /REF-\d+ · Booked Sep 1/
     - heading "Out for delivery" [level=1]
-    - paragraph: /Expected around \d+:\d+ AM/
+    - paragraph: /Expected around \d+:\d+ (AM|PM)/
     - paragraph: Running late
     - paragraph: Test Rider
     - paragraph: /Plate TEST-\d+ · Rating 4\.5 \(\d+\)/
     - link "Call rider":
       - /url: tel:09123456789
-  - paragraph: /Updated \d+:\d+ AM/
+  - paragraph: /Updated \d+:\d+ (AM|PM)/
   - region "Delivering to":
     - heading "Delivering to" [level=2]
     - paragraph: /Test Recipient · \d+ \d+ \d+/

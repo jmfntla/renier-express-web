@@ -30,7 +30,7 @@
       - button "Keep current date"
       - button /Move delivery to [A-Z][a-z]{2} \d+/
     - button "Cancel booking"
-  - paragraph: /Updated \d+:\d+ AM/
+  - paragraph: /Updated \d+:\d+ (AM|PM)/
   - region "History":
     - heading "History" [level=2]
     - list:

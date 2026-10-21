@@ -32,7 +32,7 @@
       - textbox "Comment (optional)"
       - text: /0\/\d+/
     - button "Submit rating" [disabled]
-  - paragraph: /Updated \d+:\d+ AM/
+  - paragraph: /Updated \d+:\d+ (AM|PM)/
   - region "Proof":
     - region "Delivery proof":
       - heading "Delivery proof" [level=3]
