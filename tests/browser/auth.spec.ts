@@ -45,20 +45,90 @@ test("keyboard focus stays visible and reduced-motion preferences suppress movem
   });
   expect(motion).toEqual({ animation: "none", transition: "0s" });
 });
-test("registration supports invite prefill, photo choice, and validation", async ({
+test("registration moves through four steps, Back keeps entries and the review edits a step", async ({
   page,
+  api,
 }, info) => {
-  await page.goto("/register?token=Abcdef1234");
-  await expect(page.getByLabel("Invite code", { exact: true }).last()).toHaveValue("Abcdef1234");
   const registrations = expectRequests(page, "POST", "/api/auth/register");
-  await page.getByRole("radio", { name: "DCPH ID photo", exact: true }).check();
-  await expect(page.getByLabel("Choose your DCPH ID photo")).toBeVisible();
-  await page.getByRole("button", { name: "Create account", exact: true }).click();
-  await expect(page.locator('.notice[role="alert"]')).toBeVisible();
+  api.set({
+    "GET /api/auth/invite": ({ query }) => ({
+      json:
+        query.get("code") === "Abcdef1234"
+          ? { valid: true, message: "Invite code accepted." }
+          : { valid: false, message: "This invite code has already been used." },
+    }),
+  });
+  await page.goto("/register?token=Abcdef1234");
+  await expect(page.getByText("Step 1 of 4 · Your details")).toBeVisible();
+  await expect(page.getByText("Your invite code is filled in.")).toBeVisible();
+  await page.getByRole("button", { name: "Next: password" }).click();
+  await expect(page.getByLabel(/^Full name/)).toBeFocused();
+  await page.getByLabel(/^Full name/).fill("Juan Cruz");
+  await page.getByLabel(/^Mobile number/).fill("0917 123 4567");
+  await page.getByLabel(/^Email/).fill("juan@example.invalid");
+  await page.getByRole("button", { name: "Next: password" }).click();
+  await expect(page.getByRole("heading", { name: "Choose a password" })).toBeFocused();
+  const rules = page.getByRole("list", { name: "Password rules" });
+  await page.locator("#password").fill("Renier2026!");
+  await expect(rules.locator("[data-met='true']")).toHaveCount(4);
+  await page.locator("#confirm-password").fill("Renier2026");
+  await page.getByRole("button", { name: "Next: membership" }).click();
+  await expect(page.getByText("Passwords do not match.")).toBeVisible();
+  await page.locator("#confirm-password").fill("Renier2026!");
+  await expect(page.getByText("Passwords match")).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByLabel(/^Full name/)).toHaveValue("Juan Cruz");
+  await page.getByRole("button", { name: "Next: password" }).click();
+  await expect(page.locator("#password")).toHaveValue("Renier2026!");
+  await page.getByRole("button", { name: "Next: membership" }).click();
+  await expect(page.getByLabel(/^Or an invite code/)).toHaveValue("Abcdef1234");
+  await page.getByLabel(/^Or an invite code/).fill("Usedcode12");
+  await page.getByRole("button", { name: "Next: review" }).click();
+  await expect(page.getByText("This invite code has already been used.")).toBeVisible();
+  await page.getByLabel(/^Or an invite code/).fill("Abcdef1234");
+  await page.getByRole("button", { name: "Next: review" }).click();
+  await expect(page.getByRole("heading", { name: "Check your details" })).toBeFocused();
+  await expect(page.getByRole("main")).toContainText("0917 123 4567");
+  await expect(page.getByRole("main")).toContainText("Invite code: Abcdef1234");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(
+    page.getByText("Accept the Terms of Service and Privacy Policy to continue."),
+  ).toBeVisible();
+  await expect(page.getByRole("checkbox")).toBeFocused();
+  await page.getByRole("button", { name: "Edit your details" }).click();
+  await expect(page.getByRole("heading", { name: "Create your account" })).toBeFocused();
   expect(registrations.count).toBe(0);
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("register.png"), fullPage: true });
 });
+
+test("membership needs a DCPH ID photo or an invite code", async ({ page }, info) => {
+  await page.goto("/register");
+  await page.getByLabel(/^Full name/).fill("Juan Cruz");
+  await page.getByLabel(/^Mobile number/).fill("09171234567");
+  await page.getByLabel(/^Email/).fill("juan@example.invalid");
+  await page.getByRole("button", { name: "Next: password" }).click();
+  await page.locator("#password").fill("Renier2026!");
+  await page.locator("#confirm-password").fill("Renier2026!");
+  await page.getByRole("button", { name: "Next: membership" }).click();
+  await page.getByRole("button", { name: "Next: review" }).click();
+  await expect(
+    page.getByText("Upload your DCPH ID photo or enter a valid invite code to continue."),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose photo" })).toBeFocused();
+  // The camera input behind "Take photo" (touch screens) follows the same checks.
+  const camera = page.locator("#id-camera");
+  await expect(camera).toHaveAttribute("capture", "environment");
+  await expect(camera).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
+  // Take photo is offered only on touch screens, as the app's picker does.
+  const take = page.getByRole("button", { name: "Take photo" });
+  if (info.project.name === "mobile") {
+    const chooser = page.waitForEvent("filechooser");
+    await take.click();
+    expect((await chooser).element()).toBeTruthy();
+  } else await expect(take).toHaveCount(0);
+});
+
 test("every member page rejects anonymous access", async ({ page }) => {
   for (const path of [
     "/member",
@@ -78,11 +148,13 @@ test("every member page rejects anonymous access", async ({ page }) => {
 });
 test("password reset sends a code, then sets a new password with it", async ({ page }, info) => {
   const acknowledgement =
-    "If an account exists for that email, we have sent it a 6-digit reset code. It expires in 10 minutes.";
+    "If an account exists for that email, we have sent it a 6-digit reset code.";
   const resets: unknown[] = [];
-  await page.route("**/api/auth/forgot-password", (route) =>
-    route.fulfill({ json: { message: acknowledgement } }),
-  );
+  const requests: unknown[] = [];
+  await page.route("**/api/auth/forgot-password", (route) => {
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({ json: { message: acknowledgement } });
+  });
   await page.route("**/api/auth/reset-password", (route) => {
     resets.push(route.request().postDataJSON());
     return resets.length === 1
@@ -92,25 +164,32 @@ test("password reset sends a code, then sets a new password with it", async ({ p
         })
       : route.fulfill({ json: { message: "Password updated. Sign in with your new password." } });
   });
-  await page.goto("/forgot-password");
+  // The email typed on Sign in comes along, in memory only.
+  await page.goto("/login");
   await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("member@example.invalid");
   await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByRole("heading", { name: "Check your email" })).toBeFocused();
-  await expect(page.getByRole("status")).toContainText(acknowledgement);
+  await expect(page.getByRole("heading", { name: "Enter the code" })).toBeFocused();
+  await expect(page.getByRole("main")).toContainText(acknowledgement);
+  await expect(
+    page.getByText("Sent to member@example.invalid. The code expires in 10 minutes."),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(page.getByText("Enter the 6-digit code from your email.")).toBeVisible();
-  await page.getByLabel("6-digit code").fill("123 456");
-  await page.getByLabel("New password", { exact: true }).fill("weakpass");
-  await page.getByLabel("Confirm new password", { exact: true }).fill("weakpass");
+  await page.getByLabel(/^6-digit code/).fill("123456");
+  await page.locator("#reset-new-password").fill("weakpass");
+  await page.locator("#reset-confirm-password").fill("weakpass");
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(
     page.getByText("Include uppercase, lowercase, a number and a symbol."),
   ).toBeVisible();
   expect(resets).toHaveLength(0);
 
-  await page.getByLabel("New password", { exact: true }).fill("New-password1");
-  await page.getByLabel("Confirm new password", { exact: true }).fill("New-password1");
+  await page.locator("#reset-new-password").fill("New-password1");
+  await page.locator("#reset-confirm-password").fill("New-password1");
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(
     page.getByText("That code is incorrect or has expired. Request a new one."),
@@ -118,54 +197,55 @@ test("password reset sends a code, then sets a new password with it", async ({ p
   await page.screenshot({ path: info.outputPath("reset-code.png"), fullPage: true });
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(page.getByRole("heading", { name: "Password updated" })).toBeFocused();
-  await expect(page.getByRole("status")).toContainText("Sign in with your new password.");
   expect(resets).toEqual([
     { email: "member@example.invalid", code: "123456", newPassword: "New-password1" },
     { email: "member@example.invalid", code: "123456", newPassword: "New-password1" },
   ]);
-  await page.getByRole("link", { name: "Back to sign in" }).click();
+  expect(requests).toHaveLength(1);
+  await page.getByRole("link", { name: "Sign in" }).last().click();
   await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("member@example.invalid");
 });
-test("password reset can go back to request a new code", async ({ page }) => {
-  await page.route("**/api/auth/forgot-password", (route) =>
-    route.fulfill({ json: { message: "If an account exists for that email, we sent a code." } }),
-  );
+
+test("password reset sends a new code to the same email, or goes back for another", async ({
+  page,
+}) => {
+  const requests: unknown[] = [];
+  await page.route("**/api/auth/forgot-password", (route) => {
+    requests.push(route.request().postDataJSON());
+    return requests.length === 2
+      ? route.fulfill({
+          status: 429,
+          json: { message: "Please wait a minute before requesting another code." },
+        })
+      : route.fulfill({
+          json: { message: "If an account exists for that email, we sent a code." },
+        });
+  });
   await page.goto("/forgot-password");
   await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
   await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByRole("button", { name: "Request a new code" }).click();
+  await page.getByRole("button", { name: "Send a new code" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Please wait a minute");
+  await page.getByRole("button", { name: "Send a new code" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "we sent a code" })).toBeVisible();
+  expect(requests).toEqual([
+    { email: "member@example.invalid" },
+    { email: "member@example.invalid" },
+    { email: "member@example.invalid" },
+  ]);
+  await page.getByRole("button", { name: "Use a different email" }).click();
+  await expect(page.getByRole("heading", { name: "Reset password" })).toBeFocused();
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue("member@example.invalid");
-  await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
 });
-test("help and legal links resolve without invented contacts", async ({ page }) => {
-  await page.goto("/help-faqs");
-  const existingAccount = page.getByText("Can I use my existing account?");
-  for (
-    let index = 0;
-    index < 30 &&
-    !(await existingAccount.evaluate((element) => document.activeElement === element));
-    index += 1
-  ) {
-    await tab(page);
-  }
-  await expect(existingAccount).toBeFocused();
-  expect(await existingAccount.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe(
-    "2px",
-  );
-  await existingAccount.click();
-  await expect(
-    page.getByText("Yes. Sign in with the email and password you use for Renier Express."),
-  ).toBeVisible();
-  const recovery = page.getByText("I forgot my password.");
-  await recovery.click();
-  await expect(page.getByText(/We email a 6-digit code to your account email/)).toBeVisible();
-  await expect(page.getByRole("button", { name: /account|sign in/i })).toHaveCount(0);
-  // Same content as the mobile app's support screens, without its non-working contacts.
+
+test("help and legal pages show no invented contacts", async ({ page }) => {
   for (const [path, heading, text] of [
+    ["/help-faqs", "Help", "What if nobody is home at delivery?"],
     ["/delivery-guidelines", "Delivery guidelines", "What is the maximum parcel weight?"],
     ["/terms-of-service", "Terms of Service", "1. Acceptance of terms"],
     ["/privacy-policy", "Privacy Policy", "Do you sell my data?"],
-    ["/contact-support", "Contact support", "Support contact details are not available yet."],
+    ["/contact-support", "Support", "Find help for your problem"],
   ]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
@@ -174,7 +254,6 @@ test("help and legal links resolve without invented contacts", async ({ page }) 
     await expect(page.getByText(/support@|privacy@|8700|000 0000|renierexpress\.com/)).toHaveCount(
       0,
     );
-    await expect(page.getByRole("navigation", { name: "More information" })).toBeVisible();
   }
   expect((await page.goto("/does-not-exist"))?.status()).toBe(404);
 });

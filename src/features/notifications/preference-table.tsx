@@ -109,7 +109,7 @@ export function PreferenceTable() {
 
   return (
     <section className="card profile-card" id="notifications" aria-labelledby="notifications-title">
-      <h2 id="notifications-title" className="type-heading-3">
+      <h2 id="notifications-title" className="type-heading-2">
         Notifications
       </h2>
       <p className="muted type-small">

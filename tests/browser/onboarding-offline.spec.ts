@@ -66,9 +66,11 @@ test("if saving the guide fails, the member can continue and open it again later
   await page.goto("/member");
   await expect(page).toHaveURL(/\/member\/onboarding$/);
   await page.getByRole("button", { name: "Go to Home", exact: true }).click();
-  await expect(
-    page.getByText("We could not save that you have read this guide.", { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByText("We couldn't save that you've seen this guide.")).toBeVisible();
+  // Try again repeats the save; it fails again here, and nothing else is offered twice.
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("button", { name: "Go to Home" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Continue without saving" })).toBeVisible();
   await page.getByRole("link", { name: "Continue without saving" }).click();
   await expect(page).toHaveURL(/\/member\?onboarding=later$/);
   await expect(page.getByRole("link", { name: "How booking works" })).toBeVisible();

@@ -5,7 +5,7 @@ export const metadata = { title: "Reset password" };
 export default async function ForgotPasswordPage() {
   await redirectSignedIn();
   return (
-    <AuthShell title="Reset password">
+    <AuthShell>
       <RecoveryForm />
     </AuthShell>
   );

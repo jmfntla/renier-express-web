@@ -18,7 +18,7 @@ export function OrderStats() {
   const orders = useRecentOrders();
   return (
     <section className="card profile-card" aria-labelledby="stats-title">
-      <h2 id="stats-title" className="type-heading-3">
+      <h2 id="stats-title" className="type-heading-2">
         Your orders
       </h2>
       {orders.isPending && (

@@ -87,10 +87,12 @@ export function DirectSignOut({
   label = "Sign out",
   destination,
   variant,
+  block,
 }: {
   label?: string;
   destination?: string;
   variant?: "primary" | "secondary";
+  block?: boolean;
 }) {
   const { signOut, busy, error } = useSignOut(destination);
   return (
@@ -100,7 +102,13 @@ export function DirectSignOut({
           {error}
         </p>
       )}
-      <Button variant={variant} busy={busy} busyLabel="Signing out…" onClick={signOut}>
+      <Button
+        variant={variant}
+        block={block}
+        busy={busy}
+        busyLabel="Signing out…"
+        onClick={signOut}
+      >
         {label}
       </Button>
     </>

@@ -9,11 +9,9 @@
     - link "Sign in":
       - /url: /login
 - main:
-  - heading "Reset password" [level=1]
-  - heading "Password updated" [level=2]
-  - status: Password updated.
-  - paragraph: Other devices have been signed out.
-  - link "Back to sign in":
+  - heading "Password updated" [level=1]
+  - paragraph: Other devices have been signed out. Sign in with your new password.
+  - link "Sign in":
     - /url: /login
 - contentinfo:
   - text: Renier Express

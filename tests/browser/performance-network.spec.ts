@@ -39,7 +39,7 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
     await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
     await page.getByLabel("Password", { exact: true }).fill(FIXTURE_PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Signing in...", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Signing in…", exact: true })).toBeDisabled();
     await expect(page).toHaveURL(/\/member$/, { timeout: 20000 });
     await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeVisible();
     await writes.toHaveCount(1);

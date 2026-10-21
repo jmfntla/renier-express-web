@@ -13,66 +13,98 @@ export function Parts({ parts }: { parts: Part[] }) {
   );
 }
 
-/** Question-and-answer sections, each answer behind a disclosure. */
-export function FaqSections({ sections }: { sections: FaqSection[] }) {
-  return sections.map((section) => (
-    <section key={section.heading} aria-labelledby={slug(section.heading)}>
-      <h2 id={slug(section.heading)}>{section.heading}</h2>
-      {section.questions.map((item) => (
-        <details key={item.question}>
-          <summary>{item.question}</summary>
-          <p>
-            <Parts parts={item.answer} />
-          </p>
-        </details>
-      ))}
-    </section>
-  ));
+/** "Why is my account pending?" becomes "why-is-my-account-pending". */
+export function slug(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
-/** Numbered terms sections with paragraphs and lists. */
-export function TermsSections({ sections }: { sections: TermsSection[] }) {
-  return sections.map((section, index) => (
-    <section key={section.heading} aria-labelledby={slug(section.heading)}>
-      <h2 id={slug(section.heading)}>
-        {index + 1}. {section.heading}
-      </h2>
-      {section.paragraphs?.map((paragraph, paragraphIndex) => (
-        <p key={paragraphIndex}>
-          <Parts parts={paragraph} />
+export type DocumentSection = { heading: string; body: React.ReactNode };
+
+/** Questions as h3 with the answer visible (no disclosures, Figma 30 and 31). */
+export function faqDocument(sections: FaqSection[]): DocumentSection[] {
+  return sections.map((section) => ({
+    heading: section.heading,
+    body: section.questions.map((item) => (
+      <div key={item.question} className="doc-item" id={slug(item.question)}>
+        <h3>{item.question}</h3>
+        <p>
+          <Parts parts={item.answer} />
         </p>
-      ))}
-      {section.list && (
-        <ul>
-          {section.list.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      )}
-    </section>
-  ));
+      </div>
+    )),
+  }));
 }
 
-/** Links between the support pages, shown at the end of each. */
-export function SupportLinks({ current }: { current: string }) {
-  const pages = [
-    ["/help-faqs", "Help"],
-    ["/delivery-guidelines", "Delivery guidelines"],
-    ["/terms-of-service", "Terms of Service"],
-    ["/privacy-policy", "Privacy Policy"],
-    ["/contact-support", "Contact support"],
-  ].filter(([href]) => href !== current);
+/** Numbered terms with paragraphs and lists. */
+export function termsDocument(sections: TermsSection[]): DocumentSection[] {
+  return sections.map((section, index) => ({
+    heading: `${index + 1}. ${section.heading}`,
+    body: (
+      <>
+        {section.paragraphs?.map((paragraph, paragraphIndex) => (
+          <p key={paragraphIndex}>
+            <Parts parts={paragraph} />
+          </p>
+        ))}
+        {section.list && (
+          <ul>
+            {section.list.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+      </>
+    ),
+  }));
+}
+
+/**
+ * Help, the guidelines, the legal pages and Support share one layout: the
+ * heading and an "On this page" index on the left (on top on a phone), the
+ * sections on the right at reading width.
+ */
+export function DocumentPage({
+  title,
+  intro,
+  sections,
+}: {
+  title: string;
+  intro?: string;
+  sections: DocumentSection[];
+}) {
   return (
-    <nav className="support-links" aria-label="More information">
-      {pages.map(([href, label]) => (
-        <Link key={href} className="text-link" href={href}>
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <div className="page doc-page">
+      <aside className="doc-aside">
+        <h1>{title}</h1>
+        {intro && <p className="muted">{intro}</p>}
+        <nav className="doc-index" aria-label="On this page">
+          <p className="muted type-small">On this page</p>
+          <ul>
+            {sections.map((section) => (
+              <li key={section.heading}>
+                <a className="text-link" href={`#${slug(section.heading)}`}>
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+      <div className="doc-body">
+        {sections.map((section) => (
+          <section
+            key={section.heading}
+            id={slug(section.heading)}
+            aria-labelledby={`${slug(section.heading)}-title`}
+          >
+            <h2 id={`${slug(section.heading)}-title`}>{section.heading}</h2>
+            {section.body}
+          </section>
+        ))}
+      </div>
+    </div>
   );
-}
-
-function slug(text: string) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }

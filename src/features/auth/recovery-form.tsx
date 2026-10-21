@@ -1,15 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { recoverySchema, resetPasswordSchema } from "@/lib/api/contracts";
+import { passwordChecks } from "@/lib/api/input-rules";
 import { api } from "@/lib/api/client";
-import { Field, FormMessage, PasswordField } from "@/components/ui/form-controls";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Field, PasswordField, PasswordRules } from "@/components/ui/form-controls";
+import { carriedEmail, carryEmail } from "./email-handoff";
 
-// Same two steps as the mobile app: request a code by email, then use it to set
-// a new password. The backend's messages never reveal whether an account exists.
+/** How long an emailed code lasts (renier-express auth-code.service.ts ttlMinutes). */
+const CODE_MINUTES = 10;
+
 const resetForm = resetPasswordSchema
   .omit({ email: true })
   .extend({ confirmPassword: z.string() })
@@ -20,24 +24,39 @@ const resetForm = resetPasswordSchema
 
 type Step = "request" | "reset" | "done";
 
+/**
+ * Reset password in three steps on one page, as mobile does (Figma 35 to 37):
+ * request a code, enter it with a new password, done. The backend's messages
+ * never say whether an account exists.
+ */
 export function RecoveryForm() {
   const [step, setStep] = useState<Step>("request");
   const [email, setEmail] = useState("");
   const [acknowledgement, setAcknowledgement] = useState("");
   const [error, setError] = useState("");
+  const [resend, setResend] = useState({ busy: false, message: "", failed: false });
   const heading = useRef<HTMLHeadingElement>(null);
+  // The heading changes with the step; it takes focus after a move, not on load.
+  const [moved, setMoved] = useState(false);
   const request = useForm({
     resolver: zodResolver(recoverySchema),
-    defaultValues: { email: "" },
+    defaultValues: { email: carriedEmail() },
   });
   const reset = useForm({
     resolver: zodResolver(resetForm),
     defaultValues: { code: "", newPassword: "", confirmPassword: "" },
   });
+  const newPassword = useWatch({ control: reset.control, name: "newPassword" });
 
   useEffect(() => {
-    if (step !== "request") heading.current?.focus();
-  }, [step]);
+    if (moved) heading.current?.focus();
+  }, [step, moved]);
+
+  function go(next: Step) {
+    setMoved(true);
+    setError("");
+    setStep(next);
+  }
 
   const requestCode = request.handleSubmit(async (values) => {
     setError("");
@@ -47,110 +66,160 @@ export function RecoveryForm() {
         body: values,
       });
       setEmail(values.email);
+      carryEmail(values.email);
       setAcknowledgement(result.message);
+      setResend({ busy: false, message: "", failed: false });
       reset.reset();
-      setStep("reset");
+      go("reset");
     } catch (e) {
       setError((e as Error).message);
     }
   });
 
-  const setNewPassword = reset.handleSubmit(async ({ code, newPassword }) => {
+  async function sendAgain() {
+    if (resend.busy) return;
+    setResend({ busy: true, message: "", failed: false });
+    try {
+      const result = await api<{ message: string }>("/api/auth/forgot-password", {
+        method: "POST",
+        body: { email },
+      });
+      setResend({
+        busy: false,
+        message: result.message || `We sent a new code to ${email}.`,
+        failed: false,
+      });
+    } catch (e) {
+      setResend({ busy: false, message: (e as Error).message, failed: true });
+    }
+  }
+
+  const setNewPassword = reset.handleSubmit(async ({ code, newPassword: password }) => {
     setError("");
     try {
-      const result = await api<{ message: string }>("/api/auth/reset-password", {
+      await api<{ message: string }>("/api/auth/reset-password", {
         method: "POST",
-        body: { email, code, newPassword },
+        body: { email, code, newPassword: password },
       });
-      setAcknowledgement(result.message);
       reset.reset();
-      setStep("done");
+      go("done");
     } catch (e) {
       setError((e as Error).message);
     }
   });
 
-  function startOver() {
-    setError("");
-    setAcknowledgement("");
-    reset.reset();
-    request.reset({ email });
-    setStep("request");
-  }
+  const problem = error && (
+    <div className="notice notice-danger" role="alert">
+      {error}
+    </div>
+  );
 
-  if (step === "done") {
+  if (step === "done")
     return (
-      <div className="form-stack">
-        <h2 ref={heading} tabIndex={-1}>
-          Password updated
-        </h2>
-        <FormMessage success>{acknowledgement}</FormMessage>
-        <p className="muted">Other devices have been signed out.</p>
-        <Link href="/login" className="button full-width">
-          Back to sign in
-        </Link>
+      <div className="form auth-form">
+        <div className="auth-head">
+          <h1 ref={heading} tabIndex={-1}>
+            Password updated
+          </h1>
+          <p className="muted">
+            Other devices have been signed out. Sign in with your new password.
+          </p>
+        </div>
+        <ButtonLink href="/login" block>
+          Sign in
+        </ButtonLink>
       </div>
     );
-  }
 
-  if (step === "reset") {
+  if (step === "reset")
     return (
-      <form noValidate className="form-stack" onSubmit={setNewPassword}>
-        <h2 ref={heading} tabIndex={-1}>
-          Check your email
-        </h2>
-        <FormMessage success>{acknowledgement}</FormMessage>
-        {error && <FormMessage>{error}</FormMessage>}
+      <form noValidate className="form auth-form" onSubmit={setNewPassword}>
+        <div className="auth-head">
+          <h1 ref={heading} tabIndex={-1}>
+            Enter the code
+          </h1>
+          <p className="muted">{acknowledgement}</p>
+          <p className="muted">
+            Sent to {email}. The code expires in {CODE_MINUTES} minutes.
+          </p>
+        </div>
+        {problem}
         <Field
           id="reset-code"
           label="6-digit code"
+          markRequired
           inputMode="numeric"
           autoComplete="one-time-code"
-          maxLength={7}
+          maxLength={6}
           error={reset.formState.errors.code?.message}
           {...reset.register("code")}
         />
+        <div className="auth-inline-links">
+          <span className="muted">Didn&apos;t get it?</span>
+          <Button
+            variant="text"
+            small
+            busy={resend.busy}
+            busyLabel="Sending…"
+            onClick={() => void sendAgain()}
+          >
+            Send a new code
+          </Button>
+          <Button
+            variant="text"
+            small
+            onClick={() => {
+              request.reset({ email });
+              go("request");
+            }}
+          >
+            Use a different email
+          </Button>
+        </div>
+        {resend.message && (
+          <p
+            className={resend.failed ? "field-error" : "status-line"}
+            role={resend.failed ? "alert" : "status"}
+          >
+            {resend.message}
+          </p>
+        )}
         <PasswordField
           id="reset-new-password"
           label="New password"
+          markRequired
           autoComplete="new-password"
+          hint={<PasswordRules id="reset-password-rules" rules={passwordChecks(newPassword)} />}
           error={reset.formState.errors.newPassword?.message}
           {...reset.register("newPassword")}
         />
         <PasswordField
           id="reset-confirm-password"
           label="Confirm new password"
+          toggleName="confirmation"
+          markRequired
           autoComplete="new-password"
           error={reset.formState.errors.confirmPassword?.message}
           {...reset.register("confirmPassword")}
         />
-        <small className="muted">
-          At least 8 characters, with uppercase, lowercase, a number and a symbol.
-        </small>
-        <button type="submit" className="button full-width" disabled={reset.formState.isSubmitting}>
-          {reset.formState.isSubmitting ? "Updating password..." : "Set new password"}
-        </button>
-        <button
-          type="button"
-          className="button secondary full-width"
-          disabled={reset.formState.isSubmitting}
-          onClick={startOver}
-        >
-          Request a new code
-        </button>
-        <Link href="/login" className="text-link">
-          Back to sign in
-        </Link>
+        <Button type="submit" block busy={reset.formState.isSubmitting} busyLabel="Updating…">
+          Set new password
+        </Button>
       </form>
     );
-  }
 
   return (
-    <form noValidate className="form-stack" onSubmit={requestCode}>
-      <p className="muted">
-        Enter the email you registered with. We will send a 6-digit code to reset your password.
-      </p>
-      {error && <FormMessage>{error}</FormMessage>}
+    <form noValidate className="form auth-form" onSubmit={requestCode}>
+      <div className="auth-head">
+        <h1 ref={heading} tabIndex={-1}>
+          Reset password
+        </h1>
+        <p className="muted">
+          Enter the email you registered with. We&apos;ll send a 6-digit code to reset your
+          password.
+        </p>
+      </div>
+      {problem}
       <Field
         id="email"
         label="Email"
@@ -159,12 +228,14 @@ export function RecoveryForm() {
         error={request.formState.errors.email?.message}
         {...request.register("email")}
       />
-      <button type="submit" className="button full-width" disabled={request.formState.isSubmitting}>
-        {request.formState.isSubmitting ? "Sending code..." : "Send code"}
-      </button>
-      <Link href="/login" className="text-link">
-        Back to sign in
-      </Link>
+      <Button type="submit" block busy={request.formState.isSubmitting} busyLabel="Sending…">
+        Send code
+      </Button>
+      <p className="auth-foot">
+        <Link className="text-link" href="/login">
+          Back to sign in
+        </Link>
+      </p>
     </form>
   );
 }

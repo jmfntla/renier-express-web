@@ -1,0 +1,30 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /
+- main:
+  - heading "Account suspended" [level=1]
+  - paragraph: You can't sign in or book deliveries while your account is suspended. Contact the Renier Express team to resolve it.
+  - link "Go to Support":
+    - /url: /contact-support
+  - paragraph:
+    - link "Sign in with a different account":
+      - /url: /login
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
+- alert

@@ -54,17 +54,17 @@ Each row is a page in one state, rendered with fixtures. **Controls** lists the 
 
 | ID | Page and state | Controls | Covered |
 | --- | --- | --- | --- |
-| FE-PUB-01 | Sign in | Email, Password (+ Show), Sign in, Forgot password link, Create account link, Help, footer links | auth.spec, keyboard-journeys.spec |
-| FE-PUB-02 | Sign in, error | Same, with backend error and field errors | auth.spec |
-| FE-PUB-03 | Register, ID photo | Full name, Email, Mobile number, Password, Confirm password (+ Show), verification radios, photo picker, Remove photo, Terms checkbox with Terms and Privacy links, Create account | registration-recovery.spec (including Terms consent and links) |
-| FE-PUB-04 | Register, invite code | Invite code field (prefilled from link), the rest as above | registration-recovery.spec |
-| FE-PUB-05 | Register, uncertain result | "Check your account" path; submit locked | registration-recovery.spec |
-| FE-PUB-06 | Reset password, email step | Email, Send code, Back to sign in | auth.spec |
-| FE-PUB-07 | Reset password, code step | 6-digit code, New and Confirm password (+ Show), Set new password, Request a new code, Back to sign in | auth.spec |
-| FE-PUB-08 | Reset password, done | Back to sign in | auth.spec |
-| FE-PUB-09 | Help | 13 question disclosures, inline links (Request a password reset, Contact support), "More information" links | content-pages.spec (every disclosure and link) |
-| FE-PUB-10 | Delivery guidelines, Privacy, Terms, Contact | Disclosures, inline Contact links, "More information" links, footer | content-pages.spec (every disclosure and link) |
-| FE-PUB-11 | Account status, rejected (suspended accounts are refused at sign-in, FE-PUB-02) | Rejection reason, Sign out | account-status.spec |
+| FE-PUB-01 | Sign in | Email, Password (+ Show), Forgot password? (carries the typed email in memory), Sign in, Create an account, Help, footer links | auth.spec, keyboard-journeys.spec |
+| FE-PUB-02 | Sign in, error | Same, with backend error and field errors; a suspended account opens its own page | auth.spec, account-status.spec |
+| FE-PUB-03 | Register, steps 1 and 2 | Progress "Step n of 4", Full name, Mobile number, Email, Next: password; Password with live checklist, Confirm password (+ Show), Back, Next: membership | auth.spec, registration-recovery.spec |
+| FE-PUB-04 | Register, steps 3 and 4 | DCPH ID photo (Choose photo; Take photo on touch screens; Remove), Or an invite code (prefilled from the link, checked before review), Back, Next: review; review rows with Edit, Terms consent with Terms and Privacy links, Create account | auth.spec, registration-recovery.spec |
+| FE-PUB-05 | Register, uncertain result | The form is replaced by "We couldn't confirm your registration" and Sign in; nothing is sent again | registration-recovery.spec |
+| FE-PUB-06 | Reset password, email step | Email (prefilled from Sign in), Send code, Back to sign in | auth.spec |
+| FE-PUB-07 | Reset password, code step | 6-digit code, Send a new code, Use a different email, New password with checklist, Confirm new password (+ Show), Set new password | auth.spec |
+| FE-PUB-08 | Reset password, done | Sign in (carries the email) | auth.spec |
+| FE-PUB-09 | Help | "On this page" index, every answer visible under its question, inline links (Request a password reset, Contact support) | content-pages.spec |
+| FE-PUB-10 | Delivery guidelines, Privacy, Terms, Support | Index, visible sections, inline links; Support routes each problem to its page (sign-in aware) with placeholder contact channels (owner decision 7) | content-pages.spec, auth.spec |
+| FE-PUB-11 | Account status: rejected; suspended | Rejected: reason (fallback "Your DCPH membership could not be verified."), email and status, Support, Sign out (direct). Suspended: Go to Support, Sign in with a different account | account-status.spec |
 | FE-PUB-12 | Missing page; route error | Go to Orders, Help, Try again | route-recovery.spec |
 
 ### 4.2 Member shell (on every member page)
@@ -84,8 +84,8 @@ Each row is a page in one state, rendered with fixtures. **Controls** lists the 
 | --- | --- | --- | --- |
 | FE-MEM-01 | Home with orders | Book a delivery, Find an order (search navigates after typing), order reference links, View all orders ×2, email reminder link, guide link | customer-queries, website-navigation |
 | FE-MEM-02 | Home, no orders; error | Book a delivery; Try again | website-navigation.spec |
-| FE-MEM-03 | Pending approval | Check status, email reminder link | account-status.spec, email-confirmation.spec |
-| FE-MEM-04 | Delivery guide | Book a delivery, Go to Home or Continue to your page, Continue without saving (after failure) | onboarding-offline.spec |
+| FE-MEM-03 | Pending approval | Profile page link, Visit Help; status read every 15 seconds; Check now only after a failed read; email reminder | account-status.spec, email-confirmation.spec |
+| FE-MEM-04 | Delivery guide | Book a delivery, Go to Home or Continue to your page; after a failed save: Try again and Continue without saving | onboarding-offline.spec |
 | FE-MEM-05 | Orders, each filter, paging | Filter buttons (`aria-pressed`), search, reference links, Previous, Next, Try again, Book a delivery (empty) | customer-queries.spec |
 | FE-MEM-06 | Book, saved pickup preselected | Service choice cards (same-day closed after cutoff), Pickup and Delivery address comboboxes (saved first, then places, More ways), Adjust on map, Change, Recipient name and mobile, What are you sending, parcel disclosure, item payment switch, Pickup and Delivery dates, Delivery time, Summary with Book delivery | booking, intraday, keyboard-journeys, booking-form.test |
 | FE-MEM-07 | Map picker (dialog), map unavailable | Search, Use my current location, fixed centre pin, Cancel, Use this address; Try again when the map cannot load; focus return | controls, booking, booking-form.test; live Maps opt-in |

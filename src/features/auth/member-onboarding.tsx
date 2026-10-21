@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { useMember } from "./member-session";
 import { api } from "@/lib/api/client";
 import { safeReturnTo } from "@/lib/api/contracts";
@@ -51,47 +52,54 @@ export function MemberOnboarding({ returnTo }: { returnTo: string }) {
   const continueLater =
     failedDestination === "/member" ? "/member?onboarding=later" : (failedDestination ?? "/member");
   return (
-    <section className="card delivery-guide" aria-labelledby="delivery-guide-title">
-      <h1 id="delivery-guide-title" ref={heading} tabIndex={-1}>
-        How to book and track a delivery
-      </h1>
-      <ol className="guide-steps">
-        {steps.map((step, index) => (
-          <li key={step.title}>
-            <span aria-hidden="true">{index + 1}</span>
-            <div>
-              <h2>{step.title}</h2>
-              <p>{step.text}</p>
+    <div className="auth-page guide-page">
+      <section className="card auth-card auth-form" aria-labelledby="delivery-guide-title">
+        <h1 id="delivery-guide-title" ref={heading} tabIndex={-1}>
+          How to book and track a delivery
+        </h1>
+        <ol className="numbered-steps guide-steps">
+          {steps.map((step) => (
+            <li key={step.title}>
+              <div>
+                <h2 className="type-body-strong">{step.title}</h2>
+                <p className="muted">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {failedDestination ? (
+          // The original buttons give way to two exits: try again, or go on.
+          <div className="notice notice-danger" role="alert">
+            <p>We couldn&apos;t save that you&apos;ve seen this guide.</p>
+            <div className="button-row">
+              <Button
+                small
+                busy={busy}
+                busyLabel="Saving…"
+                onClick={() => complete(failedDestination)}
+              >
+                Try again
+              </Button>
+              <Link className="text-link" href={continueLater}>
+                Continue without saving
+              </Link>
             </div>
-          </li>
-        ))}
-      </ol>
-      {failedDestination && (
-        <div className="notice danger" role="alert">
-          <p>We could not save that you have read this guide. Try again, or continue for now.</p>
-          <Link className="text-link" href={continueLater}>
-            Continue without saving
-          </Link>
-        </div>
-      )}
-      <div className="actions">
-        <button
-          type="button"
-          className="button"
-          disabled={busy}
-          onClick={() => complete("/member/bookings/new")}
-        >
-          Book a delivery
-        </button>
-        <button
-          type="button"
-          className="button secondary"
-          disabled={busy}
-          onClick={() => complete(destination)}
-        >
-          {destination === "/member" ? "Go to Home" : "Continue to your page"}
-        </button>
-      </div>
-    </section>
+          </div>
+        ) : (
+          <div className="button-row">
+            <Button
+              busy={busy}
+              busyLabel="Saving…"
+              onClick={() => complete("/member/bookings/new")}
+            >
+              Book a delivery
+            </Button>
+            <Button variant="secondary" disabled={busy} onClick={() => complete(destination)}>
+              {destination === "/member" ? "Go to Home" : "Continue to your page"}
+            </Button>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

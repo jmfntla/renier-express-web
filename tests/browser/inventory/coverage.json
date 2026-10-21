@@ -6,14 +6,11 @@
     "button \"Cancel booking\"": "order-actions.spec.ts › cancellation asks first, keeps focus safe, and cannot close while the request is pending",
     "button \"Cancelled\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Change date\"": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
-    "button \"Check status\"": "account-status.spec.ts › a pending registration sees its status and Profile only, and Check status opens Home after approval",
-    "button \"Choose your DCPH ID photo\"": "registration-recovery.spec.ts › photo converts locally, can be removed, and a failed upload preserves the form",
     "button \"Clear all\"": "notification-delete.spec.ts › a failed delete puts the row back; Clear all confirms and survives Escape while pending",
     "button \"Close notifications\"": "controls.spec.ts › the inbox Close button returns focus to the bell",
     "button \"Close photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Confirm email\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
     "button \"Confirm new email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
-    "button \"Create account\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
     "button \"Delete notification: Booking confirmed\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Delivery update 0\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Delivery update 1\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
@@ -40,13 +37,10 @@
     "button \"Notifications, unread\"": "customer-queries.spec.ts › inbox mutations refresh the unread dot",
     "button \"Ongoing\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Previous\"": "controls.spec.ts › order filters, paging and the order page's back link",
-    "button \"Request a new code\"": "auth.spec.ts › password reset can go back to request a new code",
     "button \"Save changes\"": "profile-validation.spec.ts › repeated profile submissions send one request and failure unlocks correction",
     "button \"Send another code\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
     "button \"Send code\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
     "button \"Set new password\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
-    "button \"Show confirm new password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
-    "button \"Show confirm password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
     "button \"Show current password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
     "button \"Show new password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
     "button \"Show password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
@@ -54,7 +48,6 @@
     "button \"Sign out\"": "session-tabs.spec.ts › signing out clears the other tab and back navigation cannot restore member data",
     "button \"Stay signed in\"": "session-tabs.spec.ts › sign-out dialog restores keyboard focus and stays open during a pending request",
     "button \"Submit rating\"": "order-actions.spec.ts › rating is inline, needs a star, submits once and shows the saved rating",
-    "button \"Take a photo\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
     "button \"Update password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
     "button \"Use a different email\"": "profile-validation.spec.ts › a pending email change shows on load and can be cancelled",
     "button /Delete notification: Delivery update \\d+/": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
@@ -71,11 +64,9 @@
     "button /Delivery update \\d+ \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "button /Move delivery to [A-Z][a-z]{2} \\d+/": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
     "button /Out for delivery \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
-    "checkbox \"I agree to the Terms of Service and the Privacy Policy.\"": "registration-recovery.spec.ts › registration requires agreeing to the Terms and Privacy Policy",
     "checkbox \"Keep upright\"": "controls.spec.ts › Keep upright and a changed recipient number are sent with the booking",
     "link \"Back to sign in\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
     "link \"Call rider\"": "order-tracking.spec.ts › out for delivery leads with the rider and the live state, never coordinates",
-    "link \"Contact support\"": "auth.spec.ts › help and legal links resolve without invented contacts",
     "link \"Continue without saving\"": "onboarding-offline.spec.ts › if saving the guide fails, the member can continue and open it again later",
     "link \"Create an account\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
     "link \"Delivery guidelines\"": "controls.spec.ts › the public header and the footer open their pages",
@@ -90,7 +81,6 @@
     "link \"Profile\"": "controls.spec.ts › the account menu keeps the session and shows the current page as current",
     "link \"Renier Express home\"": "notification-panel.spec.ts › bell opens an inbox without navigation; logo and Help preserve the session",
     "link \"Saved addresses\"": "website-navigation.spec.ts › Orders navigation follows booking routes; the current page is not a link to itself",
-    "link \"Sign in to check your account\"": "registration-recovery.spec.ts › registration clears secrets and blocks a second account write",
     "link \"Sign in\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
     "link \"Skip to content\"": "controls.spec.ts › Skip to content moves keyboard focus into the main content",
     "link \"Support\"": "controls.spec.ts › the public header and the footer open their pages",
@@ -105,16 +95,11 @@
     "radio \"3 of 5 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
     "radio \"4 of 5 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
     "radio \"5 of 5 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
-    "radio \"DCPH ID photo\"": "auth.spec.ts › registration supports invite prefill, photo choice, and validation",
-    "radio \"Invite code\"": "registration-recovery.spec.ts › photo converts locally, can be removed, and a failed upload preserves the form",
     "searchbox \"Search orders\"": "website-navigation.spec.ts › Home uses only existing endpoints and the navbar search opens the Orders page",
     "textbox \"6-digit code\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
     "textbox \"Comment (optional)\"": "order-actions.spec.ts › rating is inline, needs a star, submits once and shows the saved rating",
     "textbox \"Confirm new password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
-    "textbox \"Confirm password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
     "textbox \"Current password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
-    "textbox \"Full name\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-    "textbox \"Invite code\"": "auth.spec.ts › registration supports invite prefill, photo choice, and validation",
     "textbox \"New delivery date\"": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
     "textbox \"New password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request"
   },
@@ -145,7 +130,11 @@
       }
     },
     "FE-MEM-03": {
-      "priority": "P1"
+      "priority": "P1",
+      "controls": {
+        "link \"Profile page\"": "account-status.spec.ts › a pending registration sees its status, keeps checking it, and opens Home once approved",
+        "link \"Visit Help\"": "account-status.spec.ts › a pending registration sees its status, keeps checking it, and opens Home once approved"
+      }
     },
     "FE-MEM-04": {
       "priority": "P2",
@@ -156,7 +145,7 @@
     "FE-MEM-04-failed": {
       "priority": "P2",
       "controls": {
-        "button \"Book a delivery\"": "controls.spec.ts › the delivery guide opens from Home later, and Book a delivery saves it first"
+        "button \"Try again\"": "onboarding-offline.spec.ts › if saving the guide fails, the member can continue and open it again later"
       }
     },
     "FE-MEM-05": {
@@ -373,6 +362,7 @@
         "switch \"Delivery updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
         "switch \"Promotions: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
         "switch \"Promotions: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "textbox \"Full name\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format",
         "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
       }
     },
@@ -390,6 +380,7 @@
         "switch \"Delivery updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
         "switch \"Promotions: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
         "switch \"Promotions: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "textbox \"Full name\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format",
         "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
       }
     },
@@ -407,6 +398,7 @@
         "switch \"Delivery updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
         "switch \"Promotions: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
         "switch \"Promotions: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "textbox \"Full name\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format",
         "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
       }
     },
@@ -425,62 +417,86 @@
         "switch \"Delivery updates: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
         "switch \"Promotions: In-app\"": "controls.spec.ts › each notification switch changes only its own channel",
         "switch \"Promotions: Push\"": "controls.spec.ts › each notification switch changes only its own channel",
+        "textbox \"Full name\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format",
         "textbox \"Mobile number\"": "profile-validation.spec.ts › personal details save a changed mobile number in the backend's format"
       }
     },
     "FE-PUB-01": {
       "priority": "P1",
       "controls": {
-        "textbox \"Email\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions",
-        "textbox \"Password\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions"
+        "textbox \"Email\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
       }
     },
     "FE-PUB-02-backend": {
       "priority": "P1",
       "controls": {
-        "textbox \"Email\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions",
-        "textbox \"Password\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions"
+        "textbox \"Email\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
       }
     },
     "FE-PUB-02-fields": {
       "priority": "P1",
       "controls": {
-        "textbox \"Email\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions",
-        "textbox \"Password\"": "auth.spec.ts › sign-in is usable, validates and contains no development captions"
+        "textbox \"Email\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
       }
     },
     "FE-PUB-03": {
       "priority": "P1",
       "controls": {
-        "textbox \"Email\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-        "textbox \"Mobile number\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-        "textbox \"Password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field"
+        "button \"Next: password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Email\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Full name\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Mobile number\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
+      }
+    },
+    "FE-PUB-03-password": {
+      "priority": "P2",
+      "controls": {
+        "button \"Back\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Next: membership\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Show confirmation\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Confirm password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
       }
     },
     "FE-PUB-04": {
       "priority": "P1",
       "controls": {
-        "textbox \"Email\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-        "textbox \"Mobile number\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-        "textbox \"Password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field"
+        "button \"Back\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Choose photo\"": "auth.spec.ts › membership needs a DCPH ID photo or an invite code",
+        "button \"Next: review\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Take photo\"": "auth.spec.ts › membership needs a DCPH ID photo or an invite code",
+        "textbox \"Or an invite code\"": "registration-recovery.spec.ts › an invalid invite is stopped at its field; a valid one opens the member destination"
+      }
+    },
+    "FE-PUB-04-review": {
+      "priority": "P2",
+      "controls": {
+        "button \"Back\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Create account\"": "registration-recovery.spec.ts › the terms must be accepted, and Terms and Privacy open in a new tab",
+        "button \"Edit membership\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Edit password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Edit your details\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "checkbox \"I agree to the Terms of Service and the Privacy Policy.\"": "registration-recovery.spec.ts › the terms must be accepted, and Terms and Privacy open in a new tab"
       }
     },
     "FE-PUB-05": {
-      "priority": "P1",
-      "controls": {
-        "textbox \"Email\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-        "textbox \"Mobile number\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field",
-        "textbox \"Password\"": "registration-recovery.spec.ts › field validation releases the submit lock and focuses the first invalid field"
-      }
+      "priority": "P1"
     },
     "FE-PUB-06": {
       "priority": "P1",
       "controls": {
-        "textbox \"Email\"": "auth.spec.ts › password reset sends a code, then sets a new password with it"
+        "textbox \"Email\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
       }
     },
     "FE-PUB-07": {
-      "priority": "P1"
+      "priority": "P1",
+      "controls": {
+        "button \"Send a new code\"": "auth.spec.ts › password reset sends a new code to the same email, or goes back for another",
+        "button \"Show confirmation\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
+      }
     },
     "FE-PUB-08": {
       "priority": "P1"
@@ -488,60 +504,70 @@
     "FE-PUB-09": {
       "priority": "P2",
       "controls": {
-        "disclosure \"Can I book a same-day pickup?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Can I cancel a booking?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Can I use my existing account?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"How do I change my account details?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"How do I place a booking?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"How do I track my delivery?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"How does cash on delivery (COD) work?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"I forgot my password.\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"What areas do you serve?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"What if nobody is home at delivery?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"What is the delivery fee?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Where are my orders?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Why is my account pending?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve"
+        "link \"Account and security\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Contact support\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Deliveries\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Getting started\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Payments and fees\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Request a password reset\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links"
       }
     },
     "FE-PUB-10-contact": {
-      "priority": "P2"
+      "priority": "P2",
+      "controls": {
+        "link \"Contact channels\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
+        "link \"Find help for your problem\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
+        "link \"Payments and fees\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
+        "link \"Reset your password\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
+        "link \"Sign in to see your orders\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
+        "link \"Why is my account pending?\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members"
+      }
     },
     "FE-PUB-10-guidelines": {
       "priority": "P2",
       "controls": {
-        "disclosure \"Can I send liquids?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Do I need special packaging for fragile items?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"How should I package my item?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"What are the maximum dimensions?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"What if my rider does not arrive?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"What is the maximum parcel weight?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"What items are not accepted?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"What should I prepare for pickup?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve"
+        "link \"Packaging requirements\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Pickup preparation\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Prohibited items\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Size and weight limits\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"contact support\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links"
       }
     },
     "FE-PUB-10-privacy": {
       "priority": "P2",
       "controls": {
-        "disclosure \"Access and correction\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Account deletion\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Account information\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Booking and order data\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Device and usage data\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Do you sell my data?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"How is my data secured?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Legal compliance\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Location data\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Policy updates\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Service delivery\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Service improvement\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve",
-        "disclosure \"Who can see my booking details?\"": "content-pages.spec.ts › question opens and closes from the keyboard and its links resolve"
+        "link \"Data sharing\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"How we use your data\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Information we collect\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Security and updates\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"Your rights\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
+        "link \"contact support\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links"
       }
     },
     "FE-PUB-10-terms": {
-      "priority": "P2"
+      "priority": "P2",
+      "controls": {
+        "link \"1. Acceptance of terms\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"2. Eligibility\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"3. Booking policy\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"4. Payments and fees\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"5. Sender responsibilities\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"6. Limitation of liability\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"7. Account suspension and termination\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"8. Changes to terms\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"9. Contact\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve",
+        "link \"Contact support\"": "content-pages.spec.ts › every Terms of Service section is shown and its links resolve"
+      }
     },
     "FE-PUB-11": {
       "priority": "P2"
+    },
+    "FE-PUB-11-suspended": {
+      "priority": "P2",
+      "controls": {
+        "link \"Go to Support\"": "account-status.spec.ts › sign-in routes rejected members to their status and refuses suspended and rider accounts",
+        "link \"Sign in with a different account\"": "account-status.spec.ts › sign-in routes rejected members to their status and refuses suspended and rider accounts"
+      }
     },
     "FE-PUB-12-error": {
       "priority": "P2",

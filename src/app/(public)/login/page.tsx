@@ -10,7 +10,7 @@ export default async function LoginPage({
 }) {
   await redirectSignedIn();
   return (
-    <AuthShell title="Sign in">
+    <AuthShell>
       <LoginForm returnTo={safeReturnTo((await searchParams).returnTo)} />
     </AuthShell>
   );

@@ -343,10 +343,11 @@ for (const kind of ["MEMBER_C", "MEMBER_D", "MEMBER_E", "RIDER", "ADMIN"] as Acc
     );
     await page.goto("/member/orders");
     if (kind === "MEMBER_C") {
-      await expect(page.getByRole("heading", { name: "Registration submitted" })).toBeVisible();
       await expect(
-        page.getByRole("navigation", { name: "Customer navigation" }).getByRole("link"),
-      ).toHaveText(["Home"]);
+        page.getByRole("heading", { name: "We're checking your membership" }),
+      ).toBeVisible();
+      // Pending members get no page links; the bell and account menu stay.
+      await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
       await page.goto("/member/profile");
       await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
       const denied = await apiResponse(context.request, "/api/customer/bookings");

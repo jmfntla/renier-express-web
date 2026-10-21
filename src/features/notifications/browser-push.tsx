@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import {
@@ -139,9 +140,9 @@ export function BrowserPushProvider({
           <Link href={update} onClick={() => setUpdate(null)}>
             Open update
           </Link>{" "}
-          <button type="button" className="text-button" onClick={() => setUpdate(null)}>
+          <Button variant="text" small onClick={() => setUpdate(null)}>
             Dismiss
-          </button>
+          </Button>
         </div>
       )}
       {children}

@@ -10,7 +10,7 @@ export default async function RegisterPage({
   await redirectSignedIn();
   const params = await searchParams;
   return (
-    <AuthShell title="Create account" wide>
+    <AuthShell>
       <RegistrationForm initialCode={params.code ?? params.token ?? ""} />
     </AuthShell>
   );

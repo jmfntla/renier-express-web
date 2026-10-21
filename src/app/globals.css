@@ -1,5 +1,4 @@
 @import "../styles/tokens.css";
-@import "../styles/legacy.css";
 @import "../styles/base.css";
 @import "../styles/components.css";
 @import "../styles/shell.css";
@@ -7,3 +6,4 @@
 @import "../styles/order-detail.css";
 @import "../styles/booking.css";
 @import "../styles/account.css";
+@import "../styles/public.css";

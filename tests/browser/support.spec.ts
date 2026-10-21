@@ -60,7 +60,7 @@ test("the fixture server can change an account during a test", async ({ page, co
   const member = await signInAs(context, "pending");
   expect(member.registrationStatus).toBe("pending");
   await page.goto("/member");
-  await expect(page.getByRole("heading", { name: "Registration submitted" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "We're checking your membership" })).toBeVisible();
   await setAccountFields(member.id, { fullName: "Renamed Member" });
   const session = await page.evaluate(() =>
     fetch("/api/auth/session").then((response) => response.json()),

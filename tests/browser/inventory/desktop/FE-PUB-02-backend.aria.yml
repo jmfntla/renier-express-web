@@ -8,6 +8,7 @@
       - /url: /help-faqs
 - main:
   - heading "Sign in" [level=1]
+  - paragraph: Use the email and password from your Renier Express account.
   - alert: Invalid email or password.
   - text: Email
   - textbox "Email": member@example.invalid
@@ -18,7 +19,7 @@
     - /url: /forgot-password
   - button "Sign in"
   - paragraph:
-    - text: No account yet?
+    - text: New to Renier Express?
     - link "Create an account":
       - /url: /register
 - contentinfo:

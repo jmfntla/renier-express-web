@@ -2,15 +2,19 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /login
-  - navigation "Main":
-    - link "Help":
-      - /url: /help-faqs
-    - link "Sign in":
-      - /url: /login
+    - /url: /
 - main:
   - heading "Registration not approved" [level=1]
+  - paragraph: Reason from our team
   - paragraph: The DCPH ID photo could not be read. Register again with a clear photo.
+  - term: Email
+  - definition: member@example.invalid
+  - term: Status
+  - definition: Not approved
+  - paragraph:
+    - text: To ask about this decision, contact
+    - link "Support":
+      - /url: /contact-support
   - button "Sign out"
 - contentinfo:
   - text: Renier Express

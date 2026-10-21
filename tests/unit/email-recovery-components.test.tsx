@@ -43,19 +43,19 @@ it("requests and replaces a reset code, validates passwords, preserves errors an
   expect((await screen.findByRole("alert")).textContent).toBe("Please wait before trying again.");
   vi.mocked(api).mockResolvedValue({ message: "Code sent." });
   await user.click(screen.getByRole("button", { name: "Send code" }));
-  const heading = await screen.findByRole("heading", { name: "Check your email" });
+  const heading = await screen.findByRole("heading", { name: "Enter the code" });
   expect(document.activeElement).toBe(heading);
   expect(api).toHaveBeenLastCalledWith("/api/auth/forgot-password", {
     method: "POST",
     body: { email: "member@example.invalid" },
   });
-  await user.click(screen.getByRole("button", { name: "Request a new code" }));
+  await user.click(screen.getByRole("button", { name: "Use a different email" }));
   expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("member@example.invalid");
   await user.click(screen.getByRole("button", { name: "Send code" }));
-  await screen.findByLabelText("6-digit code");
-  await user.type(screen.getByLabelText("6-digit code"), "654321");
-  await user.type(screen.getByLabelText("New password"), "Replacement-pass1");
-  const confirm = screen.getByLabelText("Confirm new password");
+  await screen.findByLabelText(/^6-digit code/);
+  await user.type(screen.getByLabelText(/^6-digit code/), "654321");
+  await user.type(screen.getByLabelText(/^New password/), "Replacement-pass1");
+  const confirm = screen.getByLabelText(/^Confirm new password/);
   await user.type(confirm, "Different-pass1");
   await user.click(screen.getByRole("button", { name: "Set new password" }));
   await screen.findByText("Passwords do not match.");
@@ -65,7 +65,7 @@ it("requests and replaces a reset code, validates passwords, preserves errors an
   vi.mocked(api).mockRejectedValueOnce(new Error("That code has expired."));
   await user.click(screen.getByRole("button", { name: "Set new password" }));
   expect((await screen.findByRole("alert")).textContent).toBe("That code has expired.");
-  expect((screen.getByLabelText("6-digit code") as HTMLInputElement).value).toBe("654321");
+  expect((screen.getByLabelText(/^6-digit code/) as HTMLInputElement).value).toBe("654321");
   vi.mocked(api).mockResolvedValue({ message: "Password saved." });
   await user.click(screen.getByRole("button", { name: "Set new password" }));
   const done = await screen.findByRole("heading", { name: "Password updated" });
@@ -74,8 +74,8 @@ it("requests and replaces a reset code, validates passwords, preserves errors an
     method: "POST",
     body: { email: "member@example.invalid", code: "654321", newPassword: "Replacement-pass1" },
   });
-  expect(screen.getByRole("link", { name: "Back to sign in" }).getAttribute("href")).toBe("/login");
-  expect(screen.queryByLabelText("New password")).toBeNull();
+  expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/login");
+  expect(screen.queryByLabelText(/^New password/)).toBeNull();
 });
 it("the compact reminder opens its code field in place and confirms without leaving", async () => {
   const user = userEvent.setup();

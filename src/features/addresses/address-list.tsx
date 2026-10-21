@@ -170,7 +170,7 @@ export function AddressList() {
           <ul className="card-grid address-cards">
             {addresses.map((address) => (
               <li key={address.id} id={`address-${address.id}`} className="card address-card">
-                <h2 className="type-heading-3 address-card-title">
+                <h2 className="type-heading-2 address-card-title">
                   <Icon name="pin" size={20} />
                   {address.label}
                 </h2>

@@ -29,11 +29,10 @@
         - heading "Follow your order" [level=2]
         - paragraph: Open Orders for delivery updates and available actions. The notification bell opens updates over your current page. Your profile and notification preferences are in the account menu.
     - alert:
-      - paragraph: We could not save that you have read this guide. Try again, or continue for now.
+      - paragraph: We couldn't save that you've seen this guide.
+      - button "Try again"
       - link "Continue without saving":
         - /url: /member?onboarding=later
-    - button "Book a delivery"
-    - button "Go to Home"
 - contentinfo:
   - text: Renier Express
   - navigation "Information":

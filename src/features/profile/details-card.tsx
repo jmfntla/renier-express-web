@@ -21,7 +21,7 @@ export function DetailsCard() {
   const locked = write.busy || write.uncertain;
   return (
     <section className="card profile-card" id="details" aria-labelledby="details-title">
-      <h2 id="details-title" className="type-heading-3">
+      <h2 id="details-title" className="type-heading-2">
         Your details
       </h2>
       <AvatarControl />

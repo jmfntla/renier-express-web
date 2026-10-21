@@ -27,7 +27,7 @@ export function SecurityCard() {
 
   return (
     <section className="card profile-card" id="security" aria-labelledby="security-title">
-      <h2 id="security-title" className="type-heading-3">
+      <h2 id="security-title" className="type-heading-2">
         Sign-in and security
       </h2>
       <EmailRow

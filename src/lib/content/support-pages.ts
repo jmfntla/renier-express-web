@@ -6,6 +6,8 @@
 //   shows the current values instead of the app's fixed "PHP 100" and "8:00 PM".
 // - Password reset and same-day pickup describe what the backend does (emailed
 //   code; a nearby rider has 10 minutes to accept).
+// - "Can I use my existing account?" is left out: it compares the website with
+//   the app (ui-structure/shell-and-public.md §4.4).
 // - The app's support email and phone numbers are not published: the
 //   renierexpress.com domain does not exist and the numbers are placeholders.
 //   See docs/PLAN.md, findings.
@@ -23,10 +25,6 @@ export const helpSections: FaqSection[] = [
   {
     heading: "Getting started",
     questions: [
-      {
-        question: "Can I use my existing account?",
-        answer: ["Yes. Sign in with the email and password you use for Renier Express."],
-      },
       {
         question: "How do I place a booking?",
         answer: [
@@ -376,10 +374,4 @@ export const termsSections: TermsSection[] = [
     heading: "Contact",
     paragraphs: [["For questions about these Terms of Service, see ", contactSupport, "."]],
   },
-];
-
-export const supportTips = [
-  "Your booking reference",
-  "Your registered name or email",
-  "A clear description of the issue",
 ];

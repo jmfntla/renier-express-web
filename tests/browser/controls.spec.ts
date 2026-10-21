@@ -53,14 +53,18 @@ test("every password field's Show button reveals and hides the password", async 
   await page.goto("/login");
   await expectPasswordToggle(page, "Password");
   await page.goto("/register");
+  await page.getByLabel(/^Full name/).fill("Juan Cruz");
+  await page.getByLabel(/^Mobile number/).fill("09171234567");
+  await page.getByLabel(/^Email/).fill("juan@example.invalid");
+  await page.getByRole("button", { name: "Next: password" }).click();
   await expectPasswordToggle(page, "Password");
-  await expectPasswordToggle(page, "Confirm password");
+  await expectPasswordToggle(page, "Confirm password", page, "confirmation");
   api.set({ "POST /api/auth/forgot-password": { json: { message: "We sent a code." } } });
   await page.goto("/forgot-password");
   await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
   await page.getByRole("button", { name: "Send code" }).click();
   await expectPasswordToggle(page, "New password");
-  await expectPasswordToggle(page, "Confirm new password");
+  await expectPasswordToggle(page, "Confirm new password", page, "confirmation");
   await signInAs(context);
   await page.goto("/member/profile");
   await page.getByRole("button", { name: "Change email" }).click();
@@ -84,12 +88,6 @@ test("sign-in, registration and password reset link to each other", async ({ pag
   await expect(page).toHaveURL(/\/login$/);
   await page.getByRole("link", { name: "Create an account" }).click();
   await expect(page).toHaveURL(/\/register$/);
-  await page.getByRole("radio", { name: "DCPH ID photo", exact: true }).check();
-  // "Take a photo" opens the camera on phones; the chosen image follows the same checks.
-  const camera = page.locator("#id-camera");
-  await expect(page.getByText("Take a photo", { exact: true })).toHaveAttribute("for", "id-camera");
-  await expect(camera).toHaveAttribute("capture", "environment");
-  await expect(camera).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
   await page.locator("form").getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
 });

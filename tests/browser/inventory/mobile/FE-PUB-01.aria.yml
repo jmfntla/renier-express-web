@@ -8,6 +8,7 @@
       - /url: /help-faqs
 - main:
   - heading "Sign in" [level=1]
+  - paragraph: Use the email and password from your Renier Express account.
   - text: Email
   - textbox "Email"
   - text: Password
@@ -17,7 +18,7 @@
     - /url: /forgot-password
   - button "Sign in"
   - paragraph:
-    - text: No account yet?
+    - text: New to Renier Express?
     - link "Create an account":
       - /url: /register
 - contentinfo:

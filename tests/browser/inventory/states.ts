@@ -112,6 +112,25 @@ async function bookingFilled(state: StateContext) {
   await page.getByLabel("What are you sending?").fill("Test parcel");
 }
 
+async function registrationDetails(page: Page, path = "/register") {
+  await page.goto(path);
+  await expectInteractive(page.getByLabel(/^Full name/));
+  await page.getByLabel(/^Full name/).fill("Test Member");
+  await page.getByLabel(/^Mobile number/).fill("09123456789");
+  await page.getByLabel(/^Email/).fill("member@example.invalid");
+  await page.getByRole("button", { name: "Next: password" }).click();
+  await expect(page.getByRole("heading", { name: "Choose a password" })).toBeVisible();
+}
+
+async function registrationReview(page: Page) {
+  await registrationDetails(page, "/register?token=Abcdef1234");
+  await page.locator("#password").fill("Testing123!");
+  await page.locator("#confirm-password").fill("Testing123!");
+  await page.getByRole("button", { name: "Next: membership" }).click();
+  await page.getByRole("button", { name: "Next: review" }).click();
+  await expect(page.getByRole("heading", { name: "Check your details" })).toBeVisible();
+}
+
 async function openDialog(page: Page, button: string, dialog: string) {
   await page.getByRole("button", { name: button, exact: true }).click();
   await expect(page.getByRole("dialog", { name: dialog })).toBeVisible();
@@ -146,28 +165,44 @@ export const pageStates: PageState[] = [
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByLabel("Password", { exact: true }).fill("not-the-password");
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await expect(page.locator('.notice[role="alert"]')).toContainText(
+      await expect(page.getByRole("main").getByRole("alert")).toContainText(
         "Invalid email or password.",
       );
     },
   },
   {
     id: "FE-PUB-03",
-    title: "Register with an ID photo",
+    title: "Register, your details",
     setup: async ({ page }) => {
       await page.goto("/register");
-      await page.getByRole("radio", { name: "DCPH ID photo", exact: true }).check();
-      await expect(page.getByLabel("Choose your DCPH ID photo")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+    },
+  },
+  {
+    id: "FE-PUB-03-password",
+    title: "Register, password with the checklist",
+    setup: async ({ page }) => {
+      await registrationDetails(page);
+      await page.locator("#password").fill("Testing123!");
     },
   },
   {
     id: "FE-PUB-04",
-    title: "Register with an invite code",
+    title: "Register, membership with an invite code",
     setup: async ({ page }) => {
-      await page.goto("/register?token=Abcdef1234");
-      await expect(page.getByLabel("Invite code", { exact: true }).last()).toHaveValue(
-        "Abcdef1234",
-      );
+      await registrationDetails(page, "/register?token=Abcdef1234");
+      await page.locator("#password").fill("Testing123!");
+      await page.locator("#confirm-password").fill("Testing123!");
+      await page.getByRole("button", { name: "Next: membership" }).click();
+      await expect(page.getByLabel(/^Or an invite code/)).toHaveValue("Abcdef1234");
+    },
+  },
+  {
+    id: "FE-PUB-04-review",
+    title: "Register, review",
+    setup: async ({ page, api }) => {
+      api.set({ "GET /api/auth/invite": { json: { valid: true, message: "Valid" } } });
+      await registrationReview(page);
     },
   },
   {
@@ -178,18 +213,12 @@ export const pageStates: PageState[] = [
         "GET /api/auth/invite": { json: { valid: true, message: "Valid" } },
         "POST /api/auth/register": { abort: "failed" },
       });
-      await page.goto("/register?token=Abcdef1234");
-      await expectInteractive(page.getByLabel("Full name", { exact: true }));
-      await page.getByLabel("Full name", { exact: true }).fill("Test Member");
-      await page.getByLabel("Mobile number", { exact: true }).fill("09123456789");
-      await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
-      await page.getByLabel("Password", { exact: true }).fill("Testing123!");
-      await page.getByLabel("Confirm password", { exact: true }).fill("Testing123!");
+      await registrationReview(page);
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: "Create account", exact: true }).click();
-      await expect(page.locator("form").getByRole("alert")).toContainText(
-        "Your account may have been created",
-      );
+      await expect(
+        page.getByRole("heading", { name: "We couldn't confirm your registration" }),
+      ).toBeVisible();
     },
   },
   {
@@ -211,7 +240,7 @@ export const pageStates: PageState[] = [
       await expectInteractive(page.getByLabel("Email", { exact: true }));
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByRole("button", { name: "Send code" }).click();
-      await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Enter the code" })).toBeVisible();
     },
   },
   {
@@ -226,9 +255,9 @@ export const pageStates: PageState[] = [
       await expectInteractive(page.getByLabel("Email", { exact: true }));
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByRole("button", { name: "Send code" }).click();
-      await page.getByLabel("6-digit code").fill("123456");
-      await page.getByLabel("New password", { exact: true }).fill("New-password1");
-      await page.getByLabel("Confirm new password", { exact: true }).fill("New-password1");
+      await page.getByLabel(/^6-digit code/).fill("123456");
+      await page.locator("#reset-new-password").fill("New-password1");
+      await page.locator("#reset-confirm-password").fill("New-password1");
       await page.getByRole("button", { name: "Set new password" }).click();
       await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
     },
@@ -246,7 +275,7 @@ export const pageStates: PageState[] = [
       ["guidelines", "/delivery-guidelines", "Delivery guidelines"],
       ["privacy", "/privacy-policy", "Privacy Policy"],
       ["terms", "/terms-of-service", "Terms of Service"],
-      ["contact", "/contact-support", "Contact support"],
+      ["contact", "/contact-support", "Support"],
     ] as const
   ).map(([suffix, path, title]): PageState => ({
     id: `FE-PUB-10-${suffix}`,
@@ -263,6 +292,14 @@ export const pageStates: PageState[] = [
     setup: async ({ page }) => {
       await page.goto("/account-status/rejected");
       await expect(page.getByRole("heading", { name: "Registration not approved" })).toBeVisible();
+    },
+  },
+  {
+    id: "FE-PUB-11-suspended",
+    title: "Account suspended",
+    setup: async ({ page }) => {
+      await page.goto("/account-status/suspended");
+      await expect(page.getByRole("heading", { name: "Account suspended" })).toBeVisible();
     },
   },
   {
@@ -426,7 +463,7 @@ export const pageStates: PageState[] = [
     title: "Pending approval",
     account: "pending",
     setup: async (state) => {
-      await memberPage(state, "/member", ["heading", { name: "Registration submitted" }]);
+      await memberPage(state, "/member", ["heading", { name: "We're checking your membership" }]);
     },
   },
   {
