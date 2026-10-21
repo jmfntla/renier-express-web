@@ -62,7 +62,7 @@
     - region "Schedule":
       - heading "Schedule" [level=2]
       - text: Pickup
-      - paragraph: /Today, Wed, Oct \d+/
+      - paragraph: /Today, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+/
       - text: Delivery date
       - textbox "Delivery date": /\d+-\d+-\d+/
       - text: /Wed, Oct 2, \d+\./
