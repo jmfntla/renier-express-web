@@ -545,7 +545,7 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 
 ## Progress log
 
-- 2026-10-26: Phase 10 (required parcel size and weight, following jmfntla/renier-express#124). Upstream synced to `d610de9`. Length, width, height and weight are now required on scheduled and same-day bookings (100 cm a side, 2 kg), checked in the browser and on the Next server with the backend's messages; help copy says 2 kg and 100 cm; contract snapshot refreshed. Unit 482/482; WebKit desktop and phone 465 passed, 227 skipped, 0 failed; coverage 983/983. Open: staged-booking owner decision, stale mobile guideline copy, Swagger `required` gap, live write check.
+- 2026-10-26: Phase 10 (required parcel size and weight, following jmfntla/renier-express#124). Upstream synced to `d610de9`. Length, width, height and weight are now required on scheduled and same-day bookings (100 cm a side, 2 kg), checked in the browser and on the Next server with the backend's messages; help copy says 2 kg and 100 cm; contract snapshot refreshed. Unit 482/482; WebKit desktop and phone 465 passed, 227 skipped, 0 failed; coverage 983/983. CI's `npm audit --omit=dev` then failed on advisories published since `main` (Next 16.3.8 critical, Zod 4.5.4 high, fast-uri moderate): upgraded to Next and `eslint-config-next` 16.4.3, Zod 4.6.7 and fast-uri via `npm audit fix`; production audit 0 vulnerabilities, and all checks and the full WebKit run (465 passed, 227 skipped, 0 failed) pass again. Open: staged-booking owner decision, stale mobile guideline copy, Swagger `required` gap, live write check.
 
 - 2026-10-22: PR #6 completion work finished; what is left is in the owner checklist.
   - Upstream: `renier-express` has no commits after `0b85796`; contracts unchanged.
