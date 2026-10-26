@@ -3897,28 +3897,30 @@
           "itemLengthCm": {
             "type": "number",
             "minimum": 0.1,
-            "maximum": 300,
+            "maximum": 100,
             "example": 30,
-            "description": "Longest side in centimetres. Omit when undeclared."
+            "description": "Required length in cm."
           },
           "itemWidthCm": {
             "type": "number",
             "minimum": 0.1,
-            "maximum": 300,
-            "example": 20
+            "maximum": 100,
+            "example": 20,
+            "description": "Required width in cm."
           },
           "itemHeightCm": {
             "type": "number",
             "minimum": 0.1,
-            "maximum": 300,
-            "example": 15
+            "maximum": 100,
+            "example": 15,
+            "description": "Required height in cm."
           },
           "itemWeightKg": {
             "type": "number",
             "minimum": 0.01,
-            "maximum": 100,
-            "example": 2.5,
-            "description": "Declared weight in kilograms."
+            "maximum": 2,
+            "example": 1.5,
+            "description": "Required weight in kg."
           },
           "isFragile": {
             "type": "boolean",
@@ -4090,28 +4092,30 @@
           "itemLengthCm": {
             "type": "number",
             "minimum": 0.1,
-            "maximum": 300,
+            "maximum": 100,
             "example": 30,
-            "description": "Longest side in centimetres. Omit when undeclared."
+            "description": "Required length in cm."
           },
           "itemWidthCm": {
             "type": "number",
             "minimum": 0.1,
-            "maximum": 300,
-            "example": 20
+            "maximum": 100,
+            "example": 20,
+            "description": "Required width in cm."
           },
           "itemHeightCm": {
             "type": "number",
             "minimum": 0.1,
-            "maximum": 300,
-            "example": 15
+            "maximum": 100,
+            "example": 15,
+            "description": "Required height in cm."
           },
           "itemWeightKg": {
             "type": "number",
             "minimum": 0.01,
-            "maximum": 100,
-            "example": 2.5,
-            "description": "Declared weight in kilograms."
+            "maximum": 2,
+            "example": 1.5,
+            "description": "Required weight in kg."
           },
           "isFragile": {
             "type": "boolean",
@@ -4948,6 +4952,6 @@
   ],
   "x-snapshot": {
     "source": "https://renier-api-staging.up.railway.app/docs-json",
-    "fetchedAt": "2026-10-20T10:43:34.121Z"
+    "fetchedAt": "2026-10-26T10:00:57.576Z"
   }
 }

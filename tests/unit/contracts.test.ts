@@ -8,6 +8,7 @@ import {
   registerSchema,
   resetPasswordSchema,
 } from "@/lib/api/contracts";
+import { LIMITS } from "@/lib/api/input-rules";
 import { customerRoutes } from "@/lib/server/customer-routes";
 
 // Snapshot of the backend's Swagger document (renier-express is the source of
@@ -89,5 +90,27 @@ describe("website calls match the renier-express API", () => {
     const accepted = Object.keys(schema!.properties ?? {});
     expect(sent.filter((field) => !accepted.includes(field))).toEqual([]);
     expect((schema!.required ?? []).filter((field) => !sent.includes(field))).toEqual([]);
+  });
+});
+
+// The parcel limits on a new booking (renier-express#124). Swagger's `required`
+// list leaves the four measurements out (the DTO declares them with `?`), so
+// the backend's own validation messages are the authority for "required".
+describe("parcel measurement limits", () => {
+  it.each(["CreateBookingDto", "CreateIntradayDto"])("%s allows what LIMITS allows", (name) => {
+    const properties = openapi.components.schemas[name]?.properties as Record<
+      string,
+      { minimum?: number; maximum?: number }
+    >;
+    for (const side of ["itemLengthCm", "itemWidthCm", "itemHeightCm"]) {
+      expect(properties[side]).toMatchObject({
+        minimum: LIMITS.dimensionCm.min,
+        maximum: LIMITS.dimensionCm.max,
+      });
+    }
+    expect(properties.itemWeightKg).toMatchObject({
+      minimum: LIMITS.weightKg.min,
+      maximum: LIMITS.weightKg.max,
+    });
   });
 });
