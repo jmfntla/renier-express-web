@@ -47,14 +47,18 @@ jobs:
       - run: npm run build
       - run: node --test scripts/runtime-config.check.mjs
       - run: npm run test:client-boundary
-      # The other jobs test this build instead of building again.
+      # The other jobs test this build instead of building again. Uploads
+      # never fail a job: when the account's artifact storage is full, the
+      # other jobs build the site themselves.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: site-build
           path: .next/standalone
           include-hidden-files: true
           retention-days: 1
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: unit-coverage
@@ -81,9 +85,13 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: actions/download-artifact@v4
+        id: site-build
+        continue-on-error: true
         with:
           name: site-build
           path: .next/standalone
+      - if: steps.site-build.outcome == 'failure'
+        run: npm run build
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
@@ -92,6 +100,7 @@ jobs:
       - name: Desktop and mobile fixture regressions
         run: npm run test:e2e -- --grep-invert @visual --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: failure() || cancelled()
         with:
           name: playwright-${{ matrix.browser }}-${{ matrix.shard }}
@@ -107,6 +116,7 @@ jobs:
           PLAYWRIGHT_HTML_REPORT: playwright-report-flags-off
         run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: matrix.browser == 'chromium' && matrix.shard == 1 && (failure() || cancelled())
         with:
           name: playwright-flags-off
@@ -130,9 +140,13 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: actions/download-artifact@v4
+        id: site-build
+        continue-on-error: true
         with:
           name: site-build
           path: .next/standalone
+      - if: steps.site-build.outcome == 'failure'
+        run: npm run build
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
@@ -145,12 +159,14 @@ jobs:
         if: ${{ inputs.update_visual_baselines }}
         run: npm run test:e2e -- --grep @visual --project=desktop --update-snapshots=all
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: ${{ inputs.update_visual_baselines && success() }}
         with:
           name: visual-references-for-review
           path: tests/browser/visual/linux/chromium/
           retention-days: 14
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: failure()
         with:
           name: visual-diffs-and-traces
@@ -171,9 +187,13 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: actions/download-artifact@v4
+        id: site-build
+        continue-on-error: true
         with:
           name: site-build
           path: .next/standalone
+      - if: steps.site-build.outcome == 'failure'
+        run: npm run build
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
@@ -184,6 +204,7 @@ jobs:
       - run: npm run test:performance
         continue-on-error: true
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: performance-evidence
