@@ -11,9 +11,8 @@ import {
   type ShippingSettings,
 } from "@/lib/api/shipping";
 import {
-  allDimensionsOrNone,
-  DIMENSIONS_MESSAGE,
   itemDescription,
+  itemHandling,
   LIMITS,
   notes,
   personName,
@@ -21,7 +20,7 @@ import {
 } from "@/lib/api/input-rules";
 import { isSameLocation, SAME_ADDRESS_MESSAGE } from "@/lib/api/distinct-addresses";
 import { addDays, longDate, manilaToday } from "@/lib/format";
-import type { BookingDraft } from "@/features/bookings/booking-draft";
+import { measurementValue, type BookingDraft } from "@/features/bookings/booking-draft";
 
 export type Service = "scheduled" | "intraday";
 
@@ -88,7 +87,11 @@ export type FieldErrors = Partial<
     | "recipientName"
     | "recipientContact"
     | "itemDescription"
-    | "parcel"
+    | "lengthCm"
+    | "widthCm"
+    | "heightCm"
+    | "weightKg"
+    | "handlingNotes"
     | "itemAmount"
     | "pickupDate"
     | "deliveryDate"
@@ -110,7 +113,11 @@ export const FIELD_ORDER: (keyof FieldErrors)[] = [
   "recipientLabel",
   "recipientNotes",
   "itemDescription",
-  "parcel",
+  "lengthCm",
+  "widthCm",
+  "heightCm",
+  "weightKg",
+  "handlingNotes",
   "itemAmount",
   "pickupDate",
   "deliveryDate",
@@ -122,11 +129,12 @@ function firstIssue(result: { success: boolean; error?: { issues: { message: str
   return result.success ? undefined : result.error?.issues[0]?.message;
 }
 
-function measurement(text: string) {
-  const trimmed = text.trim();
-  if (!trimmed) return undefined;
-  return Number(trimmed);
-}
+const MEASUREMENTS = [
+  ["lengthCm", itemHandling.itemLengthCm],
+  ["widthCm", itemHandling.itemWidthCm],
+  ["heightCm", itemHandling.itemHeightCm],
+  ["weightKg", itemHandling.itemWeightKg],
+] as const;
 
 /** Every problem the member can fix, keyed by field. Empty when the draft can be sent. */
 export function validateDraft(
@@ -152,27 +160,10 @@ export function validateDraft(
     : "Enter the recipient's name.";
   errors.recipientContact = firstIssue(philippineMobile.safeParse(draft.recipientContact));
   errors.itemDescription = firstIssue(itemDescription.safeParse(draft.itemDescription));
-  const sides = {
-    itemLengthCm: measurement(draft.lengthCm),
-    itemWidthCm: measurement(draft.widthCm),
-    itemHeightCm: measurement(draft.heightCm),
-  };
-  const weight = measurement(draft.weightKg);
-  const numbers = [...Object.values(sides), weight].filter((value) => value !== undefined);
-  if (numbers.some((value) => !Number.isFinite(value)))
-    errors.parcel = "Use numbers for the size and weight.";
-  else if (!allDimensionsOrNone(sides)) errors.parcel = DIMENSIONS_MESSAGE;
-  else if (
-    Object.values(sides).some(
-      (side) =>
-        side !== undefined && (side < LIMITS.dimensionCm.min || side > LIMITS.dimensionCm.max),
-    )
-  )
-    errors.parcel = "Each side must be more than 0 and at most 300 cm.";
-  else if (weight !== undefined && (weight < LIMITS.weightKg.min || weight > LIMITS.weightKg.max))
-    errors.parcel = "Weight must be more than 0 and at most 100 kg.";
-  else if (draft.handlingNotes.length > LIMITS.notes)
-    errors.parcel = "Use 300 characters or fewer for handling notes.";
+  for (const [key, rule] of MEASUREMENTS)
+    errors[key] = firstIssue(rule.safeParse(measurementValue(draft[key])));
+  if (draft.handlingNotes.length > LIMITS.notes)
+    errors.handlingNotes = "Use 300 characters or fewer for handling notes.";
   if (draft.cod) {
     const centavos = moneyCentavos(draft.itemAmount);
     if (centavos === undefined || centavos <= 0)

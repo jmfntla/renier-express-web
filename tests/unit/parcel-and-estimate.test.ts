@@ -33,38 +33,51 @@ const booking = {
 };
 
 describe("parcel details", () => {
-  it("sends nothing when no parcel details are given", () => {
-    expect(parcelPayload(draft({}))).toEqual({});
-  });
-
-  it("sends declared measurements and ticked flags only", () => {
+  it("always sends all four measurements and only the ticked flags", () => {
     expect(
       parcelPayload(
-        draft({ lengthCm: "30", widthCm: "20", heightCm: "15", weightKg: " 2.5 ", fragile: true }),
+        draft({ lengthCm: "30", widthCm: "20", heightCm: "15", weightKg: " 1.5 ", fragile: true }),
       ),
     ).toEqual({
       itemLengthCm: 30,
       itemWidthCm: 20,
       itemHeightCm: 15,
-      itemWeightKg: 2.5,
+      itemWeightKg: 1.5,
       isFragile: true,
     });
   });
 
-  it("names the field when a measurement is not a number", () => {
-    expect(() => parcelPayload(draft({ weightKg: "two" }))).toThrow("Weight must be a number.");
+  it("keeps blank measurements in the payload so the booking schema refuses them", () => {
+    const payload = parcelPayload(draft({}));
+    expect(Object.keys(payload).sort()).toEqual(
+      ["itemHeightCm", "itemLengthCm", "itemWeightKg", "itemWidthCm"].sort(),
+    );
+    const parsed = scheduledBookingInput.safeParse({ ...booking, ...payload });
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues.map((issue) => issue.message)).toEqual([
+      "Length is required.",
+      "Width is required.",
+      "Height is required.",
+      "Weight is required.",
+    ]);
   });
 
+  const parcel = { itemLengthCm: 30, itemWidthCm: 20, itemHeightCm: 15, itemWeightKg: 1.5 };
   it.each([
+    [{}, false],
     [{ itemLengthCm: 30 }, false],
-    [{ itemLengthCm: 30, itemWidthCm: 20, itemHeightCm: 15 }, true],
-    [{ itemLengthCm: 0, itemWidthCm: 20, itemHeightCm: 15 }, false],
-    [{ itemLengthCm: 301, itemWidthCm: 20, itemHeightCm: 15 }, false],
-    [{ itemWeightKg: 101 }, false],
-    [{ handlingNotes: "x".repeat(301) }, false],
-    [{ isFragile: true, keepUpright: true, handlingNotes: "Glass inside" }, true],
-  ])("follows the backend's item-handling rules for %j", (parcel, valid) => {
-    expect(scheduledBookingInput.safeParse({ ...booking, ...parcel }).success).toBe(valid);
+    [{ itemLengthCm: 30, itemWidthCm: 20, itemHeightCm: 15 }, false],
+    [parcel, true],
+    [{ ...parcel, itemLengthCm: 100, itemWidthCm: 100, itemHeightCm: 100, itemWeightKg: 2 }, true],
+    [{ ...parcel, itemLengthCm: 0 }, false],
+    [{ ...parcel, itemLengthCm: 100.01 }, false],
+    [{ ...parcel, itemHeightCm: 101 }, false],
+    [{ ...parcel, itemWeightKg: 2.01 }, false],
+    [{ ...parcel, itemWeightKg: 1.234 }, false],
+    [{ ...parcel, handlingNotes: "x".repeat(301) }, false],
+    [{ ...parcel, isFragile: true, keepUpright: true, handlingNotes: "Glass inside" }, true],
+  ])("follows the backend's item-handling rules for %j", (fields, valid) => {
+    expect(scheduledBookingInput.safeParse({ ...booking, ...fields }).success).toBe(valid);
   });
 
   it("describes declared details the same way on review and on the order", () => {

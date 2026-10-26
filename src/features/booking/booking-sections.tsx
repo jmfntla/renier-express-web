@@ -132,37 +132,42 @@ export function ParcelFields({
         hint={count > 400 ? `${count}/${LIMITS.itemDescription.max}` : undefined}
         onChange={(event) => change("itemDescription", event.target.value)}
       />
+      <div className="field-row dimension-row">
+        {(
+          [
+            ["lengthCm", "Length (cm)", "parcel-length"],
+            ["widthCm", "Width (cm)", "parcel-width"],
+            ["heightCm", "Height (cm)", "parcel-height"],
+            ["weightKg", "Weight (kg)", "parcel-weight"],
+          ] as const
+        ).map(([key, label, id]) => (
+          <Field
+            key={key}
+            id={id}
+            label={label}
+            markRequired
+            inputMode="decimal"
+            value={draft[key]}
+            disabled={disabled}
+            error={errors[key]}
+            onChange={(event) => change(key, event.target.value)}
+          />
+        ))}
+      </div>
+      <p className="field-hint" id="parcel-limits">
+        Max {LIMITS.dimensionCm.max} x {LIMITS.dimensionCm.max} x {LIMITS.dimensionCm.max} cm, up to{" "}
+        {LIMITS.weightKg.max} kg.
+      </p>
       <details
         className="disclosure"
         open={open}
         onToggle={(event) => onToggle((event.currentTarget as HTMLDetailsElement).open)}
       >
         <summary>
-          Add size, weight or handling (optional)
+          Add handling instructions (optional)
           <Icon name="chevron" size={16} />
         </summary>
         <div className="form-section">
-          <div className="field-row dimension-row">
-            {(
-              [
-                ["lengthCm", "Length (cm)", "parcel-length"],
-                ["widthCm", "Width (cm)", "parcel-width"],
-                ["heightCm", "Height (cm)", "parcel-height"],
-                ["weightKg", "Weight (kg)", "parcel-weight"],
-              ] as const
-            ).map(([key, label, id]) => (
-              <Field
-                key={key}
-                id={id}
-                label={label}
-                inputMode="decimal"
-                value={draft[key]}
-                disabled={disabled}
-                aria-invalid={Boolean(errors.parcel) || undefined}
-                onChange={(event) => change(key, event.target.value)}
-              />
-            ))}
-          </div>
           <div className="check-row">
             <label className="check">
               <input
@@ -191,13 +196,9 @@ export function ParcelFields({
             maxLength={LIMITS.notes}
             value={draft.handlingNotes}
             disabled={disabled}
+            error={errors.handlingNotes}
             onChange={(event) => change("handlingNotes", event.target.value)}
           />
-          {errors.parcel && (
-            <p className="field-error" id="parcel-error">
-              {errors.parcel}
-            </p>
-          )}
         </div>
       </details>
     </Section>

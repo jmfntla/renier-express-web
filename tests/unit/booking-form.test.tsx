@@ -174,6 +174,10 @@ it("a searched place commits on choice, offers to save it, and saves it after bo
   await user.type(screen.getByLabelText(/^Recipient name/), "Grace Villanueva");
   await user.type(screen.getByLabelText(/^Recipient mobile/), "09185550177");
   await user.type(screen.getByLabelText(/^What are you sending\?/), "Clothes");
+  await user.type(screen.getByLabelText(/^Length \(cm\)/), "30");
+  await user.type(screen.getByLabelText(/^Width \(cm\)/), "20");
+  await user.type(screen.getByLabelText(/^Height \(cm\)/), "15");
+  await user.type(screen.getByLabelText(/^Weight \(kg\)/), "1.5");
   await user.click(screen.getByLabelText("Save recipient"));
   expect((screen.getByLabelText(/^Name for this address/) as HTMLInputElement).value).toBe(
     "Grace Villanueva",
@@ -186,6 +190,12 @@ it("a searched place commits on choice, offers to save it, and saves it after bo
     "/api/customer/bookings",
     "/api/customer/addresses",
   ]);
+  expect(calls[0][1]?.body).toMatchObject({
+    itemLengthCm: 30,
+    itemWidthCm: 20,
+    itemHeightCm: 15,
+    itemWeightKg: 1.5,
+  });
   expect(calls[1][1]?.body).toMatchObject({
     label: "Grace Villanueva",
     addressType: "recipient",

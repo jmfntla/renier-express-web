@@ -168,15 +168,19 @@
         "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
         "combobox \"Delivery address\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "disclosure \"Add size, weight or handling (optional)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
         "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
+        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once"
+        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
+        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
       }
     },
     "FE-MEM-07": {
@@ -192,15 +196,19 @@
         "combobox \"Delivery address\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "combobox \"Search\"": "booking-form.test.tsx › a search in the map dialog moves the pin to the chosen place",
-        "disclosure \"Add size, weight or handling (optional)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
         "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
+        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once"
+        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
+        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
       }
     },
     "FE-MEM-08": {
@@ -210,22 +218,22 @@
         "button \"Book delivery\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "button \"Change delivery address\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
         "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
-        "checkbox \"Fragile\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "checkbox \"Fragile\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
         "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Handling notes (optional)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
-        "textbox \"Height (cm)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "textbox \"Handling notes (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Item amount (₱)\"": "booking.spec.ts › an item amount is sent once and opens the new order",
-        "textbox \"Length (cm)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Weight (kg)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "textbox \"Width (cm)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given"
+        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
       }
     },
     "FE-MEM-09": {
@@ -235,16 +243,20 @@
         "combobox \"Delivery address\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "combobox \"Pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
-        "disclosure \"Add size, weight or handling (optional)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "listbox \"Suggestions\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
         "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
+        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once"
+        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
+        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
       }
     },
     "FE-MEM-10": {
@@ -255,16 +267,20 @@
         "button \"Change delivery address\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
         "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
         "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "disclosure \"Add size, weight or handling (optional)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "link \"Orders page\"": "booking.spec.ts › an unknown result is not resent and points to the Orders page",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
         "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
+        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once"
+        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
+        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
       }
     },
     "FE-MEM-11": {
@@ -274,14 +290,18 @@
         "button \"Change delivery address\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
         "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
         "button \"Send pickup request\"": "intraday.spec.ts › one same-day request opens the order waiting for a rider, then shows it accepted",
-        "disclosure \"Add size, weight or handling (optional)\"": "booking.spec.ts › parcel details are optional, checked like the backend, and sent when given",
+        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
         "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
+        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once"
+        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
+        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
+        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
       }
     },
     "FE-MEM-12-active": {

@@ -88,6 +88,49 @@ function fixtureLogin(body) {
   });
 }
 
+// The backend's parcel check on new bookings (normalizeItemHandling in
+// renier-express booking.service.ts): all four measurements are required, each
+// side at most 100 cm and the weight at most 2 kg, with two decimals at most.
+const PARCEL_MEASUREMENTS = [
+  ["itemLengthCm", "Length", 0.1, 100, "cm"],
+  ["itemWidthCm", "Width", 0.1, 100, "cm"],
+  ["itemHeightCm", "Height", 0.1, 100, "cm"],
+  ["itemWeightKg", "Weight", 0.01, 2, "kg"],
+];
+function parcelRefusal(body) {
+  for (const [key, label, minimum, maximum, unit] of PARCEL_MEASUREMENTS) {
+    const value = body[key];
+    if (value === undefined || value === null || value === "") return `${label} is required.`;
+    const twoDecimals = Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
+    if (typeof value !== "number" || !Number.isFinite(value) || !twoDecimals)
+      return `${label} must be a number with at most 2 decimal places.`;
+    if (value < minimum) return `${label} must be at least ${minimum} ${unit}.`;
+    if (value > maximum)
+      return unit === "kg" ? "Weight can be at most 2 kg." : "Each side can be at most 100 cm.";
+  }
+  return undefined;
+}
+
+// POST /bookings and POST /bookings/intraday: refused like the backend, or created.
+function fixtureBooking(pathname, rawBody) {
+  const body = JSON.parse(rawBody ?? "{}");
+  const refusal = parcelRefusal(body);
+  if (refusal)
+    return Response.json({ success: false, error: { message: refusal } }, { status: 400 });
+  const codAmount = body.paymentOnDelivery ? body.codAmount : 0;
+  const order = {
+    id: "order-fixture",
+    referenceCode: "REF-FIXTURE",
+    currentStatus: pathname === "/bookings" ? "confirmed" : "order_placed",
+    deliveryFeeAmount: 125,
+    codAmount,
+    totalCollectionAmount: 125 + codAmount,
+  };
+  if (pathname === "/bookings") return Response.json({ success: true, data: order });
+  const intradayExpiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
+  return Response.json({ success: true, data: { order: { ...order, intradayExpiresAt } } });
+}
+
 globalThis.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : (input.url ?? input.toString()));
   if (url.origin !== "https://api.example.invalid") return originalFetch(input, init);
@@ -108,7 +151,8 @@ globalThis.fetch = async (input, init) => {
   const known =
     url.pathname === "/me" ||
     (url.pathname === "/me/onboarding/complete" && method === "POST") ||
-    (url.pathname === "/me/change-password" && method === "POST");
+    (url.pathname === "/me/change-password" && method === "POST") ||
+    (/^\/bookings(\/intraday)?$/.test(url.pathname) && method === "POST");
   if (!known || !/^Bearer fixture-[a-z0-9-]+$/.test(token ?? "")) {
     return Response.json(
       { success: false, error: { message: "Fixture request unavailable" } },
@@ -117,6 +161,7 @@ globalThis.fetch = async (input, init) => {
   }
   const id = accountId(token.slice("Bearer ".length));
   tokensSeen.set(id, [...new Set([...(tokensSeen.get(id) ?? []), token.slice("Bearer ".length)])]);
+  if (url.pathname.startsWith("/bookings")) return fixtureBooking(url.pathname, init.body);
   if (url.pathname === "/me/change-password") {
     return Response.json({
       success: true,

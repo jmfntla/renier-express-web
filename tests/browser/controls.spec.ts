@@ -10,6 +10,8 @@ import {
   sessionCookie,
   signInAs,
   tab,
+  backendBooking,
+  fillParcel,
 } from "./support";
 import type { Locator, Page } from "@playwright/test";
 
@@ -420,7 +422,7 @@ test("Keep upright and a changed recipient number are sent with the booking", as
   const bookings = expectRequests(page, "POST", "/api/customer/bookings");
   api.set({
     "GET /api/customer/addresses": { json: [pickup, recipient] },
-    "POST /api/customer/bookings": { json: factories.bookingCreatedOf() },
+    "POST /api/customer/bookings": backendBooking({ json: factories.bookingCreatedOf() }),
     "GET /api/customer/bookings/:id": ({ params }) => ({
       json: factories.orderDetailOf({ id: params.id }),
     }),
@@ -432,7 +434,8 @@ test("Keep upright and a changed recipient number are sent with the booking", as
   await expect(page.getByLabel("Recipient mobile")).toHaveValue("09123456789");
   await page.getByLabel("Recipient mobile").fill("09170000001");
   await page.getByLabel("What are you sending?").fill("Plant");
-  await page.getByText("Add size, weight or handling (optional)").click();
+  await fillParcel(page);
+  await page.getByText("Add handling instructions (optional)").click();
   await page.getByLabel("Keep upright", { exact: true }).check();
   await page
     .getByRole("complementary", { name: "Summary" })

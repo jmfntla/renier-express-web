@@ -23,8 +23,9 @@ export const LIMITS = {
   label: 40,
   codAmountMax: 1_000_000,
   // backend/src/modules/booking/dto/item-handling.dto.ts
-  dimensionCm: { min: 0.1, max: 300 },
-  weightKg: { min: 0.01, max: 100 },
+  // Creating a booking requires all four measurements (renier-express#124).
+  dimensionCm: { min: 0.1, max: 100 },
+  weightKg: { min: 0.01, max: 2 },
   email: 254,
   password: { min: 8, max: 256 },
 } as const;
@@ -120,26 +121,38 @@ export const codAmount = z
   );
 
 const twoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 0.001;
-const dimension = z
-  .number()
-  .min(LIMITS.dimensionCm.min, "Parcel sides must be more than zero.")
-  .max(LIMITS.dimensionCm.max, "Parcel sides cannot exceed 300 cm.")
-  .refine(twoDecimals, "Use at most two decimal places.");
 
 /**
- * Optional parcel details on a booking. Dimensions are all three or none, as the
- * backend requires. Shared by scheduled and same-day bookings.
+ * A required parcel measurement, with the backend's messages and in its order:
+ * required, number with two decimals, minimum, maximum (item-handling.dto.ts
+ * and normalizeItemHandling in booking.service.ts).
+ */
+function measurement(label: string, limits: { min: number; max: number }, unit: "cm" | "kg") {
+  const notANumber = `${label} must be a number with at most 2 decimal places.`;
+  const tooLarge =
+    unit === "kg"
+      ? `Weight can be at most ${limits.max} kg.`
+      : `Each side can be at most ${limits.max} cm.`;
+  return z
+    .number({
+      error: (issue) => (issue.input == null ? `${label} is required.` : notANumber),
+    })
+    .refine(twoDecimals, notANumber)
+    .min(limits.min, `${label} must be at least ${limits.min} ${unit}.`)
+    .max(limits.max, tooLarge);
+}
+
+/**
+ * Parcel details on a new booking. Length, width, height and weight are
+ * required; the handling flags and notes are optional. Shared by scheduled and
+ * same-day bookings. Existing orders may still carry blank or larger values,
+ * so these rules apply only to creating a booking.
  */
 export const itemHandling = {
-  itemLengthCm: dimension.optional(),
-  itemWidthCm: dimension.optional(),
-  itemHeightCm: dimension.optional(),
-  itemWeightKg: z
-    .number()
-    .min(LIMITS.weightKg.min, "Weight must be more than zero.")
-    .max(LIMITS.weightKg.max, "Weight cannot exceed 100 kg.")
-    .refine(twoDecimals, "Use at most two decimal places.")
-    .optional(),
+  itemLengthCm: measurement("Length", LIMITS.dimensionCm, "cm"),
+  itemWidthCm: measurement("Width", LIMITS.dimensionCm, "cm"),
+  itemHeightCm: measurement("Height", LIMITS.dimensionCm, "cm"),
+  itemWeightKg: measurement("Weight", LIMITS.weightKg, "kg"),
   isFragile: z.boolean().optional(),
   isPerishable: z.boolean().optional(),
   keepUpright: z.boolean().optional(),
@@ -150,19 +163,6 @@ export const itemHandling = {
     .max(LIMITS.notes, "Use 300 characters or fewer.")
     .optional(),
 };
-
-export function allDimensionsOrNone(value: {
-  itemLengthCm?: number;
-  itemWidthCm?: number;
-  itemHeightCm?: number;
-}) {
-  const declared = [value.itemLengthCm, value.itemWidthCm, value.itemHeightCm].filter(
-    (side) => side !== undefined,
-  ).length;
-  return declared === 0 || declared === 3;
-}
-export const DIMENSIONS_MESSAGE =
-  "Enter all three parcel dimensions (length, width and height), or leave them all blank.";
 
 /** For optional fields that a form sends as "" when left blank. Blank stays "" so edits can clear it. */
 export function blankOr<T extends z.ZodType<unknown, string>>(schema: T) {

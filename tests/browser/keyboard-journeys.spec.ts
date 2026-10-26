@@ -10,6 +10,9 @@ import {
   factories,
   expectRequests,
   FIXTURE_PASSWORD,
+  PARCEL,
+  SENT_PARCEL,
+  backendBooking,
 } from "./support";
 
 async function tabUntil(page: Page, target: Locator, limit = 80) {
@@ -91,7 +94,7 @@ for (const sameDay of [false, true]) {
     const writes = expectRequests(page, "POST", endpoint);
     api.set({
       "GET /api/customer/addresses": { json: [pickup, recipient] },
-      [`POST ${endpoint}`]: {
+      [`POST ${endpoint}`]: backendBooking({
         json: sameDay
           ? factories.intradayCreatedOf({
               ...factories.bookingCreatedOf(),
@@ -99,7 +102,7 @@ for (const sameDay of [false, true]) {
               intradayExpiresAt: "2030-10-01T08:10:00Z",
             })
           : factories.bookingCreatedOf(),
-      },
+      }),
       "GET /api/customer/bookings/:id": {
         json: factories.orderDetailOf({
           id: "order-new",
@@ -122,6 +125,10 @@ for (const sameDay of [false, true]) {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("group", { name: "Delivery address" })).toContainText("Office");
     await type(page, page.getByLabel("What are you sending?"), "Keyboard parcel");
+    await type(page, page.getByLabel("Length (cm)"), PARCEL.length);
+    await type(page, page.getByLabel("Width (cm)"), PARCEL.width);
+    await type(page, page.getByLabel("Height (cm)"), PARCEL.height);
+    await type(page, page.getByLabel("Weight (kg)"), PARCEL.weight);
     if (!sameDay) {
       await date(page, page.getByLabel(/^Delivery date/), "2030-10-03");
       await tabUntil(page, page.getByLabel("Delivery time"));
@@ -136,6 +143,7 @@ for (const sameDay of [false, true]) {
     await writes.toHaveCount(1);
     expect(writes.bodies()[0]).toMatchObject({
       itemDescription: "Keyboard parcel",
+      ...SENT_PARCEL,
       recipientName: "Test Recipient",
       ...(sameDay
         ? {}

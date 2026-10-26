@@ -1,6 +1,16 @@
 import { setTimeout as pause } from "node:timers/promises";
 import type { BrowserContext } from "@playwright/test";
-import { test, expect, factories, signInAs, expectRequests, FIXTURE_PASSWORD } from "./support";
+import {
+  test,
+  expect,
+  factories,
+  signInAs,
+  expectRequests,
+  backendBooking,
+  fillParcel,
+  FIXTURE_PASSWORD,
+  SENT_PARCEL,
+} from "./support";
 
 // Synthetic response-completion delays work in WebKit as well as Chromium.
 // They model Fast 3G latency and per-response transfer time, not a native
@@ -122,10 +132,10 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
     });
     api.set({
       "GET /api/customer/addresses": { json: [factories.address(), recipient] },
-      "POST /api/customer/bookings": async () => {
+      "POST /api/customer/bookings": backendBooking(async () => {
         await pause(1200);
         return { json: factories.bookingCreatedOf() };
-      },
+      }),
       "GET /api/customer/bookings/:id": ({ params }) => ({
         json: factories.orderDetailOf({ id: params.id }),
       }),
@@ -136,6 +146,7 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
     await page.getByRole("combobox", { name: "Delivery address" }).click();
     await page.getByRole("option", { name: /^Office/ }).click();
     await page.getByLabel("What are you sending?").fill("Slow connection parcel");
+    await fillParcel(page);
     await page.getByLabel("Delivery time").selectOption("evening");
     const summary = page.getByRole("complementary", { name: "Summary" });
     await summary.getByRole("button", { name: "Book delivery" }).click();
@@ -146,6 +157,7 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
     await writes.toHaveCount(1);
     expect(writes.bodies()[0]).toMatchObject({
       itemDescription: "Slow connection parcel",
+      ...SENT_PARCEL,
       recipientName: "Test Recipient",
       timeWindowPreference: "evening",
     });

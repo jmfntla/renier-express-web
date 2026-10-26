@@ -1,4 +1,13 @@
-import { test, expect, expectRequests, factories, signInAs } from "./support";
+import {
+  test,
+  expect,
+  expectRequests,
+  factories,
+  signInAs,
+  backendBooking,
+  fillParcel,
+  SENT_PARCEL,
+} from "./support";
 import type { Page } from "@playwright/test";
 
 const enabled = process.env.TEST_INTRADAY_V1 !== "false";
@@ -75,6 +84,7 @@ async function prepare(page: Page) {
   await page.getByRole("combobox", { name: "Delivery address" }).click();
   await page.getByRole("option", { name: /^Office/ }).click();
   await page.getByLabel("What are you sending?").fill("Parcel");
+  await fillParcel(page);
 }
 
 test("same-day is the second choice card while scheduled booking stays the default", async ({
@@ -123,7 +133,7 @@ test("one same-day request opens the order waiting for a rider, then shows it ac
   const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
   const capacityReads = expectRequests(page, "GET", "/api/customer/ai/capacity/:date");
   api.set({
-    "POST /api/customer/bookings/intraday": { json: createdOrder },
+    "POST /api/customer/bookings/intraday": backendBooking({ json: createdOrder }),
     "GET /api/customer/bookings/same-day-1": () => ({
       json: accepted
         ? {
@@ -166,11 +176,38 @@ test("one same-day request opens the order waiting for a rider, then shows it ac
       // The delivery date the member chose is kept, as in the app.
       preferredDeliveryDate: "2030-10-02",
       itemDescription: "Parcel",
+      ...SENT_PARCEL,
       paymentOnDelivery: false,
       codAmount: 0,
     },
   ]);
   expect(capacityReads.count).toBe(readsBefore);
+});
+
+test("a same-day request needs the parcel size and weight, within the limits", async ({
+  page,
+  api,
+}) => {
+  test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+  const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
+  api.set({
+    "POST /api/customer/bookings/intraday": backendBooking({ json: createdOrder }),
+    "GET /api/customer/bookings/same-day-1": { json: order },
+  });
+  await prepare(page);
+  await page.getByLabel("Length (cm)").fill("");
+  await page.getByLabel("Weight (kg)").fill("2.5");
+  const send = page.getByRole("button", { name: "Send pickup request" });
+  await send.click();
+  await expect(page.getByText("Length is required.")).toBeVisible();
+  await expect(page.getByText("Weight can be at most 2 kg.")).toBeVisible();
+  await expect(page.getByLabel("Length (cm)")).toBeFocused();
+  expect(requests.count).toBe(0);
+  await fillParcel(page);
+  await send.click();
+  await expect(page).toHaveURL(/\/member\/bookings\/same-day-1$/);
+  await requests.toHaveCount(1);
+  expect(requests.bodies()[0]).toMatchObject(SENT_PARCEL);
 });
 
 for (const reason of ["declined: Route full", "timed out; queued for next-day batching"]) {

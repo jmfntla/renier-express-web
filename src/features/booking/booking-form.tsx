@@ -76,7 +76,11 @@ const fieldTargets: Record<keyof FieldErrors, string> = {
   recipientName: "#recipient-name",
   recipientContact: "#recipient-contact",
   itemDescription: "#item-description",
-  parcel: "#parcel-length",
+  lengthCm: "#parcel-length",
+  widthCm: "#parcel-width",
+  heightCm: "#parcel-height",
+  weightKg: "#parcel-weight",
+  handlingNotes: "#handling-notes",
   itemAmount: "#item-amount",
   pickupDate: "#pickup-date",
   deliveryDate: "#delivery-date",
@@ -90,7 +94,7 @@ function firstProblem(errors: FieldErrors) {
   const first = FIELD_ORDER.find((key) => errors[key]);
   return () => {
     if (!first) return;
-    if (first === "parcel")
+    if (first === "handlingNotes")
       document
         .querySelector<HTMLDetailsElement>(".booking-section details")
         ?.setAttribute("open", "");
@@ -98,16 +102,9 @@ function firstProblem(errors: FieldErrors) {
   };
 }
 
-function parcelTouched(draft: BookingDraft) {
-  return Boolean(
-    draft.lengthCm ||
-    draft.widthCm ||
-    draft.heightCm ||
-    draft.weightKg ||
-    draft.fragile ||
-    draft.keepUpright ||
-    draft.handlingNotes,
-  );
+/** Handling instructions start open when the draft already has some. */
+function handlingTouched(draft: BookingDraft) {
+  return Boolean(draft.fragile || draft.keepUpright || draft.handlingNotes);
 }
 
 /**
@@ -143,7 +140,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
   const [serviceMessage, setServiceMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [uncertain, setUncertain] = useState(false);
-  const [parcelOpen, setParcelOpen] = useState(false);
+  const [handlingOpen, setHandlingOpen] = useState(false);
   const lock = useRef(false);
   const [datesTouched, setDatesTouched] = useState(false);
   const formErrorRef = useRef<HTMLDivElement>(null);
@@ -280,7 +277,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
     setServiceMessage("");
     setShowErrors(true);
     if (Object.keys(liveErrors).length) {
-      if (liveErrors.parcel) setParcelOpen(true);
+      if (liveErrors.handlingNotes) setHandlingOpen(true);
       focusAfterRender(firstProblem(liveErrors));
       return;
     }
@@ -360,7 +357,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
   const cutoff = settings.data ? cutoffLabel(settings.data.cutoffTime) : "8:00 PM";
   const earliest = settings.data?.earliestBookablePickupDate ?? addDays(today, 1);
   const latest = latestPickup(settings.data, today);
-  const showParcel = parcelOpen || parcelTouched(draft) || Boolean(errors.parcel);
+  const showHandling = handlingOpen || handlingTouched(draft) || Boolean(errors.handlingNotes);
 
   return (
     <div className="page booking">
@@ -497,8 +494,8 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
             change={change}
             errors={errors}
             disabled={locked}
-            open={showParcel}
-            onToggle={setParcelOpen}
+            open={showHandling}
+            onToggle={setHandlingOpen}
           />
           <PaymentFields draft={draft} change={change} errors={errors} disabled={locked} />
           <ScheduleFields
