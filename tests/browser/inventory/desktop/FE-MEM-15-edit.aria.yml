@@ -3,39 +3,54 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
-  - button "Account": Test Member
+  - button "Account"
 - main:
-  - heading "Edit address" [level=1]
-  - group:
-    - text: Label
+  - heading "Edit Home" [level=1]
+  - paragraph: Fields marked * are required.
+  - group "Edit Home":
+    - text: Edit Home Label
     - textbox "Label": Home
-    - text: Address type
-    - combobox "Address type":
-      - option "Pickup" [selected]
-      - option "Recipient"
-    - region "Address":
-      - heading "Address" [level=3]
+    - text: Give each address its own name, like Home or Shop, so you can tell them apart when booking. Address
+    - group "Address":
       - paragraph: Test pickup address
-      - button "Change location"
+      - button "Adjust on map"
+      - button "Change address"
     - text: Contact name
     - textbox "Contact name": Pickup Contact
-    - text: Mobile number
-    - textbox "Mobile number": /\d+/
-    - text: Address notes
-    - textbox "Address notes": Keep these saved notes
-    - checkbox "Mark as a default address" [checked]
-    - text: Mark as a default address
+    - text: Contact mobile
+    - textbox "Contact mobile": /\d+/
+    - text: "Format: 09XXXXXXXXX Notes for the rider (optional)"
+    - textbox "Notes for the rider (optional)": Keep these saved notes
+  - link "Cancel":
+    - /url: /member/saved-addresses?type=pickup
   - button "Save address"
-  - button "Cancel"
+  - paragraph: Search or choose on the map
+  - paragraph: The pin appears here once you pick a place.
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

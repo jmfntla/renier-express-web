@@ -26,60 +26,7 @@ test.beforeEach(async ({ context, api, guards }) => {
   );
 });
 
-test("profile save cancels a delayed photo refresh before it can restore stale data", async ({
-  page,
-  api,
-}) => {
-  api.set({ "GET /api/customer/bookings": unavailable });
-  await page.goto("/member/profile");
-  const overview = page.getByRole("region", { name: "Account overview" });
-  await expect(overview.locator("img")).toBeVisible();
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  let started = false;
-  let updated = false;
-  const updatedProfile = factories.profile({ ...profile, fullName: "Updated Member" });
-  // Page routes run before the context's API answers; the held read must be abortable.
-  await page.route("**/api/auth/session", async (route) => {
-    if (!updated) {
-      started = true;
-      await held;
-      await route.fulfill({ json: { profile } }).catch(() => {}); // The old request should be aborted.
-    } else {
-      await route.fulfill({ json: { profile: updatedProfile } });
-    }
-  });
-  api.set({
-    "PATCH /api/customer/me/profile": () => {
-      updated = true;
-      return { json: updatedProfile };
-    },
-  });
-  try {
-    const aborted = page.waitForEvent("requestfailed", (request) =>
-      request.url().endsWith("/api/auth/session"),
-    );
-    await overview.getByRole("button", { name: "Refresh profile photo" }).click();
-    await expect.poll(() => started).toBe(true);
-    await page.getByLabel("Full name", { exact: true }).fill("Updated Member");
-    await page.getByRole("button", { name: "Save changes", exact: true }).click();
-    await aborted;
-    await expect(overview.getByRole("heading", { name: "Updated Member" })).toBeVisible();
-    release();
-    await expect(page.getByText("Profile updated.", { exact: true })).toBeVisible();
-    await expect(overview.getByRole("heading", { name: "Updated Member" })).toBeVisible();
-    await expect(overview.getByRole("button", { name: "Refresh profile photo" })).toBeEnabled();
-    await expect(
-      page.getByText("Your profile photo could not be refreshed. Try again."),
-    ).toHaveCount(0);
-  } finally {
-    release();
-  }
-});
-
-test("profile shows membership date and order counts from the recent orders", async ({
+test("profile shows three plain order counts from the recent orders, without a member-since date", async ({
   page,
   api,
 }, info) => {
@@ -110,24 +57,27 @@ test("profile shows membership date and order counts from the recent orders", as
     },
   });
   await page.goto("/member/profile");
-  const overview = page.getByRole("region", { name: "Account overview" });
-  await expect(overview).toContainText("Member since September 1, 2026");
-  await expect(overview.locator("img")).toBeVisible();
-  await expect(overview.getByRole("link", { name: "Total orders: 350" })).toBeVisible();
-  await expect(overview.getByRole("link", { name: "Ongoing orders: 2" })).toBeVisible();
-  await expect(overview.getByRole("link", { name: "Cancelled orders: 1" })).toBeVisible();
-  await expect(overview.getByRole("link", { name: "Delivered orders: 2" })).toHaveAttribute(
-    "href",
-    "/member/orders?view=delivered",
-  );
-  await expect(overview).toContainText("Counts by status cover your 200 most recent orders.");
+  const details = page.getByRole("region", { name: "Your details" });
+  await expect(details.locator("img")).toBeVisible();
+  await expect(details).toContainText("Verified DCPH member");
+  await expect(page.getByText(/Member since/)).toHaveCount(0);
+  const stats = page.getByRole("region", { name: "Your orders" });
+  await expect(stats.getByRole("definition")).toHaveText(["2", "2", "1"]);
+  await expect(stats.getByRole("term")).toHaveText(["Ongoing", "Delivered", "Cancelled"]);
+  await expect(stats.getByRole("link")).toHaveCount(0);
+  await expect(stats).toContainText("Counted from your 200 most recent orders.");
   await reads.toHaveCount(1);
   expect(new URL(reads.requests[0].url()).search).toBe("?limit=200&offset=0");
+  // No links that repeat the navbar, and no Refresh photo.
+  await expect(page.getByRole("main").getByRole("link", { name: "Saved addresses" })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole("button", { name: /Refresh/ })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
-  await page.screenshot({ path: info.outputPath("profile-overview.png"), fullPage: true });
+  await page.screenshot({ path: info.outputPath("profile.png"), fullPage: true });
 });
 
-test("expired avatar falls back to initials and refreshes from the session", async ({
+test("an expired avatar falls back to initials, and a failed order count offers Try again", async ({
   page,
   context,
   api,
@@ -135,33 +85,41 @@ test("expired avatar falls back to initials and refreshes from the session", asy
 }) => {
   // The expired photo link answers 403 on purpose.
   guards.allowConsoleError(/Failed to load resource.*403.*media\.example\.invalid\/avatar\.svg/);
-  let refreshed = false;
-  api.set({
-    "GET /api/auth/session": () => ({
-      json: {
-        profile: factories.profile({
-          ...profile,
-          avatarUrl: `https://media.example.invalid/avatar.svg?version=${refreshed ? 2 : 1}`,
-        }),
-      },
-    }),
-    "GET /api/customer/bookings": unavailable,
-  });
+  api.set({ "GET /api/customer/bookings": unavailable });
   await context.route("https://media.example.invalid/avatar.svg?version=1", (route) =>
     route.fulfill({ status: 403, body: "Expired" }),
   );
   await page.goto("/member/profile");
-  const overview = page.getByRole("region", { name: "Account overview" });
-  await expect(overview.locator(".member-avatar")).toHaveText("TM");
-  await expect(overview.getByRole("alert")).toContainText("Order statistics could not");
-  refreshed = true;
-  await overview.getByRole("button", { name: "Refresh profile photo" }).click();
-  await expect(overview.locator("img")).toHaveAttribute(
-    "src",
-    "https://media.example.invalid/avatar.svg?version=2",
-  );
-  await expect(page.getByRole("banner").locator(".member-avatar img")).toHaveAttribute(
-    "src",
-    "https://media.example.invalid/avatar.svg?version=2",
-  );
+  const details = page.getByRole("region", { name: "Your details" });
+  await expect(details.locator(".member-avatar")).toHaveText("TM");
+  const stats = page.getByRole("region", { name: "Your orders" });
+  await expect(stats.getByRole("alert")).toContainText("Unavailable");
+  api.set({ "GET /api/customer/bookings": { json: factories.ordersPage([]) } });
+  await stats.getByRole("button", { name: "Try again" }).click();
+  await expect(stats.getByRole("definition")).toHaveText(["0", "0", "0"]);
+});
+
+test("a pending member gets the same page without order counts", async ({ page, context }) => {
+  await signInAs(context, "pending");
+  await page.goto("/member/profile");
+  await expect(page.getByRole("heading", { name: "Profile", level: 1 })).toBeVisible();
+  await expect(
+    page.getByText("Awaiting approval. You can update your details while you wait."),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your orders" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Sign-in and security" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Notifications" })).toBeVisible();
+});
+
+test("the old notification settings and confirm email addresses open Profile", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/member/notification-preferences");
+  await expect(page).toHaveURL(/\/member\/profile#notifications$/);
+  await expect(page.getByRole("region", { name: "Notifications" })).toBeVisible();
+  await signInAs(context, "unconfirmed");
+  await page.goto("/member/confirm-email");
+  await expect(page).toHaveURL(/\/member\/profile#confirm-email$/);
+  await expect(page.getByRole("heading", { name: "Confirm your email" })).toBeVisible();
 });

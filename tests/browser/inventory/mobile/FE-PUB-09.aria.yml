@@ -2,52 +2,83 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /member
-    - text: ""
-  - link "Help":
-    - /url: /help-faqs
+    - /url: /login
+  - navigation "Main":
+    - text: Help
+    - link "Sign in":
+      - /url: /login
 - main:
-  - article:
+  - complementary:
     - heading "Help" [level=1]
-    - region "Getting started":
-      - heading "Getting started" [level=2]
-      - group: Can I use my existing account?
-      - group: How do I place a booking?
-      - group: Why is my account pending?
-      - group: Can I book a same-day pickup?
-    - region "Deliveries":
-      - heading "Deliveries" [level=2]
-      - group: What areas do you serve?
-      - group: How do I track my delivery?
-      - group: What if nobody is home at delivery?
-      - group: Can I cancel a booking?
-      - group: Where are my orders?
-    - region "Payments and fees":
-      - heading "Payments and fees" [level=2]
-      - group: What is the delivery fee?
-      - group: How does cash on delivery (COD) work?
-    - region "Account and security":
-      - heading "Account and security" [level=2]
-      - group: How do I change my account details?
-      - group: I forgot my password.
-    - navigation "More information":
-      - link "Delivery guidelines":
-        - /url: /delivery-guidelines
-      - link "Terms of Service":
-        - /url: /terms-of-service
-      - link "Privacy Policy":
-        - /url: /privacy-policy
+    - paragraph: Answers to common questions about booking, deliveries and your account.
+    - navigation "On this page":
+      - paragraph: On this page
+      - list:
+        - listitem:
+          - link "Getting started":
+            - /url: "#getting-started"
+        - listitem:
+          - link "Deliveries":
+            - /url: "#deliveries"
+        - listitem:
+          - link "Payments and fees":
+            - /url: "#payments-and-fees"
+        - listitem:
+          - link "Account and security":
+            - /url: "#account-and-security"
+  - region "Getting started":
+    - heading "Getting started" [level=2]
+    - heading "How do I place a booking?" [level=3]
+    - paragraph: Select Book a delivery on Home. Enter the pickup address, delivery address and recipient details, review the fee, then confirm your booking.
+    - heading "Why is my account pending?" [level=3]
+    - paragraph: New accounts need administrator approval, which typically takes 1–2 business days. You will get a notification when your account is approved. You can update your name and mobile number in Profile while you wait.
+    - heading "Can I book a same-day pickup?" [level=3]
+    - paragraph: /Yes, before the daily cutoff shown on the booking form, when a rider on a route today is near your pickup address\. The rider has \d+ minutes to accept\. If the rider declines or does not answer, your pickup moves to the next day\./
+  - region "Deliveries":
+    - heading "Deliveries" [level=2]
+    - heading "What areas do you serve?" [level=3]
+    - paragraph: We currently serve Metro Manila and select nearby areas. The booking form tells you if an address is outside the service area.
+    - heading "How do I track my delivery?" [level=3]
+    - paragraph: Open the order from the Orders page to see its status updates. While it is out for delivery, the order shows your rider and their last recorded location.
+    - heading "What if nobody is home at delivery?" [level=3]
+    - paragraph:
+      - text: Your rider will attempt delivery. If it is unsuccessful after the maximum attempts, the order is marked as failed.
       - link "Contact support":
         - /url: /contact-support
+      - text: to arrange a re-delivery.
+    - heading "Can I cancel a booking?" [level=3]
+    - paragraph: Bookings can be cancelled before they are assigned to a batch. Once a rider has picked up your package, cancellation is no longer possible.
+    - heading "Where are my orders?" [level=3]
+    - paragraph: Sign in and open the Orders page. Search by booking reference, recipient or delivery address.
+  - region "Payments and fees":
+    - heading "Payments and fees" [level=2]
+    - heading "What is the delivery fee?" [level=3]
+    - paragraph: A flat delivery fee applies to each booking, regardless of distance within the service area. The booking form shows the current fee before you confirm.
+    - heading "How does cash on delivery (COD) work?" [level=3]
+    - paragraph: If you choose COD, your recipient pays the item amount plus the delivery fee on receipt. Enter the correct item amount when you book.
+  - region "Account and security":
+    - heading "Account and security" [level=2]
+    - heading "How do I change my account details?" [level=3]
+    - paragraph: Open Profile from the account menu to edit your name and mobile number, or change your email and password. You need your current password. A new email is confirmed with a 6-digit code sent to it. Changing your password signs out your other devices.
+    - heading "I forgot my password." [level=3]
+    - paragraph:
+      - link "Request a password reset":
+        - /url: /forgot-password
+      - text: /\. We email a 6-digit code to your account email\. Enter it with your new password within \d+ minutes\. If the code does not arrive, request a new one after a minute\./
 - contentinfo:
   - text: Renier Express
-  - navigation "Legal":
-    - link "Delivery guidelines":
-      - /url: /delivery-guidelines
-    - link "Terms of Service":
-      - /url: /terms-of-service
-    - link "Privacy Policy":
-      - /url: /privacy-policy
-    - link "Contact support":
-      - /url: /contact-support
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

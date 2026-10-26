@@ -69,57 +69,60 @@ test.beforeEach(async ({ context, api }) => {
   });
 });
 
-async function review(page: Page) {
+async function prepare(page: Page) {
   await page.goto("/member/bookings/new");
-  await page.getByLabel("Request same-day pickup", { exact: true }).check();
-  await page.getByLabel("Saved pickup address").selectOption("pickup");
-  await page.getByLabel("Saved recipient address").selectOption("recipient");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByLabel("Same-day pickup", { exact: true }).check();
+  await page.getByRole("combobox", { name: "Delivery address" }).click();
+  await page.getByRole("option", { name: /^Office/ }).click();
   await page.getByLabel("What are you sending?").fill("Parcel");
-  await expect(page.getByLabel("Pickup date", { exact: true })).toHaveCount(0);
-  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-  await page.getByRole("button", { name: "Review booking" }).click();
-  await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
 }
 
-test("same-day option is gated while scheduled booking remains available", async ({ page }) => {
+test("same-day is the second choice card while scheduled booking stays the default", async ({
+  page,
+}) => {
   await page.goto("/member/bookings/new");
-  await expect(page.getByLabel("Request same-day pickup", { exact: true })).toHaveCount(
-    enabled ? 1 : 0,
-  );
-  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
+  if (!enabled) {
+    await expect(page.getByLabel("Same-day pickup", { exact: true })).toHaveCount(0);
+    return;
+  }
+  await expect(page.getByLabel("Scheduled pickup", { exact: true })).toBeChecked();
+  await expect(page.getByLabel("Same-day pickup", { exact: true })).toBeEnabled();
+  await expect(
+    page.getByText("A nearby rider collects it today. Closes at 8:00 PM."),
+  ).toBeVisible();
 });
 
-test("switching modes preserves scheduled dates and does not send a booking", async ({ page }) => {
+test("switching service keeps the chosen dates and sends nothing", async ({ page }) => {
   test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
   const scheduled = expectRequests(page, "POST", "/api/customer/bookings");
   const sameDay = expectRequests(page, "POST", "/api/customer/bookings/intraday");
-  await review(page);
-  await page.getByRole("button", { name: "Back", exact: true }).click();
-  await page.getByLabel("Schedule a delivery", { exact: true }).check();
-  await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-  await page.getByLabel("Preferred time window").selectOption("morning");
-  await page.getByLabel("Request same-day pickup", { exact: true }).check();
-  await expect(page.getByLabel("Pickup date", { exact: true })).toHaveCount(0);
-  await expect(page.getByLabel("Delivery date", { exact: true })).toHaveValue("2030-10-02");
-  await page.getByLabel("Schedule a delivery", { exact: true }).check();
-  await expect(page.getByLabel("Pickup date", { exact: true })).toHaveValue("2030-10-01");
-  await expect(page.getByLabel("Delivery date", { exact: true })).toHaveValue("2030-10-02");
-  await expect(page.getByLabel("Preferred time window")).toHaveValue("morning");
+  await page.goto("/member/bookings/new");
+  await page.getByLabel(/^Pickup date/).fill("2030-10-03");
+  await page.getByLabel(/^Delivery date/).fill("2030-10-04");
+  await page.getByLabel("Delivery time (optional)").selectOption("evening");
+  await page.getByLabel("Same-day pickup", { exact: true }).check();
+  // Same-day: pickup is today, no time window.
+  await expect(page.getByLabel(/^Pickup date/)).toHaveCount(0);
+  await expect(page.getByText(/^Today, /)).toBeVisible();
+  await expect(page.getByLabel("Delivery time (optional)")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Send pickup request" })).toBeVisible();
+  await page.getByLabel("Scheduled pickup", { exact: true }).check();
+  await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-03");
+  await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-04");
+  await expect(page.getByLabel("Delivery time (optional)")).toHaveValue("evening");
   expect(scheduled.count + sameDay.count).toBe(0);
 });
 
-test("one same-day request shows pending then accepted status on the same order", async ({
+test("one same-day request opens the order waiting for a rider, then shows it accepted", async ({
   page,
   api,
-}, info) => {
+}) => {
   test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+  await page.clock.install();
   let accepted = false;
-  const capacityReads = expectRequests(page, "GET", "/api/customer/ai/capacity/:date");
   const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
+  const capacityReads = expectRequests(page, "GET", "/api/customer/ai/capacity/:date");
   api.set({
-    "GET /api/customer/ai/capacity/:date": { abort: "failed" },
     "POST /api/customer/bookings/intraday": { json: createdOrder },
     "GET /api/customer/bookings/same-day-1": () => ({
       json: accepted
@@ -136,28 +139,20 @@ test("one same-day request shows pending then accepted status on the same order"
               },
             ],
           }
-        : order,
+        : { ...order, intradayExpiresAt: new Date(Date.now() + 600_000).toISOString() },
     }),
   });
-  await review(page);
+  await prepare(page);
+  // The form reads capacity for the scheduled dates; sending same-day does not.
+  const readsBefore = capacityReads.count;
   await page.getByRole("button", { name: "Send pickup request" }).click();
-  await expect(page.getByRole("heading", { name: "Pickup request sent" })).toBeFocused();
-  await expect(page.getByText("Requested delivery", { exact: true }).locator("..")).toContainText(
-    "2030-10-02",
-  );
-  await expect(page.getByRole("heading", { name: "Waiting for rider response" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Booking confirmed" })).toHaveCount(0);
-  await page.screenshot({ path: info.outputPath("same-day-pending.png"), fullPage: true });
-  accepted = true;
-  await page.getByRole("button", { name: "Refresh request status" }).click();
-  await expect(
-    page.getByText("Your same-day pickup was accepted.", { exact: false }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "View booking" }).click();
   await expect(page).toHaveURL(/\/member\/bookings\/same-day-1$/);
-  await expect(
-    page.getByText("Your same-day pickup was accepted.", { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Waiting for a rider", level: 1 })).toBeVisible();
+  await expect(page.getByText(/The rider has until/)).toBeVisible();
+  accepted = true;
+  // The waiting order is read every 10 seconds.
+  await page.clock.fastForward(11000);
+  await expect(page.getByText("A rider accepted your same-day pickup.")).toBeVisible();
   await requests.toHaveBodies([
     {
       pickupAddress: pickup.formattedAddress,
@@ -168,58 +163,53 @@ test("one same-day request shows pending then accepted status on the same order"
       dropoffLongitude: 121.022,
       recipientName: "Recipient",
       recipientContact: "09123456789",
+      // The delivery date the member chose is kept, as in the app.
       preferredDeliveryDate: "2030-10-02",
       itemDescription: "Parcel",
       paymentOnDelivery: false,
       codAmount: 0,
     },
   ]);
-  expect(capacityReads.count).toBe(0);
+  expect(capacityReads.count).toBe(readsBefore);
 });
 
 for (const reason of ["declined: Route full", "timed out; queued for next-day batching"]) {
-  test(`saved request reflects ${reason} without a replacement booking`, async ({ page, api }) => {
+  test(`a request that was ${reason.split(/[:;]/)[0]} says the pickup moved`, async ({
+    page,
+    api,
+  }) => {
     test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
-    let fallback = false;
-    const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
     api.set({
-      "POST /api/customer/bookings/intraday": { json: createdOrder },
-      "GET /api/customer/bookings/same-day-1": () => ({
-        json: fallback
-          ? {
-              ...order,
-              intradayExpiresAt: null,
-              currentStatus: "confirmed",
-              preferredPickupDate: "2030-10-02",
-              preferredDeliveryDate: "2030-10-02",
-              history: [
-                {
-                  id: "fallback",
-                  toStatus: "confirmed",
-                  createdAt: "2030-10-01T08:11:00Z",
-                  remarks: `Intra-day insertion ${reason}`,
-                },
-              ],
-            }
-          : order,
-      }),
+      "GET /api/customer/bookings/same-day-1": {
+        json: {
+          ...order,
+          intradayExpiresAt: null,
+          currentStatus: "confirmed",
+          preferredPickupDate: "2030-10-02",
+          preferredDeliveryDate: "2030-10-02",
+          history: [
+            {
+              id: "fallback",
+              toStatus: "confirmed",
+              createdAt: "2030-10-01T08:11:00Z",
+              remarks: `Intra-day insertion ${reason}`,
+            },
+          ],
+        },
+      },
     });
-    await review(page);
-    await page.getByRole("button", { name: "Send pickup request" }).click();
-    await expect(page.getByRole("heading", { name: "Waiting for rider response" })).toBeVisible();
-    fallback = true;
-    await page.getByRole("button", { name: "Refresh request status" }).click();
-    await expect(page.getByRole("heading", { name: "Pickup rescheduled" })).toBeVisible();
-    await expect(page.getByText("Pickup: 2030-10-02.", { exact: false })).toBeVisible();
-    await requests.toHaveCount(1);
+    await page.goto("/member/bookings/same-day-1");
+    await expect(page.getByText("No rider accepted in time.")).toBeVisible();
+    await expect(page.getByText("Pickup moved to Wed, Oct 2, 2030.")).toBeVisible();
   });
 }
 
-test("no-rider response preserves the draft and allows an explicit scheduled choice", async ({
+test("a no-rider refusal keeps the form and switches to a scheduled pickup to book", async ({
   page,
   api,
 }) => {
   test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
+  const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
   api.set({
     "POST /api/customer/bookings/intraday": {
       status: 409,
@@ -230,27 +220,30 @@ test("no-rider response preserves the draft and allows an explicit scheduled cho
       },
     },
   });
-  await review(page);
+  await prepare(page);
   await page.getByRole("button", { name: "Send pickup request" }).click();
-  await expect(
-    page.getByText("Riders are out today, but none is close enough", { exact: false }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Pickup request sent" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Back", exact: true }).click();
-  await page.getByLabel("Schedule a delivery", { exact: true }).check();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Riders are out today, but none is close enough",
+  );
+  await expect(page.getByLabel("Scheduled pickup", { exact: true })).toBeChecked();
+  await expect(page.getByLabel("Scheduled pickup", { exact: true })).toBeFocused();
   await expect(page.getByLabel("What are you sending?")).toHaveValue("Parcel");
-  await expect(page.getByLabel("Pickup date", { exact: true })).toBeVisible();
+  await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-01");
+  await expect(page.getByRole("button", { name: "Book delivery" })).toBeEnabled();
+  await requests.toHaveCount(1);
 });
 
-test("lost response cannot resend the same-day request", async ({ page, api }) => {
+test("a lost same-day response is never resent", async ({ page, api }) => {
   test.skip(!enabled, "Same-day booking is turned off (TEST_INTRADAY_V1=false).");
   const requests = expectRequests(page, "POST", "/api/customer/bookings/intraday");
   api.set({ "POST /api/customer/bookings/intraday": { abort: "failed" } });
-  await review(page);
+  await prepare(page);
   await page.getByRole("button", { name: "Send pickup request" }).click();
-  await expect(page.getByRole("link", { name: "Check your orders" })).toBeVisible();
+  await expect(
+    page.getByText("We couldn't confirm whether your booking went through."),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Send pickup request" })).toBeDisabled();
-  await expect(page.getByLabel("Schedule a delivery", { exact: true })).toBeDisabled();
+  await expect(page.getByLabel("Scheduled pickup", { exact: true })).toBeDisabled();
   await requests.toHaveCount(1);
 });
 
@@ -266,10 +259,9 @@ test("same-day pickup is closed after the daily cutoff", async ({ page, api }) =
     },
   });
   await page.goto("/member/bookings/new");
-  const sameDay = page.getByLabel("Request same-day pickup", { exact: true });
-  await expect(sameDay).toBeDisabled();
+  await expect(page.getByLabel("Same-day pickup", { exact: true })).toBeDisabled();
   await expect(
-    page.getByText("Same-day pickup closes at the daily 20:00 cutoff.", { exact: false }),
+    page.getByText("Same-day pickup closes at 8:00 PM (Philippine time). Book a scheduled pickup."),
   ).toBeVisible();
-  await expect(page.getByLabel("Schedule a delivery", { exact: true })).toBeChecked();
+  await expect(page.getByLabel("Scheduled pickup", { exact: true })).toBeChecked();
 });

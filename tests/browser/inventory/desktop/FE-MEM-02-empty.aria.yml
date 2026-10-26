@@ -3,27 +3,38 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
-    - link "Home":
-      - /url: /member
+  - navigation "Main":
+    - text: Home
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
-  - button "Notifications"
-  - button "Account": Test Member
-- main:
-  - paragraph: /Good (morning|afternoon|evening), Test/
-  - heading "Delivery overview" [level=1]
-  - link "Book a delivery":
-    - /url: /member/bookings/new
   - search:
-    - text: Find an order
-    - searchbox "Find an order"
-  - region "Your orders":
-    - heading "No orders yet" [level=3]
-    - paragraph: Book your first delivery to track its progress here.
+    - text: Search orders
+    - searchbox "Search orders"
+  - button "Notifications"
+  - button "Account"
+- main:
+  - heading "Your deliveries" [level=1]
+  - region "Book your first delivery":
+    - heading "Book your first delivery" [level=2]
+    - paragraph: Your orders and their status will show here.
+    - link "Book a delivery":
+      - /url: /member/bookings/new
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

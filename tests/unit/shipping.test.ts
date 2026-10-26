@@ -10,7 +10,7 @@ import {
   withinCoverage,
   type ShippingSettings,
 } from "@/lib/api/shipping";
-import { orderStatusTone, philippineGreeting } from "@/lib/api/order-actions";
+import { orderStatusTone } from "@/lib/api/order-actions";
 import { isSameLocation, SAME_ADDRESS_MESSAGE } from "@/lib/api/distinct-addresses";
 import {
   contactError,
@@ -214,11 +214,6 @@ describe("same-day payload", () => {
 });
 
 describe("member presentation parity", () => {
-  it("uses Philippine time for the home greeting", () => {
-    expect(philippineGreeting(new Date("2026-09-08T23:00:00Z"))).toBe("Good morning");
-    expect(philippineGreeting(new Date("2026-09-09T06:00:00Z"))).toBe("Good afternoon");
-    expect(philippineGreeting(new Date("2026-09-09T12:00:00Z"))).toBe("Good evening");
-  });
   it.each([
     ["delivered", "status-success"],
     ["confirmed", "status-confirmed"],

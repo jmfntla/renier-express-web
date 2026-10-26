@@ -3,35 +3,74 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
-  - button "Account": Test Member
+  - button "Account"
 - main:
-  - region "How to book and track a delivery":
-    - heading "How to book and track a delivery" [level=1]
-    - list:
-      - listitem:
-        - heading "Prepare your delivery" [level=2]
-        - paragraph: Have the pickup and recipient addresses, recipient mobile number and parcel description ready. Saved addresses can fill these details for your next booking.
-      - listitem:
-        - heading "Review before booking" [level=2]
-        - paragraph: Choose the schedule, check the delivery fee and enter an item amount only if it must be collected from the recipient. Confirm the total before submitting. If a response is interrupted, check Orders before trying again.
-      - listitem:
-        - heading "Follow your order" [level=2]
-        - paragraph: Open Orders for delivery updates and available actions. The notification bell opens updates over your current page. Your profile and notification preferences are in the account menu.
+  - region "You're verified, Test.":
+    - heading "You're verified, Test." [level=1]
+    - paragraph: Your DCPH membership is confirmed. You can now book deliveries.
     - alert:
-      - paragraph: We could not save that you have read this guide. Try again, or continue for now.
+      - paragraph: We couldn't save that you've seen this guide.
+      - button "Try again"
       - link "Continue without saving":
         - /url: /member?onboarding=later
-    - button "Book a delivery"
-    - button "Go to Home"
+    - region "Booking in 3 steps":
+      - heading "Booking in 3 steps" [level=2]
+      - list:
+        - listitem:
+          - paragraph:
+            - strong: Your details.
+            - text: Enter the pickup address and the recipient's name, mobile number and address. Your name and number come from your profile.
+        - listitem:
+          - paragraph:
+            - strong: Pick a date.
+            - text: Choose a pickup and delivery date, and a morning, afternoon or evening window.
+        - listitem:
+          - paragraph:
+            - strong: Confirm.
+            - text: Review the total and submit. You can then follow the order on the Orders page.
+    - region "Good to know":
+      - heading "Good to know" [level=2]
+      - list:
+        - listitem:
+          - strong: Saved addresses.
+          - text: Save pickup and delivery places on the Saved addresses page and pick them when you book.
+        - listitem:
+          - strong: Same-day pickup.
+          - text: /Need it today\? Choose same-day pickup when you book\. A nearby rider has \d+ minutes to accept\./
+        - listitem:
+          - strong: Delivery window.
+          - text: Your date and time window set when to expect the delivery. Every status change is logged on the order.
+        - listitem:
+          - strong: Live map.
+          - text: When your order is out for delivery, its page shows the rider on a map.
+        - listitem:
+          - strong: Updates.
+          - text: Updates about your orders appear under the bell at the top right.
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

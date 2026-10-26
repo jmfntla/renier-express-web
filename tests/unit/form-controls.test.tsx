@@ -17,7 +17,8 @@ it("connects labels, hints and errors without leaving a stale description", asyn
     <Field id="name" label="Full name" hint="Your registered name" error="Enter your name" />,
   );
   expect(field.getAttribute("aria-invalid")).toBe("true");
-  expect(field.getAttribute("aria-describedby")).toBe("name-error");
+  // The hint stays part of the description next to the error.
+  expect(field.getAttribute("aria-describedby")).toBe("name-hint name-error");
   expect(document.getElementById("name-error")?.textContent).toBe("Enter your name");
   rerender(<Field id="name" label="Full name" />);
   expect(field.getAttribute("aria-invalid")).toBe("false");
@@ -34,12 +35,27 @@ it("toggles password visibility by keyboard while retaining the value and error"
   expect(toggle.getAttribute("type")).toBe("button");
   await user.keyboard(" ");
   expect(field.type).toBe("text");
-  expect(toggle.getAttribute("aria-pressed")).toBe("true");
+  // The toggle's text and accessible name switch together.
+  expect(toggle.textContent).toBe("Hide");
+  expect(toggle.getAttribute("aria-label")).toBe("Hide new password");
+  expect(toggle.hasAttribute("aria-pressed")).toBe(false);
   expect(field.value).toBe("Secret-pass1");
   expect(field.getAttribute("aria-describedby")).toBe("secret-error");
   await user.keyboard("{Enter}");
   expect(field.type).toBe("password");
+  expect(toggle.getAttribute("aria-label")).toBe("Show new password");
   expect(screen.queryByText("Secret-pass1")).toBeNull();
+});
+it("marks required fields with a hidden star and says (optional) in the name", () => {
+  render(
+    <>
+      <Field id="a" label="Recipient name" markRequired />
+      <Field id="b" label="Notes" optional />
+    </>,
+  );
+  const required = screen.getByRole("textbox", { name: "Recipient name" });
+  expect(required.getAttribute("aria-required")).toBe("true");
+  expect(screen.getByRole("textbox", { name: "Notes (optional)" })).toBeTruthy();
 });
 it("announces success as status and failure as alert", () => {
   const { rerender } = render(<FormMessage>Could not save</FormMessage>);

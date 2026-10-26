@@ -19,7 +19,13 @@ async function fast3G(context: BrowserContext) {
     const response = await route.fetch();
     const body = await response.body();
     await pause((body.length * 8000) / profile.downloadBitsPerSecond);
-    await route.fulfill({ response, body });
+    try {
+      await route.fulfill({ response, body });
+    } catch (error) {
+      // The browser dropped the request during the delay (a navigation cancels
+      // a pending prefetch). Any other routing error still fails the test.
+      if (!String(error).includes("Route is already handled")) throw error;
+    }
   });
 }
 
@@ -27,10 +33,13 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
   test.setTimeout(60000);
   test.beforeEach(async ({ context }) => fast3G(context));
   test.afterEach(async ({ page, context }) => {
-    // Drain delayed prefetch/asset responses before the next worker test begins.
-    // Waiting preserves genuine failures; ignoring route errors would hide them.
+    // Let delayed prefetch and asset responses finish, then drop the route.
+    // Each test has its own context, so a handler still running after the
+    // test cannot reach the next one. Waiting for every handler could hang
+    // until the test timeout when a prefetch fetch never returns (seen on
+    // Linux WebKit); errors during the test itself still fail it.
     await page.waitForLoadState("networkidle", { timeout: 15000 });
-    await context.unrouteAll({ behavior: "wait" });
+    await context.unrouteAll({ behavior: "ignoreErrors" });
   });
 
   test("sign in shows progress and sends exactly one request", async ({ page }) => {
@@ -39,13 +48,13 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
     await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
     await page.getByLabel("Password", { exact: true }).fill(FIXTURE_PASSWORD);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Signing in...", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Signing in…", exact: true })).toBeDisabled();
     await expect(page).toHaveURL(/\/member$/, { timeout: 20000 });
-    await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeVisible();
     await writes.toHaveCount(1);
   });
 
-  test("Home displays loading activity then retains usable search", async ({
+  test("Home displays loading activity then the navbar search opens the results", async ({
     page,
     context,
     api,
@@ -55,12 +64,14 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
       "GET /api/customer/bookings": { json: factories.ordersPage([factories.orderSummaryOf()]) },
     });
     await page.goto("/member");
-    await expect(page.getByRole("status").filter({ hasText: "Loading orders..." })).toBeVisible();
-    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
-    await page.getByRole("searchbox", { name: "Find an order" }).fill("REF-001");
+    await expect(page.getByRole("status", { name: "Loading your orders" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Test Recipient", exact: true })).toBeVisible();
+    const search = page.getByRole("searchbox", { name: "Search orders" });
+    await search.fill("REF-001");
+    await search.press("Enter");
     await expect(page).toHaveURL(/\/member\/orders\?search=REF-001/, { timeout: 15000 });
-    await expect(page.getByRole("searchbox", { name: "Search orders" })).toHaveValue("REF-001");
-    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+    await expect(search).toHaveValue("REF-001");
+    await expect(page.getByRole("link", { name: "Test Recipient", exact: true })).toBeVisible();
   });
 
   test("Orders loading, search and filters settle without losing input", async ({
@@ -77,10 +88,11 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
       }),
     });
     await page.goto("/member/orders");
-    await expect(page.getByRole("status").filter({ hasText: "Loading orders..." })).toBeVisible();
-    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Loading orders" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Test Recipient", exact: true })).toBeVisible();
     const search = page.getByRole("searchbox", { name: "Search orders" });
     await search.fill("REF-001");
+    await search.press("Enter");
     await expect(page).toHaveURL(/search=REF-001/, { timeout: 15000 });
     await page.getByRole("button", { name: "Ongoing", exact: true }).click();
     await expect(page).toHaveURL(/view=active/, { timeout: 15000 });
@@ -89,7 +101,7 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
       "aria-pressed",
       "true",
     );
-    await expect(page.getByRole("link", { name: "REF-001", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Test Recipient", exact: true })).toBeVisible();
   });
 
   test("Book loads saved addresses, retains entered details and submits once", async ({
@@ -114,32 +126,28 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
         await pause(1200);
         return { json: factories.bookingCreatedOf() };
       },
+      "GET /api/customer/bookings/:id": ({ params }) => ({
+        json: factories.orderDetailOf({ id: params.id }),
+      }),
     });
     const writes = expectRequests(page, "POST", "/api/customer/bookings");
     await page.goto("/member/bookings/new");
-    await expect(
-      page.getByRole("status").filter({ hasText: "Loading saved addresses..." }),
-    ).toBeVisible();
-    await expect(page.getByLabel("Saved pickup address")).toBeVisible();
-    await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-    await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Pickup address" })).toContainText("Home");
+    await page.getByRole("combobox", { name: "Delivery address" }).click();
+    await page.getByRole("option", { name: /^Office/ }).click();
     await page.getByLabel("What are you sending?").fill("Slow connection parcel");
-    await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-    await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-    await page.getByLabel("Preferred time window").selectOption("morning");
-    await page.getByRole("button", { name: "Review booking" }).click();
-    await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
-    await expect(page.getByText("Slow connection parcel", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Confirm booking" }).click();
-    await expect(page.getByRole("button", { name: "Please wait...", exact: true })).toBeDisabled();
-    await expect(page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible({
-      timeout: 15000,
-    });
+    await page.getByLabel("Delivery time").selectOption("evening");
+    const summary = page.getByRole("complementary", { name: "Summary" });
+    await summary.getByRole("button", { name: "Book delivery" }).click();
+    // In flight: the button stays put, says so, and cannot send again.
+    await expect(summary.getByRole("button", { name: "Booking…" })).toBeDisabled();
+    await expect(page.getByLabel("What are you sending?")).toHaveValue("Slow connection parcel");
+    await expect(page).toHaveURL(/\/member\/bookings\/order-new$/, { timeout: 15000 });
     await writes.toHaveCount(1);
     expect(writes.bodies()[0]).toMatchObject({
       itemDescription: "Slow connection parcel",
       recipientName: "Test Recipient",
+      timeWindowPreference: "evening",
     });
   });
 });

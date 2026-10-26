@@ -36,4 +36,17 @@ Desktop and phone checks verify that sign-in shows a disabled progress button an
 
 ## Current evidence
 
-The budget checker and targeted ESLint/format checks pass locally. Linux Lighthouse measurements are pending CI execution. On 2026-10-14, `PLAYWRIGHT_BROWSER=webkit npm run test:e2e -- performance-network --workers=2` passed all eight desktop/phone checks in 38.9 seconds against the upgraded production build. Teardown waits for network idle before draining delayed handlers, preventing unfinished prefetch responses from contaminating the next test; no route errors are ignored. This document makes no claim about real devices, staging performance, production backend latency or field INP.
+Latest Linux CI measurement: PR #6 run [39647354119](https://github.com/jmfntla/renier-express-web/actions/runs/39647354119) (2026-10-22, commit `997d1c3`). LCP in seconds for the three runs, then CLS:
+
+| Page | LCP runs | CLS | Verdict |
+| --- | --- | --- | --- |
+| Sign in | 2.68, 2.30, 2.33 | 0 | Fails (one run over 2.5 s) |
+| Home | 2.09, 2.02, 2.15 | 0.011 | Passes |
+| Orders | 2.00, 2.00, 2.16 | 0 | Passes |
+| Book | 2.31, 2.38, 2.91 | 0.037 | Fails (one run over 2.5 s) |
+
+Final PR #6 run [39653170348](https://github.com/jmfntla/renier-express-web/actions/runs/39653170348) (commit `763c63c`): sign in 1.89, 2.57, 1.18 s; Home 2.09, 2.00, 2.00 s; Orders 2.01, 2.09, 2.00 s; Book 2.91, 3.01, 2.90 s; CLS unchanged; every interaction sample passes. Home and Orders pass in both runs; Book fails in both.
+
+In the first run, interaction samples pass on Home, Orders and Book. On sign-in one typing sample took 664 ms (budget 200 ms). The CI step stays report-only until every budget passes; see W8 in `docs/PLAN.md` for what changed and what is next.
+
+The WebKit slow-response suite (`performance-network.spec.ts`) passes on desktop and phone (120/120 over five repeats together with `account-status.spec.ts`, 2026-10-22). This document makes no claim about real devices, staging performance, production backend latency or field INP.

@@ -2,78 +2,104 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /member
-    - text: ""
-  - link "Help":
-    - /url: /help-faqs
+    - /url: /login
+  - navigation "Main":
+    - link "Help":
+      - /url: /help-faqs
+    - link "Sign in":
+      - /url: /login
 - main:
-  - article:
+  - complementary:
     - heading "Terms of Service" [level=1]
-    - region "1. Acceptance of terms":
-      - heading "1. Acceptance of terms" [level=2]
-      - paragraph: By using Renier Express, through this website or the mobile app, you agree to be bound by these Terms of Service. If you do not agree to these terms, stop using the service.
-    - region "2. Eligibility":
-      - heading "2. Eligibility" [level=2]
-      - paragraph: Renier Express is a delivery service for DCPH (Dachshund Club of the Philippines) members and their approved contacts. A valid, administrator-approved account is required to place bookings. New accounts go through an approval process that typically takes 1–2 business days.
-    - region "3. Booking policy":
-      - heading "3. Booking policy" [level=2]
+    - navigation "On this page":
+      - paragraph: On this page
       - list:
-        - listitem: All bookings are subject to daily capacity limits and delivery area coverage.
-        - listitem: Bookings for next-day delivery must be placed before the daily cutoff time shown on the booking form (Philippine time).
-        - listitem: Same-day bookings are accepted subject to rider availability.
-        - listitem: Bookings outside our service area will not be accepted.
-        - listitem: Once a booking is assigned to a batch or picked up by a rider, cancellation is no longer possible.
-    - region "4. Payments and fees":
-      - heading "4. Payments and fees" [level=2]
-      - paragraph: A flat delivery fee applies to each booking regardless of distance within the service area. The booking form shows the current fee before you confirm.
-      - paragraph: /For cash on delivery \(COD\) orders, the recipient pays the declared item amount plus the delivery fee on receipt\. Renier Express is not responsible for incorrect item amounts entered by the sender\. Disputes about COD collection must be raised within \d+ hours of delivery\./
-    - region "5. Sender responsibilities":
-      - heading "5. Sender responsibilities" [level=2]
-      - paragraph: "As a sender, you are responsible for:"
-      - list:
-        - listitem: Making sure the item is properly packaged and within our size and weight limits.
-        - listitem: Giving accurate pickup and delivery addresses, and making sure someone is available.
-        - listitem: Not sending prohibited items (see the Delivery guidelines).
-        - listitem: Making sure the recipient’s contact details are correct.
-    - region "6. Limitation of liability":
-      - heading "6. Limitation of liability" [level=2]
-      - paragraph: "Renier Express is not liable for:"
-      - list:
-        - listitem: Loss or damage resulting from inaccurate address or contact information given by the sender.
-        - listitem: Items that are prohibited, improperly packaged or over our size and weight limits.
-        - listitem: Delays caused by force majeure events (weather, traffic, emergencies).
-        - listitem: /Claims for lost or damaged goods raised later than \d+ hours after the expected delivery date\./
-    - region "7. Account suspension and termination":
-      - heading "7. Account suspension and termination" [level=2]
-      - paragraph: Renier Express may suspend or permanently close accounts that violate these Terms of Service, engage in fraudulent activity, abuse the platform or harass staff or riders, or repeatedly give false information in bookings.
-    - region "8. Changes to terms":
-      - heading "8. Changes to terms" [level=2]
-      - paragraph: Renier Express may update these Terms of Service at any time. Continued use of the service after a change means you accept the revised terms. Significant changes will be announced in a notification.
-    - region "9. Contact":
-      - heading "9. Contact" [level=2]
-      - paragraph:
-        - text: For questions about these Terms of Service, see
-        - link "Contact support":
-          - /url: /contact-support
-        - text: .
-    - navigation "More information":
-      - link "Help":
-        - /url: /help-faqs
-      - link "Delivery guidelines":
-        - /url: /delivery-guidelines
-      - link "Privacy Policy":
-        - /url: /privacy-policy
+        - listitem:
+          - link "1. Acceptance of terms":
+            - /url: "#1-acceptance-of-terms"
+        - listitem:
+          - link "2. Eligibility":
+            - /url: "#2-eligibility"
+        - listitem:
+          - link "3. Booking policy":
+            - /url: "#3-booking-policy"
+        - listitem:
+          - link "4. Payments and fees":
+            - /url: "#4-payments-and-fees"
+        - listitem:
+          - link "5. Sender responsibilities":
+            - /url: "#5-sender-responsibilities"
+        - listitem:
+          - link "6. Limitation of liability":
+            - /url: "#6-limitation-of-liability"
+        - listitem:
+          - link "7. Account suspension and termination":
+            - /url: "#7-account-suspension-and-termination"
+        - listitem:
+          - link "8. Changes to terms":
+            - /url: "#8-changes-to-terms"
+        - listitem:
+          - link "9. Contact":
+            - /url: "#9-contact"
+  - region "1. Acceptance of terms":
+    - heading "1. Acceptance of terms" [level=2]
+    - paragraph: By using Renier Express, through this website or the mobile app, you agree to be bound by these Terms of Service. If you do not agree to these terms, stop using the service.
+  - region "2. Eligibility":
+    - heading "2. Eligibility" [level=2]
+    - paragraph: Renier Express is a delivery service for DCPH (Dachshund Club of the Philippines) members and their approved contacts. A valid, administrator-approved account is required to place bookings. New accounts go through an approval process that typically takes 1–2 business days.
+  - region "3. Booking policy":
+    - heading "3. Booking policy" [level=2]
+    - list:
+      - listitem: All bookings are subject to daily capacity limits and delivery area coverage.
+      - listitem: Bookings for next-day delivery must be placed before the daily cutoff time shown on the booking form (Philippine time).
+      - listitem: Same-day bookings are accepted subject to rider availability.
+      - listitem: Bookings outside our service area will not be accepted.
+      - listitem: Once a booking is assigned to a batch or picked up by a rider, cancellation is no longer possible.
+  - region "4. Payments and fees":
+    - heading "4. Payments and fees" [level=2]
+    - paragraph: A flat delivery fee applies to each booking regardless of distance within the service area. The booking form shows the current fee before you confirm.
+    - paragraph: /For cash on delivery \(COD\) orders, the recipient pays the declared item amount plus the delivery fee on receipt\. Renier Express is not responsible for incorrect item amounts entered by the sender\. Disputes about COD collection must be raised within \d+ hours of delivery\./
+  - region "5. Sender responsibilities":
+    - heading "5. Sender responsibilities" [level=2]
+    - paragraph: "As a sender, you are responsible for:"
+    - list:
+      - listitem: Making sure the item is properly packaged and within our size and weight limits.
+      - listitem: Giving accurate pickup and delivery addresses, and making sure someone is available.
+      - listitem: Not sending prohibited items (see the Delivery guidelines).
+      - listitem: Making sure the recipient’s contact details are correct.
+  - region "6. Limitation of liability":
+    - heading "6. Limitation of liability" [level=2]
+    - paragraph: "Renier Express is not liable for:"
+    - list:
+      - listitem: Loss or damage resulting from inaccurate address or contact information given by the sender.
+      - listitem: Items that are prohibited, improperly packaged or over our size and weight limits.
+      - listitem: Delays caused by force majeure events (weather, traffic, emergencies).
+      - listitem: /Claims for lost or damaged goods raised later than \d+ hours after the expected delivery date\./
+  - region "7. Account suspension and termination":
+    - heading "7. Account suspension and termination" [level=2]
+    - paragraph: Renier Express may suspend or permanently close accounts that violate these Terms of Service, engage in fraudulent activity, abuse the platform or harass staff or riders, or repeatedly give false information in bookings.
+  - region "8. Changes to terms":
+    - heading "8. Changes to terms" [level=2]
+    - paragraph: Renier Express may update these Terms of Service at any time. Continued use of the service after a change means you accept the revised terms. Significant changes will be announced in a notification.
+  - region "9. Contact":
+    - heading "9. Contact" [level=2]
+    - paragraph:
+      - text: For questions about these Terms of Service, see
       - link "Contact support":
         - /url: /contact-support
+      - text: .
 - contentinfo:
   - text: Renier Express
-  - navigation "Legal":
-    - link "Delivery guidelines":
-      - /url: /delivery-guidelines
-    - link "Terms of Service":
-      - /url: /terms-of-service
-    - link "Privacy Policy":
-      - /url: /privacy-policy
-    - link "Contact support":
-      - /url: /contact-support
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem: Terms of Service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

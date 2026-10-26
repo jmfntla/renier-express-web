@@ -19,10 +19,11 @@ test.beforeEach(async ({ context, api }) => {
   profile = await signInAs(context);
   api.set({ "GET /api/auth/session": () => ({ json: { profile } }) });
 });
-test("photo previews locally, cancels without upload and saves one JPEG", async ({
-  page,
-  api,
-}, info) => {
+// Upload on select, as mobile's profile_avatar.dart does. The file input is
+// hidden; "Change photo" opens it, and tests set its file directly.
+const fileInput = (page: Page) => page.locator("input[type=file]");
+
+test("choosing a photo uploads one JPEG straight away", async ({ page, api }, info) => {
   const writes = expectRequests(page, "POST", "/api/profile-photo");
   api.set({
     "POST /api/profile-photo": async ({ request }) => {
@@ -32,42 +33,44 @@ test("photo previews locally, cancels without upload and saves one JPEG", async 
     },
   });
   await page.goto("/member/profile");
-  const input = page.getByLabel("Change profile photo", { exact: true });
-  await input.setInputFiles(await photo(page));
-  await expect(page.getByRole("img", { name: "New profile photo preview" })).toBeVisible();
-  await expect(input).toHaveValue(/photo\.png$/);
-  expect(writes.count).toBe(0);
-  await page.getByRole("button", { name: "Cancel photo change" }).click();
-  await expect(page.getByRole("img", { name: "New profile photo preview" })).toHaveCount(0);
-  await expect(input).toHaveValue("");
-  await input.setInputFiles(await photo(page));
-  await expect(page.getByRole("button", { name: "Save photo", exact: true })).toBeEnabled();
-  await page.screenshot({ path: info.outputPath("avatar-preview.png"), fullPage: true });
-  await page.getByRole("button", { name: "Save photo", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Profile photo updated.");
+  const change = page.getByRole("button", { name: "Change photo" });
+  await expect(change).toHaveAccessibleDescription("JPEG, PNG or WebP, up to 20 MB.");
+  const chooser = page.waitForEvent("filechooser");
+  await change.click();
+  await (await chooser).setFiles(await photo(page));
+  await expect(
+    page.getByRole("status").filter({ hasText: "Profile photo updated." }),
+  ).toBeVisible();
   await writes.toHaveCount(1);
-  await expect(input).toHaveValue("");
+  await expect(fileInput(page)).toHaveValue("");
+  await page.screenshot({ path: info.outputPath("avatar.png"), fullPage: true });
 });
-test("invalid files show errors and uncertain saves cannot be repeated", async ({ page, api }) => {
+
+test("a wrong file is refused before upload, and a lost upload is checked, not resent", async ({
+  page,
+  api,
+}) => {
   const writes = expectRequests(page, "POST", "/api/profile-photo");
   api.set({ "POST /api/profile-photo": { status: 503, json: { message: "Unavailable" } } });
   await page.goto("/member/profile");
-  const input = page.getByLabel("Change profile photo", { exact: true });
-  await input.setInputFiles({
+  await fileInput(page).setInputFiles({
     name: "bad.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("not an image"),
   });
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Choose a JPEG");
-  await input.setInputFiles(await photo(page));
-  await page.getByRole("button", { name: "Save photo", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("may have been saved");
-  await expect(page.getByRole("button", { name: "Save photo", exact: true })).toBeDisabled();
-  await expect(input).toBeDisabled();
+  const details = page.getByRole("region", { name: "Your details" });
+  await expect(details.getByRole("alert")).toContainText("Choose a JPEG, PNG or WebP image");
+  expect(writes.count).toBe(0);
+  await fileInput(page).setInputFiles(await photo(page));
+  await expect(details.getByRole("alert")).toContainText("We couldn't confirm the upload.");
+  await expect(details.getByRole("button", { name: "Change photo" })).toHaveCount(0);
+  await details.getByRole("button", { name: "Check photo" }).click();
+  await expect(details.getByRole("status")).toContainText("This is your saved photo.");
+  await expect(details.getByRole("button", { name: "Change photo" })).toBeEnabled();
   await writes.toHaveCount(1);
 });
 
-test("save stays locked while the upload is in flight", async ({ page, api }) => {
+test("Change photo stays locked while the upload is in flight", async ({ page, api }) => {
   let finish!: () => void;
   const pending = new Promise<void>((resolve) => {
     finish = resolve;
@@ -80,12 +83,11 @@ test("save stays locked while the upload is in flight", async ({ page, api }) =>
     },
   });
   await page.goto("/member/profile");
-  await page.getByLabel("Change profile photo", { exact: true }).setInputFiles(await photo(page));
-  await page.getByRole("button", { name: "Save photo", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Saving photo..." })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Cancel photo change" })).toBeDisabled();
-  await expect(page.getByLabel("Change profile photo", { exact: true })).toBeDisabled();
+  await fileInput(page).setInputFiles(await photo(page));
+  await expect(page.getByRole("button", { name: "Saving photo…" })).toBeDisabled();
   expect(writes.count).toBe(1);
   finish();
-  await expect(page.getByRole("status")).toContainText("Profile photo updated.");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Profile photo updated." }),
+  ).toBeVisible();
 });

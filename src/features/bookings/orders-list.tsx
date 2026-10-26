@@ -1,49 +1,63 @@
 "use client";
-import { OrderTable } from "@/components/orders/order-table";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMember } from "@/features/auth/member-session";
 import { api } from "@/lib/api/client";
+import type { OrderPage } from "@/lib/api/bookings";
 import {
   matchesOrderView,
   ORDER_VIEWS,
   orderView,
   RECENT_ORDER_LIMIT,
-  type OrderPage,
   type OrderView,
-} from "@/lib/api/bookings";
-import { FormMessage } from "@/components/ui/form-controls";
-import Link from "next/link";
+} from "@/lib/api/order-rules";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
+import { OrderCard } from "@/components/orders/order-card";
+import { OrderTable } from "@/components/orders/order-table";
+import { orderFact } from "@/lib/api/order-facts";
 import { useRecentOrders } from "./recent-orders";
 
-const PAGE_SIZE = 20;
+export const ORDERS_PAGE_SIZE = 20;
 
+const emptyView: Record<OrderView, string> = {
+  all: "No orders yet.",
+  active: "No ongoing orders.",
+  delivered: "No delivered orders.",
+  cancelled: "No cancelled orders.",
+};
+
+function pageNumber(value: string | null) {
+  const number = Number(value ?? 1);
+  return Number.isSafeInteger(number) && number >= 1 ? number : 1;
+}
+
+/**
+ * The Orders page (orders-and-booking.md §2.2, Figma screens 05 and 19).
+ * The navbar search fills ?search=; the filters are mobile's four. "All"
+ * pages through every order on the backend; the backend has no status filter,
+ * so the other views filter the most recent orders here, as mobile does.
+ */
 export function OrdersList() {
   const member = useMember();
   const params = useSearchParams();
   const router = useRouter();
-  const search = params.get("search") ?? "";
-  const rawOffset = Number(params.get("offset") ?? 0);
-  const offset = Number.isSafeInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
+  const search = params.get("search")?.trim() ?? "";
+  const page = pageNumber(params.get("page"));
   const view = orderView(params.get("view"));
-  const [draftState, setDraftState] = useState({ source: search, value: search });
-  const draft = draftState.source === search ? draftState.value : search;
-  function setDraft(value: string) {
-    setDraftState({ source: search, value });
-  }
-  if (draftState.source !== search) setDraftState({ source: search, value: search });
+  const offset = (page - 1) * ORDERS_PAGE_SIZE;
 
-  // "All" pages through every order on the backend. The backend has no status
-  // filter, so the other views filter the most recent orders here, as the
-  // mobile app does.
   const allOrders = useQuery({
     queryKey: [member.id, "orders", "page", search, offset],
-    queryFn: ({ signal }) =>
-      api<OrderPage>(
-        `/api/customer/bookings?limit=${PAGE_SIZE}&offset=${offset}&search=${encodeURIComponent(search)}`,
-        { signal },
-      ),
+    queryFn: ({ signal }) => {
+      const query = new URLSearchParams({
+        limit: String(ORDERS_PAGE_SIZE),
+        offset: String(offset),
+      });
+      if (search) query.set("search", search);
+      return api<OrderPage>(`/api/customer/bookings?${query}`, { signal });
+    },
     enabled: view === "all",
     refetchInterval: 60000,
   });
@@ -55,125 +69,154 @@ export function OrdersList() {
       : recent.data?.items.filter((order) => matchesOrderView(order.currentStatus, view));
   const total = view === "all" ? allOrders.data?.total : filtered?.length;
   const items =
-    view === "all" ? allOrders.data?.items : filtered?.slice(offset, offset + PAGE_SIZE);
-  const hasMore =
-    view === "all" ? allOrders.data?.hasMore : (filtered?.length ?? 0) > offset + PAGE_SIZE;
-  const filterIsPartial = view !== "all" && recent.data?.hasMore;
+    view === "all" ? allOrders.data?.items : filtered?.slice(offset, offset + ORDERS_PAGE_SIZE);
+  const pages = total === undefined ? 1 : Math.max(1, Math.ceil(total / ORDERS_PAGE_SIZE));
+  const filterIsPartial = view !== "all" && Boolean(recent.data?.hasMore);
 
-  const navigate = useCallback(
-    (nextOffset: number, text = search, nextView: OrderView = view, replace = false) => {
-      const query = new URLSearchParams({ search: text, offset: String(nextOffset) });
-      if (nextView !== "all") query.set("view", nextView);
-      router[replace ? "replace" : "push"](`/member/orders?${query}`);
-    },
-    [router, search, view],
-  );
-  useEffect(() => {
-    const nextSearch = draft.trim();
-    if (nextSearch === search) return;
-    const timeout = window.setTimeout(() => navigate(0, nextSearch, view, true), 250);
-    return () => window.clearTimeout(timeout);
-  }, [draft, navigate, search, view]);
-  useEffect(() => {
-    if (total !== undefined && offset > 0 && offset >= total) {
-      navigate(Math.max(0, Math.floor((total - 1) / PAGE_SIZE) * PAGE_SIZE), search, view, true);
-    }
-  }, [total, offset, search, view, navigate]);
+  function go(next: { view?: OrderView; page?: number; search?: string }, replace = false) {
+    const query = new URLSearchParams();
+    const nextSearch = next.search ?? search;
+    const nextView = next.view ?? view;
+    const nextPage = next.page ?? 1;
+    if (nextSearch) query.set("search", nextSearch);
+    if (nextView !== "all") query.set("view", nextView);
+    if (nextPage > 1) query.set("page", String(nextPage));
+    const suffix = query.size ? `?${query}` : "";
+    router[replace ? "replace" : "push"](`/member/orders${suffix}`);
+  }
 
+  // A page past the end (for example after orders were removed) goes to the last page.
+  useEffect(() => {
+    if (total === undefined || page <= pages) return;
+    const query = new URLSearchParams(params);
+    if (pages > 1) query.set("page", String(pages));
+    else query.delete("page");
+    router.replace(`/member/orders${query.size ? `?${query}` : ""}`);
+  }, [total, page, pages, params, router]);
+
+  const noOrdersAtAll = view === "all" && !search && total === 0;
   const filtering = Boolean(search) || view !== "all";
+
   return (
-    <>
-      <h1>Orders</h1>
-      <nav className="order-filters" aria-label="Filter orders">
-        {ORDER_VIEWS.map(({ value, label }) => (
-          <button
-            type="button"
-            key={value}
-            className="button secondary"
-            aria-pressed={view === value}
-            onClick={() => navigate(0, draft.trim(), value)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-      <div className="search-form" role="search">
-        <label className="sr-only" htmlFor="order-search">
-          Search orders
-        </label>
-        <input
-          id="order-search"
-          type="search"
-          maxLength={200}
-          placeholder="Reference, recipient or address"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-        />
+    <div className="page orders">
+      <div className="page-head">
+        <h1>Orders</h1>
+        {!noOrdersAtAll && <ButtonLink href="/member/bookings/new">Book a delivery</ButtonLink>}
       </div>
-      {query.isPending && <p role="status">Loading orders...</p>}
-      {query.error && (
-        <FormMessage>
-          {query.error.message}{" "}
-          <button type="button" className="text-button" onClick={() => query.refetch()}>
-            Try again
-          </button>
-        </FormMessage>
-      )}
-      {items && total !== undefined && (
-        <>
-          <div className="result-summary">
-            <span>
-              {total} {total === 1 ? "order" : "orders"}
-            </span>
+
+      {noOrdersAtAll ? (
+        <section className="empty-state" aria-labelledby="orders-empty">
+          <h2 id="orders-empty">No orders yet</h2>
+          <p className="muted">Book a delivery and it will show here with its status.</p>
+          <ButtonLink href="/member/bookings/new">Book a delivery</ButtonLink>
+        </section>
+      ) : (
+        <div className="stack">
+          <div className="segmented" role="group" aria-label="Filter orders">
+            {ORDER_VIEWS.map(({ value, label }) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={view === value}
+                onClick={() => go({ view: value })}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-          {filterIsPartial && (
-            <p className="muted">
-              This filter covers your {RECENT_ORDER_LIMIT} most recent orders. Search by reference
-              to find an older one.
+
+          {search && total !== undefined && (
+            <p className="result-line" role="status">
+              {total} {total === 1 ? "order matches" : "orders match"} “{search}”
+              <Button variant="text" small onClick={() => go({ search: "", page: 1 })}>
+                Clear search
+              </Button>
             </p>
           )}
-          <div className="order-list">
-            {items.length === 0 ? (
-              <section className="card empty-panel">
-                <h2>{filtering ? "No matching orders" : "No orders yet"}</h2>
-                <p>
-                  {filtering
-                    ? "No bookings match this search or filter. Try another reference, recipient or address."
-                    : "You have not booked a delivery yet. Your orders will appear here once you do."}
-                </p>
-                {!filtering && (
-                  <Link className="button" href="/member/bookings/new">
-                    Book a delivery
-                  </Link>
-                )}
-              </section>
-            ) : (
-              <div className="orders-table-panel">
-                <OrderTable orders={items} label="Orders" />
+
+          {query.isPending && (
+            <div className="stack" role="status" aria-label="Loading orders">
+              {[0, 1, 2, 3, 4].map((row) => (
+                <span key={row} className="skeleton skeleton-row" />
+              ))}
+            </div>
+          )}
+
+          {query.isError && !items && (
+            <Notice tone="danger" title="Your orders could not be loaded">
+              <p>{query.error.message}</p>
+              <div className="button-row">
+                <Button variant="secondary" small onClick={() => query.refetch()}>
+                  Try again
+                </Button>
               </div>
-            )}
-          </div>
-          <nav className="pagination" aria-label="Order pages">
-            <button
-              type="button"
-              className="button secondary"
-              disabled={offset === 0}
-              onClick={() => navigate(Math.max(0, offset - PAGE_SIZE))}
-            >
-              Previous
-            </button>
-            <span>Page {Math.floor(offset / PAGE_SIZE) + 1}</span>
-            <button
-              type="button"
-              className="button secondary"
-              disabled={!hasMore}
-              onClick={() => navigate(offset + PAGE_SIZE)}
-            >
-              Next
-            </button>
-          </nav>
-        </>
+            </Notice>
+          )}
+
+          {items && items.length === 0 && filtering && (
+            <div className="empty-state">
+              <p>{search ? "No orders match this search." : emptyView[view]}</p>
+              {search ? (
+                <Button variant="secondary" onClick={() => go({ search: "", page: 1 })}>
+                  Clear search
+                </Button>
+              ) : (
+                <Button variant="secondary" onClick={() => go({ view: "all" })}>
+                  Show all orders
+                </Button>
+              )}
+            </div>
+          )}
+
+          {items && items.length > 0 && (
+            <>
+              <OrderTable orders={items} />
+              <ul className="card-list orders-cards">
+                {items.map((order) => (
+                  <li key={order.id}>
+                    <OrderCard order={order} fact={orderFact(order)} headingLevel={2} />
+                  </li>
+                ))}
+              </ul>
+              {pages > 1 && (
+                <nav className="pager" aria-label="Order pages">
+                  <p>
+                    Page {page} of {pages}
+                  </p>
+                  <div className="button-row">
+                    <Button
+                      variant="secondary"
+                      disabled={page <= 1}
+                      onClick={() => go({ page: page - 1 })}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      disabled={page >= pages}
+                      onClick={() => go({ page: page + 1 })}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </nav>
+              )}
+            </>
+          )}
+
+          {filterIsPartial && (
+            <p className="muted">
+              This list covers your {RECENT_ORDER_LIMIT} most recent orders. Search by reference to
+              find older ones.
+            </p>
+          )}
+          {query.isError && items && (
+            <p className="status-line" role="status">
+              Couldn&apos;t update. Trying again.
+            </p>
+          )}
+        </div>
       )}
-    </>
+    </div>
   );
 }

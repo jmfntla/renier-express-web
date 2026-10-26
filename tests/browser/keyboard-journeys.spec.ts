@@ -1,5 +1,6 @@
 // WEB-A11Y-02: after the initial navigation, every interaction uses real keys.
 // Address creation/map interactions are covered by location-picker.test.tsx.
+import { addDays, manilaToday } from "@/lib/format";
 import type { Locator, Page } from "@playwright/test";
 import {
   test,
@@ -109,41 +110,36 @@ for (const sameDay of [false, true]) {
     });
     await page.goto("/member/bookings/new");
     if (sameDay) {
-      await tabUntil(page, page.getByLabel("Schedule a delivery", { exact: true }));
+      await tabUntil(page, page.getByLabel("Scheduled pickup", { exact: true }));
       await page.keyboard.press("ArrowRight");
-      await expect(page.getByLabel("Request same-day pickup", { exact: true })).toBeChecked();
+      await expect(page.getByLabel("Same-day pickup", { exact: true })).toBeChecked();
     }
-    await tabUntil(page, page.getByLabel("Saved pickup address"));
-    await page.keyboard.type("Home");
-    await expect(page.getByLabel("Saved pickup address")).toHaveValue(pickup.id);
-    await tabUntil(page, page.getByLabel("Saved recipient address"));
-    await page.keyboard.type("Office");
-    await expect(page.getByLabel("Saved recipient address")).toHaveValue(recipient.id);
-    await activate(page, page.getByRole("button", { name: "Continue", exact: true }));
+    // The saved Home pickup is preselected; the recipient is chosen from the search.
+    await expect(page.getByRole("group", { name: "Pickup address" })).toContainText("Home");
+    const delivery = page.getByRole("combobox", { name: "Delivery address" });
+    await type(page, delivery, "Office");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("group", { name: "Delivery address" })).toContainText("Office");
     await type(page, page.getByLabel("What are you sending?"), "Keyboard parcel");
-    if (!sameDay) await date(page, page.getByLabel("Pickup date", { exact: true }), "2030-10-01");
-    await date(page, page.getByLabel("Delivery date", { exact: true }), "2030-10-02");
     if (!sameDay) {
-      await tabUntil(page, page.getByLabel("Preferred time window"));
-      await page.keyboard.type("Morning");
-      await expect(page.getByLabel("Preferred time window")).toHaveValue("morning");
+      await date(page, page.getByLabel(/^Delivery date/), "2030-10-03");
+      await tabUntil(page, page.getByLabel("Delivery time"));
+      await page.keyboard.type("Afternoon");
+      await expect(page.getByLabel("Delivery time")).toHaveValue("afternoon");
     }
-    await activate(page, page.getByRole("button", { name: "Review booking" }));
-    await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
     await activate(
       page,
-      page.getByRole("button", { name: sameDay ? "Send pickup request" : "Confirm booking" }),
+      page.getByRole("button", { name: sameDay ? "Send pickup request" : "Book delivery" }),
     );
-    await expect(
-      page.getByRole("heading", {
-        name: sameDay ? "Waiting for rider response" : "Booking confirmed",
-      }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
     await writes.toHaveCount(1);
     expect(writes.bodies()[0]).toMatchObject({
       itemDescription: "Keyboard parcel",
-      preferredDeliveryDate: "2030-10-02",
       recipientName: "Test Recipient",
+      ...(sameDay
+        ? {}
+        : { preferredDeliveryDate: "2030-10-03", timeWindowPreference: "afternoon" }),
     });
   });
 }
@@ -151,49 +147,52 @@ for (const sameDay of [false, true]) {
 for (const action of ["cancel", "reschedule"] as const) {
   test(`${action} an order using only the keyboard`, async ({ page, context, api }) => {
     await signInAs(context);
-    let order = factories.orderDetailOf();
+    // Rescheduling suggests the next valid day: tomorrow, for an order due in the past.
+    const newDate = addDays(manilaToday(), 1);
+    let order = factories.orderDetailOf({
+      preferredPickupDate: "2026-10-01",
+      preferredDeliveryDate: "2026-10-02",
+    });
     const writes = expectRequests(page, "PATCH", `/api/customer/bookings/order-1/${action}`);
     api.set({
       "GET /api/customer/bookings/order-1": () => ({ json: order }),
-      "GET /api/customer/bookings/order-1/tracking": {
-        json: factories.tracking({ available: false, rider: null, location: null }),
-      },
+      "GET /api/customer/ai/capacity/:date": ({ params }) => ({
+        json: factories.capacity({ date: params.date }),
+      }),
       [`PATCH /api/customer/bookings/order-1/${action}`]: () => {
         order = factories.orderDetailOf({
           ...order,
           ...(action === "cancel"
             ? { currentStatus: "cancelled" }
-            : { preferredDeliveryDate: "2099-10-03" }),
+            : { preferredDeliveryDate: newDate }),
         });
-        return { json: order };
+        return { json: action === "cancel" ? { id: order.id, currentStatus: "cancelled" } : order };
       },
     });
     await page.goto("/member/bookings/order-1");
     const opener = page.getByRole("button", {
-      name: action === "cancel" ? "Cancel booking" : "Reschedule",
+      name: action === "cancel" ? "Cancel booking" : "Change date",
       exact: true,
     });
     await activate(page, opener);
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();
     await page.keyboard.press("Enter");
-    if (action === "reschedule")
-      await date(page, page.getByLabel("New delivery date"), "2099-10-03");
     await activate(
       page,
-      page.getByRole("button", {
-        name: action === "cancel" ? "Confirm cancellation" : "Confirm reschedule",
-      }),
+      action === "cancel"
+        ? page.getByRole("alertdialog").getByRole("button", { name: "Cancel booking" })
+        : page.getByRole("button", { name: /^Move delivery to/ }),
     );
-    await expect(page.getByRole("status")).toContainText(
-      action === "cancel" ? "Booking cancelled." : "Delivery rescheduled.",
+    await expect(page.getByRole("main").getByRole("status").first()).toContainText(
+      action === "cancel" ? "Booking cancelled." : "Delivery moved to",
     );
-    await expect(page.getByRole("status")).toBeFocused();
-    await writes.toHaveBodies([action === "cancel" ? {} : { newDate: "2099-10-03" }]);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    await writes.toHaveBodies([action === "cancel" ? {} : { newDate }]);
   });
 }
 
-test("inbox mark read, delete and Escape using only the keyboard", async ({
+test("inbox mark all read, delete and Escape using only the keyboard", async ({
   page,
   context,
   api,
@@ -201,12 +200,13 @@ test("inbox mark read, delete and Escape using only the keyboard", async ({
   await signInAs(context);
   let items = [factories.notification()];
   const reads = expectRequests(page, "PATCH", "/api/customer/notifications/notice-1/read");
+  const readAll = expectRequests(page, "PATCH", "/api/customer/notifications/read/all");
   const deletes = expectRequests(page, "DELETE", "/api/customer/notifications/notice-1");
   api.set({
     "GET /api/customer/notifications": () => ({ json: items }),
-    "PATCH /api/customer/notifications/notice-1/read": () => {
+    "PATCH /api/customer/notifications/read/all": () => {
       items = items.map((item) => ({ ...item, isRead: true }));
-      return { json: items[0] };
+      return { json: 1 };
     },
     "DELETE /api/customer/notifications/notice-1": () => {
       items = [];
@@ -216,15 +216,17 @@ test("inbox mark read, delete and Escape using only the keyboard", async ({
   await page.goto("/member");
   const bell = page.getByRole("button", { name: /Notifications/ });
   await activate(page, bell);
-  await activate(page, page.getByRole("button", { name: "Mark as read", exact: true }));
-  await reads.toHaveCount(1);
-  await activate(page, page.getByRole("button", { name: "Delete", exact: true }));
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Delete", exact: true })).toBeFocused();
-  await page.keyboard.press("Enter");
-  await activate(page, page.getByRole("button", { name: "Delete notification", exact: true }));
+  await activate(page, page.getByRole("button", { name: "Mark all as read", exact: true }));
+  await readAll.toHaveCount(1);
+  expect(reads.count).toBe(0);
+  await expect(page.getByRole("button", { name: "Mark all as read" })).toHaveCount(0);
+  await activate(
+    page,
+    page.getByRole("button", { name: "Delete notification: Delivery update", exact: true }),
+  );
   await deletes.toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "No notifications" })).toBeVisible();
+  await expect(page.getByText("No notifications yet")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Notifications" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(bell).toBeFocused();
 });
@@ -246,19 +248,16 @@ test("saved address edit and delete using only the keyboard", async ({ page, con
     },
   });
   await page.goto("/member/saved-addresses");
-  await activate(page, page.getByRole("button", { name: "Edit Home" }));
-  await type(page, page.getByLabel("Label", { exact: true }), "Main home");
-  await tabUntil(page, page.getByLabel("Default address"));
-  await page.keyboard.press("Space");
+  await activate(page, page.getByRole("link", { name: "Edit Home" }));
+  await type(page, page.getByLabel(/^Label/), "Main home");
   await activate(page, page.getByRole("button", { name: "Save address", exact: true }));
   await expect(page.getByRole("heading", { name: "Main home" })).toBeVisible();
   await edits.toHaveCount(1);
   expect(edits.bodies()[0]).toMatchObject({ label: "Main home", isDefault: false });
   await activate(page, page.getByRole("button", { name: "Delete Main home" }));
-  await activate(page, page.getByRole("button", { name: "Delete address", exact: true }));
   await deletes.toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "Saved addresses", exact: true })).toBeFocused();
-  await expect(page.getByText("No saved pickup addresses.")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Main home deleted." })).toBeFocused();
+  await expect(page.getByText("No pickup addresses yet.")).toBeVisible();
 });
 
 test("profile edit using only the keyboard", async ({ page, context, api }) => {
@@ -273,6 +272,8 @@ test("profile edit using only the keyboard", async ({ page, context, api }) => {
   await type(page, page.getByLabel("Full name", { exact: true }), "Keyboard Member");
   await type(page, page.getByLabel("Mobile number", { exact: true }), "09171234567");
   await activate(page, page.getByRole("button", { name: "Save changes", exact: true }));
-  await expect(page.getByRole("status")).toContainText("Profile updated.");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Your details were saved." }),
+  ).toBeVisible();
   await writes.toHaveBodies([{ fullName: "Keyboard Member", contactNumber: "09171234567" }]);
 });

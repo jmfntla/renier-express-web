@@ -38,9 +38,10 @@ test("preferences change only one channel and persist across refresh without req
       return { json: state, headers: { "cache-control": "no-store" } };
     },
   });
-  await page.goto("/member/notification-preferences");
-  await expect(page.getByRole("checkbox")).toHaveCount(8);
-  const push = page.getByRole("checkbox", { name: "Promotions: Push", exact: true });
+  await page.goto("/member/profile");
+  const table = page.getByRole("region", { name: "Notifications" });
+  await expect(table.getByRole("switch")).toHaveCount(8);
+  const push = table.getByRole("switch", { name: "Promotions: Push", exact: true });
   await expect(push).not.toBeChecked();
   await Promise.all([
     page.waitForResponse(
@@ -53,7 +54,9 @@ test("preferences change only one channel and persist across refresh without req
     // controlled input to settle before the asynchronous preference update begins.
     push.click(),
   ]);
-  await expect(page.getByText("Preferences updated.", { exact: true })).toBeVisible();
+  // Saved shows in the row itself, not at the top of the page.
+  const row = table.getByRole("row").filter({ hasText: "Promotions" });
+  await expect(row.getByRole("status")).toHaveText("Saved");
   await expect(push).toBeChecked();
   // Every PATCH changes only this channel. Do not assert a browser-event count:
   // Chromium may replay a controlled checkbox interaction while the UI is reconciling.
@@ -63,27 +66,64 @@ test("preferences change only one channel and persist across refresh without req
   await expect.poll(() => reads.count).toBeGreaterThanOrEqual(2);
   await expect(push).toBeChecked();
   await expect(
-    page.getByRole("checkbox", { name: "Promotions: In-app", exact: true }),
+    table.getByRole("switch", { name: "Promotions: In-app", exact: true }),
   ).toBeChecked();
   await expectNoHorizontalScroll(page);
   await page.screenshot({ path: info.outputPath("preferences.png"), fullPage: true });
 });
-test("a failed preference write rolls back the checkbox and offers refresh", async ({
+test("a failed write puts the switch back with the backend message, and other rows stay usable", async ({
+  page,
+  api,
+}) => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  api.set({
+    "GET /api/customer/me/notification-preferences": { json: original },
+    "PATCH /api/customer/me/notification-preferences": async ({ body }) => {
+      if ("booking" in (body as object)) {
+        await held;
+        return { status: 503, json: { message: "Settings are unavailable right now." } };
+      }
+      return { json: original };
+    },
+  });
+  await page.goto("/member/profile#notifications");
+  const table = page.getByRole("region", { name: "Notifications" });
+  const booking = table.getByRole("switch", { name: "Booking updates: Push", exact: true });
+  try {
+    await booking.click();
+    await expect(booking).not.toBeChecked();
+    // Only this row waits.
+    await expect(booking).toBeDisabled();
+    await expect(table.getByRole("switch", { name: "Booking updates: In-app" })).toBeDisabled();
+    await expect(table.getByRole("switch", { name: "Delivery updates: Push" })).toBeEnabled();
+    release();
+    const row = table.getByRole("row").filter({ hasText: "Booking updates" });
+    await expect(row.getByRole("alert")).toHaveText("Settings are unavailable right now.");
+    await expect(booking).toBeChecked();
+    await expect(booking).toBeEnabled();
+    await expect(table.getByRole("button", { name: /Refresh/ })).toHaveCount(0);
+  } finally {
+    release();
+  }
+});
+
+test("a failed load shows the backend message and Try again in place of the table", async ({
   page,
   api,
 }) => {
   api.set({
-    "GET /api/customer/me/notification-preferences": { json: original },
-    "PATCH /api/customer/me/notification-preferences": {
+    "GET /api/customer/me/notification-preferences": {
       status: 503,
-      json: { message: "Unavailable" },
+      json: { message: "Settings are unavailable right now." },
     },
   });
-  await page.goto("/member/notification-preferences");
-  const checkbox = page.getByRole("checkbox", { name: "Booking updates: Push", exact: true });
-  await checkbox.click();
-  await expect(page.getByText(/Your change could not be confirmed/)).toBeVisible();
-  await expect(checkbox).toBeChecked();
-  await page.getByRole("button", { name: "Refresh preferences" }).click();
-  await expect(page.getByText(/Your change could not be confirmed/)).toHaveCount(0);
+  await page.goto("/member/profile");
+  const table = page.getByRole("region", { name: "Notifications" });
+  await expect(table.getByRole("alert")).toContainText("Settings are unavailable right now.");
+  api.set({ "GET /api/customer/me/notification-preferences": { json: original } });
+  await table.getByRole("button", { name: "Try again" }).click();
+  await expect(table.getByRole("switch")).toHaveCount(8);
 });

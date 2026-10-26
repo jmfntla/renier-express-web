@@ -2,54 +2,85 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /member
-    - text: ""
-  - link "Help":
-    - /url: /help-faqs
+    - /url: /login
+  - navigation "Main":
+    - link "Help":
+      - /url: /help-faqs
+    - link "Sign in":
+      - /url: /login
 - main:
-  - article:
+  - complementary:
     - heading "Privacy Policy" [level=1]
-    - region "Information we collect":
-      - heading "Information we collect" [level=2]
-      - group: Account information
-      - group: Booking and order data
-      - group: Device and usage data
-      - group: Location data
-    - region "How we use your data":
-      - heading "How we use your data" [level=2]
-      - group: Service delivery
-      - group: Service improvement
-      - group: Legal compliance
-    - region "Data sharing":
-      - heading "Data sharing" [level=2]
-      - group: Do you sell my data?
-      - group: Who can see my booking details?
-    - region "Your rights":
-      - heading "Your rights" [level=2]
-      - group: Access and correction
-      - group: Account deletion
-    - region "Security and updates":
-      - heading "Security and updates" [level=2]
-      - group: How is my data secured?
-      - group: Policy updates
-    - navigation "More information":
-      - link "Help":
-        - /url: /help-faqs
-      - link "Delivery guidelines":
-        - /url: /delivery-guidelines
-      - link "Terms of Service":
-        - /url: /terms-of-service
-      - link "Contact support":
+    - navigation "On this page":
+      - paragraph: On this page
+      - list:
+        - listitem:
+          - link "Information we collect":
+            - /url: "#information-we-collect"
+        - listitem:
+          - link "How we use your data":
+            - /url: "#how-we-use-your-data"
+        - listitem:
+          - link "Data sharing":
+            - /url: "#data-sharing"
+        - listitem:
+          - link "Your rights":
+            - /url: "#your-rights"
+        - listitem:
+          - link "Security and updates":
+            - /url: "#security-and-updates"
+  - region "Information we collect":
+    - heading "Information we collect" [level=2]
+    - heading "Account information" [level=3]
+    - paragraph: We collect the name, email address and contact number you give at registration and when you update your profile.
+    - heading "Booking and order data" [level=3]
+    - paragraph: We store pickup addresses, delivery addresses, recipient details and order history to carry out and manage your deliveries.
+    - heading "Device and usage data" [level=3]
+    - paragraph: We collect device identifiers and usage logs to improve the service and diagnose problems.
+    - heading "Location data" [level=3]
+    - paragraph: Rider accounts share their location during active deliveries so deliveries can be tracked. Member accounts do not share background location.
+  - region "How we use your data":
+    - heading "How we use your data" [level=2]
+    - heading "Service delivery" [level=3]
+    - paragraph: Your data is used to process bookings, assign riders and send you notifications about status updates.
+    - heading "Service improvement" [level=3]
+    - paragraph: Aggregated, anonymised usage data helps us improve routing and service features.
+    - heading "Legal compliance" [level=3]
+    - paragraph: We may keep and share data as required to comply with applicable Philippine laws and regulations.
+  - region "Data sharing":
+    - heading "Data sharing" [level=2]
+    - heading "Do you sell my data?" [level=3]
+    - paragraph: No. We do not sell, rent or trade your personal data to any third party.
+    - heading "Who can see my booking details?" [level=3]
+    - paragraph: Your assigned rider can see the pickup and delivery addresses for active deliveries only. Administrators can access booking records for operational purposes.
+  - region "Your rights":
+    - heading "Your rights" [level=2]
+    - heading "Access and correction" [level=3]
+    - paragraph: You can view and update your profile information at any time in Profile.
+    - heading "Account deletion" [level=3]
+    - paragraph:
+      - text: To request deletion of your account and its data,
+      - link "contact support":
         - /url: /contact-support
+      - text: /\. We will process your request within \d+ days\./
+  - region "Security and updates":
+    - heading "Security and updates" [level=2]
+    - heading "How is my data secured?" [level=3]
+    - paragraph: We use industry-standard encryption for data in transit (HTTPS) and at rest. Passwords are stored using one-way hashing and are never visible to staff.
+    - heading "Policy updates" [level=3]
+    - paragraph: This Privacy Policy may be updated from time to time. Significant changes will be announced in a notification.
 - contentinfo:
   - text: Renier Express
-  - navigation "Legal":
-    - link "Delivery guidelines":
-      - /url: /delivery-guidelines
-    - link "Terms of Service":
-      - /url: /terms-of-service
-    - link "Privacy Policy":
-      - /url: /privacy-policy
-    - link "Contact support":
-      - /url: /contact-support
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem: Privacy Policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

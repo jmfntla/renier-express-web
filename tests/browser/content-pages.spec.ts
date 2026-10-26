@@ -1,11 +1,10 @@
-// Every Help, guidelines, privacy, terms and contact item (FE-PUB-09, FE-PUB-10).
+// Every Help, guidelines, privacy, terms and Support item (FE-PUB-09, FE-PUB-10).
 // Questions come from the website's own content, so a new one is covered automatically.
-import { test, expect, tab } from "./support";
+import { test, expect, signInAs } from "./support";
 import {
   guidelineSections,
   helpSections,
   privacySections,
-  supportTips,
   termsSections,
   type FaqSection,
   type Part,
@@ -22,14 +21,21 @@ async function expectPagesLoad(request: APIRequestContext, hrefs: Iterable<strin
   }
 }
 
-async function expectMoreInformation(page: Page, request: APIRequestContext, current: string) {
-  const navigation = page.getByRole("navigation", { name: "More information" });
-  const hrefs = await navigation
-    .getByRole("link")
-    .evaluateAll((items) => items.map((item) => item.getAttribute("href")!));
-  expect(hrefs).toHaveLength(4);
-  expect(hrefs).not.toContain(current);
-  await expectPagesLoad(request, hrefs);
+/** The "On this page" index names every section and jumps to it. */
+async function expectIndex(page: Page, headings: string[]) {
+  const index = page.getByRole("navigation", { name: "On this page" });
+  await expect(index.getByRole("link")).toHaveText(headings);
+  const last = headings[headings.length - 1];
+  await index.getByRole("link", { name: last, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`#${encodeURIComponent(slug(last))}$`));
+  await expect(page.getByRole("heading", { name: last, level: 2 })).toBeInViewport();
+}
+
+function slug(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 const faqPages: [string, string, FaqSection[]][] = [
@@ -39,68 +45,59 @@ const faqPages: [string, string, FaqSection[]][] = [
 ];
 
 for (const [path, title, sections] of faqPages)
-  test(`every ${title} question opens and closes from the keyboard and its links resolve`, async ({
+  test(`every ${title} answer is visible under its question, with the index and working links`, async ({
     page,
     request,
   }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
+    // No disclosures and no in-card link lists: answers are read straight away.
+    await expect(page.locator("details")).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "More information" })).toHaveCount(0);
     const hrefs: string[] = [];
     for (const section of sections) {
       await expect(page.getByRole("heading", { name: section.heading, level: 2 })).toBeVisible();
       for (const item of section.questions) {
-        const summary = page.locator("summary").getByText(item.question, { exact: true });
-        const details = page.locator("details").filter({ has: summary });
-        const answer = details.locator("p");
-        await expect(details).toHaveCount(1);
-        await expect(answer).toBeHidden();
-        await summary.focus();
-        expect(
-          await summary.evaluate((element) => getComputedStyle(element).outlineStyle),
-        ).not.toBe("none");
-        await page.keyboard.press("Enter");
-        await expect(details).toHaveAttribute("open", "");
-        await expect(answer).toBeVisible();
+        const question = page.getByRole("heading", { name: item.question, level: 3 });
+        await expect(question).toBeVisible();
+        const block = page.locator(".doc-item").filter({ has: question });
+        await expect(block.locator("p")).toBeVisible();
         for (const link of links(item.answer)) {
-          await expect(details.getByRole("link", { name: link.label })).toHaveAttribute(
+          await expect(block.getByRole("link", { name: link.label })).toHaveAttribute(
             "href",
             link.href,
           );
           hrefs.push(link.href);
         }
-        await page.keyboard.press("Space");
-        await expect(details).not.toHaveAttribute("open", "");
-        await expect(answer).toBeHidden();
       }
     }
+    await expectIndex(
+      page,
+      sections.map((section) => section.heading),
+    );
     await expectPagesLoad(request, hrefs);
-    await expectMoreInformation(page, request, path);
   });
 
-test("the Help questions are reached in order with the keyboard", async ({ page }) => {
+test("Help has no My account or Sign in buttons in its body", async ({ page, context }) => {
   await page.goto("/help-faqs");
-  const questions = helpSections.flatMap((section) =>
-    section.questions.map((item) => item.question),
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: /Sign in|My account/ })).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: "Can I use my existing account?" })).toHaveCount(
+    0,
   );
-  const reached: string[] = [];
-  for (let index = 0; index < 60 && reached.length < questions.length; index += 1) {
-    await tab(page);
-    const text = await page.evaluate(() =>
-      document.activeElement?.tagName === "SUMMARY" ? document.activeElement.textContent : null,
-    );
-    if (text) reached.push(text);
-  }
-  expect(reached).toEqual(questions);
+  await signInAs(context);
+  await page.goto("/help-faqs");
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  await expect(main.getByRole("link", { name: /Sign in|My account/ })).toHaveCount(0);
 });
 
 test("every Terms of Service section is shown and its links resolve", async ({ page, request }) => {
   await page.goto("/terms-of-service");
   await expect(page.getByRole("heading", { name: "Terms of Service", level: 1 })).toBeVisible();
   const hrefs: string[] = [];
+  const headings = termsSections.map((section, index) => `${index + 1}. ${section.heading}`);
   for (const [index, section] of termsSections.entries()) {
-    await expect(
-      page.getByRole("heading", { name: `${index + 1}. ${section.heading}`, level: 2 }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: headings[index], level: 2 })).toBeVisible();
     for (const item of section.list ?? [])
       await expect(page.getByText(item, { exact: true })).toBeVisible();
     for (const link of (section.paragraphs ?? []).flatMap(links)) {
@@ -110,19 +107,45 @@ test("every Terms of Service section is shown and its links resolve", async ({ p
       hrefs.push(link.href);
     }
   }
+  await expectIndex(page, headings);
   await expectPagesLoad(request, hrefs);
-  await expectMoreInformation(page, request, "/terms-of-service");
 });
 
-test("Contact support lists what to include and no unavailable contacts", async ({
+test("Support sends each problem to the page that solves it, for visitors and members", async ({
   page,
+  context,
   request,
 }) => {
   await page.goto("/contact-support");
-  await expect(page.getByText("Support contact details are not available yet.")).toBeVisible();
-  for (const tip of supportTips) await expect(page.getByText(tip, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Support", level: 1 })).toBeVisible();
+  const main = page.getByRole("main");
+  const expected: [string, string][] = [
+    ["Sign in to see your orders", "/login?returnTo=%2Fmember%2Forders"],
+    ["Reset your password", "/forgot-password"],
+    ["Why is my account pending?", "/help-faqs#why-is-my-account-pending"],
+    ["Delivery guidelines", "/delivery-guidelines"],
+    ["Payments and fees", "/help-faqs#payments-and-fees"],
+  ];
+  for (const [name, href] of expected)
+    await expect(main.getByRole("link", { name, exact: true }).first()).toHaveAttribute(
+      "href",
+      href,
+    );
+  // Placeholder channels by owner decision; never the app's non-working contacts.
+  await expect(main.getByRole("heading", { name: "Contact channels" })).toBeVisible();
+  await expect(main.getByRole("link", { name: /@|\+63|tel:|mailto:/ })).toHaveCount(0);
+  await expect(main.getByText(/renierexpress\.com|\+63/)).toHaveCount(0);
+  await expectPagesLoad(
+    request,
+    expected.map(([, href]) => href.split("#")[0]),
+  );
+  await signInAs(context);
+  await page.goto("/contact-support");
   await expect(
-    page.getByRole("main").getByRole("link", { name: /@|\+63|tel:|mailto:/ }),
-  ).toHaveCount(0);
-  await expectMoreInformation(page, request, "/contact-support");
+    main.getByRole("link", { name: "Open it from the Orders page" }).first(),
+  ).toHaveAttribute("href", "/member/orders");
+  await expect(main.getByRole("link", { name: "Change it on the Profile page" })).toHaveAttribute(
+    "href",
+    "/member/profile#security",
+  );
 });

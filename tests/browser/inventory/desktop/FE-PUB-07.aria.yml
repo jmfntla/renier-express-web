@@ -2,36 +2,47 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /member
-    - text: ""
-  - link "Help":
-    - /url: /help-faqs
+    - /url: /login
+  - navigation "Main":
+    - link "Help":
+      - /url: /help-faqs
+    - link "Sign in":
+      - /url: /login
 - main:
-  - heading "Reset password" [level=1]
-  - heading "Check your email" [level=2]
-  - status: We sent a 6-digit code.
+  - heading "Enter the code" [level=1]
+  - paragraph: We sent a 6-digit code.
+  - paragraph: /Sent to member@example\.invalid\. The code expires in \d+ minutes\./
   - text: 6-digit code
   - textbox "6-digit code"
+  - text: Didn't get it?
+  - button "Send a new code"
+  - button "Use a different email"
   - text: New password
   - textbox "New password"
   - button "Show new password"
+  - list "Password rules":
+    - listitem: At least 8 characters , not yet
+    - listitem: An uppercase and a lowercase letter , not yet
+    - listitem: A number , not yet
+    - listitem: "A symbol, such as ! or # , not yet"
   - text: Confirm new password
   - textbox "Confirm new password"
-  - button "Show confirm new password"
-  - text: At least 8 characters, with uppercase, lowercase, a number and a symbol.
+  - button "Show confirmation"
   - button "Set new password"
-  - button "Request a new code"
-  - link "Back to sign in":
-    - /url: /login
 - contentinfo:
   - text: Renier Express
-  - navigation "Legal":
-    - link "Delivery guidelines":
-      - /url: /delivery-guidelines
-    - link "Terms of Service":
-      - /url: /terms-of-service
-    - link "Privacy Policy":
-      - /url: /privacy-policy
-    - link "Contact support":
-      - /url: /contact-support
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

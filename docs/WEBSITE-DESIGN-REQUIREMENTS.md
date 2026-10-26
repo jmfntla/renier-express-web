@@ -15,14 +15,9 @@ These requirements record the owner's explicit feedback. Apply them to future UI
 - Help must not contain My account or Sign in shortcut buttons. Keep useful FAQ content and task-specific links.
 - Home presents delivery activity and real order records; while an order is out for delivery it leads with that order on a live map. Primary task buttons such as Book a delivery remain appropriate; page access should use navigation links.
 
-## Notification panel alignment
+## Notification inbox
 
-- Use explicit rows instead of floats or incidental wrapping.
-- First row: Notifications left, Close right.
-- Second row: Preferences left, Mark all as read right, sharing the right edge with Close.
-- Footer: Refresh left, Clear all right when available. Keep paging controls orderly when more results exist.
-- Use consistent padding and spacing. Check empty, populated, loading and error states; disabled controls retain their alignment.
-- On small screens, keep the panel within the viewport with its own scrolling. Do not introduce page-level horizontal overflow.
+The row-by-row alignment rules that used to be here were replaced by the inbox specification in `docs/ui-structure/shell-and-public.md` §3.3 (shipped in Phase 9.3): the bell opens a floating, scrollable inbox; each row is one link that marks the notification read and opens its order; Mark all as read shows only when something is unread; delete needs no confirmation and Clear all asks first; Load more pages within the panel; Notification settings opens Profile. On small screens the inbox stays inside the viewport with its own scrolling and no page-level horizontal overflow.
 
 ## Interaction and copy
 
@@ -30,14 +25,14 @@ These requirements record the owner's explicit feedback. Apply them to future UI
 - Do not unmount a pending confirmation when controls lose focus or Escape is pressed. Cancellation restores focus; when success removes the initiating control, focus a useful remaining heading or status.
 - Keep notification read/delete/clear/paging operations functional inside the panel; do not replace them with a static preview.
 - Write task headings, useful instructions, real statuses and actionable errors. No decorative subtitles, developer announcements, demo labels or filler slogans in customer screens.
-- Do not invent customer records, unread totals, contacts or legal text. Counts come only from what the backend returns: Home, Orders filters and Profile group the most recent orders, and say so when older orders are not covered.
+- Do not invent customer records, unread totals, contacts or legal text. Counts come only from what the backend returns: Home, Orders filters and Profile's three order counts group the most recent orders, and say so when older orders are not covered.
 
 ## Visual and copy clichés to avoid (owner, 2026-10-18)
 
 The site must not look like a generic template. None of these may appear in a design or in the built site:
 
 - **Styling:** purple-to-blue gradients or gradient text; glassmorphism (frosted, translucent or backdrop-blur cards); cards marked by a coloured left border; grain or noise textures; a low-contrast dark mode. The only gradient allowed is the one inside the app icon image.
-- **Type and copy:** emojis in headings or labels; a badge or pill placed directly above a page's main heading; serif italics used to accent single words (only Plus Jakarta Sans and Be Vietnam Pro are used); em dashes in member-facing copy (use a colon, a comma, parentheses or two sentences); buzzwords such as "seamless", "effortless", "unlock", "supercharge", "all-in-one" or "next-level".
+- **Type and copy:** emojis in headings or labels; a badge or pill placed directly above a page's main heading; serif italics used to accent single words (only Figtree is used); em dashes in member-facing copy (use a colon, a comma, parentheses or two sentences); buzzwords such as "seamless", "effortless", "unlock", "supercharge", "all-in-one" or "next-level".
 - **Layout and components:** "three icon boxes in a row" feature grids; stock icons used everywhere without adaptation (icons follow the Renier icon rules in the brand kit and appear only where they add meaning); untouched component-library defaults (no shadcn/ui or similar default look; every component is built on the Renier tokens); decorative dashboard or interface previews.
 
 How these apply here: status is shown as the heading of a status block, never as a badge above it; callouts and notices use a tinted background with a full 1px border or no border; lists of facts or steps are text lists, not grids of icon cards.
@@ -46,4 +41,4 @@ How these apply here: status is shown as the heading of a status block, never as
 
 Inspect desktop and phone layouts when placement changes. Verify left/right alignment, viewport containment, session-preserving navigation and the affected keyboard interactions. Use fixture tests for mutations unless live actions are explicitly in scope. Update docs/PLAN.md with exact evidence; do not equate fixture checks with live acceptance.
 
-Relevant regression suites: notification-panel, notification-delete, website-navigation, auth, session-tabs, shipping and order-actions under tests/browser.
+Relevant regression suites: notification-panel, notification-delete, website-navigation, auth, registration-recovery, account-status, content-pages, session-tabs, booking, addresses, profile-validation and order-actions under tests/browser, plus the inventory suite (aria snapshots, axe and the interaction coverage map).

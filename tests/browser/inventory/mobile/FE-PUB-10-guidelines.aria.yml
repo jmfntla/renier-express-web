@@ -2,47 +2,70 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /member
-    - text: ""
-  - link "Help":
-    - /url: /help-faqs
+    - /url: /login
+  - navigation "Main":
+    - link "Help":
+      - /url: /help-faqs
+    - link "Sign in":
+      - /url: /login
 - main:
-  - article:
+  - complementary:
     - heading "Delivery guidelines" [level=1]
-    - region "Packaging requirements":
-      - heading "Packaging requirements" [level=2]
-      - group: How should I package my item?
-      - group: Do I need special packaging for fragile items?
-      - group: Can I send liquids?
-    - region "Size and weight limits":
-      - heading "Size and weight limits" [level=2]
-      - group: What is the maximum parcel weight?
-      - group: What are the maximum dimensions?
-    - region "Prohibited items":
-      - heading "Prohibited items" [level=2]
-      - group: What items are not accepted?
-    - region "Pickup preparation":
-      - heading "Pickup preparation" [level=2]
-      - group: What should I prepare for pickup?
-      - group: What if my rider does not arrive?
-    - navigation "More information":
-      - link "Help":
-        - /url: /help-faqs
-      - link "Terms of Service":
-        - /url: /terms-of-service
-      - link "Privacy Policy":
-        - /url: /privacy-policy
-      - link "Contact support":
+    - navigation "On this page":
+      - paragraph: On this page
+      - list:
+        - listitem:
+          - link "Packaging requirements":
+            - /url: "#packaging-requirements"
+        - listitem:
+          - link "Size and weight limits":
+            - /url: "#size-and-weight-limits"
+        - listitem:
+          - link "Prohibited items":
+            - /url: "#prohibited-items"
+        - listitem:
+          - link "Pickup preparation":
+            - /url: "#pickup-preparation"
+  - region "Packaging requirements":
+    - heading "Packaging requirements" [level=2]
+    - heading "How should I package my item?" [level=3]
+    - paragraph: Items must be securely packaged to prevent damage in transit. Use a properly sized box and avoid overpacking that causes bulging or overhanging contents.
+    - heading "Do I need special packaging for fragile items?" [level=3]
+    - paragraph: Yes. Fragile items must be clearly labelled “FRAGILE” and have enough internal padding (bubble wrap, foam and similar) to absorb impact. Tick Fragile when you book.
+    - heading "Can I send liquids?" [level=3]
+    - paragraph: Liquids are accepted only if sealed in leak-proof, airtight containers and wrapped in absorbent material inside the outer packaging.
+  - region "Size and weight limits":
+    - heading "Size and weight limits" [level=2]
+    - heading "What is the maximum parcel weight?" [level=3]
+    - paragraph: /Parcels must not exceed \d+ kg\. Heavier items may be declined or need a separate arrangement\./
+    - heading "What are the maximum dimensions?" [level=3]
+    - paragraph: /The maximum parcel size is \d+ cm × \d+ cm × \d+ cm\. Oversized items may be declined at the rider’s discretion\./
+  - region "Prohibited items":
+    - heading "Prohibited items" [level=2]
+    - heading "What items are not accepted?" [level=3]
+    - paragraph: We do not accept hazardous materials (flammable, explosive or corrosive), illegal or controlled substances, firearms or ammunition, cash in envelopes, and perishables without proper cold packaging.
+  - region "Pickup preparation":
+    - heading "Pickup preparation" [level=2]
+    - heading "What should I prepare for pickup?" [level=3]
+    - paragraph: Have your package sealed, labelled and ready at the pickup address before the rider arrives. Make sure your contact number is reachable so the rider can coordinate.
+    - heading "What if my rider does not arrive?" [level=3]
+    - paragraph:
+      - text: Check the booking status on the Orders page. If your pickup is past the expected window,
+      - link "contact support":
         - /url: /contact-support
+      - text: with your booking reference.
 - contentinfo:
   - text: Renier Express
-  - navigation "Legal":
-    - link "Delivery guidelines":
-      - /url: /delivery-guidelines
-    - link "Terms of Service":
-      - /url: /terms-of-service
-    - link "Privacy Policy":
-      - /url: /privacy-policy
-    - link "Contact support":
-      - /url: /contact-support
+  - navigation "Information":
+    - list:
+      - listitem: Delivery guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

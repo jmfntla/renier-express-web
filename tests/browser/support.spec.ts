@@ -45,7 +45,7 @@ test("request logs count and read bodies, and the defaults answer an empty membe
     }),
   });
   await page.goto("/member");
-  await expect(page.getByRole("region", { name: "Your orders" })).toContainText("No orders yet");
+  await expect(page.getByRole("region", { name: "Book your first delivery" })).toBeVisible();
   await reads.toHaveCount(1);
   await page.evaluate(() =>
     fetch("/api/customer/notifications/notice-9/read", {
@@ -60,7 +60,7 @@ test("the fixture server can change an account during a test", async ({ page, co
   const member = await signInAs(context, "pending");
   expect(member.registrationStatus).toBe("pending");
   await page.goto("/member");
-  await expect(page.getByRole("heading", { name: "Registration submitted" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "We're checking your membership" })).toBeVisible();
   await setAccountFields(member.id, { fullName: "Renamed Member" });
   const session = await page.evaluate(() =>
     fetch("/api/auth/session").then((response) => response.json()),

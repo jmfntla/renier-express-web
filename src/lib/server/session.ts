@@ -67,3 +67,23 @@ export async function requirePageSession(path = "/member", allowPending = false)
   if (!allowPending && session.profile.registrationStatus !== "approved") redirect("/member");
   return session;
 }
+
+/**
+ * The signed-in member, or undefined for a visitor (or when the session cannot
+ * be checked). For pages that show either shell; never use it to authorize.
+ */
+export async function optionalPageSession() {
+  try {
+    const token = (await cookies()).get(sessionCookieName())?.value;
+    if (!token) return undefined;
+    return await pageSession();
+  } catch {
+    return undefined;
+  }
+}
+
+/** Sends a signed-in member away from Sign in, Register and Reset password. */
+export async function redirectSignedIn() {
+  const session = await optionalPageSession();
+  if (session) redirect(memberDestination(session.profile));
+}

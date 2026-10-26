@@ -1,0 +1,55 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /login
+  - navigation "Main":
+    - link "Help":
+      - /url: /help-faqs
+    - link "Sign in":
+      - /url: /login
+- main:
+  - paragraph: Step 4 of 4 · Review and submit
+  - heading "Check your details" [level=1]
+  - group "Check your details":
+    - text: ""
+    - list:
+      - listitem:
+        - heading "Your details" [level=2]
+        - paragraph: /Test Member \d+ \d+ \d+ member@example\.invalid/
+        - button "Edit your details"
+      - listitem:
+        - heading "Password" [level=2]
+        - paragraph: Set, not shown
+        - button "Edit password"
+      - listitem:
+        - heading "Membership" [level=2]
+        - paragraph: "Invite code: Abcdef1234"
+        - button "Edit membership"
+    - checkbox "I agree to the Terms of Service and the Privacy Policy."
+    - text: I agree to the
+    - link "Terms of Service":
+      - /url: /terms-of-service
+    - text: and the
+    - link "Privacy Policy":
+      - /url: /privacy-policy
+    - text: .
+  - button "Back"
+  - button "Create account"
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
+- alert

@@ -1,14 +1,18 @@
 "use client";
 import { localPushCleanup, pushLock } from "@/lib/push/browser";
 import { BrowserPushProvider } from "@/features/notifications/browser-push";
-import { ConnectivityNotice } from "./connectivity";
 import { createContext, useContext, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { useRouter, usePathname } from "next/navigation";
 import { api, ClientError } from "@/lib/api/client";
 import { sessionOperationPending } from "@/lib/session/browser";
-import { type MemberProfile } from "@/lib/api/contracts";
+import type { MemberProfile } from "@/lib/api/contracts";
 const SessionContext = createContext<MemberProfile | null>(null);
+const SessionProblemContext = createContext(false);
+/** True when the account status could not be refreshed (not a signed-out session). */
+export function useSessionProblem() {
+  return useContext(SessionProblemContext);
+}
 export function useMember() {
   const profile = useContext(SessionContext);
   if (!profile) throw new Error("Missing member session");
@@ -107,18 +111,16 @@ function SessionMonitor({
     pathname,
     router,
   ]);
+  const problem =
+    Boolean(session.error) &&
+    !(session.error instanceof ClientError && [401, 403].includes(session.error.status));
   return (
     <SessionContext value={session.data.profile}>
-      <ConnectivityNotice />
-      {session.error &&
-        !(session.error instanceof ClientError && [401, 403].includes(session.error.status)) && (
-          <div className="notice danger" role="status">
-            Connection interrupted. Your account status could not be refreshed.
-          </div>
-        )}
-      <BrowserPushProvider key={session.data.profile.id} profileId={session.data.profile.id}>
-        {children}
-      </BrowserPushProvider>
+      <SessionProblemContext value={problem}>
+        <BrowserPushProvider key={session.data.profile.id} profileId={session.data.profile.id}>
+          {children}
+        </BrowserPushProvider>
+      </SessionProblemContext>
     </SessionContext>
   );
 }

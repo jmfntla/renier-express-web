@@ -3,70 +3,109 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
-  - button "Account": Test Member
+  - button "Account"
 - main:
   - heading "Book a delivery" [level=1]
-  - link "Saved addresses":
-    - /url: /member/saved-addresses
-  - group "Delivery option":
-    - text: ""
-    - radio "Schedule a delivery" [checked]
-    - text: Schedule a delivery
-    - radio "Request same-day pickup"
-    - text: Request same-day pickup
-  - list "Booking progress":
-    - listitem: 1 Pickup and recipient
-    - listitem: 2 Parcel and schedule
-    - listitem: 3 Review
-  - group:
-    - heading "Sender" [level=2]
-    - paragraph: /Test Member \d+/
-    - paragraph: Pickup uses your account name and mobile number.
-    - text: Saved pickup address
-    - combobox "Saved pickup address":
-      - option "Choose a saved address or select a location below" [selected]
-      - option "Home (default)"
-    - region "Pickup location":
-      - heading "Pickup location" [level=3]
-      - paragraph: Search for an address, choose a point on the map, or use your current location. Check the pin before confirming.
-      - alert:
-        - text: Location search is currently unavailable. You can still use your saved locations.
-        - button "Retry map"
-      - button "Use center of map" [disabled]
-      - button "Use my current location" [disabled]
-      - button "Confirm location" [disabled]
-      - button "Cancel"
-    - text: Saved recipient address
-    - combobox "Saved recipient address":
-      - option "Choose a saved address or select a location below" [selected]
-      - option "Office"
-    - region "Recipient location":
-      - heading "Recipient location" [level=3]
-      - paragraph: Choose a location.
-      - button "Choose location"
-    - text: Recipient name
-    - textbox "Recipient name"
-    - text: Recipient mobile number
-    - textbox "Recipient mobile number"
-    - button "Continue"
-  - complementary "Collection summary":
-    - heading "Total to collect" [level=2]
-    - term: Item amount
-    - definition: /₱\d+\.\d+/
+  - paragraph: Fields marked * are required.
+  - form "Book a delivery":
+    - region "Service":
+      - heading "Service" [level=2]
+      - group "Service":
+        - text: ""
+        - radio "Scheduled pickup" [checked]
+        - text: Scheduled pickup Choose a pickup and a delivery date.
+        - radio "Same-day pickup"
+        - text: /Same-day pickup A nearby rider collects it today\. Closes at 8:\d+ PM\./
+    - region "Pickup":
+      - heading "Pickup" [level=2]
+      - text: Pickup address
+      - group "Pickup address":
+        - paragraph: Home
+        - paragraph: Test pickup address
+        - button "Adjust on map"
+        - button "Change pickup address"
+      - text: "/Sender: Test Member · \\d+ \\d+ \\d+/"
+    - region "Recipient":
+      - heading "Recipient" [level=2]
+      - text: Delivery address
+      - combobox "Delivery address"
+      - dialog "Choose delivery address":
+        - heading "Choose delivery address" [level=2]
+        - text: Search
+        - combobox "Search"
+        - alert:
+          - paragraph: The map couldn't load.
+          - button "Try again"
+        - button "Use my current location" [disabled]
+        - status: Move the map so the pin is on the place.
+        - button "Cancel"
+        - button "Use this address" [disabled]
+      - text: Recipient name
+      - textbox "Recipient name"
+      - text: Recipient mobile
+      - textbox "Recipient mobile"
+      - text: "Format: 09XXXXXXXXX"
+    - region "Parcel":
+      - heading "Parcel" [level=2]
+      - text: What are you sending?
+      - textbox "What are you sending?"
+      - group: Add size, weight or handling (optional)
+    - region "Payment":
+      - heading "Payment" [level=2]
+      - text: Collect item payment on delivery
+      - paragraph: The rider collects the amount from the recipient.
+      - switch "Collect item payment on delivery"
+    - region "Schedule":
+      - heading "Schedule" [level=2]
+      - text: Pickup date
+      - textbox "Pickup date": /\d+-\d+-\d+/
+      - text: /Tue, Oct 1, \d+\. Earliest Tue, Oct 1, \d+\. Bookings after 8:\d+ PM start a day later\. Delivery date/
+      - textbox "Delivery date": /\d+-\d+-\d+/
+      - text: /Wed, Oct 2, \d+\. Space available\. Delivery time \(optional\)/
+      - combobox "Delivery time (optional)":
+        - option "Morning" [selected]
+        - option "Afternoon"
+        - option "Evening"
+        - option "Any time"
+  - complementary "Summary":
+    - heading "Summary" [level=2]
+    - term: From
+    - definition: Home · Test pickup address
+    - term: To
+    - definition: Not chosen yet
+    - term: When
+    - definition: /Pickup Tue, Oct 1, \d+ · Delivery Wed, Oct 2, \d+, morning/
     - term: Delivery fee
     - definition: /₱\d+\.\d+/
-    - term: Total
+    - term: Recipient pays
     - definition: /₱\d+\.\d+/
-    - paragraph: Collected from the recipient. The fee and availability are checked again before booking.
+    - button "Book delivery"
+    - paragraph: Paid by the recipient on delivery.
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

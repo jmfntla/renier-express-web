@@ -4,6 +4,8 @@ const original = factories.orderDetailOf({
   id: "tracking-order",
   referenceCode: "REF-TRACK",
   currentStatus: "out_for_delivery",
+  recipientName: "Maria Santos",
+  dropoffAddress: "789 EDSA, Quezon City",
   preferredPickupDate: "2026-10-01",
   preferredDeliveryDate: "2026-10-02",
 });
@@ -14,7 +16,8 @@ test.beforeEach(async ({ context, api }) => {
   await signInAs(context);
   api.set({ "GET /api/customer/bookings/tracking-order": { json: original } });
 });
-test("tracking shows scoped identity and stale time without automatically loading a map", async ({
+
+test("out for delivery leads with the rider and the live state, never coordinates", async ({
   page,
   api,
   guards,
@@ -22,31 +25,30 @@ test("tracking shows scoped identity and stale time without automatically loadin
   // A developer's real Maps key may load the map; the test makes Google unreachable.
   guards.allowHost("maps.googleapis.com");
   await page.route("https://maps.googleapis.com/**", (route) => route.abort());
-  let mapCalls = 0;
-  page.on("request", (request) => {
-    if (request.url().includes("maps.googleapis.com")) mapCalls++;
-  });
   api.set({ [trackingPath]: { json: tracking } });
   await page.goto("/member/bookings/tracking-order");
-  const section = page.getByRole("region", { name: "Rider tracking" });
-  await expect(section).toContainText("Test Rider");
-  await expect(section).toContainText("older or unverified location");
-  await expect(section.getByRole("link", { name: "Call rider" })).toHaveAttribute(
+  const main = page.getByRole("main");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Out for delivery");
+  await expect(main).toContainText("Test Rider");
+  await expect(main).toContainText("Plate");
+  await expect(main.getByRole("link", { name: "Call rider" })).toHaveAttribute(
     "href",
     "tel:09123456789",
   );
-  await expect(section.getByRole("link", { name: "Open recorded location" })).toHaveAttribute(
-    "href",
-    "https://www.google.com/maps/search/?api=1&query=14.55,121.02",
+  // The fixture location is old, so the live line says the rider may have moved.
+  await expect(page.getByRole("status").filter({ hasText: "Live · updated" })).toContainText(
+    "The rider may have moved since then.",
   );
-  expect(mapCalls).toBe(0);
+  await expect(main.getByRole("link", { name: "Open in Google Maps" })).toHaveAttribute(
+    "href",
+    "https://www.google.com/maps/search/?api=1&query=789%20EDSA%2C%20Quezon%20City",
+  );
+  await expect(main).not.toContainText("14.55");
+  await expect(main).not.toContainText(/accuracy|Model estimate|Refresh/i);
   await page.screenshot({ path: info.outputPath("tracking.png"), fullPage: true });
-  await section.getByRole("button", { name: "Show rider map" }).click();
-  // Provider failure is isolated even when a developer has configured a real browser key.
-  await expect(section.getByRole("alert")).toContainText("map is unavailable");
-  await expect(section.getByRole("link", { name: "Open recorded location" })).toBeVisible();
 });
-test("tracking removes identity on lost ownership and on terminal order state", async ({
+
+test("tracking removes the rider on lost access and stops when the order is delivered", async ({
   page,
   api,
 }) => {
@@ -73,24 +75,34 @@ test("tracking removes identity on lost ownership and on terminal order state", 
           },
   });
   await page.goto("/member/bookings/tracking-order");
-  const section = page.getByRole("region", { name: "Rider tracking" });
-  await expect(section).toContainText("Test Rider");
+  const call = page.getByRole("link", { name: "Call rider" });
+  await expect(call).toBeVisible();
   denied = true;
-  await section.getByRole("button", { name: "Refresh tracking" }).click();
-  await expect(section.getByRole("alert")).toBeVisible();
-  await expect(section.getByRole("link", { name: "Call rider" })).toHaveCount(0);
+  await page.clock.fastForward(11000);
+  await expect(call).toHaveCount(0);
   denied = false;
   delivered = true;
-  await section.getByRole("button", { name: "Refresh tracking" }).click();
-  await expect(section).toHaveCount(0);
+  await page.clock.fastForward(11000);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Delivered");
   const stopped = reads.count;
   await page.clock.fastForward(31000);
   expect(reads.count).toBe(stopped);
 });
-test("missing recorded location does not become a fabricated position", async ({ page, api }) => {
+
+test("a missing location waits for GPS instead of inventing a position", async ({ page, api }) => {
   api.set({ [trackingPath]: { json: factories.tracking({ location: null }) } });
   await page.goto("/member/bookings/tracking-order");
-  const section = page.getByRole("region", { name: "Rider tracking" });
-  await expect(section).toContainText("No rider location has been recorded");
-  await expect(section.getByRole("button", { name: "Show rider map" })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Waiting for GPS" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Map of the delivery/ })).toHaveCount(0);
+});
+
+test("tracking that is not available yet says when it will appear", async ({ page, api }) => {
+  api.set({
+    [trackingPath]: { json: factories.tracking({ available: false, rider: null, location: null }) },
+  });
+  await page.goto("/member/bookings/tracking-order");
+  await expect(
+    page.getByText("Live location appears once the rider starts the delivery route."),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Call rider" })).toHaveCount(0);
 });

@@ -1,380 +1,316 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "@/lib/api/contracts";
 import { api, announceSessionChange, ClientError } from "@/lib/api/client";
-import { Field, FormMessage, PasswordField } from "@/components/ui/form-controls";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { RequiredKey } from "@/components/ui/form-controls";
+import { jpegImage } from "./id-photo";
+import {
+  DetailsStep,
+  MembershipStep,
+  PasswordStep,
+  ReviewStep,
+  StepProgress,
+  type ChosenPhoto,
+  type RegistrationValues,
+} from "./registration-steps";
 
-async function jpegImage(file: File) {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
-    throw new Error("Choose a JPEG, PNG or WebP photo.");
-  if (file.size > 20 * 1024 * 1024) throw new Error("Choose an image smaller than 20 MB.");
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file);
-  } catch {
-    throw new Error("Cannot open this image. Choose a JPEG or PNG photo.");
-  }
-  try {
-    const scale = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Image processing is unavailable.");
-    context.fillStyle = "white";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.88),
-    );
-    if (!blob || blob.size > 5 * 1024 * 1024)
-      throw new Error("Choose a smaller image. The upload limit is 5 MB.");
-    return new File([blob], "dcph-id.jpg", { type: "image/jpeg" });
-  } finally {
-    bitmap.close();
-  }
-}
+const TITLES = [
+  "Create your account",
+  "Choose a password",
+  "Verify your membership",
+  "Check your details",
+];
+const NEXT = ["Next: password", "Next: membership", "Next: review"];
+const DESTINATIONS = ["/member", "/account-status/rejected", "/account-status/suspended"];
 
+/**
+ * Registration in four steps (owner decision 2026-10-19, Figma 21 to 24):
+ * details, password, membership, review. Back keeps every entry. As on
+ * mobile, either a DCPH ID photo or an invite code is enough; with both, the
+ * code is used. The photo uploads only when the member creates the account.
+ */
 export function RegistrationForm({ initialCode }: { initialCode: string }) {
-  const [method, setMethod] = useState<"photo" | "invite">(initialCode ? "invite" : "photo");
-  const [photo, setPhoto] = useState<File>();
-  const [preview, setPreview] = useState("");
-  const [processing, setProcessing] = useState(false);
-  const [confirm, setConfirm] = useState("");
+  const [step, setStep] = useState(1);
+  const [confirmation, setConfirmation] = useState("");
+  const [mismatch, setMismatch] = useState("");
+  const [photo, setPhoto] = useState<ChosenPhoto>();
+  const [preparing, setPreparing] = useState(false);
+  const [photoError, setPhotoError] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [agreeError, setAgreeError] = useState("");
   const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);
-  const submissionLock = useRef(false);
-  const processingRef = useRef(false);
-  const errorRef = useRef<HTMLDivElement>(null);
-  const photoInput = useRef<HTMLInputElement>(null);
-  const cameraInput = useRef<HTMLInputElement>(null);
-  const photoVersion = useRef(0);
+  const lock = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
   const uploaded = useRef<{ file: File; path: string } | null>(null);
-  const form = useForm({
+  const version = useRef(0);
+  const form = useForm<RegistrationValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       fullName: "",
       email: "",
       contactNumber: "",
       password: "",
-      inviteCode: initialCode || undefined,
-      dcphIdPhotoPath: undefined as string | undefined,
+      inviteCode: initialCode.trim() || undefined,
     },
   });
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview);
-    },
-    [preview],
-  );
-  useEffect(
-    () => () => {
-      photoVersion.current++;
-    },
-    [],
-  );
+  const password = useWatch({ control: form.control, name: "password" });
+
   useEffect(() => {
-    if (error) errorRef.current?.focus();
-  }, [error]);
-  function clearPhoto() {
-    photoVersion.current++;
-    processingRef.current = false;
-    uploaded.current = null;
-    setPhoto(undefined);
-    setPreview("");
-    setProcessing(false);
-    if (photoInput.current) photoInput.current.value = "";
-    if (cameraInput.current) cameraInput.current.value = "";
-  }
-  function changeMethod(next: "photo" | "invite") {
-    clearPhoto();
+    if (!moved.current) return;
+    heading.current?.focus();
+  }, [step, uncertain]);
+  useEffect(
+    () => () => {
+      if (photo) URL.revokeObjectURL(photo.preview);
+    },
+    [photo],
+  );
+
+  function go(next: number) {
+    moved.current = true;
     setError("");
-    setMethod(next);
+    setStep(next);
   }
+
   async function choosePhoto(file?: File) {
-    const version = ++photoVersion.current;
-    uploaded.current = null;
-    setPhoto(undefined);
-    setPreview("");
-    setError("");
-    if (!file) {
-      processingRef.current = false;
-      setProcessing(false);
-      return;
-    }
-    processingRef.current = true;
-    setProcessing(true);
+    const current = ++version.current;
+    setPhotoError("");
+    if (!file) return;
+    setPreparing(true);
     try {
       const image = await jpegImage(file);
-      if (version === photoVersion.current) {
-        setPhoto(image);
-        setPreview(URL.createObjectURL(image));
-      }
+      if (current !== version.current) return;
+      uploaded.current = null;
+      setPhoto({ file: image, name: file.name, preview: URL.createObjectURL(image) });
     } catch (e) {
-      if (version === photoVersion.current) setError((e as Error).message);
+      if (current === version.current) setPhotoError((e as Error).message);
     } finally {
-      if (version === photoVersion.current) {
-        processingRef.current = false;
-        setProcessing(false);
-      }
+      if (current === version.current) setPreparing(false);
     }
   }
-  async function submit(event: React.FormEvent) {
+
+  function removePhoto() {
+    version.current++;
+    uploaded.current = null;
+    setPhoto(undefined);
+    setPhotoError("");
+  }
+
+  /** Checks the current step; true when the member can move on. */
+  async function stepIsValid() {
+    if (step === 1)
+      return form.trigger(["fullName", "contactNumber", "email"], { shouldFocus: true });
+    if (step === 2) {
+      if (!(await form.trigger("password", { shouldFocus: true }))) return false;
+      if (password === confirmation) return true;
+      setMismatch("Passwords do not match.");
+      document.getElementById("confirm-password")?.focus();
+      return false;
+    }
+    if (step === 3) {
+      const code = form.getValues("inviteCode")?.trim();
+      if (!code && !photo) {
+        setPhotoError("Upload your DCPH ID photo or enter a valid invite code to continue.");
+        document.getElementById("choose-photo")?.focus();
+        return false;
+      }
+      if (!code) return true;
+      if (!(await form.trigger("inviteCode", { shouldFocus: true }))) return false;
+      setChecking(true);
+      try {
+        const result = await api<{ valid: boolean; message: string }>(
+          `/api/auth/invite?code=${encodeURIComponent(code)}`,
+        );
+        if (result.valid) return true;
+        form.setError("inviteCode", { message: result.message }, { shouldFocus: true });
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setChecking(false);
+      }
+      return false;
+    }
+    return true;
+  }
+
+  async function next(event: React.FormEvent) {
     event.preventDefault();
-    if (submissionLock.current || processingRef.current) return;
-    setError("");
-    if (form.getValues("password") !== confirm) {
-      setError("Passwords do not match.");
+    if (step < 4) {
+      if (await stepIsValid()) go(step + 1);
       return;
     }
+    await submit();
+  }
+
+  async function submit() {
+    if (lock.current) return;
     if (!agreed) {
-      setError("You need to accept the Terms of Service and Privacy Policy to continue.");
+      setAgreeError("Accept the Terms of Service and Privacy Policy to continue.");
+      document.getElementById("agreement")?.focus();
       return;
     }
-    if (method === "photo" && !photo) {
-      setError("Choose your DCPH ID photo.");
-      return;
-    }
-    // Acquire before async validation so simultaneous submit events cannot overlap.
-    submissionLock.current = true;
+    lock.current = true;
     setBusy(true);
-    let registrationSent = false;
+    setError("");
+    let sent = false;
     let keepLocked = false;
     try {
-      // Local validation marker is always replaced by the upload response before sending.
-      form.setValue("dcphIdPhotoPath", method === "photo" ? "pending-upload" : undefined);
-      form.setValue("inviteCode", method === "invite" ? form.getValues("inviteCode") : undefined);
-      if (!(await form.trigger())) {
-        // Validation ran under the write lock; focus only after controls are enabled again.
-        requestAnimationFrame(() =>
-          document.querySelector<HTMLInputElement>('form [aria-invalid="true"]')?.focus(),
-        );
-        return;
-      }
-      const input = registerSchema.parse(form.getValues());
-      if (method === "invite") {
-        const result = await api<{ valid: boolean; message: string }>(
-          `/api/auth/invite?code=${encodeURIComponent(input.inviteCode!)}`,
-        );
-        if (!result.valid) throw new Error(result.message);
-      } else if (photo) {
-        if (uploaded.current?.file !== photo) {
+      const values = form.getValues();
+      const code = values.inviteCode?.trim();
+      let dcphIdPhotoPath: string | undefined;
+      if (!code && photo) {
+        if (uploaded.current?.file !== photo.file) {
           const data = new FormData();
-          data.set("file", photo);
+          data.set("file", photo.file);
           const result = await api<{ objectPath: string }>("/api/auth/registration-photo", {
             method: "POST",
             form: data,
           });
-          uploaded.current = { file: photo, path: result.objectPath };
+          uploaded.current = { file: photo.file, path: result.objectPath };
         }
-        input.dcphIdPhotoPath = uploaded.current!.path;
+        dcphIdPhotoPath = uploaded.current!.path;
       }
-      registrationSent = true;
+      const body = registerSchema.parse({
+        fullName: values.fullName,
+        email: values.email,
+        contactNumber: values.contactNumber,
+        password: values.password,
+        ...(code ? { inviteCode: code } : { dcphIdPhotoPath }),
+      });
+      sent = true;
       const result = await api<{ destination: string }>("/api/auth/register", {
         method: "POST",
-        body: input,
+        body,
       });
-      if (
-        !["/member", "/account-status/rejected", "/account-status/suspended"].includes(
-          result.destination,
-        )
-      )
+      if (!DESTINATIONS.includes(result.destination))
         throw new ClientError("The account response could not be confirmed.", 502, "CONTRACT");
       keepLocked = true;
       announceSessionChange();
       window.location.assign(result.destination);
     } catch (e) {
-      if (registrationSent && (!(e instanceof ClientError) || e.status === 0 || e.status >= 500)) {
+      if (sent && (!(e instanceof ClientError) || e.status === 0 || e.status >= 500)) {
+        // Never register twice: the account may exist already.
         keepLocked = true;
-        setUncertain(true);
         form.setValue("password", "");
-        setConfirm("");
-        clearPhoto();
-        setError("Your account may have been created. Sign in to check before registering again.");
-      } else {
-        setError((e as Error).message);
-      }
+        setConfirmation("");
+        moved.current = true;
+        setUncertain(true);
+      } else setError((e as Error).message);
     } finally {
-      if (!keepLocked) submissionLock.current = false;
+      if (!keepLocked) lock.current = false;
       setBusy(false);
     }
   }
 
+  if (uncertain)
+    return (
+      <div className="form auth-form">
+        <div className="auth-head">
+          <h1 ref={heading} tabIndex={-1}>
+            We couldn&apos;t confirm your registration
+          </h1>
+          <p className="muted">
+            Your account may have been created. Sign in to check before you register again.
+          </p>
+        </div>
+        <ButtonLink href="/login" block>
+          Sign in
+        </ButtonLink>
+      </div>
+    );
+
   return (
-    <form className="form-stack" noValidate onSubmit={submit}>
+    <form noValidate className="form auth-form" onSubmit={next}>
+      <StepProgress step={step} />
+      <div className="auth-head">
+        <h1 ref={heading} tabIndex={-1}>
+          {TITLES[step - 1]}
+        </h1>
+        {step === 1 && initialCode && <p className="muted">Your invite code is filled in.</p>}
+        {step === 1 && <RequiredKey />}
+        {step === 3 && (
+          <p className="muted">
+            Add one of these: a photo of your DCPH (Dachshund Club of the Philippines) ID, or an
+            invite code if you don&apos;t have an ID.
+          </p>
+        )}
+      </div>
       {error && (
-        <div ref={errorRef} tabIndex={-1}>
-          <FormMessage>
-            {error}
-            {uncertain && (
-              <p>
-                <Link className="text-link" href="/login">
-                  Sign in to check your account
-                </Link>
-              </p>
-            )}
-          </FormMessage>
+        <div className="notice notice-danger" role="alert">
+          {error}
         </div>
       )}
-      <fieldset disabled={busy || uncertain} className="form-stack plain-fieldset">
-        <div className="form-grid">
-          <Field
-            id="fullName"
-            label="Full name"
-            autoComplete="name"
-            error={form.formState.errors.fullName?.message}
-            {...form.register("fullName")}
+      <fieldset className="plain form-section" disabled={busy}>
+        <legend className="sr-only">{TITLES[step - 1]}</legend>
+        {step === 1 && <DetailsStep form={form} />}
+        {step === 2 && (
+          <PasswordStep
+            form={form}
+            password={password}
+            confirmation={confirmation}
+            mismatch={mismatch}
+            onConfirmation={(value) => {
+              setConfirmation(value);
+              setMismatch("");
+            }}
           />
-          <Field
-            id="contactNumber"
-            label="Mobile number"
-            autoComplete="tel"
-            type="tel"
-            placeholder="09XXXXXXXXX"
-            error={form.formState.errors.contactNumber?.message}
-            {...form.register("contactNumber")}
+        )}
+        {step === 3 && (
+          <MembershipStep
+            form={form}
+            photo={photo}
+            preparing={preparing}
+            photoError={photoError}
+            onChoose={(file) => void choosePhoto(file)}
+            onRemove={removePhoto}
           />
-        </div>
-        <Field
-          id="email"
-          label="Email"
-          type="email"
-          autoComplete="email"
-          error={form.formState.errors.email?.message}
-          {...form.register("email")}
-        />
-        <div className="form-grid">
-          <PasswordField
-            id="password"
-            autoComplete="new-password"
-            error={form.formState.errors.password?.message}
-            {...form.register("password")}
+        )}
+        {step === 4 && (
+          <ReviewStep
+            values={form.getValues()}
+            photo={photo}
+            agreed={agreed}
+            agreeError={agreeError}
+            onAgree={(value) => {
+              setAgreed(value);
+              setAgreeError("");
+            }}
+            onEdit={go}
           />
-          <PasswordField
-            id="confirm-password"
-            label="Confirm password"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-          />
-        </div>
-        <small className="muted">
-          At least 8 characters, with uppercase, lowercase, a number and a symbol.
-        </small>
-        <fieldset className="verification">
-          <legend>Membership verification</legend>
-          <div className="choice-row">
-            <label>
-              <input
-                type="radio"
-                name="verification"
-                checked={method === "photo"}
-                onChange={() => changeMethod("photo")}
-              />
-              DCPH ID photo
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="verification"
-                checked={method === "invite"}
-                onChange={() => changeMethod("invite")}
-              />
-              Invite code
-            </label>
-          </div>
-          {method === "invite" ? (
-            <Field
-              id="inviteCode"
-              label="Invite code"
-              autoComplete="off"
-              maxLength={10}
-              error={form.formState.errors.inviteCode?.message}
-              {...form.register("inviteCode")}
-            />
-          ) : (
-            <div className="upload-box">
-              <label htmlFor="id-photo">Choose your DCPH ID photo</label>
-              <input
-                id="id-photo"
-                ref={photoInput}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => void choosePhoto(e.target.files?.[0])}
-              />
-              <label className="text-link camera-label" htmlFor="id-camera">
-                Take a photo
-              </label>
-              <input
-                id="id-camera"
-                ref={cameraInput}
-                className="sr-only"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                capture="environment"
-                onChange={(e) => void choosePhoto(e.target.files?.[0])}
-              />
-              {processing && <p role="status">Preparing image...</p>}
-              {preview && (
-                <Image
-                  className="id-preview"
-                  src={preview}
-                  alt="Selected DCPH ID"
-                  width={240}
-                  height={180}
-                  unoptimized
-                />
-              )}
-              {(photo || processing) && (
-                <button type="button" className="text-button" onClick={clearPhoto}>
-                  Remove photo
-                </button>
-              )}
-              <small className="muted">
-                Your ID will be reviewed before you can book deliveries.
-              </small>
-            </div>
-          )}
-        </fieldset>
-        <label className="check-label">
-          <input
-            id="agreement"
-            type="checkbox"
-            checked={agreed}
-            onChange={(e) => setAgreed(e.target.checked)}
-          />
-          <span>
-            I agree to the{" "}
-            <Link className="text-link" href="/terms-of-service" target="_blank">
-              Terms of Service
-            </Link>{" "}
-            and the{" "}
-            <Link className="text-link" href="/privacy-policy" target="_blank">
-              Privacy Policy
-            </Link>
-            .
-          </span>
-        </label>
-        <button
-          type="submit"
-          className="button full-width"
-          disabled={busy || processing || uncertain}
-        >
-          {busy ? "Creating account..." : "Create account"}
-        </button>
+        )}
       </fieldset>
-      <p className="form-footer">
-        Already registered?{" "}
-        <Link className="text-link" href="/login">
-          Sign in
-        </Link>
-      </p>
+      <div className={step === 1 ? "button-row" : "button-row step-actions"}>
+        {step > 1 && (
+          <Button variant="secondary" disabled={busy} onClick={() => go(step - 1)}>
+            Back
+          </Button>
+        )}
+        <Button
+          type="submit"
+          block={step === 1}
+          busy={busy || checking}
+          busyLabel={busy ? "Creating account…" : "Checking…"}
+          disabled={preparing}
+        >
+          {step < 4 ? NEXT[step - 1] : "Create account"}
+        </Button>
+      </div>
+      {step === 1 && (
+        <p className="auth-foot">
+          <span className="muted">Already have an account?</span>{" "}
+          <Link className="text-link" href="/login">
+            Sign in
+          </Link>
+        </p>
+      )}
     </form>
   );
 }

@@ -1,0 +1,265 @@
+/* Saved addresses (Figma 15, 17, 26) and Profile (Figma 14, 40, 41). */
+
+/* Saved addresses list. */
+.address-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-6);
+}
+.address-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.address-card p {
+  overflow-wrap: anywhere;
+}
+.address-notes {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.address-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  margin-left: calc(-1 * var(--space-3));
+}
+.text-danger {
+  color: var(--danger);
+}
+.skeleton-card {
+  height: 160px;
+}
+.status-line:empty {
+  display: none;
+}
+
+/* Add and edit an address. */
+.address-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+.address-form {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+.form-actions {
+  justify-content: flex-end;
+}
+.address-map-panel {
+  overflow: hidden;
+  min-height: 420px;
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+.address-map-panel .live-map,
+.address-map {
+  min-height: 420px;
+}
+.address-map-empty {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 320px;
+  margin: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+@media (max-width: 1023px) {
+  .address-form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .address-map-panel {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .address-form {
+    padding: var(--space-4);
+  }
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+  .form-actions > .button {
+    width: 100%;
+  }
+}
+
+/* Profile. */
+.profile-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+}
+.profile > .email-reminder,
+.profile > section {
+  margin-bottom: var(--space-6);
+}
+.profile-column {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.profile-card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+.avatar-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.avatar-frame {
+  position: relative;
+  flex: none;
+}
+.avatar-frame .member-avatar.large {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+}
+.avatar-frame[data-busy="true"] {
+  opacity: 0.5;
+}
+.avatar-text {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.avatar-change {
+  margin-left: calc(-1 * var(--space-3));
+}
+.profile-card .form-actions {
+  align-items: center;
+  justify-content: flex-end;
+}
+.profile-card .form-actions .status-line {
+  margin-right: auto;
+}
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.profile-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+}
+.profile-stat dt {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.profile-stat dd {
+  margin: 0;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+}
+.profile-stat-skeleton {
+  height: 80px;
+}
+.security-row {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.security-row:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.security-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.security-row-head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.security-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.security-panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+}
+.preference-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.preference-table th,
+.preference-table td {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+.preference-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.preference-table thead th {
+  padding-top: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.preference-table thead th + th,
+.preference-table td {
+  width: 72px;
+  text-align: center;
+}
+.preference-table tbody th {
+  display: grid;
+  gap: 2px;
+  padding-right: var(--space-3);
+  font-weight: 400;
+}
+.preference-table tbody th > span:last-child:empty {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .profile-card {
+    padding: var(--space-4);
+  }
+  .preference-table thead th + th,
+  .preference-table td {
+    width: 60px;
+  }
+  .profile-stat dd {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}

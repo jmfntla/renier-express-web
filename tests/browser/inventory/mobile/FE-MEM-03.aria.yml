@@ -3,14 +3,40 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
-    - link "Home":
-      - /url: /member
+  - button "Notifications"
   - button "Account"
 - main:
-  - text: Pending verification
-  - heading "Registration submitted" [level=1]
-  - paragraph: Your DCPH membership is being reviewed. Booking access will open after approval.
-  - button "Check status"
+  - region "We're checking your membership":
+    - heading "We're checking your membership" [level=1]
+    - paragraph:
+      - text: This usually takes 1 to 2 business days. We'll notify you here when your account is approved. You can update your details on the
+      - link "Profile page":
+        - /url: /member/profile
+      - text: while you wait.
+    - text: Pending approval
+    - heading "What happens next" [level=2]
+    - list:
+      - listitem: Our team checks your registration details and DCPH ID photo.
+      - listitem: You get a notification here when you are approved.
+      - listitem: Then you can book your first delivery.
+    - paragraph:
+      - text: Questions?
+      - link "Visit Help":
+        - /url: /help-faqs#why-is-my-account-pending
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

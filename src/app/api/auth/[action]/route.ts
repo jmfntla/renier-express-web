@@ -124,6 +124,12 @@ export async function POST(request: Request, context: Context) {
     const result = await upstream(`/auth/${action}`, authResultSchema, {
       method: "POST",
       body: input,
+    }).catch((error) => {
+      // The backend answers 403 only after a correct password for a suspended
+      // account (auth.service.ts); the page for it explains what to do.
+      if (action === "login" && error instanceof ApiError && error.status === 403)
+        throw new ApiError(403, "Your account is suspended.", "SUSPENDED");
+      throw error;
     });
     if (result.profile.role !== "member")
       throw new ApiError(
@@ -131,7 +137,8 @@ export async function POST(request: Request, context: Context) {
         "This website is for members. Please use the mobile app for admin or rider access.",
         "NON_MEMBER",
       );
-    if (!result.profile.isActive) throw new ApiError(403, "Your account is suspended.");
+    if (!result.profile.isActive)
+      throw new ApiError(403, "Your account is suspended.", "SUSPENDED");
     const response = json({
       profile: result.profile,
       destination: memberDestination(result.profile),

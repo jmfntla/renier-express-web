@@ -3,8 +3,10 @@ import { localPushCleanup, pushLock } from "@/lib/push/browser";
 import { useRef, useState } from "react";
 import { api, announceSessionChange } from "@/lib/api/client";
 import { sessionLock } from "@/lib/session/browser";
-export function LogoutButton() {
-  const dialog = useRef<HTMLDialogElement>(null);
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogActions } from "@/components/ui/dialog";
+
+function useSignOut(destination = "/login") {
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -21,52 +23,94 @@ export function LogoutButton() {
         }),
       );
       announceSessionChange();
-      window.location.replace("/login");
+      window.location.replace(destination);
     } catch (e) {
       setError((e as Error).message);
       pending.current = false;
       setBusy(false);
     }
   }
+  return { signOut, busy, error, setError };
+}
+
+/**
+ * Sign out from the account menu. It asks first, as the mobile app does
+ * (member_profile_screen.dart).
+ */
+export function LogoutButton({ className = "menu-item" }: { className?: string }) {
+  const { signOut, busy, error, setError } = useSignOut();
+  const [open, setOpen] = useState(false);
+  const stay = useRef<HTMLButtonElement>(null);
   return (
     <>
       <button
         type="button"
-        className="text-button"
+        className={className}
         onClick={() => {
           setError("");
-          dialog.current?.showModal();
+          setOpen(true);
         }}
       >
         Sign out
       </button>
-      <dialog
-        ref={dialog}
-        aria-labelledby="logout-title"
-        aria-describedby="logout-description"
-        onCancel={(event) => {
-          if (pending.current) event.preventDefault();
-        }}
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        busy={busy}
+        title="Sign out?"
+        description={<p className="muted">You will be signed out on this browser.</p>}
+        initialFocus={stay}
       >
-        <h2 id="logout-title">Sign out?</h2>
-        <p id="logout-description" className="muted">
-          You will be signed out on this browser.
-        </p>
-        {error && <p role="alert">{error}</p>}
-        <div className="actions">
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => dialog.current?.close()}
-            disabled={busy}
-          >
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+        <DialogActions>
+          <Button ref={stay} variant="secondary" disabled={busy} onClick={() => setOpen(false)}>
             Stay signed in
-          </button>
-          <button type="button" className="button" disabled={busy} onClick={signOut}>
-            {busy ? "Signing out..." : "Sign out"}
-          </button>
-        </div>
-      </dialog>
+          </Button>
+          <Button busy={busy} busyLabel="Signing out…" onClick={signOut}>
+            Sign out
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}
+
+/**
+ * Sign out straight away, where it is the only way forward: the rejected page,
+ * or checking a password change whose result is unknown.
+ */
+export function DirectSignOut({
+  label = "Sign out",
+  destination,
+  variant,
+  block,
+}: {
+  label?: string;
+  destination?: string;
+  variant?: "primary" | "secondary";
+  block?: boolean;
+}) {
+  const { signOut, busy, error } = useSignOut(destination);
+  return (
+    <>
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      <Button
+        variant={variant}
+        block={block}
+        busy={busy}
+        busyLabel="Signing out…"
+        onClick={signOut}
+      >
+        {label}
+      </Button>
     </>
   );
 }

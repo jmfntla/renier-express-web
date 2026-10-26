@@ -27,10 +27,11 @@ export type LocationSelection = z.infer<typeof locationSchema>;
 export const addressInput = locationSchema
   .extend({
     formattedAddress: rules.addressText,
-    label: text(100),
+    label: rules.addressLabel,
     addressType: z.enum(["sender", "recipient"]),
-    personName: rules.blankOr(rules.personName).optional(),
-    contactNumber: rules.blankOr(rules.philippineMobile).optional(),
+    // Required, as mobile's saved-address form requires them (validators.dart).
+    personName: rules.personName,
+    contactNumber: rules.philippineMobile,
     notes: rules.notes.optional(),
     isDefault: z.boolean(),
   })
@@ -140,6 +141,16 @@ export function moneyCentavos(value: string): number | undefined {
 export function peso(value: number) {
   return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(value);
 }
+/** The place of a saved address, without its contact details. */
+export function toLocation(address: SavedAddress): LocationSelection {
+  return {
+    formattedAddress: address.formattedAddress,
+    latitude: address.latitude,
+    longitude: address.longitude,
+    ...(address.placeId ? { placeId: address.placeId } : {}),
+  };
+}
+
 // A plain copy, not a validation: older saved addresses may not meet today's
 // input rules, and must still open in the edit form.
 export function addressPayload(address: SavedAddress): AddressInput {
@@ -149,8 +160,8 @@ export function addressPayload(address: SavedAddress): AddressInput {
     latitude: address.latitude,
     longitude: address.longitude,
     addressType: address.addressType,
-    personName: address.personName,
-    contactNumber: address.contactNumber,
+    personName: address.personName ?? "",
+    contactNumber: address.contactNumber ?? "",
     notes: address.notes,
     placeId: address.placeId,
     isDefault: address.isDefault,

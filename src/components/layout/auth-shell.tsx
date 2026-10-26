@@ -1,19 +1,22 @@
 import { PublicShell } from "./public-shell";
+
+/**
+ * One centred card for sign-in, registration, password reset and the account
+ * states (Figma 01, 21 to 25, 35 to 39). Each form renders its own heading,
+ * because the heading changes with the step. `minimal` keeps only the logo.
+ */
 export function AuthShell({
-  title,
   children,
-  wide = false,
+  minimal = false,
 }: {
-  title: string;
   children: React.ReactNode;
-  wide?: boolean;
+  minimal?: boolean;
 }) {
   return (
-    <PublicShell>
-      <section className={`auth-card card ${wide ? "wide" : ""}`}>
-        <h1>{title}</h1>
-        {children}
-      </section>
+    <PublicShell minimal={minimal}>
+      <div className="auth-page">
+        <section className="card auth-card">{children}</section>
+      </div>
     </PublicShell>
   );
 }

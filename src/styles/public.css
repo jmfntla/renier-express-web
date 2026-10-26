@@ -1,0 +1,252 @@
+/* Sign in, registration, password reset, account states (Figma 01, 21 to 25,
+   35 to 39) and the document pages (Figma 30 to 34). */
+
+/* One centred card. */
+.auth-page {
+  display: grid;
+  justify-items: center;
+  width: min(100% - 2 * var(--gutter), 440px);
+  margin: 0 auto;
+  padding: var(--space-12) 0 var(--space-16);
+}
+.auth-card {
+  width: 100%;
+  padding: var(--space-8) var(--space-6);
+  box-shadow: var(--shadow-raised);
+}
+.auth-form,
+.auth-card.pending {
+  display: grid;
+  gap: var(--space-4);
+}
+.auth-head {
+  display: grid;
+  gap: var(--space-2);
+}
+.auth-head h1,
+.auth-form > h1,
+.auth-card.pending h1 {
+  font-size: 28px;
+  line-height: 36px;
+}
+.auth-forgot {
+  justify-self: end;
+}
+.auth-foot {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.auth-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+.step-actions {
+  justify-content: space-between;
+}
+
+/* Registration steps. */
+.step-progress {
+  display: grid;
+  gap: var(--space-2);
+}
+.step-progress-name {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.step-progress-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+}
+.step-progress-bars > span {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+}
+.step-progress-bars > span[data-done] {
+  background: var(--primary);
+}
+.photo-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius-sm);
+}
+.photo-thumb {
+  width: 64px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.photo-meta {
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.review-list {
+  display: grid;
+  list-style: none;
+}
+.review-label {
+  font-weight: 400;
+}
+.review-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.review-row:first-child {
+  border-top: 1px solid var(--border);
+}
+.review-row p {
+  overflow-wrap: anywhere;
+}
+
+/* Account states. */
+.reason {
+  gap: var(--space-1);
+}
+.reason-label {
+  color: var(--danger);
+  font-weight: 600;
+}
+.account-facts > div {
+  grid-template-columns: 80px 1fr;
+}
+.numbered-steps {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.numbered-steps li {
+  display: flex;
+  gap: var(--space-3);
+  counter-increment: step;
+}
+.numbered-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary-pressed);
+  font-size: 12px;
+  font-weight: 600;
+}
+.auth-card.pending .status-chip {
+  justify-self: start;
+}
+
+/* Help, guidelines, legal pages and Support. */
+.doc-page {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 720px);
+  align-items: start;
+  gap: var(--space-12);
+}
+.doc-aside {
+  position: sticky;
+  top: 112px;
+  display: grid;
+  gap: var(--space-4);
+}
+.doc-index ul {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  list-style: none;
+  font-size: 14px;
+}
+.doc-body {
+  display: grid;
+  gap: var(--space-8);
+  line-height: 24px;
+}
+.doc-body > section {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 112px;
+}
+.doc-body h2 {
+  font-size: 22px;
+  line-height: 30px;
+}
+.doc-body ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-6);
+}
+.doc-item {
+  display: grid;
+  gap: var(--space-1);
+  scroll-margin-top: 112px;
+}
+.doc-item h3 {
+  font-size: 16px;
+  line-height: 24px;
+}
+@media (max-width: 959px) {
+  .doc-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+  .doc-aside {
+    position: static;
+  }
+}
+@media (max-width: 767px) {
+  .auth-page {
+    padding-top: var(--space-6);
+  }
+  .auth-card {
+    padding: var(--space-6) var(--space-4);
+  }
+  .step-actions > .button {
+    flex: 1;
+  }
+}
+
+/* Delivery guide (account-and-addresses.md §5). */
+.guide-page {
+  width: min(100% - 2 * var(--gutter), 880px);
+}
+.guide-lists {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+.guide-lists section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.guide-facts {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .guide-lists {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
+  }
+}

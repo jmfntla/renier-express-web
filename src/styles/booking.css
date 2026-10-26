@@ -1,0 +1,367 @@
+/* Booking on one page, the address combobox and the map picker
+   (Figma screens 11 and 12). */
+
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  align-items: start;
+  gap: var(--space-6);
+}
+.booking-form {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.booking-section {
+  display: grid;
+  gap: var(--space-4);
+}
+.booking-summary {
+  position: sticky;
+  top: 104px;
+  display: grid;
+  gap: var(--space-4);
+}
+.summary-map {
+  overflow: hidden;
+  height: 220px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.summary-map .live-map {
+  min-height: 220px;
+}
+.summary-card {
+  display: grid;
+  gap: var(--space-4);
+}
+.summary-facts {
+  font-size: 14px;
+  line-height: 20px;
+}
+.summary-facts > div {
+  grid-template-columns: 56px 1fr;
+}
+.summary-money {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.summary-money > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.summary-money dt {
+  color: var(--text-secondary);
+}
+.summary-money dd {
+  font-weight: 600;
+  text-align: right;
+}
+.summary-total {
+  align-items: baseline;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.summary-total dt {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.summary-total dd {
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 700;
+}
+@media (max-width: 1023px) {
+  .booking-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .booking-summary {
+    position: static;
+  }
+}
+
+/* Service choice cards. */
+.choice-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+.choice-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.choice-card > span {
+  display: grid;
+  gap: 2px;
+}
+.choice-card input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--primary-pressed);
+}
+.choice-card[data-checked="true"] {
+  border: 2px solid var(--primary);
+  padding: 15px;
+  background: var(--primary-tint);
+}
+/* Secondary text is under 4.5:1 on the tint. */
+.choice-card[data-checked="true"] .muted {
+  color: var(--text-primary);
+}
+.choice-card[data-disabled] {
+  border-color: var(--border);
+  background: var(--surface-alt);
+  cursor: not-allowed;
+}
+.choice-card:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Address picker. */
+.address-chosen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.address-chosen > div:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.address-chosen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.address-picker:has(.field-error) .address-chosen {
+  border: 2px solid var(--danger);
+}
+.save-offer {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+.save-offer-fields {
+  display: grid;
+  gap: var(--space-4);
+  padding-left: var(--space-8);
+}
+.switch-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.dimension-row {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.fixed-value {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+/* Combobox. */
+.combobox {
+  position: relative;
+}
+.combobox-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+.combobox-field:focus-within {
+  border-color: var(--focus-ring);
+  outline: 1px solid var(--focus-ring);
+}
+.combobox-field:has([aria-invalid="true"]) {
+  border: 2px solid var(--danger);
+}
+.combobox-field input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+.combobox-field input:focus-visible {
+  outline: none;
+}
+.combobox-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 30;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+.combobox-popup ul {
+  list-style: none;
+}
+.combobox-option {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.combobox-group {
+  display: block;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.combobox-option-main {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+.combobox-option-main > span {
+  display: grid;
+  color: var(--text-primary);
+}
+.combobox-option:hover .combobox-option-main,
+.combobox-option[aria-selected="true"] .combobox-option-main {
+  background: var(--surface-alt);
+}
+.combobox-option[aria-selected="true"] .combobox-option-main {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.combobox-detail {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+.combobox-status {
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Map picker dialog. */
+.picker-dialog {
+  width: min(100% - 2 * var(--space-4), 720px);
+}
+.picker {
+  display: grid;
+  gap: var(--space-3);
+}
+.picker-map {
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--map-land);
+}
+.picker-canvas {
+  position: absolute;
+  inset: 0;
+}
+.picker-pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  color: var(--map-route);
+  transform: translate(-50%, -100%) scale(1.6);
+  transform-origin: bottom center;
+  pointer-events: none;
+}
+.picker-loading {
+  position: absolute;
+  inset: auto 0 var(--space-4);
+  text-align: center;
+}
+.picker-readout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.picker-problem {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+@media (max-width: 767px) {
+  .picker-dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+  .picker-map {
+    height: 52vh;
+  }
+}
+.map-origin {
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--map-rider);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.field .combobox-field input,
+.combobox-field input {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+@media (max-width: 599px) {
+  .address-chosen {
+    flex-wrap: wrap;
+  }
+  .address-chosen-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 20px;
+  }
+}

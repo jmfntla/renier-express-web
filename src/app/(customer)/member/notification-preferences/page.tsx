@@ -1,6 +1,5 @@
-import { requirePageSession } from "@/lib/server/session";
-import { NotificationPreferences } from "@/features/notifications/notification-preferences";
-export default async function Page() {
-  await requirePageSession("/member/notification-preferences");
-  return <NotificationPreferences />;
+import { redirect } from "next/navigation";
+// Notification settings are a section of Profile now; old links land there.
+export default function Page() {
+  redirect("/member/profile#notifications");
 }

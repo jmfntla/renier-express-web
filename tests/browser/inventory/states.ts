@@ -103,23 +103,32 @@ async function memberPage(
   await expect(page.getByRole(...ready).first()).toBeVisible();
 }
 
-async function bookingStepTwo(state: StateContext) {
+async function bookingFilled(state: StateContext) {
   const { page } = state;
   await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-  await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-  await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByLabel("What are you sending?")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Pickup address" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Delivery address" }).click();
+  await page.getByRole("option", { name: /^Office/ }).click();
+  await page.getByLabel("What are you sending?").fill("Test parcel");
 }
 
-async function bookingReview(state: StateContext) {
-  const { page } = state;
-  await bookingStepTwo(state);
-  await page.getByLabel("What are you sending?").fill("Test parcel");
-  await page.getByLabel("Pickup date", { exact: true }).fill("2030-10-01");
-  await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-  await page.getByRole("button", { name: "Review booking" }).click();
-  await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
+async function registrationDetails(page: Page, path = "/register") {
+  await page.goto(path);
+  await expectInteractive(page.getByLabel(/^Full name/));
+  await page.getByLabel(/^Full name/).fill("Test Member");
+  await page.getByLabel(/^Mobile number/).fill("09123456789");
+  await page.getByLabel(/^Email/).fill("member@example.invalid");
+  await page.getByRole("button", { name: "Next: password" }).click();
+  await expect(page.getByRole("heading", { name: "Choose a password" })).toBeVisible();
+}
+
+async function registrationReview(page: Page) {
+  await registrationDetails(page, "/register?token=Abcdef1234");
+  await page.locator("#password").fill("Testing123!");
+  await page.locator("#confirm-password").fill("Testing123!");
+  await page.getByRole("button", { name: "Next: membership" }).click();
+  await page.getByRole("button", { name: "Next: review" }).click();
+  await expect(page.getByRole("heading", { name: "Check your details" })).toBeVisible();
 }
 
 async function openDialog(page: Page, button: string, dialog: string) {
@@ -156,28 +165,44 @@ export const pageStates: PageState[] = [
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByLabel("Password", { exact: true }).fill("not-the-password");
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await expect(page.locator('.notice[role="alert"]')).toContainText(
+      await expect(page.getByRole("main").getByRole("alert")).toContainText(
         "Invalid email or password.",
       );
     },
   },
   {
     id: "FE-PUB-03",
-    title: "Register with an ID photo",
+    title: "Register, your details",
     setup: async ({ page }) => {
       await page.goto("/register");
-      await page.getByRole("radio", { name: "DCPH ID photo", exact: true }).check();
-      await expect(page.getByLabel("Choose your DCPH ID photo")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+    },
+  },
+  {
+    id: "FE-PUB-03-password",
+    title: "Register, password with the checklist",
+    setup: async ({ page }) => {
+      await registrationDetails(page);
+      await page.locator("#password").fill("Testing123!");
     },
   },
   {
     id: "FE-PUB-04",
-    title: "Register with an invite code",
+    title: "Register, membership with an invite code",
     setup: async ({ page }) => {
-      await page.goto("/register?token=Abcdef1234");
-      await expect(page.getByLabel("Invite code", { exact: true }).last()).toHaveValue(
-        "Abcdef1234",
-      );
+      await registrationDetails(page, "/register?token=Abcdef1234");
+      await page.locator("#password").fill("Testing123!");
+      await page.locator("#confirm-password").fill("Testing123!");
+      await page.getByRole("button", { name: "Next: membership" }).click();
+      await expect(page.getByLabel(/^Or an invite code/)).toHaveValue("Abcdef1234");
+    },
+  },
+  {
+    id: "FE-PUB-04-review",
+    title: "Register, review",
+    setup: async ({ page, api }) => {
+      api.set({ "GET /api/auth/invite": { json: { valid: true, message: "Valid" } } });
+      await registrationReview(page);
     },
   },
   {
@@ -188,18 +213,12 @@ export const pageStates: PageState[] = [
         "GET /api/auth/invite": { json: { valid: true, message: "Valid" } },
         "POST /api/auth/register": { abort: "failed" },
       });
-      await page.goto("/register?token=Abcdef1234");
-      await expectInteractive(page.getByLabel("Full name", { exact: true }));
-      await page.getByLabel("Full name", { exact: true }).fill("Test Member");
-      await page.getByLabel("Mobile number", { exact: true }).fill("09123456789");
-      await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
-      await page.getByLabel("Password", { exact: true }).fill("Testing123!");
-      await page.getByLabel("Confirm password", { exact: true }).fill("Testing123!");
+      await registrationReview(page);
       await page.getByRole("checkbox").check();
       await page.getByRole("button", { name: "Create account", exact: true }).click();
-      await expect(page.locator("form").getByRole("alert")).toContainText(
-        "Your account may have been created",
-      );
+      await expect(
+        page.getByRole("heading", { name: "We couldn't confirm your registration" }),
+      ).toBeVisible();
     },
   },
   {
@@ -221,7 +240,7 @@ export const pageStates: PageState[] = [
       await expectInteractive(page.getByLabel("Email", { exact: true }));
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByRole("button", { name: "Send code" }).click();
-      await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Enter the code" })).toBeVisible();
     },
   },
   {
@@ -236,9 +255,9 @@ export const pageStates: PageState[] = [
       await expectInteractive(page.getByLabel("Email", { exact: true }));
       await page.getByLabel("Email", { exact: true }).fill("member@example.invalid");
       await page.getByRole("button", { name: "Send code" }).click();
-      await page.getByLabel("6-digit code").fill("123456");
-      await page.getByLabel("New password", { exact: true }).fill("New-password1");
-      await page.getByLabel("Confirm new password", { exact: true }).fill("New-password1");
+      await page.getByLabel(/^6-digit code/).fill("123456");
+      await page.locator("#reset-new-password").fill("New-password1");
+      await page.locator("#reset-confirm-password").fill("New-password1");
       await page.getByRole("button", { name: "Set new password" }).click();
       await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
     },
@@ -256,7 +275,7 @@ export const pageStates: PageState[] = [
       ["guidelines", "/delivery-guidelines", "Delivery guidelines"],
       ["privacy", "/privacy-policy", "Privacy Policy"],
       ["terms", "/terms-of-service", "Terms of Service"],
-      ["contact", "/contact-support", "Contact support"],
+      ["contact", "/contact-support", "Support"],
     ] as const
   ).map(([suffix, path, title]): PageState => ({
     id: `FE-PUB-10-${suffix}`,
@@ -276,6 +295,14 @@ export const pageStates: PageState[] = [
     },
   },
   {
+    id: "FE-PUB-11-suspended",
+    title: "Account suspended",
+    setup: async ({ page }) => {
+      await page.goto("/account-status/suspended");
+      await expect(page.getByRole("heading", { name: "Account suspended" })).toBeVisible();
+    },
+  },
+  {
     id: "FE-PUB-12-missing",
     title: "Missing page",
     setup: async ({ page }) => {
@@ -291,7 +318,9 @@ export const pageStates: PageState[] = [
       guards.allowConsoleError(/Minified React error #441;/);
       await signInAs(context, "approved", { id: "fixture-service-outage" });
       await page.goto("/member/orders");
-      await expect(page.getByRole("heading", { name: "Unable to load this page" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "This page could not be loaded" }),
+      ).toBeVisible();
     },
   },
 
@@ -303,7 +332,7 @@ export const pageStates: PageState[] = [
     setup: async (state) => {
       await memberPage(state, "/member/orders", ["heading", { name: "Orders", exact: true }]);
       await state.page.getByRole("button", { name: "Account", exact: true }).click();
-      await expect(state.page.getByRole("link", { name: "Your profile" })).toBeVisible();
+      await expect(state.page.getByRole("link", { name: "Profile" })).toBeVisible();
     },
   },
   {
@@ -357,7 +386,7 @@ export const pageStates: PageState[] = [
   },
   {
     id: "FE-SHELL-05",
-    title: "Inbox delete dialog",
+    title: "Inbox Clear all dialog",
     account: "approved",
     setup: async (state) => {
       state.api.set({
@@ -367,7 +396,10 @@ export const pageStates: PageState[] = [
       });
       await memberPage(state, "/member/orders", ["heading", { name: "Orders", exact: true }]);
       await state.page.getByRole("button", { name: /^Notifications/ }).click();
-      await openDialog(state.page, "Delete", "Delete notification?");
+      await state.page.getByRole("button", { name: "Clear all", exact: true }).click();
+      await expect(
+        state.page.getByRole("alertdialog", { name: "Clear all notifications?" }),
+      ).toBeVisible();
     },
   },
   {
@@ -383,7 +415,7 @@ export const pageStates: PageState[] = [
       // Let the order list load before the connection drops.
       await expect(state.page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
       await state.context.setOffline(true);
-      await expect(state.page.getByText("You are offline.", { exact: false })).toBeVisible();
+      await expect(state.page.getByText("You're offline.", { exact: false })).toBeVisible();
     },
   },
 
@@ -394,8 +426,8 @@ export const pageStates: PageState[] = [
     account: "unconfirmed",
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings": { json: factories.ordersPage(orders) } });
-      await memberPage(state, "/member", ["heading", { name: "Delivery overview" }]);
-      await expect(state.page.getByRole("region", { name: "Recent orders" })).toBeVisible();
+      await memberPage(state, "/member", ["heading", { name: "Your deliveries" }]);
+      await expect(state.page.getByRole("region", { name: "Recent" })).toBeVisible();
     },
   },
   {
@@ -403,10 +435,7 @@ export const pageStates: PageState[] = [
     title: "Home after skipping the delivery guide",
     account: "onboarding",
     setup: async (state) => {
-      await memberPage(state, "/member?onboarding=later", [
-        "heading",
-        { name: "Delivery overview" },
-      ]);
+      await memberPage(state, "/member?onboarding=later", ["heading", { name: "Your deliveries" }]);
     },
   },
   {
@@ -414,8 +443,8 @@ export const pageStates: PageState[] = [
     title: "Home with no orders",
     account: "approved",
     setup: async (state) => {
-      await memberPage(state, "/member", ["heading", { name: "Delivery overview" }]);
-      await expect(state.page.getByText("No orders yet")).toBeVisible();
+      await memberPage(state, "/member", ["heading", { name: "Your deliveries" }]);
+      await expect(state.page.getByText("Book your first delivery")).toBeVisible();
     },
   },
   {
@@ -434,7 +463,7 @@ export const pageStates: PageState[] = [
     title: "Pending approval",
     account: "pending",
     setup: async (state) => {
-      await memberPage(state, "/member", ["heading", { name: "Registration submitted" }]);
+      await memberPage(state, "/member", ["heading", { name: "We're checking your membership" }]);
     },
   },
   {
@@ -444,7 +473,7 @@ export const pageStates: PageState[] = [
     setup: async (state) => {
       await memberPage(state, "/member/onboarding", [
         "heading",
-        { name: "How to book and track a delivery" },
+        { name: "You're verified, Test." },
       ]);
     },
   },
@@ -461,7 +490,7 @@ export const pageStates: PageState[] = [
       });
       await memberPage(state, "/member/onboarding", [
         "heading",
-        { name: "How to book and track a delivery" },
+        { name: "You're verified, Test." },
       ]);
       await state.page.getByRole("button", { name: "Go to Home", exact: true }).click();
       await expect(state.page.getByRole("link", { name: "Continue without saving" })).toBeVisible();
@@ -505,90 +534,80 @@ export const pageStates: PageState[] = [
   },
   {
     id: "FE-MEM-06",
-    title: "Book, step 1",
+    title: "Book, saved pickup preselected",
     account: "approved",
     setup: async (state) => {
       await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-      await expect(state.page.getByLabel("Saved pickup address")).toBeVisible();
+      await expect(state.page.getByRole("group", { name: "Pickup address" })).toBeVisible();
     },
   },
   {
     id: "FE-MEM-07",
-    title: "Location picker",
+    title: "Map picker when the map cannot load",
     account: "approved",
     setup: async (state) => {
+      const { page } = state;
       await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-      await state.page
-        .getByRole("region", { name: "Pickup location" })
-        .getByRole("button", { name: "Choose location", exact: true })
-        .click();
+      await page.getByRole("combobox", { name: "Delivery address" }).click();
+      await page.getByRole("option", { name: "Choose on the map" }).click();
       await expect(
-        state.page.getByText(/Location search is currently unavailable|The map could not load/),
+        page
+          .getByRole("dialog", { name: "Choose delivery address" })
+          .getByText("The map couldn't load."),
       ).toBeVisible();
     },
   },
   {
     id: "FE-MEM-08",
-    title: "Book, step 2",
+    title: "Book, filled with item payment and parcel details",
     account: "approved",
-    setup: bookingStepTwo,
+    setup: async (state) => {
+      const { page } = state;
+      await bookingFilled(state);
+      await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
+      await page.getByLabel("Item amount (₱)").fill("250.50");
+      await page.getByText("Add size, weight or handling (optional)").click();
+      await expect(page.getByLabel("Keep upright", { exact: true })).toBeVisible();
+    },
   },
   {
     id: "FE-MEM-09",
-    title: "Book, review",
+    title: "Book, problems at the fields",
     account: "approved",
-    setup: bookingReview,
+    setup: async (state) => {
+      const { page } = state;
+      state.api.set({ "GET /api/customer/addresses": { json: [] } });
+      await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
+      await page.getByRole("button", { name: "Book delivery" }).click();
+      await expect(page.getByText("Choose the pickup address.")).toBeVisible();
+    },
   },
   {
     id: "FE-MEM-10",
-    title: "Book, confirmation",
+    title: "Book, result unknown",
     account: "approved",
     setup: async (state) => {
-      state.api.set({ "POST /api/customer/bookings": { json: factories.bookingCreatedOf() } });
-      await bookingReview(state);
-      await state.page.getByRole("button", { name: "Confirm booking" }).click();
-      await expect(state.page.getByRole("heading", { name: "Booking confirmed" })).toBeVisible();
+      const { page } = state;
+      state.api.set({
+        "POST /api/customer/bookings": {
+          status: 503,
+          json: { message: "The service is unavailable." },
+        },
+      });
+      await bookingFilled(state);
+      await page.getByRole("button", { name: "Book delivery" }).click();
+      await expect(page.getByRole("link", { name: "Orders page" })).toBeVisible();
     },
   },
   {
     id: "FE-MEM-11",
-    title: "Same-day progress",
+    title: "Book, same-day selected",
     account: "approved",
     setup: async (state) => {
-      const order = factories.orderDetailOf({
-        id: "same-day-1",
-        referenceCode: "RE-SAME-1",
-        currentStatus: "order_placed",
-        intradayExpiresAt: "2026-10-14T02:10:00Z",
-        preferredPickupDate: "2026-10-14",
-        preferredDeliveryDate: "2030-10-02",
-      });
-      state.api.set({
-        "POST /api/customer/bookings/intraday": {
-          json: factories.intradayCreatedOf({
-            id: order.id,
-            referenceCode: order.referenceCode,
-            currentStatus: order.currentStatus,
-            deliveryFeeAmount: 125,
-            codAmount: 0,
-            totalCollectionAmount: 125,
-            intradayExpiresAt: "2026-10-14T02:10:00Z",
-          }),
-        },
-        "GET /api/customer/bookings/same-day-1": { json: order },
-      });
       const { page } = state;
-      await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-      await page.getByLabel("Request same-day pickup", { exact: true }).check();
-      await page.getByLabel("Saved pickup address").selectOption("pickup-1");
-      await page.getByLabel("Saved recipient address").selectOption("recipient-1");
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
-      await page.getByLabel("What are you sending?").fill("Parcel");
-      await page.getByLabel("Delivery date", { exact: true }).fill("2030-10-02");
-      await page.getByRole("button", { name: "Review booking" }).click();
-      await expect(page.getByRole("heading", { name: "Review your booking" })).toBeVisible();
-      await page.getByRole("button", { name: "Send pickup request" }).click();
-      await expect(page.getByRole("heading", { name: "Waiting for rider response" })).toBeVisible();
+      await bookingFilled(state);
+      await page.getByLabel("Same-day pickup", { exact: true }).check();
+      await expect(page.getByRole("button", { name: "Send pickup request" })).toBeVisible();
     },
   },
   {
@@ -597,7 +616,10 @@ export const pageStates: PageState[] = [
     account: "approved",
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings/order-1": { json: activeOrder } });
-      await memberPage(state, "/member/bookings/order-1", ["heading", { name: "REF-001" }]);
+      await memberPage(state, "/member/bookings/order-1", [
+        "heading",
+        { name: "Confirmed", level: 1 },
+      ]);
     },
   },
   {
@@ -609,10 +631,11 @@ export const pageStates: PageState[] = [
         "GET /api/customer/bookings/order-2": { json: movingOrder },
         "GET /api/customer/bookings/order-2/tracking": { json: factories.tracking() },
       });
-      await memberPage(state, "/member/bookings/order-2", ["heading", { name: "REF-002" }]);
-      await expect(state.page.getByRole("region", { name: "Rider tracking" })).toContainText(
-        "Test Rider",
-      );
+      await memberPage(state, "/member/bookings/order-2", [
+        "heading",
+        { name: "Out for delivery", level: 1 },
+      ]);
+      await expect(state.page.getByRole("link", { name: "Call rider" })).toBeVisible();
     },
   },
   {
@@ -621,7 +644,10 @@ export const pageStates: PageState[] = [
     account: "approved",
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings/order-3": { json: deliveredOrder } });
-      await memberPage(state, "/member/bookings/order-3", ["heading", { name: "REF-003" }]);
+      await memberPage(state, "/member/bookings/order-3", [
+        "heading",
+        { name: "Delivered", level: 1 },
+      ]);
       await expect(state.page.getByRole("region", { name: "Delivery proof" })).toBeVisible();
     },
   },
@@ -631,8 +657,12 @@ export const pageStates: PageState[] = [
     account: "approved",
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings/order-1": { json: activeOrder } });
-      await memberPage(state, "/member/bookings/order-1", ["heading", { name: "REF-001" }]);
-      await openDialog(state.page, "Cancel booking", "Cancel this booking?");
+      await memberPage(state, "/member/bookings/order-1", [
+        "heading",
+        { name: "Confirmed", level: 1 },
+      ]);
+      await state.page.getByRole("button", { name: "Cancel booking", exact: true }).click();
+      await expect(state.page.getByRole("alertdialog", { name: "Cancel booking?" })).toBeVisible();
     },
   },
   {
@@ -640,21 +670,38 @@ export const pageStates: PageState[] = [
     title: "Reschedule dialog",
     account: "approved",
     setup: async (state) => {
-      state.api.set({ "GET /api/customer/bookings/order-1": { json: activeOrder } });
-      await memberPage(state, "/member/bookings/order-1", ["heading", { name: "REF-001" }]);
-      await state.page.getByRole("button", { name: "Reschedule", exact: true }).click();
-      await expect(state.page.getByLabel("New delivery date")).toBeVisible();
+      // Due in the past, so the dialog suggests tomorrow (within the 60-day range).
+      const due = {
+        ...activeOrder,
+        preferredPickupDate: "2026-10-01",
+        preferredDeliveryDate: "2026-10-02",
+      };
+      state.api.set({
+        "GET /api/customer/bookings/order-1": { json: due },
+        "GET /api/customer/ai/capacity/:date": ({ params }) => ({
+          json: factories.capacity({ date: params.date }),
+        }),
+      });
+      await memberPage(state, "/member/bookings/order-1", [
+        "heading",
+        { name: "Confirmed", level: 1 },
+      ]);
+      await state.page.getByRole("button", { name: "Change date", exact: true }).click();
+      await expect(state.page.getByText(/Space available on/)).toBeVisible();
     },
   },
   {
     id: "FE-MEM-13-rating",
-    title: "Rating dialog",
+    title: "Rating, inline",
     account: "approved",
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings/order-3": { json: deliveredOrder } });
-      await memberPage(state, "/member/bookings/order-3", ["heading", { name: "REF-003" }]);
-      await state.page.getByRole("button", { name: "Rate delivery" }).click();
-      await expect(state.page.getByRole("radio", { name: "4 stars" })).toBeVisible();
+      await memberPage(state, "/member/bookings/order-3", [
+        "heading",
+        { name: "Delivered", level: 1 },
+      ]);
+      await state.page.getByRole("radio", { name: "4 of 5 stars" }).check();
+      await expect(state.page.getByRole("button", { name: "Submit rating" })).toBeEnabled();
     },
   },
   {
@@ -663,14 +710,17 @@ export const pageStates: PageState[] = [
     account: "approved",
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings/order-3": { json: deliveredOrder } });
-      await memberPage(state, "/member/bookings/order-3", ["heading", { name: "REF-003" }]);
+      await memberPage(state, "/member/bookings/order-3", [
+        "heading",
+        { name: "Delivered", level: 1 },
+      ]);
       await state.page.getByRole("button", { name: "Enlarge delivery proof photo" }).click();
       await expect(state.page.getByRole("dialog", { name: "Delivery proof photo" })).toBeVisible();
     },
   },
   {
     id: "FE-MEM-15",
-    title: "Saved addresses",
+    title: "Saved addresses, pickup list",
     account: "approved",
     setup: async (state) => {
       await memberPage(state, "/member/saved-addresses", [
@@ -685,29 +735,36 @@ export const pageStates: PageState[] = [
     title: "Saved addresses, edit form",
     account: "approved",
     setup: async (state) => {
-      await memberPage(state, "/member/saved-addresses", ["button", { name: "Edit Home" }]);
-      await state.page.getByRole("button", { name: "Edit Home" }).click();
-      await expect(state.page.getByRole("heading", { name: "Edit address" })).toBeVisible();
+      await memberPage(state, "/member/saved-addresses/pickup-1/edit", [
+        "heading",
+        { name: "Edit Home" },
+      ]);
     },
   },
   {
     id: "FE-MEM-15-new",
-    title: "Saved addresses, new address form",
+    title: "Saved addresses, new address with problems",
     account: "approved",
     setup: async (state) => {
-      await memberPage(state, "/member/saved-addresses", ["button", { name: "Add address" }]);
-      await state.page.getByRole("button", { name: "Add address" }).click();
-      await expect(state.page.getByRole("heading", { name: "Add address" })).toBeVisible();
+      const { page } = state;
+      await memberPage(state, "/member/saved-addresses/new?type=pickup", [
+        "heading",
+        { name: "Add pickup address" },
+      ]);
+      await page.getByLabel(/^Label/).fill("Home");
+      await page.getByRole("button", { name: "Save address" }).click();
+      await expect(page.getByText("Choose the address.")).toBeVisible();
     },
   },
   {
     id: "FE-MEM-15-delete",
-    title: "Saved addresses, delete dialog",
+    title: "Saved addresses, after a delete",
     account: "approved",
     setup: async (state) => {
+      state.api.set({ "DELETE /api/customer/addresses/pickup-1": { json: { deleted: true } } });
       await memberPage(state, "/member/saved-addresses", ["button", { name: "Delete Home" }]);
       await state.page.getByRole("button", { name: "Delete Home" }).click();
-      await expect(state.page.getByRole("dialog", { name: "Delete saved address?" })).toBeVisible();
+      await expect(state.page.getByText("Home deleted.")).toBeVisible();
     },
   },
   {
@@ -717,7 +774,8 @@ export const pageStates: PageState[] = [
     setup: async (state) => {
       state.api.set({ "GET /api/customer/bookings": { json: factories.ordersPage(orders) } });
       await memberPage(state, "/member/profile", ["heading", { name: "Profile" }]);
-      await expect(state.page.getByRole("link", { name: "Total orders: 3" })).toBeVisible();
+      await expect(state.page.getByRole("switch", { name: "Booking updates: Push" })).toBeVisible();
+      await expect(state.page.getByRole("term").first()).toHaveText("Ongoing");
     },
   },
   {
@@ -725,26 +783,27 @@ export const pageStates: PageState[] = [
     title: "Profile with an email change waiting for its code",
     account: "pendingEmail",
     setup: async (state) => {
-      await memberPage(state, "/member/profile", ["heading", { name: "Confirm your new email" }]);
+      await memberPage(state, "/member/profile", ["button", { name: "Confirm new email" }]);
     },
   },
   {
     id: "FE-MEM-17",
-    title: "Confirm email",
+    title: "Profile with the email not confirmed",
     account: "unconfirmed",
     setup: async (state) => {
-      await memberPage(state, "/member/confirm-email", ["button", { name: "Confirm email" }]);
+      await memberPage(state, "/member/profile", ["heading", { name: "Confirm your email" }]);
     },
   },
   {
     id: "FE-MEM-18",
-    title: "Notification preferences",
+    title: "Profile, change password open",
     account: "approved",
     setup: async (state) => {
-      await memberPage(state, "/member/notification-preferences", [
-        "checkbox",
-        { name: "Booking updates: Push" },
-      ]);
+      const { page } = state;
+      await memberPage(state, "/member/profile", ["button", { name: "Change password" }]);
+      await page.getByRole("button", { name: "Change password" }).click();
+      await page.locator("#new-password").fill("Malolos2026#");
+      await expect(page.getByRole("list", { name: "Password rules" })).toBeVisible();
     },
   },
 ];

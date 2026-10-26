@@ -45,17 +45,6 @@ export const projectedPickupDate = (
     return pickup;
   return [pickup, today, deliveryDate].sort()[1];
 };
-export const philippineGreeting = (date = new Date()) => {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Manila",
-      hour: "2-digit",
-      hourCycle: "h23",
-    }).format(date),
-  );
-  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-};
-
 // Same grouping as mobile/lib/utils/status_palette.dart.
 const statusTones: Record<string, string> = {
   delivered: "status-success",

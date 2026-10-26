@@ -3,47 +3,97 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
   - button "Account"
 - main:
-  - heading "Pickup request sent" [level=1]
-  - paragraph: RE-SAME-1
-  - term: Pickup request
-  - definition: Same day
-  - term: Requested delivery
-  - definition: /\d+-\d+-\d+/
-  - region "Pickup request status":
-    - status:
-      - heading "Waiting for rider response" [level=2]
-      - paragraph: "/Response deadline: Oct \\d+, \\d+(,| at) \\d+:\\d+ AM \\(Philippine time\\)\\./"
-      - paragraph: If the deadline passes, wait for the updated booking before making another request. A declined or expired pickup moves to the next day; the requested delivery date is kept when it still fits.
-    - button "Refresh request status"
-  - term: Item amount
-  - definition: /₱\d+\.\d+/
-  - term: Delivery fee
-  - definition: /₱\d+\.\d+/
-  - term: Total to collect
-  - definition: /₱\d+\.\d+/
-  - link "View booking":
-    - /url: /member/bookings/same-day-1
-  - link "Your orders":
-    - /url: /member/orders
-  - heading "Save pickup address" [level=2]
-  - paragraph: Test pickup address
-  - text: Address label
-  - textbox "Address label": Pickup
-  - button "Save address"
-  - heading "Save recipient address" [level=2]
-  - paragraph: Test recipient address
-  - text: Address label
-  - textbox "Address label": Recipient
-  - button "Save address"
+  - heading "Book a delivery" [level=1]
+  - paragraph: Fields marked * are required.
+  - form "Book a delivery":
+    - region "Service":
+      - heading "Service" [level=2]
+      - group "Service":
+        - text: ""
+        - radio "Scheduled pickup"
+        - text: Scheduled pickup Choose a pickup and a delivery date.
+        - radio "Same-day pickup" [checked]
+        - text: /Same-day pickup A nearby rider collects it today\. Closes at 8:\d+ PM\./
+    - region "Pickup":
+      - heading "Pickup" [level=2]
+      - text: Pickup address
+      - group "Pickup address":
+        - paragraph: Home
+        - paragraph: Test pickup address
+        - button "Adjust on map"
+        - button "Change pickup address"
+      - text: "/Sender: Test Member · \\d+ \\d+ \\d+/"
+    - region "Recipient":
+      - heading "Recipient" [level=2]
+      - text: Delivery address
+      - group "Delivery address":
+        - paragraph: Office
+        - paragraph: Test recipient address
+        - button "Adjust on map"
+        - button "Change delivery address"
+      - text: Recipient name
+      - textbox "Recipient name": Test Recipient
+      - text: Recipient mobile
+      - textbox "Recipient mobile": /\d+/
+      - text: "Format: 09XXXXXXXXX"
+    - region "Parcel":
+      - heading "Parcel" [level=2]
+      - text: What are you sending?
+      - textbox "What are you sending?": Test parcel
+      - group: Add size, weight or handling (optional)
+    - region "Payment":
+      - heading "Payment" [level=2]
+      - text: Collect item payment on delivery
+      - paragraph: The rider collects the amount from the recipient.
+      - switch "Collect item payment on delivery"
+    - region "Schedule":
+      - heading "Schedule" [level=2]
+      - text: Pickup
+      - paragraph: /Today, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+/
+      - text: Delivery date
+      - textbox "Delivery date": /\d+-\d+-\d+/
+      - text: /Wed, Oct 2, \d+\./
+  - complementary "Summary":
+    - heading "Summary" [level=2]
+    - term: From
+    - definition: Home · Test pickup address
+    - term: To
+    - definition: Test Recipient · Test recipient address
+    - term: When
+    - definition: /Pickup today · Delivery Wed, Oct 2, \d+/
+    - term: Delivery fee
+    - definition: /₱\d+\.\d+/
+    - term: Recipient pays
+    - definition: /₱\d+\.\d+/
+    - button "Send pickup request"
+    - paragraph: Paid by the recipient on delivery.
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

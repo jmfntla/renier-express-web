@@ -1,11 +1,7 @@
 import { z } from "zod";
 import { profileSchema } from "../../src/lib/api/contracts";
-import {
-  orderDetail,
-  orderPage,
-  isClosedOrder,
-  matchesOrderView,
-} from "../../src/lib/api/bookings";
+import { orderDetail, orderPage } from "../../src/lib/api/bookings";
+import { isClosedOrder, matchesOrderView } from "../../src/lib/api/order-rules";
 import { shippingSettings, capacitySchema, savedAddress } from "../../src/lib/api/shipping";
 import { notice, preferences } from "../../src/lib/api/notifications";
 import { trackingSchema } from "../../src/lib/api/order-evidence";
@@ -69,7 +65,7 @@ test("WEB-AUTH-01 WEB-SEC-04 approved session and browser storage", async ({ con
   expect(Boolean(cookie?.httpOnly && cookie.sameSite === "Lax" && cookie.path === "/")).toBe(true);
   // HTTP local preview cannot establish Secure-on-HTTPS acceptance.
   await page.goto("/member?onboarding=later");
-  await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeVisible();
   const storageSafe = await page.evaluate(() => {
     const forbidden = /token|password|email|profile|account|access.?token|eyJ/i;
     return [localStorage, sessionStorage].every((store) =>
@@ -139,7 +135,7 @@ test("WEB-ORD-01/02/03 WEB-ACC-06 WEB-NOTIF-04 live reads and page rendering", a
     await expect(page.getByRole("link", { name: `${label}: ${count}`, exact: true })).toBeVisible();
   }
   await page.goto("/member?onboarding=later");
-  await expect(page.getByRole("heading", { name: "Delivery overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your deliveries" })).toBeVisible();
   if (!orders.length) {
     await expect(page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
   } else {
@@ -343,10 +339,11 @@ for (const kind of ["MEMBER_C", "MEMBER_D", "MEMBER_E", "RIDER", "ADMIN"] as Acc
     );
     await page.goto("/member/orders");
     if (kind === "MEMBER_C") {
-      await expect(page.getByRole("heading", { name: "Registration submitted" })).toBeVisible();
       await expect(
-        page.getByRole("navigation", { name: "Customer navigation" }).getByRole("link"),
-      ).toHaveText(["Home"]);
+        page.getByRole("heading", { name: "We're checking your membership" }),
+      ).toBeVisible();
+      // Pending members get no page links; the bell and account menu stay.
+      await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
       await page.goto("/member/profile");
       await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
       const denied = await apiResponse(context.request, "/api/customer/bookings");

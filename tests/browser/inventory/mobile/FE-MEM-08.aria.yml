@@ -3,75 +3,119 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
   - button "Account"
 - main:
   - heading "Book a delivery" [level=1]
-  - link "Saved addresses":
-    - /url: /member/saved-addresses
-  - group "Delivery option":
-    - text: ""
-    - radio "Schedule a delivery" [checked]
-    - text: Schedule a delivery
-    - radio "Request same-day pickup"
-    - text: Request same-day pickup
-  - list "Booking progress":
-    - listitem: 1 Pickup and recipient
-    - listitem: 2 Parcel and schedule
-    - listitem: 3 Review
-  - group:
-    - heading "Parcel and schedule" [level=2]
-    - text: What are you sending?
-    - textbox "What are you sending?"
-    - group "Parcel details (optional)":
-      - text: ""
-      - paragraph: Enter all three sides, or leave them blank.
-      - text: Length (cm)
-      - textbox "Length (cm)"
-      - text: Width (cm)
-      - textbox "Width (cm)"
-      - text: Height (cm)
-      - textbox "Height (cm)"
-      - text: Weight (kg)
-      - textbox "Weight (kg)"
-      - checkbox "Fragile"
-      - text: Fragile
-      - checkbox "Keep upright"
-      - text: Keep upright Handling notes
-      - textbox "Handling notes"
-    - checkbox "Collect payment for the item on delivery"
-    - text: Collect payment for the item on delivery
-    - paragraph: The delivery fee is collected even when no item payment is due.
-    - paragraph: "/Earliest pickup: \\d+-\\d+-\\d+\\. Daily cutoff: \\d+:\\d+ Philippine time\\./"
-    - text: Pickup date
-    - textbox "Pickup date"
-    - text: Delivery date
-    - textbox "Delivery date"
-    - text: Preferred time window
-    - combobox "Preferred time window":
-      - option "No preference" [selected]
-      - option "Morning"
-      - option "Afternoon"
-      - option "Evening"
-    - text: "/Delivery fee: ₱\\d+\\.\\d+/"
-    - strong: "/Total to collect: ₱\\d+\\.\\d+/"
-    - button "Back"
-    - button "Review booking"
-  - complementary "Collection summary":
-    - heading "Total to collect" [level=2]
-    - term: Item amount
-    - definition: /₱\d+\.\d+/
+  - paragraph: Fields marked * are required.
+  - form "Book a delivery":
+    - region "Service":
+      - heading "Service" [level=2]
+      - group "Service":
+        - text: ""
+        - radio "Scheduled pickup" [checked]
+        - text: Scheduled pickup Choose a pickup and a delivery date.
+        - radio "Same-day pickup"
+        - text: /Same-day pickup A nearby rider collects it today\. Closes at 8:\d+ PM\./
+    - region "Pickup":
+      - heading "Pickup" [level=2]
+      - text: Pickup address
+      - group "Pickup address":
+        - paragraph: Home
+        - paragraph: Test pickup address
+        - button "Adjust on map"
+        - button "Change pickup address"
+      - text: "/Sender: Test Member · \\d+ \\d+ \\d+/"
+    - region "Recipient":
+      - heading "Recipient" [level=2]
+      - text: Delivery address
+      - group "Delivery address":
+        - paragraph: Office
+        - paragraph: Test recipient address
+        - button "Adjust on map"
+        - button "Change delivery address"
+      - text: Recipient name
+      - textbox "Recipient name": Test Recipient
+      - text: Recipient mobile
+      - textbox "Recipient mobile": /\d+/
+      - text: "Format: 09XXXXXXXXX"
+    - region "Parcel":
+      - heading "Parcel" [level=2]
+      - text: What are you sending?
+      - textbox "What are you sending?": Test parcel
+      - group:
+        - text: Add size, weight or handling (optional) Length (cm)
+        - textbox "Length (cm)"
+        - text: Width (cm)
+        - textbox "Width (cm)"
+        - text: Height (cm)
+        - textbox "Height (cm)"
+        - text: Weight (kg)
+        - textbox "Weight (kg)"
+        - checkbox "Fragile"
+        - text: Fragile
+        - checkbox "Keep upright"
+        - text: Keep upright Handling notes (optional)
+        - textbox "Handling notes (optional)"
+    - region "Payment":
+      - heading "Payment" [level=2]
+      - text: Collect item payment on delivery
+      - paragraph: The rider collects the amount from the recipient.
+      - switch "Collect item payment on delivery" [checked]
+      - text: Item amount (₱)
+      - textbox "Item amount (₱)": /\d+\.\d+/
+    - region "Schedule":
+      - heading "Schedule" [level=2]
+      - text: Pickup date
+      - textbox "Pickup date": /\d+-\d+-\d+/
+      - text: /Tue, Oct 1, \d+\. Earliest Tue, Oct 1, \d+\. Bookings after 8:\d+ PM start a day later\. Delivery date/
+      - textbox "Delivery date": /\d+-\d+-\d+/
+      - text: /Wed, Oct 2, \d+\. Space available\. Delivery time \(optional\)/
+      - combobox "Delivery time (optional)":
+        - option "Morning" [selected]
+        - option "Afternoon"
+        - option "Evening"
+        - option "Any time"
+  - complementary "Summary":
+    - heading "Summary" [level=2]
+    - term: From
+    - definition: Home · Test pickup address
+    - term: To
+    - definition: Test Recipient · Test recipient address
+    - term: When
+    - definition: /Pickup Tue, Oct 1, \d+ · Delivery Wed, Oct 2, \d+, morning/
     - term: Delivery fee
     - definition: /₱\d+\.\d+/
-    - term: Total
+    - term: Item amount
     - definition: /₱\d+\.\d+/
-    - paragraph: Collected from the recipient. The fee and availability are checked again before booking.
+    - term: Recipient pays
+    - definition: /₱\d+\.\d+/
+    - button "Book delivery"
+    - paragraph: Paid by the recipient on delivery.
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

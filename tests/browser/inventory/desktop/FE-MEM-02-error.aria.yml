@@ -3,27 +3,39 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
-    - link "Home":
-      - /url: /member
+  - navigation "Main":
+    - text: Home
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
-  - button "Account": Test Member
+  - button "Account"
 - main:
-  - paragraph: /Good (morning|afternoon|evening), Test/
-  - heading "Delivery overview" [level=1]
+  - heading "Your deliveries" [level=1]
   - link "Book a delivery":
     - /url: /member/bookings/new
-  - search:
-    - text: Find an order
-    - searchbox "Find an order"
   - alert:
-    - text: Orders could not be refreshed.
+    - heading "Your orders could not be loaded" [level=2]
+    - paragraph: Unavailable
     - button "Try again"
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

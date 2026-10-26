@@ -18,6 +18,9 @@ export const LIMITS = {
   address: { min: 5, max: 250 },
   itemDescription: { min: 3, max: 500 },
   notes: 300,
+  // Saved-address label. The backend has no limit; mobile caps it at 40
+  // (saved_addresses_screen.dart:483), so the website follows mobile.
+  label: 40,
   codAmountMax: 1_000_000,
   // backend/src/modules/booking/dto/item-handling.dto.ts
   dimensionCm: { min: 0.1, max: 300 },
@@ -74,6 +77,12 @@ export const itemDescription = z
   .min(LIMITS.itemDescription.min, "Describe the item in at least 3 characters.")
   .max(LIMITS.itemDescription.max, "Keep the description under 500 characters.");
 
+export const addressLabel = z
+  .string()
+  .trim()
+  .min(1, "Name this address.")
+  .max(LIMITS.label, "Use 40 characters or fewer.");
+
 export const notes = z.string().trim().max(LIMITS.notes, "Use 300 characters or fewer.");
 
 export const strongPassword = z
@@ -84,6 +93,22 @@ export const strongPassword = z
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
     "Include uppercase, lowercase, a number and a symbol.",
   );
+
+/**
+ * The strongPassword rules one by one, for the live checklist under a new
+ * password. The checklist only advises; strongPassword decides.
+ */
+export function passwordChecks(value: string) {
+  return [
+    { label: "At least 8 characters", met: value.length >= LIMITS.password.min },
+    {
+      label: "An uppercase and a lowercase letter",
+      met: /[A-Z]/.test(value) && /[a-z]/.test(value),
+    },
+    { label: "A number", met: /\d/.test(value) },
+    { label: "A symbol, such as ! or #", met: /[^A-Za-z0-9]/.test(value) },
+  ];
+}
 
 export const codAmount = z
   .number()

@@ -164,21 +164,37 @@ const accountRoutes: CustomerRoute[] = [
     unavailableMessage: codeNotSent,
   },
   { method: "POST", path: "/me/onboarding/complete", output: profileSchema },
-  { method: "GET", path: "/me/notification-preferences", output: preferences },
+  // The backend's AuthGuard has no approval check, and mobile lets pending
+  // members reach their preferences (app.dart shared routes).
+  {
+    method: "GET",
+    path: "/me/notification-preferences",
+    pending: true,
+    output: preferences,
+  },
   {
     method: "PATCH",
     path: "/me/notification-preferences",
+    pending: true,
     input: preferencesPatch,
     output: preferences,
   },
 ];
 
+// Pending members keep the bell: mobile tells them notifications stay
+// available while they wait, and the backend allows any signed-in member.
 const notificationRoutes: CustomerRoute[] = [
-  { method: "GET", path: "/notifications", query: "notifications", output: z.array(notice) },
-  { method: "PATCH", path: "/notifications/:id/read", output: notice },
-  { method: "PATCH", path: "/notifications/read/all", output: z.number() },
-  { method: "DELETE", path: "/notifications/:id", output: z.boolean() },
-  { method: "DELETE", path: "/notifications", output: z.number() },
+  {
+    method: "GET",
+    path: "/notifications",
+    query: "notifications",
+    pending: true,
+    output: z.array(notice),
+  },
+  { method: "PATCH", path: "/notifications/:id/read", pending: true, output: notice },
+  { method: "PATCH", path: "/notifications/read/all", pending: true, output: z.number() },
+  { method: "DELETE", path: "/notifications/:id", pending: true, output: z.boolean() },
+  { method: "DELETE", path: "/notifications", pending: true, output: z.number() },
 ];
 
 export const customerRoutes: readonly CustomerRoute[] = [

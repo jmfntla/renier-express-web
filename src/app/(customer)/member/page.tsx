@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { requirePageSession } from "@/lib/server/session";
 import { PendingApproval } from "@/features/auth/pending-approval";
-import { MemberDashboard } from "@/features/bookings/member-dashboard";
+import { Home } from "@/features/home/home";
 export default async function MemberHomePage({
   searchParams,
 }: {
@@ -15,5 +15,5 @@ export default async function MemberHomePage({
   if (profile.onboardingCompletedAt === null && (await searchParams).onboarding !== "later") {
     redirect("/member/onboarding");
   }
-  return <MemberDashboard />;
+  return <Home />;
 }

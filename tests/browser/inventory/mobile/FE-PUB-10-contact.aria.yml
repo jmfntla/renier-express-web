@@ -2,37 +2,78 @@
   - /url: "#main-content"
 - banner:
   - link "Renier Express home":
-    - /url: /member
-    - text: ""
-  - link "Help":
-    - /url: /help-faqs
+    - /url: /login
+  - navigation "Main":
+    - link "Help":
+      - /url: /help-faqs
+    - link "Sign in":
+      - /url: /login
 - main:
-  - article:
-    - heading "Contact support" [level=1]
-    - paragraph: Support contact details are not available yet.
-    - heading "When you contact support, include" [level=2]
-    - list:
-      - listitem: Your booking reference
-      - listitem: Your registered name or email
-      - listitem: A clear description of the issue
-    - navigation "More information":
-      - link "Help":
-        - /url: /help-faqs
+  - complementary:
+    - heading "Support" [level=1]
+    - paragraph: Most problems can be solved from the right page. Pick yours below.
+    - navigation "On this page":
+      - paragraph: On this page
+      - list:
+        - listitem:
+          - link "Find help for your problem":
+            - /url: "#find-help-for-your-problem"
+        - listitem:
+          - link "Contact channels":
+            - /url: "#contact-channels"
+  - region "Find help for your problem":
+    - heading "Find help for your problem" [level=2]
+    - heading "A delivery is late, failed or needs a new date" [level=3]
+    - paragraph:
+      - link "Sign in to see your orders":
+        - /url: /login?returnTo=%2Fmember%2Forders
+      - text: . Rescheduling and cancelling are on the order.
+    - heading "Change or cancel a booking" [level=3]
+    - paragraph:
+      - link "Sign in to see your orders":
+        - /url: /login?returnTo=%2Fmember%2Forders
+      - text: .
+    - heading "Forgot your password" [level=3]
+    - paragraph:
+      - link "Reset your password":
+        - /url: /forgot-password
+      - text: with a code sent to your email.
+    - heading "Waiting for account approval" [level=3]
+    - paragraph:
+      - text: Approval usually takes 1 to 2 business days. See
+      - link "Why is my account pending?":
+        - /url: /help-faqs#why-is-my-account-pending
+    - heading "Packaging, size limits and prohibited items" [level=3]
+    - paragraph:
+      - text: See the
       - link "Delivery guidelines":
         - /url: /delivery-guidelines
-      - link "Terms of Service":
-        - /url: /terms-of-service
-      - link "Privacy Policy":
-        - /url: /privacy-policy
+      - text: .
+    - heading "Fees and cash on delivery" [level=3]
+    - paragraph:
+      - text: See
+      - link "Payments and fees":
+        - /url: /help-faqs#payments-and-fees
+      - text: in Help.
+  - region "Contact channels":
+    - heading "Contact channels" [level=2]
+    - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+    - list:
+      - listitem: "Lorem ipsum: dolor sit amet"
+      - listitem: "Consectetur: adipiscing elit"
+      - listitem: "Sed do eiusmod: tempor incididunt"
 - contentinfo:
   - text: Renier Express
-  - navigation "Legal":
-    - link "Delivery guidelines":
-      - /url: /delivery-guidelines
-    - link "Terms of Service":
-      - /url: /terms-of-service
-    - link "Privacy Policy":
-      - /url: /privacy-policy
-    - link "Contact support":
-      - /url: /contact-support
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem: Support
 - alert

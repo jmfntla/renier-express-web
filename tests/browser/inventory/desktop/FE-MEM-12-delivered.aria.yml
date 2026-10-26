@@ -3,81 +3,112 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
-  - link "Help":
-    - /url: /help-faqs
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
-  - button "Account": Test Member
+  - button "Account"
 - main:
-  - link "← Orders":
-    - /url: /member/orders
-  - heading /REF-\d+/ [level=1]
-  - text: delivered
-  - heading "Pickup" [level=2]
-  - paragraph: /Test Sender \d+/
-  - paragraph: Test pickup
-  - paragraph: /\d+-\d+-\d+/
-  - heading "Delivery" [level=2]
-  - paragraph: /Test Recipient \d+/
-  - paragraph: Test delivery
-  - paragraph: /\d+-\d+-\d+/
-  - heading "Package" [level=2]
-  - paragraph: Test parcel
-  - heading "Payment" [level=2]
-  - term: Cash on delivery
-  - definition: "Yes"
-  - term: Flat delivery fee
-  - definition: /₱\d+\.\d+/
-  - term: Item amount to collect
-  - definition: /₱\d+\.\d+/
-  - term: Recipient total due
-  - definition: /₱\d+\.\d+/
-  - button "Rate delivery"
-  - region "Pickup proof":
-    - heading "Pickup proof" [level=2]
-    - button "Refresh proof"
-    - paragraph:
-      - text: Recorded
-      - time: /Sep 7, \d+(,| at) 8:\d+ AM/
-      - text: (Philippine time)
-    - button "Enlarge pickup proof photo":
-      - img "Pickup proof photo"
-      - text: Pickup proof photo · Enlarge
-    - paragraph: Received by recipient
-    - link "View recorded location":
-      - /url: https://www.google.com/maps/search/?api=1&query=0,0
-  - region "Delivery proof":
-    - heading "Delivery proof" [level=2]
-    - button "Refresh proof"
-    - paragraph:
-      - text: Recorded
-      - time: /Sep 7, \d+(,| at) 8:\d+ AM/
-      - text: (Philippine time)
-    - button "Enlarge delivery proof photo":
-      - img "Delivery proof photo"
-      - text: Delivery proof photo · Enlarge
-    - button "Enlarge recipient signature":
-      - img "Recipient signature"
-      - text: Recipient signature · Enlarge
-    - paragraph: Received by recipient
-    - paragraph: "/Amount collected: ₱\\d+\\.\\d+/"
-    - paragraph: "Payment: paid"
-    - link "View recorded location":
-      - /url: https://www.google.com/maps/search/?api=1&query=0,0
-  - heading "Order history" [level=2]
-  - button "Refresh"
-  - list:
-    - listitem:
-      - strong: order placed
-      - time: /Sep 1, \d+(,| at) 8:\d+ AM/
-    - listitem:
-      - strong: confirmed
-      - time: /Sep 1, \d+(,| at) 9:\d+ AM/
+  - region "Delivered":
+    - paragraph: /REF-\d+ · Booked Sep 1/
+    - heading "Delivered" [level=1]
+    - paragraph: /Delivered Sep 7, 8:\d+ AM\./
+    - group "How was your delivery?":
+      - text: ""
+      - radiogroup "Rating":
+        - radio "1 of 5 stars"
+        - radio "2 of 5 stars"
+        - radio "3 of 5 stars"
+        - radio "4 of 5 stars"
+        - radio "5 of 5 stars"
+      - text: Comment (optional)
+      - textbox "Comment (optional)"
+      - text: /0\/\d+/
+    - button "Submit rating" [disabled]
+  - paragraph: /Updated \d+:\d+ (AM|PM)/
+  - region "Proof":
+    - region "Delivery proof":
+      - heading "Delivery proof" [level=3]
+      - button "Enlarge delivery proof photo":
+        - img "Delivery proof photo"
+      - button "Enlarge recipient signature":
+        - img "Recipient signature"
+      - term: Captured
+      - definition:
+        - time: /Sep 7, 8:\d+ AM/
+      - term: Amount collected
+      - definition: /₱\d+\.\d+/
+      - term: Payment
+      - definition: Paid
+      - term: Rider note
+      - definition: Received by recipient
+      - link "View delivery spot on map":
+        - /url: https://www.google.com/maps/search/?api=1&query=0,0
+    - region "Pickup proof":
+      - heading "Pickup proof" [level=3]
+      - button "Enlarge pickup proof photo":
+        - img "Pickup proof photo"
+      - term: Captured
+      - definition:
+        - time: /Sep 7, 8:\d+ AM/
+      - term: Rider note
+      - definition: Received by recipient
+  - region "History":
+    - heading "History" [level=2]
+    - list:
+      - listitem:
+        - text: Confirmed
+        - time: /Sep 1, 9:\d+ AM/
+      - listitem:
+        - text: Order placed
+        - time: /Sep 1, 8:\d+ AM/
+  - complementary:
+    - region "Details":
+      - heading "Details" [level=2]
+      - heading "Delivering to" [level=3]
+      - term: Recipient
+      - definition: /Test Recipient · \d+ \d+ \d+/
+      - term: Address
+      - definition: Test delivery
+      - heading "Pickup" [level=3]
+      - term: From
+      - definition: /Test Sender · \d+ \d+ \d+ · Test pickup/
+      - heading "Schedule" [level=3]
+      - term: Pickup
+      - definition: /Thu, Oct 1, \d+/
+      - term: Delivery
+      - definition: /Fri, Oct 2, \d+ · Any time/
+      - heading "Parcel" [level=3]
+      - term: Contents
+      - definition: Test parcel
+      - heading "Payment" [level=3]
+      - term: Delivery fee
+      - definition: /₱\d+\.\d+/
+      - term: Collect
+      - definition: /₱\d+\.\d+ from the recipient/
+      - term: Recipient pays
+      - definition: /₱\d+\.\d+/
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert

@@ -89,7 +89,7 @@ Removed from the page: the order statistics, "Member since", "Refresh profile ph
 One component, `EmailConfirmationReminder`, used on Profile, Home (B places it) and Pending (§4). It replaces `EmailConfirmationNotice` and the `/member/confirm-email` page.
 
 - Heading: "Confirm your email".
-- Why it matters (mobile wording, `email_verification_banner.dart:56`): "Until {email} is confirmed, you can't reset your own password if you forget it."
+- Instruction: "We sent a 6-digit code to {email}. Enter it to confirm this is your email." Not the mobile wording (`email_verification_banner.dart:56`), which says an unconfirmed email blocks password reset; the backend sends reset codes to any registered address (`auth.service.ts` `forgotPassword`), see PLAN.md findings.
 - Inline form: "6-digit code" field (numeric, `autocomplete="one-time-code"`, `maxLength=6`, `emailCode` rule from `input-rules.ts`), **Confirm email** (primary), **Send another code** (text button, `POST /me/resend-verification`).
 - The resend result shows the backend message (cooldown messages say how long is left; mobile shows them as-is, `verify_email_screen.dart:103-107`), or "A new code is on its way." when there is none.
 - Success: the reminder is replaced by a status line "Email confirmed." that announces politely and is removed on the next navigation. Focus moves to the next heading on the page (owner rule: when success removes the control, focus a useful heading). The member stays on the same page (AC-H9, FE-MEM-17 "Go to Home" row).
@@ -620,7 +620,7 @@ Desktop:
 │ │ itself, and you'll get a notification under the bell when it's done.  │ │
 │ └───────────────────────────────────────────────────────────────────────┘ │
 │ ┌ Confirm your email ───────────────────────────────────────────────────┐ │
-│ │ Until you@example.com is confirmed, you can't reset your own password.│ │
+│ │ We sent a 6-digit code to you@example.com. Enter it to confirm it.    │ │
 │ │ 6-digit code [______]  [Confirm email]   Send another code            │ │
 │ └───────────────────────────────────────────────────────────────────────┘ │
 │ What happens next                     │ Registered account                │

@@ -3,77 +3,94 @@
 - banner:
   - link "Renier Express home":
     - /url: /member
-    - text: ""
-  - navigation "Customer navigation":
+  - navigation "Main":
     - link "Home":
       - /url: /member
     - link "Orders":
       - /url: /member/orders
     - link "Saved addresses":
       - /url: /member/saved-addresses
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
   - button "Notifications"
   - button "Account"
 - main:
   - heading "Profile" [level=1]
-  - paragraph: member@example.invalid
-  - text: Verified member
-  - region "Account overview":
-    - heading "Test Member" [level=2]
-    - paragraph:
-      - text: Member since
-      - time: /September 1, \d+/
-    - button "Refresh profile photo"
-    - text: Change profile photo
-    - button "Change profile photo"
-    - paragraph: /JPEG, PNG or WebP, up to \d+ MB\. The photo is resized before upload\./
-    - term: Total orders
-    - definition:
-      - 'link "Total orders: 3"':
-        - /url: /member/orders
-        - text: ""
-    - term: Ongoing orders
-    - definition:
-      - 'link "Ongoing orders: 2"':
-        - /url: /member/orders?view=active
-        - text: ""
-    - term: Delivered orders
-    - definition:
-      - 'link "Delivered orders: 1"':
-        - /url: /member/orders?view=delivered
-        - text: ""
-    - term: Cancelled orders
-    - definition:
-      - 'link "Cancelled orders: 0"':
-        - /url: /member/orders?view=cancelled
-        - text: ""
-  - link "Saved addresses":
-    - /url: /member/saved-addresses
-  - link "Notification preferences":
-    - /url: /member/notification-preferences
-  - heading "Personal details" [level=2]
-  - text: Full name
-  - textbox "Full name": Test Member
-  - text: Mobile number
-  - textbox "Mobile number": /\d+/
-  - button "Save changes"
-  - heading "Change email" [level=2]
-  - text: New email
-  - textbox "New email"
-  - text: Current password
-  - textbox "Current password"
-  - button "Show current password"
-  - text: We will email a 6-digit code to the new address.
-  - button "Send code"
-  - heading "Change password" [level=2]
-  - text: Current password
-  - textbox "Current password"
-  - button "Show current password"
-  - text: New password
-  - textbox "New password"
-  - button "Show new password"
-  - text: Confirm new password
-  - textbox "Confirm new password"
-  - button "Show confirm new password"
-  - text: At least 8 characters, with uppercase, lowercase, a number and a symbol. Your other devices will be signed out.
-  - button "Update password"
+  - region "Your details":
+    - heading "Your details" [level=2]
+    - paragraph: Test Member
+    - paragraph: Verified DCPH member
+    - button "Change photo"
+    - paragraph: /JPEG, PNG or WebP, up to \d+ MB\./
+    - text: Full name
+    - textbox "Full name": Test Member
+    - text: Mobile number
+    - textbox "Mobile number": /\d+/
+    - button "Save changes"
+  - region "Your orders":
+    - heading "Your orders" [level=2]
+    - term: Ongoing
+    - definition: "2"
+    - term: Delivered
+    - definition: "1"
+    - term: Cancelled
+    - definition: "0"
+  - region "Sign-in and security":
+    - heading "Sign-in and security" [level=2]
+    - paragraph: Email
+    - paragraph: member@example.invalid
+    - button "Change email"
+    - paragraph: Password
+    - button "Change password"
+  - region "Notifications":
+    - heading "Notifications" [level=2]
+    - paragraph: Choose how you hear about each kind of update. Changes save as you make them.
+    - table:
+      - rowgroup:
+        - row "Updates In-app Push":
+          - columnheader "Updates"
+          - columnheader "In-app"
+          - columnheader "Push"
+      - rowgroup:
+        - 'row "Booking updates Confirmations, reschedules and booking changes. Booking updates: In-app Booking updates: Push"':
+          - rowheader "Booking updates Confirmations, reschedules and booking changes."
+          - 'cell "Booking updates: In-app"':
+            - 'switch "Booking updates: In-app" [checked]'
+          - 'cell "Booking updates: Push"':
+            - 'switch "Booking updates: Push" [checked]'
+        - 'row "Delivery updates Status changes, pickups and proof of delivery. Delivery updates: In-app Delivery updates: Push"':
+          - rowheader "Delivery updates Status changes, pickups and proof of delivery."
+          - 'cell "Delivery updates: In-app"':
+            - 'switch "Delivery updates: In-app" [checked]'
+          - 'cell "Delivery updates: Push"':
+            - 'switch "Delivery updates: Push" [checked]'
+        - 'row "Account and security Sign-in, profile and account alerts. Account and security: In-app Account and security: Push"':
+          - rowheader "Account and security Sign-in, profile and account alerts."
+          - 'cell "Account and security: In-app"':
+            - 'switch "Account and security: In-app" [checked]'
+          - 'cell "Account and security: Push"':
+            - 'switch "Account and security: Push" [checked]'
+        - 'row "Promotions News, offers and announcements. Promotions: In-app Promotions: Push"':
+          - rowheader "Promotions News, offers and announcements."
+          - 'cell "Promotions: In-app"':
+            - 'switch "Promotions: In-app"'
+          - 'cell "Promotions: Push"':
+            - 'switch "Promotions: Push"'
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
 - alert
