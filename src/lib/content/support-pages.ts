@@ -149,13 +149,13 @@ export const guidelineSections: FaqSection[] = [
       {
         question: "What is the maximum parcel weight?",
         answer: [
-          "Parcels must not exceed 30 kg. Heavier items may be declined or need a separate arrangement.",
+          "Parcels can weigh up to 2 kg. The booking form asks for the weight of every parcel.",
         ],
       },
       {
         question: "What are the maximum dimensions?",
         answer: [
-          "The maximum parcel size is 60 cm × 60 cm × 60 cm. Oversized items may be declined at the rider’s discretion.",
+          "Each side can be at most 100 cm (up to 100 cm × 100 cm × 100 cm). The booking form asks for the length, width and height of every parcel.",
         ],
       },
     ],

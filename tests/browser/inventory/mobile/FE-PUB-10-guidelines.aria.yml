@@ -37,9 +37,9 @@
   - region "Size and weight limits":
     - heading "Size and weight limits" [level=2]
     - heading "What is the maximum parcel weight?" [level=3]
-    - paragraph: /Parcels must not exceed \d+ kg\. Heavier items may be declined or need a separate arrangement\./
+    - paragraph: Parcels can weigh up to 2 kg. The booking form asks for the weight of every parcel.
     - heading "What are the maximum dimensions?" [level=3]
-    - paragraph: /The maximum parcel size is \d+ cm × \d+ cm × \d+ cm\. Oversized items may be declined at the rider’s discretion\./
+    - paragraph: /Each side can be at most \d+ cm \(up to \d+ cm × \d+ cm × \d+ cm\)\. The booking form asks for the length, width and height of every parcel\./
   - region "Prohibited items":
     - heading "Prohibited items" [level=2]
     - heading "What items are not accepted?" [level=3]
