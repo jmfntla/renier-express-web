@@ -128,7 +128,7 @@ test("a booking description with markup is summarised as text", async ({ page, c
   await page.getByRole("combobox", { name: "Delivery address" }).click();
   await page.getByRole("option", { name: /^Office/ }).click();
   await page.getByLabel("What are you sending?").fill(`Parcel ${MARKUP}`);
-  await page.getByText("Add size, weight or handling (optional)").click();
+  await page.getByText("Add handling instructions (optional)").click();
   await page.getByLabel("Handling notes").fill(`Notes ${MARKUP}`);
   const summary = page.getByRole("complementary", { name: "Summary" });
   await expect(summary).toContainText(`Test Recipient ${MARKUP}`);

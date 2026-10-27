@@ -22,7 +22,7 @@ export type BookingDraft = {
   timeWindow: "" | "morning" | "afternoon" | "evening";
   cod: boolean;
   itemAmount: string;
-  // Optional parcel details, as typed. Dimensions are all three or none.
+  // Parcel details, as typed. The four measurements are required; the rest is optional.
   lengthCm: string;
   widthCm: string;
   heightCm: string;
@@ -42,32 +42,35 @@ export const emptyParcel = {
   handlingNotes: "",
 };
 
+/** The typed text as a number for the rules; blank stays undefined so it reads as missing. */
+export function measurementValue(text: string) {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  return Number(trimmed);
+}
+
 /**
- * The optional parcel fields for the booking request. Blank fields are left out;
- * flags are sent only when ticked. Throws a member-facing message for text that
- * is not a number.
+ * The parcel fields for the booking request. The four measurements are always
+ * sent (blank becomes undefined and non-numbers NaN, so the booking schema
+ * refuses them with the backend's message); flags are sent only when ticked.
  */
 export function parcelPayload(draft: BookingDraft) {
-  const measurement = (text: string, label: string) => {
-    const trimmed = text.trim();
-    if (!trimmed) return undefined;
-    const value = Number(trimmed);
-    if (!Number.isFinite(value)) throw new Error(`${label} must be a number.`);
-    return value;
-  };
-  const payload = {
-    itemLengthCm: measurement(draft.lengthCm, "Length"),
-    itemWidthCm: measurement(draft.widthCm, "Width"),
-    itemHeightCm: measurement(draft.heightCm, "Height"),
-    itemWeightKg: measurement(draft.weightKg, "Weight"),
+  const handling = {
     isFragile: draft.fragile || undefined,
     keepUpright: draft.keepUpright || undefined,
     handlingNotes: draft.handlingNotes.trim() || undefined,
   };
-  return Object.fromEntries(
-    Object.entries(payload).filter(([, value]) => value !== undefined),
-  ) as Partial<typeof payload>;
+  return {
+    itemLengthCm: measurementValue(draft.lengthCm),
+    itemWidthCm: measurementValue(draft.widthCm),
+    itemHeightCm: measurementValue(draft.heightCm),
+    itemWeightKg: measurementValue(draft.weightKg),
+    ...(Object.fromEntries(
+      Object.entries(handling).filter(([, value]) => value !== undefined),
+    ) as Partial<typeof handling>),
+  };
 }
+
 export function contactError(draft: BookingDraft): string | undefined {
   if (
     !locationSchema.safeParse(draft.pickup).success ||
@@ -90,14 +93,18 @@ function fieldMessage(issues: { path: PropertyKey[]; message: string }[]) {
     dropoffAddress: "Recipient address",
     itemDescription: "Item description",
     codAmount: "Item amount",
-    itemLengthCm: "Parcel size",
-    itemWidthCm: "Parcel size",
-    itemHeightCm: "Parcel size",
+    itemLengthCm: "Length",
+    itemWidthCm: "Width",
+    itemHeightCm: "Height",
     itemWeightKg: "Weight",
     handlingNotes: "Handling notes",
   };
   const issue = issues.find((candidate) => String(candidate.path[0]) in fields);
-  return issue && `${fields[String(issue.path[0])]}: ${issue.message}`;
+  if (!issue) return undefined;
+  const label = fields[String(issue.path[0])];
+  // "Length is required." already names the field.
+  if (issue.message.startsWith(label)) return issue.message;
+  return `${label}: ${issue.message}`;
 }
 export function prepareBooking(draft: BookingDraft, settings: ShippingSettings) {
   const contact = contactError(draft);

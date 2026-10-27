@@ -649,6 +649,10 @@ describe("P05/P06 shipping adapter", () => {
     preferredPickupDate: "2026-10-01",
     preferredDeliveryDate: "2026-10-02",
     itemDescription: "Parcel",
+    itemLengthCm: 30,
+    itemWidthCm: 20,
+    itemHeightCm: 15,
+    itemWeightKg: 1.5,
     paymentOnDelivery: false,
     codAmount: 0,
   };
@@ -792,6 +796,10 @@ describe("same-day adapter", () => {
     recipientContact: "09123456789",
     preferredDeliveryDate: "2030-10-02",
     itemDescription: "Parcel",
+    itemLengthCm: 30,
+    itemWidthCm: 20,
+    itemHeightCm: 15,
+    itemWeightKg: 1.5,
     paymentOnDelivery: false,
     codAmount: 0,
   };

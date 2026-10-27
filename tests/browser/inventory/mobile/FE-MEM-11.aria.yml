@@ -53,7 +53,16 @@
       - heading "Parcel" [level=2]
       - text: What are you sending?
       - textbox "What are you sending?": Test parcel
-      - group: Add size, weight or handling (optional)
+      - text: Length (cm)
+      - textbox "Length (cm)": /\d+/
+      - text: Width (cm)
+      - textbox "Width (cm)": /\d+/
+      - text: Height (cm)
+      - textbox "Height (cm)": /\d+/
+      - text: Weight (kg)
+      - textbox "Weight (kg)": "1.5"
+      - paragraph: /Max \d+ x \d+ x \d+ cm, up to 2 kg\./
+      - group: Add handling instructions (optional)
     - region "Payment":
       - heading "Payment" [level=2]
       - text: Collect item payment on delivery

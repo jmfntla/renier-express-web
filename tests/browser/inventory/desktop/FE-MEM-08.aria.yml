@@ -53,15 +53,17 @@
       - heading "Parcel" [level=2]
       - text: What are you sending?
       - textbox "What are you sending?": Test parcel
+      - text: Length (cm)
+      - textbox "Length (cm)": /\d+/
+      - text: Width (cm)
+      - textbox "Width (cm)": /\d+/
+      - text: Height (cm)
+      - textbox "Height (cm)": /\d+/
+      - text: Weight (kg)
+      - textbox "Weight (kg)": "1.5"
+      - paragraph: /Max \d+ x \d+ x \d+ cm, up to 2 kg\./
       - group:
-        - text: Add size, weight or handling (optional) Length (cm)
-        - textbox "Length (cm)"
-        - text: Width (cm)
-        - textbox "Width (cm)"
-        - text: Height (cm)
-        - textbox "Height (cm)"
-        - text: Weight (kg)
-        - textbox "Weight (kg)"
+        - text: Add handling instructions (optional)
         - checkbox "Fragile"
         - text: Fragile
         - checkbox "Keep upright"

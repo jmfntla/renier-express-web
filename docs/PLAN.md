@@ -4,9 +4,11 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 
 | | Commit | Date |
 | --- | --- | --- |
-| Website currently matches | `0b85796` in code; staging checks pending (Phases 5 and 7) | 2026-10-20 |
-| Target (current `renier-express` main) | `0b85796` (includes jmfntla/renier-express#122, mandatory rejection reason) | 2026-10-20 |
-| Synced commit (check upstream from here) | `0b85796` (re-checked: no newer commits on `origin/main`) | 2026-10-22 |
+| Website currently matches | `d610de9` for the booking parcel rule (Phase 10); staging checks pending (Phases 5 and 7) | 2026-10-26 |
+| Target (current `renier-express` main) | `d610de9` (includes jmfntla/renier-express#124, required parcel size and weight, and #125, mobile 1.0.12) | 2026-10-26 |
+| Synced commit (check upstream from here) | `d610de9` | 2026-10-26 |
+
+Phase 10 (required parcel size and weight, 2026-10-26): **DONE in code, PR open; live write check not run (owner)**, see [Phase 10](#phase-10-required-parcel-size-and-weight).
 
 Overall state: **BLOCKED on the owner** (2026-10-22). Everything that needs no staging account is DONE; what is left needs the owner (see [Owner checklist for blocked items](#owner-checklist-for-blocked-items)). The UI overhaul (Phase 9) is on [PR #6](https://github.com/jmfntla/renier-express-web/pull/6), not merged. Phases 0 to 4 and 6 are DONE and merged into `main` through PR #1 (`217137c`). Phases 5 and 7 are BLOCKED on staging checks that need the owner to sign in. Phase 8 (QA) is merged into `main` ([PR #2](https://github.com/WatIsGameDev/RenierExpressWeb/pull/2), `297c883`). On 2026-10-15 the repository moved to [`jmfntla/renier-express-web`](https://github.com/jmfntla/renier-express-web), where CI runs; its first run found failures to fix (see Phase 8), and the live checks still need staging test accounts. Everything that can be done without an account is done.
 
@@ -45,7 +47,7 @@ A member can do everything in the browser that the mobile app lets them do, agai
 | Email confirmation | Code sent at registration. `POST /me/verify-email`, `POST /me/resend-verification`. A reminder banner shows until confirmed. Login is not blocked. | Missing |
 | Onboarding | Saved on the account (`POST /me/onboarding/complete`, `onboardingCompletedAt`). Shown once after approval until finished or skipped. | Saved in browser `localStorage`. Optional prompt. |
 | Booking input rules | Phone `09XXXXXXXXX` only. Name pattern. Address 5 to 250 characters, description 3 to 500, COD at most 1,000,000. Pickup and drop-off must differ. | Looser. The backend rejects some bookings the website lets through. |
-| Parcel details | Optional dimensions (all three or none), weight, fragile, keep upright, perishable, handling notes | Missing |
+| Parcel details | Since #124 (2026-10-26): length, width, height and weight required on every new booking, each side at most 100 cm, weight at most 2 kg; fragile, keep upright, perishable and handling notes optional | Done in Phase 10 (perishable is not offered, as on mobile) |
 | Status colours | Separate status palette (green done, blue confirmed, ochre moving, orange retry, red failed, grey cancelled), not the brand red | Older mapping |
 | Delivery estimate | Saved on the order when it goes out for delivery: minutes counted from `etaComputedAt` | Shown, but needs checking against the new meaning |
 
@@ -421,6 +423,45 @@ Test evidence (2026-10-20, fixtures only, no staging calls): lint, format, typec
 
 Correction to the 2026-10-18 finding: order list items do carry the pickup and drop-off coordinates (`booking.service.ts` `listBookingsPage` spreads the order row; `order.repository.postgres.ts` maps `pickupLatitude` to `dropoffLongitude`). The website's schema stripped them. They are now read as optional fields. Home still shows a map only for an order out for delivery, as designed.
 
+### Phase 10: required parcel size and weight
+
+State: DONE in code, PR open; live write check not run (owner). Branch `fix/parcel-rule` from `main` (`57bb147`).
+
+Why: jmfntla/renier-express#124 (merged 2026-10-26, deployed to staging) made Length, Width, Height and Weight required on `POST /bookings` and `POST /bookings/intraday`, with each side 0.1 to 100 cm and weight 0.01 to 2 kg, two decimals at most (`item-handling.dto.ts`, `normalizeItemHandling` in `booking.service.ts`). The website still sent them as optional with the old 300 cm / 100 kg limits, so most website bookings were refused with a 400. Mobile follows the rule since `mobile-v1.0.12`.
+
+Upstream review `0b85796..d610de9` (member-facing):
+
+| Change | Website |
+| --- | --- |
+| Required parcel measurements and new limits (#124, `4d5c2ee`) | Done in this phase |
+| Mobile booking in four stages (Addresses, Parcel, Schedule, Review) | Not copied: AGENTS.md matches behaviour, not screen placement. Owner decision below |
+| "Booking confirmed" notification data gains `status: "confirmed"` (`97302ae`) | No change needed: the inbox picks icons from the order, and extra data fields are ignored |
+| Mobile notification, Home, Profile counter and order page fixes (DEF-01 to DEF-08); registration in four steps; map-picked saved addresses; status labels in sentence case | The website already behaves this way (several fixes align the app with the website). No change |
+| Mobile help copy no longer hard-codes the fee or cutoff | The website never did |
+| Admin Create Order staged, simulation seeder, release workflow | Out of scope (admin, simulation) |
+
+Done:
+
+- `src/lib/api/input-rules.ts`: `LIMITS.dimensionCm.max` 100, `LIMITS.weightKg.max` 2; `itemHandling` makes the four measurements required with the backend's messages, checked in the backend's order (required, number with two decimals, minimum, maximum). `allDimensionsOrNone` and `DIMENSIONS_MESSAGE` removed.
+- `src/lib/api/shipping.ts`: both booking input schemas drop the all-or-none refinement and use the required fields, so the Next server refuses a bad booking before it reaches the backend. The route table (`customer-routes.ts`) already points both routes at these schemas.
+- `src/features/booking/booking-rules.ts`: one error per field (`lengthCm`, `widthCm`, `heightCm`, `weightKg`, plus `handlingNotes`) instead of the shared `parcel` error; focus moves to the first wrong field.
+- `src/features/booking/booking-sections.tsx`, `booking-form.tsx`: Length, Width, Height and Weight always visible, marked required, `inputMode="decimal"`, units in the labels, hint "Max 100 x 100 x 100 cm, up to 2 kg." Fragile, Keep upright and Handling notes stay in "Add handling instructions (optional)", which starts open only when one of them is set.
+- `src/features/bookings/booking-draft.ts`: `parcelPayload` always includes the four measurements (blank as undefined, text as NaN, both refused by the schema with the backend's message) and only the ticked flags. Field-level messages name the field once ("Length is required.", "Length: Each side can be at most 100 cm.").
+- `src/lib/api/bookings.ts` and `order-rules.ts` unchanged: order display keeps the measurements nullable with no limits, so older orders without them, or with larger values, still render (`order-evidence.spec.ts` shows a 2.5 kg order).
+- Help copy (`support-pages.ts`, Size and weight limits): "Parcels can weigh up to 2 kg." and "Each side can be at most 100 cm (up to 100 cm × 100 cm × 100 cm)."
+- Contract snapshot refreshed (`npm run contracts:update`, one read-only GET of staging Swagger): no endpoint changes; `CreateBookingDto` and `CreateIntradayDto` measurements now have `maximum` 100 / 2. A new contract test checks those limits against `LIMITS`.
+- Test doubles: `tests/browser/support/parcel.ts` (`backendBooking`, `parcelRefusal`, `fillParcel`) refuses a missing or out-of-limit parcel with the backend's 400 message; `tests/fixtures/upstream.cjs` now answers `POST /bookings` and `POST /bookings/intraday` the same way, so a browser test can go through the real proxy.
+- Tests: unit tests for the schema boundaries (0.1/100 cm, 0.01/2 kg, blanks, three decimals, text), per-field draft errors and `parcelPayload`; browser tests for the required fields, the limits (101 cm, 2.01 kg, three decimals refused; 100 cm and 2 kg accepted), the server-side refusal through the proxy, and the same-day path. Every booking spec now fills the measurements. Inventory snapshots FE-MEM-06 to 11 and FE-PUB-10-guidelines regenerated and reviewed (moved fields, renamed disclosure, per-field errors, new help copy only); coverage map updated.
+
+Test evidence (2026-10-26, Node 24, fixtures only): lint, format check, typecheck and build PASS; unit **482/482** (34 files); interaction coverage 983/983 (100%); full WebKit run, desktop and phone, **465 passed, 227 skipped** (same-day, visual, live and other opt-in suites), **0 failed**, which matches the empty [WebKit baseline](#webkit-test-baseline). Affected suites (booking, intraday, controls, untrusted-text, keyboard-journeys, performance-network, inventory) all pass on both projects. The only network call was the read-only Swagger download; no staging data read or changed.
+
+Remaining and open items:
+
+- **Owner decision: staged booking on the website?** Mobile now books in four stages; the website keeps one page (AGENTS.md: behaviour, not placement). Decide whether the website should follow.
+- **Mobile copy difference (deliberate):** the app's Delivery Guidelines (`mobile/lib/screens/common/support_screens.dart`, around lines 227 and 231) still say 30 kg and 60 cm × 60 cm × 60 cm. The website follows the backend rule (2 kg, 100 cm). The owner is fixing the app copy separately.
+- **Backend Swagger gap:** the four measurements are not in the `required` list of `CreateBookingDto` / `CreateIntradayDto` in Swagger, because the DTO declares them with `?`. Validation does require them. Worth fixing in `renier-express` so the contract snapshot can check it.
+- Live check not run: no booking was created on staging (shared data). A live write check with a test account is still owed (owner checklist, W3 write cases).
+
 ## Owner checklist for blocked items
 
 These items stay BLOCKED until the owner acts. No agent signs in to staging, calls the staging or production API, or changes shared data. Full details: [qa/OWNER-SETUP.md](qa/OWNER-SETUP.md).
@@ -469,6 +510,7 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 
 ## Findings to report to the owner
 
+- **GitHub Actions artifact storage is full (2026-10-26).** About 2.1 GB of unexpired artifacts (1.8 GB in this repository, 0.3 GB in `renier-express`) hit the account quota, so every artifact upload failed and with it the `checks` job. CI no longer depends on uploads: they are `continue-on-error`, and the browser, visual and performance jobs build the site themselves when `site-build` cannot be downloaded (slower). Owner action, optional: delete old artifacts or wait for them to expire to get the shared build and failure reports back.
 - **Sign-in fails on `https://renierexpress.jmtf.dev` (2026-10-17).** Every write on that domain returns `403` `{"message":"Reload this page and try again.","code":"ORIGIN"}`, because Railway's `WEB_ORIGIN` names another HTTPS origin. Owner action: set `WEB_ORIGIN=https://renierexpress.jmtf.dev` on the website service, redeploy, and run the check in [DEPLOYMENT.md](DEPLOYMENT.md#adding-or-changing-a-domain). Also add the domain to the Maps key's referrers. The website assumes this is the only public domain; sign-in on the `*.up.railway.app` address is not supported, and supporting both would need a separate security change.
 - Typing into a server-rendered form before the page's scripts load (possible on a slow phone) loses that input: react-hook-form resets the fields when it attaches. Tests now wait for the page to become interactive; the website itself is unchanged.
 - Next.js 16 (Turbopack build) lists the Latin brand fonts for preloading but emits no preload tags, so a slow first visit is more likely to use the fallback font.
@@ -503,6 +545,8 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 - The same-day outcome (accepted, declined, timed out) has no field on the order; the website reads it from the status-history remark text ("Intra-day insertion accepted by rider", "declined: …", "timed out …"). A wording change in `intraday.service.ts` would break it; an outcome field on the order would be safer.
 
 ## Progress log
+
+- 2026-10-26: Phase 10 (required parcel size and weight, following jmfntla/renier-express#124). Upstream synced to `d610de9`. Length, width, height and weight are now required on scheduled and same-day bookings (100 cm a side, 2 kg), checked in the browser and on the Next server with the backend's messages; help copy says 2 kg and 100 cm; contract snapshot refreshed. Unit 482/482; WebKit desktop and phone 465 passed, 227 skipped, 0 failed; coverage 983/983. CI's `npm audit --omit=dev` then failed on advisories published since `main` (Next 16.3.8 critical, Zod 4.5.4 high, fast-uri moderate): upgraded to Next and `eslint-config-next` 16.4.3, Zod 4.6.7 and fast-uri via `npm audit fix`; production audit 0 vulnerabilities, and all checks and the full WebKit run (465 passed, 227 skipped, 0 failed) pass again. Open: staged-booking owner decision, stale mobile guideline copy, Swagger `required` gap, live write check.
 
 - 2026-10-22: PR #6 completion work finished; what is left is in the owner checklist.
   - Upstream: `renier-express` has no commits after `0b85796`; contracts unchanged.

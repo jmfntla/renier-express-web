@@ -3,6 +3,7 @@ import {
   blankOr,
   codAmount,
   itemDescription,
+  itemHandling,
   personName,
   philippineMobile,
   strongPassword,
@@ -29,6 +30,10 @@ const booking = {
   preferredPickupDate: "2099-05-05",
   preferredDeliveryDate: "2099-05-05",
   itemDescription: "Documents and a laptop charger",
+  itemLengthCm: 30,
+  itemWidthCm: 20,
+  itemHeightCm: 15,
+  itemWeightKg: 1.5,
   paymentOnDelivery: false,
   codAmount: 0,
 };
@@ -115,6 +120,10 @@ describe("schemas built on the shared rules", () => {
       recipientContact: booking.recipientContact,
       preferredDeliveryDate: booking.preferredDeliveryDate,
       itemDescription: booking.itemDescription,
+      itemLengthCm: booking.itemLengthCm,
+      itemWidthCm: booking.itemWidthCm,
+      itemHeightCm: booking.itemHeightCm,
+      itemWeightKg: booking.itemWeightKg,
       paymentOnDelivery: true,
       codAmount: 250,
     };
@@ -189,5 +198,45 @@ describe("schemas built on the shared rules", () => {
       onboardingCompletedAt: "2026-10-01T00:00:00Z",
     });
     expect(profile).not.toHaveProperty("passwordHash");
+  });
+});
+
+// Messages from renier-express backend/src/modules/booking/dto/item-handling.dto.ts.
+describe("parcel measurements on a new booking", () => {
+  const firstMessage = (schema: (typeof itemHandling)["itemLengthCm"], value: unknown) => {
+    const result = schema.safeParse(value);
+    return result.success ? undefined : result.error.issues[0].message;
+  };
+
+  it.each([
+    ["itemLengthCm", "Length"],
+    ["itemWidthCm", "Width"],
+    ["itemHeightCm", "Height"],
+  ] as const)("%s is required, at least 0.1 and at most 100 cm", (key, label) => {
+    const side = itemHandling[key];
+    expect(firstMessage(side, undefined)).toBe(`${label} is required.`);
+    expect(firstMessage(side, null)).toBe(`${label} is required.`);
+    expect(firstMessage(side, Number.NaN)).toBe(
+      `${label} must be a number with at most 2 decimal places.`,
+    );
+    expect(firstMessage(side, 10.125)).toBe(
+      `${label} must be a number with at most 2 decimal places.`,
+    );
+    expect(firstMessage(side, 0.09)).toBe(`${label} must be at least 0.1 cm.`);
+    expect(firstMessage(side, 100.01)).toBe("Each side can be at most 100 cm.");
+    expect(firstMessage(side, 0.1)).toBeUndefined();
+    expect(firstMessage(side, 100)).toBeUndefined();
+  });
+
+  it("weight is required, at least 0.01 and at most 2 kg", () => {
+    const weight = itemHandling.itemWeightKg;
+    expect(firstMessage(weight, undefined)).toBe("Weight is required.");
+    expect(firstMessage(weight, 0)).toBe("Weight must be at least 0.01 kg.");
+    expect(firstMessage(weight, 2.01)).toBe("Weight can be at most 2 kg.");
+    expect(firstMessage(weight, 1.255)).toBe(
+      "Weight must be a number with at most 2 decimal places.",
+    );
+    expect(firstMessage(weight, 0.01)).toBeUndefined();
+    expect(firstMessage(weight, 2)).toBeUndefined();
   });
 });

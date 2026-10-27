@@ -6,6 +6,7 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 import {
   expectInteractive,
   factories,
+  fillParcel,
   signInAs,
   type Account,
   type Guards,
@@ -110,6 +111,7 @@ async function bookingFilled(state: StateContext) {
   await page.getByRole("combobox", { name: "Delivery address" }).click();
   await page.getByRole("option", { name: /^Office/ }).click();
   await page.getByLabel("What are you sending?").fill("Test parcel");
+  await fillParcel(page);
 }
 
 async function registrationDetails(page: Page, path = "/register") {
@@ -566,7 +568,7 @@ export const pageStates: PageState[] = [
       await bookingFilled(state);
       await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
       await page.getByLabel("Item amount (₱)").fill("250.50");
-      await page.getByText("Add size, weight or handling (optional)").click();
+      await page.getByText("Add handling instructions (optional)").click();
       await expect(page.getByLabel("Keep upright", { exact: true })).toBeVisible();
     },
   },

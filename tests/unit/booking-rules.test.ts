@@ -26,6 +26,10 @@ const draft: BookingDraft = {
   cod: false,
   itemAmount: "",
   ...emptyParcel,
+  lengthCm: "30",
+  widthCm: "20",
+  heightCm: "15",
+  weightKg: "1.5",
 };
 
 describe("booking rules", () => {
@@ -67,7 +71,7 @@ describe("booking rules", () => {
         itemDescription: "",
         cod: true,
         itemAmount: "12.345",
-        lengthCm: "10",
+        lengthCm: "",
         pickupDate: "2030-09-30",
       },
       "scheduled",
@@ -80,7 +84,7 @@ describe("booking rules", () => {
         "dropoff",
         "itemAmount",
         "itemDescription",
-        "parcel",
+        "lengthCm",
         "pickupDate",
         "pickupLabel",
         "recipientContact",
@@ -88,6 +92,7 @@ describe("booking rules", () => {
       ].sort(),
     );
     expect(errors.pickupDate).toBe("Choose Tue, Oct 1, 2030 or later.");
+    expect(errors.lengthCm).toBe("Length is required.");
   });
   it("refuses places outside the delivery area and the same place twice", () => {
     const far = { formattedAddress: "Far away", latitude: 16, longitude: 121 };
@@ -111,14 +116,7 @@ describe("booking rules", () => {
   it("checks each parcel limit, the item amount, dates and address labels", () => {
     const check = (changes: Partial<BookingDraft>, saves = {}) =>
       validateDraft({ ...draft, ...changes }, "scheduled", settings, saves, "2026-10-20");
-    expect(check({ weightKg: "heavy" }).parcel).toBe("Use numbers for the size and weight.");
-    expect(check({ lengthCm: "400", widthCm: "10", heightCm: "10" }).parcel).toBe(
-      "Each side must be more than 0 and at most 300 cm.",
-    );
-    expect(check({ weightKg: "150" }).parcel).toBe(
-      "Weight must be more than 0 and at most 100 kg.",
-    );
-    expect(check({ handlingNotes: "x".repeat(301) }).parcel).toBe(
+    expect(check({ handlingNotes: "x".repeat(301) }).handlingNotes).toBe(
       "Use 300 characters or fewer for handling notes.",
     );
     expect(check({ cod: true, itemAmount: "2000000" }).itemAmount).toBe(
@@ -159,5 +157,48 @@ describe("booking rules", () => {
     ).toBe("The earliest pickup is now Thu, Oct 3, 2030.");
     expect(cutoffLabel("20:00")).toBe("8:00 PM");
     expect(cutoffLabel("09:30")).toBe("9:30 AM");
+  });
+});
+
+describe("parcel measurements", () => {
+  const errorsFor = (changes: Partial<BookingDraft>) =>
+    validateDraft({ ...draft, ...changes }, "scheduled", settings, {}, "2026-10-20");
+
+  it("requires all four, each with its own message", () => {
+    const errors = errorsFor({ lengthCm: "", widthCm: " ", heightCm: "", weightKg: "" });
+    expect(errors).toEqual({
+      lengthCm: "Length is required.",
+      widthCm: "Width is required.",
+      heightCm: "Height is required.",
+      weightKg: "Weight is required.",
+    });
+  });
+
+  it("accepts the limits: 100 cm a side and 2 kg", () => {
+    expect(errorsFor({ lengthCm: "100", widthCm: "100", heightCm: "100", weightKg: "2" })).toEqual(
+      {},
+    );
+    expect(
+      errorsFor({ lengthCm: "0.1", widthCm: "0.1", heightCm: "0.1", weightKg: "0.01" }),
+    ).toEqual({});
+  });
+
+  it("refuses values over or under the limits with the backend's wording", () => {
+    expect(errorsFor({ lengthCm: "100.01" }).lengthCm).toBe("Each side can be at most 100 cm.");
+    expect(errorsFor({ widthCm: "101" }).widthCm).toBe("Each side can be at most 100 cm.");
+    expect(errorsFor({ heightCm: "300" }).heightCm).toBe("Each side can be at most 100 cm.");
+    expect(errorsFor({ weightKg: "2.01" }).weightKg).toBe("Weight can be at most 2 kg.");
+    expect(errorsFor({ lengthCm: "0" }).lengthCm).toBe("Length must be at least 0.1 cm.");
+    expect(errorsFor({ weightKg: "0" }).weightKg).toBe("Weight must be at least 0.01 kg.");
+  });
+
+  it("refuses text and more than two decimal places", () => {
+    expect(errorsFor({ weightKg: "heavy" }).weightKg).toBe(
+      "Weight must be a number with at most 2 decimal places.",
+    );
+    expect(errorsFor({ heightCm: "10.125" }).heightCm).toBe(
+      "Height must be a number with at most 2 decimal places.",
+    );
+    expect(errorsFor({ weightKg: "1.25" })).toEqual({});
   });
 });

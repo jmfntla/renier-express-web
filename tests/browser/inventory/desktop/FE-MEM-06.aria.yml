@@ -49,7 +49,16 @@
       - heading "Parcel" [level=2]
       - text: What are you sending?
       - textbox "What are you sending?"
-      - group: Add size, weight or handling (optional)
+      - text: Length (cm)
+      - textbox "Length (cm)"
+      - text: Width (cm)
+      - textbox "Width (cm)"
+      - text: Height (cm)
+      - textbox "Height (cm)"
+      - text: Weight (kg)
+      - textbox "Weight (kg)"
+      - paragraph: /Max \d+ x \d+ x \d+ cm, up to 2 kg\./
+      - group: Add handling instructions (optional)
     - region "Payment":
       - heading "Payment" [level=2]
       - text: Collect item payment on delivery

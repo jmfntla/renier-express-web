@@ -10,7 +10,10 @@ import {
   factories,
   pressEnterOn,
   signInAs,
-  type Reply,
+  backendBooking,
+  fillParcel,
+  SENT_PARCEL,
+  type Handler,
 } from "./support";
 import type { Page } from "@playwright/test";
 
@@ -36,9 +39,9 @@ const recipient = factories.address({
   contactNumber: "09123456789",
   placeId: "place-office",
 });
-const created = (overrides: Parameters<typeof factories.bookingCreatedOf>[0] = {}): Reply => ({
-  json: factories.bookingCreatedOf(overrides),
-});
+// Refuses a missing or oversized parcel with the backend's message, like the backend.
+const created = (overrides: Parameters<typeof factories.bookingCreatedOf>[0] = {}): Handler =>
+  backendBooking({ json: factories.bookingCreatedOf(overrides) });
 
 test.beforeEach(async ({ context, api }) => {
   await signInAs(context);
@@ -99,6 +102,7 @@ for (const cod of [false, true])
     await page.goto("/member/bookings/new");
     await chooseRecipient(page);
     await page.getByLabel("What are you sending?").fill("Test parcel");
+    await fillParcel(page);
     if (cod) {
       await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
       await page.getByLabel("Item amount (₱)").fill("250.50");
@@ -122,6 +126,7 @@ for (const cod of [false, true])
         recipientName: "Test Recipient",
         recipientContact: "09123456789",
         itemDescription: "Test parcel",
+        ...SENT_PARCEL,
         preferredPickupDate: "2030-10-01",
         preferredDeliveryDate: "2030-10-02",
         timeWindowPreference: "morning",
@@ -141,12 +146,17 @@ test("problems show at their fields and focus moves to the first one; nothing is
   await expect(page.getByText("Choose the delivery address.")).toBeVisible();
   await expect(page.getByText("Enter the recipient's name.")).toBeVisible();
   await expect(page.getByText("Describe what you are sending.")).toBeVisible();
+  await expect(page.getByText("Length is required.")).toBeVisible();
+  await expect(page.getByText("Weight is required.")).toBeVisible();
   await expect(page.getByLabel("Recipient mobile")).toHaveAttribute("aria-invalid", "true");
   await chooseRecipient(page);
   await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
   await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page.getByLabel("What are you sending?")).toBeFocused();
   await page.getByLabel("What are you sending?").fill("Parcel");
+  await page.getByRole("button", { name: "Book delivery" }).click();
+  await expect(page.getByLabel("Length (cm)")).toBeFocused();
+  await fillParcel(page);
   await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page.getByLabel("Item amount (₱)")).toBeFocused();
   await expect(
@@ -165,6 +175,7 @@ test("a changed fee stops the booking and says what changed", async ({ page, api
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
   await page.getByLabel("What are you sending?").fill("Parcel");
+  await fillParcel(page);
   await expect(page.getByText("₱125.00").first()).toBeVisible();
   fee = 150;
   await page.getByRole("button", { name: "Book delivery" }).click();
@@ -185,6 +196,7 @@ test("a full delivery date is shown at the field and blocks sending", async ({ p
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
   await page.getByLabel("What are you sending?").fill("Parcel");
+  await fillParcel(page);
   await expect(page.getByText("Fully booked. Choose another date.")).toBeVisible();
   await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page.getByLabel(/^Delivery date/)).toBeFocused();
@@ -197,6 +209,7 @@ test("an unknown result is not resent and points to the Orders page", async ({ p
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
   await page.getByLabel("What are you sending?").fill("Parcel");
+  await fillParcel(page);
   const book = page.getByRole("button", { name: "Book delivery" });
   await book.click();
   await expect(
@@ -223,12 +236,13 @@ test("the same place for pickup and delivery is stopped at the delivery address"
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
   await page.getByLabel("What are you sending?").fill("Parcel");
+  await fillParcel(page);
   await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page.getByText(/Pickup and delivery addresses must be different/)).toBeVisible();
   expect(writes.count).toBe(0);
 });
 
-test("parcel details are optional, checked like the backend, and sent when given", async ({
+test("length, width, height and weight are required and checked like the backend", async ({
   page,
   api,
 }) => {
@@ -237,27 +251,89 @@ test("parcel details are optional, checked like the backend, and sent when given
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
   await page.getByLabel("What are you sending?").fill("Glassware");
-  await page.getByText("Add size, weight or handling (optional)").click();
-  await page.getByLabel("Length (cm)").fill("30");
-  await page.getByLabel("Width (cm)").fill("20");
-  await page.getByRole("button", { name: "Book delivery" }).click();
-  await expect(page.getByText(/Enter all three parcel dimensions/)).toBeVisible();
+  // The measurements are always on the form, marked required, with the limits.
+  for (const label of ["Length (cm)", "Width (cm)", "Height (cm)", "Weight (kg)"])
+    await expect(page.getByLabel(label)).toHaveAttribute("aria-required", "true");
+  await expect(page.getByText("Max 100 x 100 x 100 cm, up to 2 kg.")).toBeVisible();
+  const book = page.getByRole("button", { name: "Book delivery" });
+  await book.click();
+  for (const message of [
+    "Length is required.",
+    "Width is required.",
+    "Height is required.",
+    "Weight is required.",
+  ])
+    await expect(page.getByText(message)).toBeVisible();
   await expect(page.getByLabel("Length (cm)")).toBeFocused();
-  await page.getByLabel("Height (cm)").fill("15");
-  await page.getByLabel("Weight (kg)").fill("2.5");
+  // Over the limits, and three decimals: each field says what is wrong.
+  await fillParcel(page, { length: "101", width: "20.125", height: "100", weight: "2.01" });
+  await book.click();
+  await expect(page.getByLabel("Length (cm)")).toBeFocused();
+  await expect(page.getByText("Each side can be at most 100 cm.")).toHaveCount(1);
+  await expect(
+    page.getByText("Width must be a number with at most 2 decimal places."),
+  ).toBeVisible();
+  await expect(page.getByText("Weight can be at most 2 kg.")).toBeVisible();
+  await expect(page.getByLabel("Height (cm)")).toHaveAttribute("aria-invalid", "false");
+  expect(writes.count).toBe(0);
+  // The limits themselves are accepted.
+  await fillParcel(page, { length: "100", width: "100", height: "100", weight: "2" });
+  await page.getByText("Add handling instructions (optional)").click();
   await page.getByLabel("Fragile").check();
   await page.getByLabel("Handling notes (optional)").fill("Glass inside");
-  await page.getByRole("button", { name: "Book delivery" }).click();
+  await book.click();
   await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
   await writes.toHaveCount(1);
   expect(writes.bodies()[0]).toMatchObject({
-    itemLengthCm: 30,
-    itemWidthCm: 20,
-    itemHeightCm: 15,
-    itemWeightKg: 2.5,
+    itemLengthCm: 100,
+    itemWidthCm: 100,
+    itemHeightCm: 100,
+    itemWeightKg: 2,
     isFragile: true,
     handlingNotes: "Glass inside",
   });
+});
+
+test("the server refuses a booking without measurements before it reaches the backend", async ({
+  page,
+  api,
+}) => {
+  // The fixture backend (tests/fixtures/upstream.cjs) answers what gets through.
+  api.set({ "POST /api/customer/bookings": "passthrough" });
+  await page.goto("/member/bookings/new");
+  const body = {
+    pickupAddress: "Test pickup address",
+    pickupLat: 14.55,
+    pickupLng: 121.02,
+    dropoffAddress: "Test recipient address",
+    dropoffLat: 14.553,
+    dropoffLng: 121.022,
+    recipientName: "Test Recipient",
+    recipientContact: "09123456789",
+    itemDescription: "Parcel",
+    preferredPickupDate: "2030-10-01",
+    preferredDeliveryDate: "2030-10-02",
+    paymentOnDelivery: false,
+    codAmount: 0,
+  };
+  const send = (payload: object) =>
+    page.evaluate(async (json) => {
+      const response = await fetch("/api/customer/bookings", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-renier-request": "1" },
+        body: JSON.stringify(json),
+      });
+      return { status: response.status, body: await response.json() };
+    }, payload);
+  const missing = await send(body);
+  expect(missing.status).toBe(400);
+  expect(missing.body.message).toContain("Length is required.");
+  const tooHeavy = await send({ ...body, ...SENT_PARCEL, itemWeightKg: 2.01 });
+  expect(tooHeavy.status).toBe(400);
+  expect(tooHeavy.body.message).toBe("Weight can be at most 2 kg.");
+  const valid = await send({ ...body, ...SENT_PARCEL });
+  expect(valid.status).toBe(200);
+  expect(valid.body).toMatchObject({ referenceCode: "REF-FIXTURE" });
 });
 
 test("without saved addresses the pickup starts empty and asks for an address", async ({
