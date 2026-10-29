@@ -124,7 +124,7 @@ export function PreferenceTable() {
       )}
       {query.isError && (
         <div className="notice notice-danger" role="alert">
-          <p>{query.error.message}</p>
+          <p>{query.error.message.trim() || "Couldn't load notification settings."}</p>
           <Button variant="secondary" small onClick={() => query.refetch()}>
             Try again
           </Button>

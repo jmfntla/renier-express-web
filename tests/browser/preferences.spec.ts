@@ -58,9 +58,8 @@ test("preferences change only one channel and persist across refresh without req
   const row = table.getByRole("row").filter({ hasText: "Promotions" });
   await expect(row.getByRole("status")).toHaveText("Saved");
   await expect(push).toBeChecked();
-  // Every PATCH changes only this channel. Do not assert a browser-event count:
-  // Chromium may replay a controlled checkbox interaction while the UI is reconciling.
-  expect(writes.count).toBeGreaterThan(0);
+  // One member action sends exactly one channel patch.
+  expect(writes.count).toBe(1);
   for (const body of writes.bodies()) expect(body).toEqual({ marketing: { push: true } });
   await page.reload();
   await expect.poll(() => reads.count).toBeGreaterThanOrEqual(2);
@@ -126,4 +125,83 @@ test("a failed load shows the backend message and Try again in place of the tabl
   api.set({ "GET /api/customer/me/notification-preferences": { json: original } });
   await table.getByRole("button", { name: "Try again" }).click();
   await expect(table.getByRole("switch")).toHaveCount(8);
+});
+
+// The backend returns these four categories directly (inside its transport envelope).
+// Do not run this response through the website factory: it would strip email first.
+const backendDefaults = {
+  booking: { inApp: true, push: true },
+  delivery: { inApp: true, push: true },
+  account: { inApp: true, push: true },
+  marketing: { inApp: true, push: false },
+};
+
+for (const email of [false, true]) {
+  test(`backend preferences render four rows at 375px with future email fields: ${email}`, async ({
+    page,
+    api,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    const response = Object.fromEntries(
+      Object.entries(backendDefaults).map(([category, channels]) => [
+        category,
+        email ? { ...channels, email: false } : channels,
+      ]),
+    );
+    api.set({ "GET /api/customer/me/notification-preferences": { json: response } });
+    await page.goto("/member/profile#notifications");
+    const section = page.getByRole("region", { name: "Notifications" });
+    await expect(section.getByRole("row")).toHaveCount(5);
+    for (const title of [
+      "Booking updates",
+      "Delivery updates",
+      "Account and security",
+      "Promotions",
+    ]) {
+      for (const channel of ["In-app", "Push"]) {
+        const control = section.getByRole("switch", { name: `${title}: ${channel}`, exact: true });
+        await control.scrollIntoViewIfNeeded();
+        await expect(control).toBeVisible();
+        await expect(control).toBeEnabled();
+      }
+    }
+    await expectNoHorizontalScroll(page);
+  });
+}
+
+test("empty load errors explain the failure and retry restores all settings", async ({
+  page,
+  api,
+}) => {
+  api.set({
+    "GET /api/customer/me/notification-preferences": { status: 503, json: { message: "" } },
+  });
+  await page.goto("/member/profile#notifications");
+  const section = page.getByRole("region", { name: "Notifications" });
+  await expect(section.getByRole("alert")).toContainText("Couldn't load notification settings.");
+  api.set({ "GET /api/customer/me/notification-preferences": { json: backendDefaults } });
+  await section.getByRole("button", { name: "Try again" }).click();
+  await expect(section.getByRole("switch")).toHaveCount(8);
+  await expect(section.getByRole("alert")).toHaveCount(0);
+});
+
+test("loading notification settings has an accessible status", async ({ page, api }) => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  api.set({
+    "GET /api/customer/me/notification-preferences": async () => {
+      await held;
+      return { json: backendDefaults };
+    },
+  });
+  try {
+    await page.goto("/member/profile#notifications");
+    await expect(page.getByRole("status", { name: "Loading notification settings" })).toBeVisible();
+    release();
+    await expect(
+      page.getByRole("region", { name: "Notifications" }).getByRole("switch"),
+    ).toHaveCount(8);
+  } finally {
+    release();
+  }
 });
