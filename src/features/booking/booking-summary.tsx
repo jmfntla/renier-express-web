@@ -8,6 +8,7 @@ import { LiveMap } from "@/components/map/live-map";
 import { mapsConfigured } from "@/lib/maps/loader";
 import { longDate, money } from "@/lib/format";
 import type { Service } from "./booking-rules";
+import type { SubmitPressHandlers } from "./use-touched-fields";
 
 /**
  * Summary (orders-and-booking.md §3.2): every value about to be sent, the
@@ -23,6 +24,7 @@ export function BookingSummary({
   submitting,
   locked,
   online,
+  submitPressHandlers,
 }: {
   draft: BookingDraft;
   service: Service;
@@ -31,6 +33,7 @@ export function BookingSummary({
   submitting: boolean;
   locked: boolean;
   online: boolean;
+  submitPressHandlers?: SubmitPressHandlers;
 }) {
   const [mapFailed, setMapFailed] = useState(false);
   const fee = settings?.deliveryFeePhp;
@@ -104,6 +107,7 @@ export function BookingSummary({
           </div>
         </dl>
         <Button
+          {...submitPressHandlers}
           type="submit"
           form="booking-form"
           block

@@ -2,7 +2,7 @@
 // The booking form's address control and the shared map picker, with a mocked
 // Maps SDK (the browser suites run without a Maps key).
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BookingSummary } from "@/features/booking/booking-summary";
@@ -364,4 +364,208 @@ it("pickup hint only explains the cutoff while the minimum stays enforced", asyn
   expect(screen.getByLabelText(/^Pickup date/).getAttribute("min")).toBe(
     settings.earliestBookablePickupDate,
   );
+});
+
+it("booking fields validate after non-empty blur, clear live, and leave empty fields quiet", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  const name = screen.getByLabelText(/^Recipient name/);
+  await user.click(name);
+  await user.tab();
+  expect(name.getAttribute("aria-invalid")).toBe("false");
+  expect(screen.queryByText("Enter the recipient's name.")).toBeNull();
+  await user.click(screen.getByText("Add handling instructions (optional)"));
+  await user.click(screen.getByRole("switch", { name: "Collect item payment on delivery" }));
+  for (const [id, invalid, valid] of [
+    ["recipient-name", "A", "Grace Santos"],
+    ["recipient-contact", "123", "09123456789"],
+    ["item-description", "ab", "Clothes"],
+    ["parcel-length", "130", "100"],
+    ["parcel-width", "130", "100"],
+    ["parcel-height", "130", "100"],
+    ["parcel-weight", "3", "2"],
+    ["handling-notes", "x".repeat(301), "Glass inside"],
+    ["item-amount", "1000001", "50"],
+    ["pickup-date", "2030-09-30", "2030-10-01"],
+    ["delivery-date", "2030-09-29", "2030-10-02"],
+  ]) {
+    const field = document.getElementById(id)!;
+    await user.click(field);
+    fireEvent.change(field, { target: { value: invalid } });
+    expect(field.getAttribute("aria-invalid"), id).toBe("false");
+    await user.tab();
+    expect(field.getAttribute("aria-invalid"), id).toBe("true");
+    expect(field.getAttribute("aria-describedby")).toContain(`${id}-error`);
+    expect(document.getElementById(`${id}-error`)).toBeTruthy();
+    // Validation leaves focus at the next control.
+    expect(document.activeElement).not.toBe(field);
+    fireEvent.change(field, { target: { value: valid } });
+    expect(field.getAttribute("aria-invalid"), id).toBe("false");
+    expect(document.getElementById(`${id}-error`)).toBeNull();
+  }
+});
+
+it("a failed submit enables live validation of previously empty fields", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  await user.click(screen.getByRole("button", { name: "Book delivery" }));
+  const name = screen.getByLabelText(/^Recipient name/);
+  expect(name.getAttribute("aria-invalid")).toBe("true");
+  fireEvent.change(name, { target: { value: "Grace Santos" } });
+  expect(name.getAttribute("aria-invalid")).toBe("false");
+  fireEvent.change(name, { target: { value: "" } });
+  expect(name.getAttribute("aria-invalid")).toBe("true");
+});
+
+it.each(["pickup", "recipient"] as const)(
+  "%s save fields validate on blur and update live",
+  async (kind) => {
+    mount(<BookingForm intradayEnabled={false} />);
+    await screen.findByText("12 Mabini St");
+    if (kind === "pickup")
+      await user.click(screen.getByRole("button", { name: "Change pickup address" }));
+    const address = screen.getByRole("combobox", {
+      name: kind === "pickup" ? "Pickup address" : "Delivery address",
+    });
+    await user.type(address, "16 Quezon");
+    await user.click(await screen.findByRole("option", { name: "16 Quezon Ave, Quezon City" }));
+    await user.click(
+      screen.getByLabelText(kind === "pickup" ? "Save pickup address" : "Save recipient"),
+    );
+    const label = screen.getByLabelText(/^Name for this address/);
+    await user.click(label);
+    fireEvent.change(label, { target: { value: "x".repeat(41) } });
+    await user.tab();
+    expect(label.getAttribute("aria-invalid")).toBe("true");
+    fireEvent.change(label, { target: { value: "Office" } });
+    expect(label.getAttribute("aria-invalid")).toBe("false");
+    if (kind === "recipient") {
+      const notes = screen.getByLabelText("Notes for the rider (optional)");
+      await user.click(notes);
+      fireEvent.change(notes, { target: { value: "x".repeat(301) } });
+      await user.tab();
+      expect(notes.getAttribute("aria-invalid")).toBe("true");
+      fireEvent.change(notes, { target: { value: "Blue gate" } });
+      expect(notes.getAttribute("aria-invalid")).toBe("false");
+    }
+  },
+);
+
+it("typed addresses validate when focus leaves, while empty addresses wait for submit", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  const address = screen.getByRole("combobox", { name: "Delivery address" });
+  await user.click(address);
+  await user.tab();
+  expect(address.getAttribute("aria-invalid")).not.toBe("true");
+  await user.click(address);
+  await user.type(address, "Unknown place");
+  await user.tab();
+  expect(address.getAttribute("aria-invalid")).toBe("true");
+  await user.click(address);
+  await user.clear(address);
+  await user.type(address, "16 Quezon");
+  await user.click(await screen.findByRole("option", { name: "16 Quezon Ave, Quezon City" }));
+  expect(screen.queryByText("Choose the delivery address.")).toBeNull();
+});
+
+it("a chosen address validates when its control loses focus", async () => {
+  const duplicate = {
+    ...home,
+    id: "recipient",
+    addressType: "recipient",
+    label: "Same place",
+    personName: "Grace Santos",
+    contactNumber: "09123456789",
+  };
+  vi.mocked(api).mockImplementation(async (path: string) => {
+    if (path === "/api/customer/settings") return settings;
+    if (path === "/api/customer/addresses") return [home, duplicate];
+    if (path.includes("/capacity/")) return { date: path.split("/").pop(), remainingCapacity: 10 };
+    throw new Error(`Unexpected ${path}`);
+  });
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByRole("group", { name: "Pickup address" });
+  await user.click(screen.getByRole("combobox", { name: "Delivery address" }));
+  await user.click(screen.getByRole("option", { name: /^Same place/ }));
+  const change = screen.getByRole("button", { name: "Change delivery address" });
+  await user.click(change);
+  await user.keyboard("{Escape}");
+  await user.tab();
+  expect(await screen.findByText(/Pickup and delivery addresses must be different/)).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByLabelText(/^Recipient name/));
+});
+
+it("delivery dates before pickup show the rule error on blur and clear live", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  const delivery = screen.getByLabelText(/^Delivery date/);
+  const pickup = screen.getByLabelText(/^Pickup date/);
+  expect(pickup.getAttribute("value")).toBe("2030-10-01");
+  expect(delivery.getAttribute("min")).toBe("2030-10-01");
+  await user.click(delivery);
+  fireEvent.change(delivery, { target: { value: "2030-09-30" } });
+  expect(delivery.getAttribute("aria-invalid")).toBe("false");
+  await user.click(pickup);
+  expect(document.activeElement).toBe(pickup);
+  expect(delivery.getAttribute("aria-invalid")).toBe("true");
+  expect(delivery.getAttribute("aria-describedby")).toBe("delivery-date-hint delivery-date-error");
+  expect(document.querySelector("#delivery-date-error")?.textContent).toBe(
+    "Delivery can't be before pickup.",
+  );
+  fireEvent.change(delivery, { target: { value: "2030-10-02" } });
+  expect(delivery.getAttribute("aria-invalid")).toBe("false");
+  expect(document.querySelector("#delivery-date-error")).toBeNull();
+});
+
+it.each(["parcel-length", "parcel-width", "parcel-height", "parcel-weight"])(
+  "failed submit commits errors and focuses %s during the submit event",
+  async (id) => {
+    mount(<BookingForm intradayEnabled={false} />);
+    await screen.findByText("12 Mabini St");
+    await user.type(screen.getByRole("combobox", { name: "Delivery address" }), "16 Quezon");
+    await user.click(await screen.findByRole("option", { name: "16 Quezon Ave, Quezon City" }));
+    fireEvent.change(screen.getByLabelText(/^Recipient name/), {
+      target: { value: "Grace Santos" },
+    });
+    fireEvent.change(screen.getByLabelText(/^Recipient mobile/), {
+      target: { value: "09123456789" },
+    });
+    fireEvent.change(screen.getByLabelText(/^What are you sending/), {
+      target: { value: "Parcel" },
+    });
+    for (const measurement of ["parcel-length", "parcel-width", "parcel-height", "parcel-weight"]) {
+      fireEvent.change(document.getElementById(measurement)!, {
+        target: { value: measurement === id ? "101" : "1" },
+      });
+    }
+    const form = document.getElementById("booking-form")!;
+    const field = document.getElementById(id)!;
+    // Assert before act flushes passive effects: mobile input focus needs
+    // to happen in the submit gesture, after the errors have rendered.
+    act(() => {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      expect(document.activeElement).toBe(field);
+      expect(field.getAttribute("aria-invalid")).toBe("true");
+      expect(document.getElementById(`${id}-error`)).toBeTruthy();
+    });
+  },
+);
+
+it("a submit press keeps the blurring field quiet until submit reveals all errors", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  const weight = screen.getByLabelText(/^Weight/);
+  fireEvent.change(weight, { target: { value: "101" } });
+  weight.focus();
+  const submit = screen.getByRole("button", { name: "Book delivery" });
+  fireEvent.pointerDown(submit);
+  fireEvent.blur(weight);
+  expect(weight.getAttribute("aria-invalid")).toBe("false");
+  fireEvent.pointerUp(submit);
+  fireEvent.click(submit);
+  expect(weight.getAttribute("aria-invalid")).toBe("true");
+  expect(screen.getByLabelText(/^Recipient name/).getAttribute("aria-invalid")).toBe("true");
+  expect(screen.getByLabelText(/^Length/).getAttribute("aria-invalid")).toBe("true");
+  expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Delivery address" }));
 });

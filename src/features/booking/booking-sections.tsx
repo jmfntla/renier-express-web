@@ -8,6 +8,8 @@ import { LIMITS } from "@/lib/api/input-rules";
 import { longDate } from "@/lib/format";
 import type { FieldErrors, SaveChoice, Service } from "./booking-rules";
 
+import type { BookingFieldBlur } from "./use-touched-fields";
+
 type Change = <K extends keyof BookingDraft>(key: K, value: BookingDraft[K]) => void;
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -107,6 +109,7 @@ export function ParcelFields({
   draft,
   change,
   errors,
+  onBlur,
   disabled,
   open,
   onToggle,
@@ -114,6 +117,7 @@ export function ParcelFields({
   draft: BookingDraft;
   change: Change;
   errors: FieldErrors;
+  onBlur: BookingFieldBlur;
   disabled: boolean;
   open: boolean;
   onToggle: (open: boolean) => void;
@@ -129,6 +133,7 @@ export function ParcelFields({
         value={draft.itemDescription}
         disabled={disabled}
         error={errors.itemDescription}
+        onBlur={(event) => onBlur("itemDescription", event.target.value)}
         hint={count > 400 ? `${count}/${LIMITS.itemDescription.max}` : undefined}
         onChange={(event) => change("itemDescription", event.target.value)}
       />
@@ -150,6 +155,7 @@ export function ParcelFields({
             value={draft[key]}
             disabled={disabled}
             error={errors[key]}
+            onBlur={(event) => onBlur(key, event.target.value)}
             onChange={(event) => change(key, event.target.value)}
           />
         ))}
@@ -197,6 +203,7 @@ export function ParcelFields({
             value={draft.handlingNotes}
             disabled={disabled}
             error={errors.handlingNotes}
+            onBlur={(event) => onBlur("handlingNotes", event.target.value)}
             onChange={(event) => change("handlingNotes", event.target.value)}
           />
         </div>
@@ -210,11 +217,13 @@ export function PaymentFields({
   draft,
   change,
   errors,
+  onBlur,
   disabled,
 }: {
   draft: BookingDraft;
   change: Change;
   errors: FieldErrors;
+  onBlur: BookingFieldBlur;
   disabled: boolean;
 }) {
   return (
@@ -250,6 +259,7 @@ export function PaymentFields({
           value={draft.itemAmount}
           disabled={disabled}
           error={errors.itemAmount}
+          onBlur={(event) => onBlur("itemAmount", event.target.value)}
           onChange={(event) => change("itemAmount", event.target.value)}
         />
       )}
@@ -262,6 +272,7 @@ export function ScheduleFields({
   draft,
   service,
   errors,
+  onBlur,
   disabled,
   earliest,
   latest,
@@ -273,6 +284,7 @@ export function ScheduleFields({
   draft: BookingDraft;
   service: Service;
   errors: FieldErrors;
+  onBlur: BookingFieldBlur;
   disabled: boolean;
   earliest: string;
   latest: string;
@@ -298,6 +310,7 @@ export function ScheduleFields({
             value={draft.pickupDate}
             disabled={disabled}
             error={errors.pickupDate}
+            onBlur={(event) => onBlur("pickupDate", event.target.value)}
             hint={`Bookings after ${cutoff} are picked up a day later.`}
             onChange={(event) => onPickupDate(event.target.value)}
           />
@@ -316,6 +329,7 @@ export function ScheduleFields({
           value={draft.deliveryDate}
           disabled={disabled}
           error={deliveryError}
+          onBlur={(event) => onBlur("deliveryDate", event.target.value)}
           hint={
             <>
               {draft.deliveryDate ? `${longDate(draft.deliveryDate)}. ` : ""}
@@ -355,12 +369,14 @@ export function SaveOffer({
   choice,
   onChange,
   errors,
+  onBlur,
   disabled,
 }: {
   kind: "pickup" | "recipient";
   choice: SaveChoice;
   onChange: (choice: SaveChoice) => void;
   errors: FieldErrors;
+  onBlur: BookingFieldBlur;
   disabled: boolean;
 }) {
   const labelError = kind === "pickup" ? errors.pickupLabel : errors.recipientLabel;
@@ -385,6 +401,9 @@ export function SaveOffer({
             value={choice.label}
             disabled={disabled}
             error={labelError}
+            onBlur={(event) =>
+              onBlur(kind === "pickup" ? "pickupLabel" : "recipientLabel", event.target.value)
+            }
             onChange={(event) => onChange({ ...choice, label: event.target.value })}
           />
           {kind === "recipient" && (
@@ -397,6 +416,7 @@ export function SaveOffer({
               value={choice.notes ?? ""}
               disabled={disabled}
               error={errors.recipientNotes}
+              onBlur={(event) => onBlur("recipientNotes", event.target.value)}
               onChange={(event) => onChange({ ...choice, notes: event.target.value })}
             />
           )}
