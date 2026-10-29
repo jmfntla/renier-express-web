@@ -8,6 +8,7 @@ import { supportContacts } from "@/lib/content/support-contacts";
 import { mobileNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/browser/media";
 import { Button } from "@/components/ui/button";
+import { SupportContactLink } from "@/components/content/support-contact-link";
 import { Field, PasswordField, PasswordRules } from "@/components/ui/form-controls";
 import { Icon } from "@/components/ui/icon";
 import { fileSize } from "./id-photo";
@@ -239,15 +240,7 @@ export function MembershipStep({
             {supportContacts.map((contact, index) => (
               <span key={contact.href}>
                 {index > 0 && " or "}
-                <a
-                  className="text-link"
-                  href={contact.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {contact.name}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
+                <SupportContactLink name={contact.name} href={contact.href} />
               </span>
             ))}
             .

@@ -12,6 +12,7 @@ afterEach(cleanup);
 it("publishes only the two approved support contacts with new-tab announcements", async () => {
   render(await ContentPage({ params: Promise.resolve({ content: "contact-support" }) }));
   const section = screen.getByRole("region", { name: "Contact channels" });
+  expect(within(section).getByRole("list").tagName).toBe("UL");
   expect(within(section).getAllByRole("listitem")).toHaveLength(2);
   const links = within(section).getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual([
@@ -23,6 +24,7 @@ it("publishes only the two approved support contacts with new-tab announcements"
     "https://www.facebook.com/borjnethe",
   ]);
   for (const link of links) {
+    expect(link.className).toBe("text-link");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     expect(link.querySelector(".sr-only")?.textContent).toBe(" (opens in a new tab)");

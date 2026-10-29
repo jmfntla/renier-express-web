@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/layout/site-shell";
+import { SupportContactLink } from "@/components/content/support-contact-link";
 import {
   DocumentPage,
   faqDocument,
@@ -8,6 +9,7 @@ import {
   type DocumentSection,
 } from "@/components/content/support-content";
 import { guidelineSections, privacySections, termsSections } from "@/lib/content/support-pages";
+import { supportContacts } from "@/lib/content/support-contacts";
 import { optionalPageSession } from "@/lib/server/session";
 
 type Page = { title: string; intro?: string; sections: (member: boolean) => DocumentSection[] };
@@ -95,26 +97,11 @@ function supportSections(member: boolean): DocumentSection[] {
       heading: "Contact channels",
       body: (
         <ul>
-          <li>
-            <a
-              className="text-link"
-              href="https://www.facebook.com/renier.alvarez.1"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Renier Alvarez<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </li>
-          <li>
-            <a
-              className="text-link"
-              href="https://www.facebook.com/borjnethe"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Nette Flores<span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </li>
+          {supportContacts.map((contact) => (
+            <li key={contact.href}>
+              <SupportContactLink name={contact.name} href={contact.href} />
+            </li>
+          ))}
         </ul>
       ),
     },

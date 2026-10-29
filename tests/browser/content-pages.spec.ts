@@ -161,6 +161,7 @@ for (const colorScheme of ["light", "dark"] as const)
     await page.goto("/contact-support");
     await expectIndex(page, ["Find help for your problem", "Contact channels"]);
     const section = page.getByRole("region", { name: "Contact channels", exact: true });
+    await expect(section.locator("ul")).toHaveCount(1);
     await expect(section.getByRole("link")).toHaveCount(2);
     await expect(section.getByRole("listitem")).toHaveCount(2);
     await expect(section.locator("p")).toHaveCount(0);
@@ -169,6 +170,7 @@ for (const colorScheme of ["light", "dark"] as const)
       ["Nette Flores", "https://www.facebook.com/borjnethe"],
     ]) {
       const link = section.getByRole("link", { name: `${name} (opens in a new tab)`, exact: true });
+      await expect(link).toHaveClass("text-link");
       await expect(link).toHaveAttribute("href", href);
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", /noopener/);
