@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useBookingUnsavedChanges } from "./use-booking-unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -162,6 +163,16 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
     setFocusRequests((count) => count + 1);
   }
   const today = manilaToday();
+  const disableGuard = useBookingUnsavedChanges(
+    draft,
+    service,
+    intradayEnabled && params.get("service") === "same-day" ? "intraday" : "scheduled",
+    savePickup,
+    saveRecipient,
+    settings.data,
+    addresses.data,
+    today,
+  );
 
   // Dates start from the settings; they update when settings arrive, until the member changes them.
   // Dates start from the settings and follow them (and the service) until the
@@ -325,7 +336,9 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
       void client.invalidateQueries({ queryKey: [member.id, "orders"] });
       void client.invalidateQueries({ queryKey: [member.id, "capacity"] });
       await saveAddresses(created.id);
-      router.push(`/member/bookings/${encodeURIComponent(created.id)}?booked=1`);
+      disableGuard(() =>
+        router.push(`/member/bookings/${encodeURIComponent(created.id)}?booked=1`),
+      );
     } catch (e) {
       const unknown = sent && (!(e instanceof ClientError) || e.status === 0 || e.status >= 500);
       if (unknown) {

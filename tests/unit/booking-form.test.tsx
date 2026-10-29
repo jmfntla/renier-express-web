@@ -33,6 +33,12 @@ vi.mock("@/features/auth/member-session", () => ({
   useMember: () => ({ id: "member", fullName: "Sender Name", contactNumber: "09123456789" }),
 }));
 vi.mock("@/features/auth/connectivity", () => ({ useOnline: () => true }));
+const guard = vi.hoisted(() => vi.fn(() => (action?: () => void) => action?.()));
+vi.mock("@/components/layout/unsaved-changes", () => ({
+  useUnsavedChanges: guard,
+  useConfirmNavigation: () => (action: () => void) => action(),
+}));
+
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
@@ -568,4 +574,15 @@ it("a submit press keeps the blurring field quiet until submit reveals all error
   expect(screen.getByLabelText(/^Recipient name/).getAttribute("aria-invalid")).toBe("true");
   expect(screen.getByLabelText(/^Length/).getAttribute("aria-invalid")).toBe("true");
   expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Delivery address" }));
+});
+
+it("loaded booking defaults are clean, restored recipient input is clean again", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  await waitFor(() => expect(guard).toHaveBeenLastCalledWith(false));
+  const name = screen.getByLabelText(/^Recipient name/);
+  await user.type(name, "Grace");
+  expect(guard).toHaveBeenLastCalledWith(true);
+  await user.clear(name);
+  expect(guard).toHaveBeenLastCalledWith(false);
 });
