@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmNavigation } from "@/components/layout/unsaved-changes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
@@ -13,6 +14,7 @@ import { orderHref } from "./order-card";
  */
 export function OrderTable({ orders }: { orders: OrderListItem[] }) {
   const router = useRouter();
+  const confirmNavigation = useConfirmNavigation();
   return (
     <div className="order-table-wrap">
       <table className="order-table">
@@ -36,7 +38,7 @@ export function OrderTable({ orders }: { orders: OrderListItem[] }) {
                 onClick={(event) => {
                   if ((event.target as Element).closest("a")) return;
                   if (window.getSelection()?.toString()) return;
-                  router.push(href);
+                  confirmNavigation(() => router.push(href));
                 }}
               >
                 <td>

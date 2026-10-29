@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmNavigation } from "@/components/layout/unsaved-changes";
 import { localPushCleanup, pushLock } from "@/lib/push/browser";
 import { useRef, useState } from "react";
 import { api, announceSessionChange } from "@/lib/api/client";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
 
 function useSignOut(destination = "/login") {
+  const confirmNavigation = useConfirmNavigation();
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -30,7 +32,7 @@ function useSignOut(destination = "/login") {
       setBusy(false);
     }
   }
-  return { signOut, busy, error, setError };
+  return { signOut: () => confirmNavigation(() => void signOut()), busy, error, setError };
 }
 
 /**
