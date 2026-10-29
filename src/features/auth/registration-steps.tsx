@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { joinRegistrationName, passwordChecks } from "@/lib/api/input-rules";
+import { supportContacts } from "@/lib/content/support-contacts";
 import { mobileNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/browser/media";
 import { Button } from "@/components/ui/button";
@@ -232,7 +233,26 @@ export function MembershipStep({
         autoComplete="off"
         maxLength={10}
         placeholder="Only if you don't have a DCPH ID photo"
-        hint="Invite codes are shared on the Renier Express Facebook page."
+        hint={
+          <>
+            Contact Renier Express on Facebook to receive an invite code:{" "}
+            {supportContacts.map((contact, index) => (
+              <span key={contact.href}>
+                {index > 0 && " or "}
+                <a
+                  className="text-link"
+                  href={contact.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {contact.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </span>
+            ))}
+            .
+          </>
+        }
         error={form.formState.errors.inviteCode?.message}
         {...form.register("inviteCode", {
           setValueAs: (value?: string) => value?.trim() || undefined,

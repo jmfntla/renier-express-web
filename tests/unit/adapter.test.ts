@@ -406,6 +406,32 @@ describe("adapter validation", () => {
     expect(response.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+  it.each([
+    ["AbCdE1234", "Invite codes have 10 characters. You entered 9."],
+    [
+      "ZZZZZZZZZZ",
+      "Invite codes use only letters and numbers, with at least one uppercase letter, one lowercase letter and one number.",
+    ],
+  ])("rejects invite %s with the same 400 message on both auth routes", async (code, message) => {
+    const responses = [
+      await authGet(request(`/api/auth/invite?code=${code}`), authContext("invite")),
+      await authPost(
+        request("/api/auth/register", "POST", {
+          fullName: "Test Member",
+          email: profile.email,
+          contactNumber: profile.contactNumber,
+          password: "Testing123!",
+          inviteCode: code,
+        }),
+        authContext("register"),
+      ),
+    ];
+    for (const response of responses) {
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ message });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it("preserves invite code case and returns only the validation result", async () => {
     fetchMock.mockResolvedValueOnce(
       ok({

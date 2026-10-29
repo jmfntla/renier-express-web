@@ -226,7 +226,7 @@
         "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Handling notes (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Item amount (\u20b1)\"": "booking.spec.ts › an item amount is sent once and opens the new order",
+        "textbox \"Item amount (₱)\"": "booking.spec.ts › an item amount is sent once and opens the new order",
         "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
@@ -489,7 +489,9 @@
         "button \"Choose photo\"": "auth.spec.ts › membership needs a DCPH ID photo or an invite code",
         "button \"Continue\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
         "button \"Take photo\"": "auth.spec.ts › membership needs a DCPH ID photo or an invite code",
-        "textbox \"Or an invite code\"": "registration-recovery.spec.ts › an invalid invite is stopped at its field; a valid one opens the member destination"
+        "textbox \"Or an invite code\"": "registration-recovery.spec.ts › an invalid invite is stopped at its field; a valid one opens the member destination",
+        "link \"Renier Alvarez (opens in a new tab)\"": "registration-recovery.spec.ts › invite hint contacts open safely in new tabs",
+        "link \"Nette Flores (opens in a new tab)\"": "registration-recovery.spec.ts › invite hint contacts open safely in new tabs"
       }
     },
     "FE-PUB-04-review": {

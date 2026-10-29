@@ -287,3 +287,65 @@ test("the terms must be accepted, and Terms and Privacy open in a new tab", asyn
   }
   await expect(agreement).toBeChecked();
 });
+
+test("invite errors distinguish length, format and backend refusal", async ({ page, api }) => {
+  const invites = expectRequests(page, "GET", "/api/auth/invite");
+  api.set({
+    "GET /api/auth/invite": {
+      json: { valid: false, message: "This invite code has already been used." },
+    },
+  });
+  await page.goto("/register");
+  await details(page);
+  const field = page.getByLabel(/^Or an invite code/);
+  await expect(field).toHaveAttribute("maxlength", "10");
+  for (const [code, message] of [
+    [
+      "ZZZZZZZZZZ",
+      "Invite codes use only letters and numbers, with at least one uppercase letter, one lowercase letter and one number.",
+    ],
+    ["AbCd1", "Invite codes have 10 characters. You entered 5."],
+    ["AbCdE12345", "This invite code has already been used."],
+  ]) {
+    await field.fill(code);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.locator("#inviteCode-error")).toHaveText(message);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAttribute("aria-describedby", "inviteCode-hint inviteCode-error");
+    await expect(field).toBeFocused();
+    if (code === "ZZZZZZZZZZ") {
+      await expect(page.getByText(/Invite codes have 10 characters/)).toHaveCount(0);
+    }
+  }
+  expect(invites.count).toBe(1);
+});
+
+test("invite hint contacts open safely in new tabs", async ({ page, context, guards }) => {
+  guards.allowHost("www.facebook.com");
+  await context.route("https://www.facebook.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Fixture contact</h1>" }),
+  );
+  await page.goto("/register");
+  await details(page);
+  await expect(page.locator("#inviteCode-hint")).toHaveText(
+    "Contact Renier Express on Facebook to receive an invite code: Renier Alvarez (opens in a new tab) or Nette Flores (opens in a new tab).",
+  );
+  for (const [name, href] of [
+    ["Renier Alvarez", "https://www.facebook.com/renier.alvarez.1"],
+    ["Nette Flores", "https://www.facebook.com/borjnethe"],
+  ]) {
+    const link = page.getByRole("link", { name: `${name} (opens in a new tab)`, exact: true });
+    await expect(link).toHaveAttribute("class", "text-link");
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    await link.focus();
+    const popup = context.waitForEvent("page");
+    await page.keyboard.press("Enter");
+    const contact = await popup;
+    await expect(contact).toHaveURL(href);
+    await expect(contact.getByRole("heading", { name: "Fixture contact" })).toBeVisible();
+    expect(await contact.evaluate(() => window.opener === null)).toBe(true);
+    await contact.close();
+  }
+});

@@ -22,7 +22,13 @@
     - textbox "Or an invite code":
       - /placeholder: Only if you don't have a DCPH ID photo
       - text: Abcdef1234
-    - text: Invite codes are shared on the Renier Express Facebook page.
+    - text: "Contact Renier Express on Facebook to receive an invite code:"
+    - link "Renier Alvarez (opens in a new tab)":
+      - /url: https://www.facebook.com/renier.alvarez.1
+    - text: or
+    - link "Nette Flores (opens in a new tab)":
+      - /url: https://www.facebook.com/borjnethe
+    - text: .
   - button "Back"
   - 'button "Continue"'
 - contentinfo:
