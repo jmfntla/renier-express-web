@@ -244,7 +244,7 @@ test("Cancel with changes asks first; Keep editing keeps them", async ({ page })
   await page.goto("/member/saved-addresses/pickup-1/edit");
   await page.getByLabel(/^Label/).fill("Changed");
   await page.getByRole("link", { name: "Cancel" }).click();
-  const dialog = page.getByRole("dialog", { name: "Discard changes to this address?" });
+  const dialog = page.getByRole("alertdialog", { name: "Discard your changes?" });
   await expect(dialog.getByRole("button", { name: "Keep editing" })).toBeFocused();
   await dialog.getByRole("button", { name: "Keep editing" }).click();
   await expect(page.getByLabel(/^Label/)).toHaveValue("Changed");
