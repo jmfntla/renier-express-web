@@ -1,3 +1,4 @@
+import { expectUnloadGuard } from "./support/unsaved-changes";
 // Registration in four steps: photo handling, invite checks, single submits
 // and lost results (shell-and-public.md §4.2, Figma 21 to 24).
 import { test, expect, expectRequests } from "./support";
@@ -203,6 +204,8 @@ for (const outcome of ["lost", "unreadable", "invalid-destination"] as const)
     await page.getByRole("button", { name: "Create account" }).click();
     const heading = page.getByRole("heading", { name: "We couldn't confirm your registration" });
     await expect(heading).toBeFocused();
+    await expectUnloadGuard(page, false);
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
     // The form and its password are gone; nothing can be sent again.
     await expect(page.locator("form")).toHaveCount(0);
     expect(writes.count).toBe(1);

@@ -1,4 +1,5 @@
 "use client";
+import { useSessionNavigation } from "@/components/layout/unsaved-changes";
 import { localPushCleanup, pushLock } from "@/lib/push/browser";
 import { BrowserPushProvider } from "@/features/notifications/browser-push";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -52,6 +53,7 @@ function SessionMonitor({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const sessionNavigation = useSessionNavigation();
   const pathname = usePathname();
   const session = useQuery({
     queryKey: [profile.id, "session"],
@@ -65,7 +67,7 @@ function SessionMonitor({
     const reload = () => {
       if (sessionOperationPending()) return;
       client.clear();
-      window.location.reload();
+      sessionNavigation(() => window.location.reload());
     };
     let channel: BroadcastChannel | undefined;
     try {
@@ -87,18 +89,22 @@ function SessionMonitor({
       window.removeEventListener("storage", storage);
       window.removeEventListener("pageshow", pageshow);
     };
-  }, [client]);
+  }, [client, sessionNavigation]);
   useEffect(() => {
     if (session.error instanceof ClientError && [401, 403].includes(session.error.status)) {
       client.clear();
       void pushLock(() => localPushCleanup())
-        .finally(() => window.location.replace(`/login?returnTo=${encodeURIComponent(pathname)}`))
+        .finally(() =>
+          sessionNavigation(() =>
+            window.location.replace(`/login?returnTo=${encodeURIComponent(pathname)}`),
+          ),
+        )
         .catch(() => {});
       return;
     }
     if (session.data.profile.id !== profile.id) {
       client.clear();
-      window.location.reload();
+      sessionNavigation(() => window.location.reload());
       return;
     }
     if (session.data.profile.registrationStatus !== profile.registrationStatus) router.refresh();
@@ -110,6 +116,7 @@ function SessionMonitor({
     client,
     pathname,
     router,
+    sessionNavigation,
   ]);
   const problem =
     Boolean(session.error) &&

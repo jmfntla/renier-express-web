@@ -47,6 +47,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [requestSent, setRequestSent] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const lock = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -65,7 +66,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
     },
   });
   const disableGuard = useUnsavedChanges(
-    form.formState.isDirty || Boolean(confirmation || photo || agreed),
+    !requestSent && (form.formState.isDirty || Boolean(confirmation || photo || agreed)),
     { title: "Leave registration?" },
   );
   const password = useWatch({ control: form.control, name: "password" });
@@ -195,6 +196,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         ...(code ? { inviteCode: code } : { dcphIdPhotoPath }),
       });
       sent = true;
+      setRequestSent(true);
       const result = await api<{ destination: string }>("/api/auth/register", {
         method: "POST",
         body,
@@ -214,7 +216,10 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         setUncertain(true);
       } else setError((e as Error).message);
     } finally {
-      if (!keepLocked) lock.current = false;
+      if (!keepLocked) {
+        lock.current = false;
+        setRequestSent(false);
+      }
       setBusy(false);
     }
   }

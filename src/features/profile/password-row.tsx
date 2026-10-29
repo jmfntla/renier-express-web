@@ -36,7 +36,7 @@ export function PasswordRow({
     defaultValues: { currentPassword: "", newPassword: "" },
   });
   const isDirty = open && !lost && (form.formState.isDirty || confirmation !== "");
-  useUnsavedChanges(isDirty);
+  const disableGuard = useUnsavedChanges(isDirty);
   useEffect(() => onDirty(isDirty), [isDirty, onDirty]);
   const newPassword = useWatch({ control: form.control, name: "newPassword" });
 
@@ -103,7 +103,7 @@ export function PasswordRow({
               if (!result) return;
               close();
               setStatus("Password changed. You're still signed in here.");
-              announceSessionChange();
+              disableGuard(announceSessionChange);
             })(event);
           }}
         >

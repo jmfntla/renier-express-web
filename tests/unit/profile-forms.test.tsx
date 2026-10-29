@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DetailsCard } from "@/features/profile/details-card";
 import { EmailRow } from "@/features/profile/email-row";
 import { PasswordRow } from "@/features/profile/password-row";
-import { api, ClientError } from "@/lib/api/client";
+import { api, announceSessionChange, ClientError } from "@/lib/api/client";
 
 const guard = vi.hoisted(() => vi.fn(() => (action?: () => void) => action?.()));
 vi.mock("@/components/layout/unsaved-changes", () => ({
@@ -191,4 +191,24 @@ it("profile details compares the loaded name, and successful save sets a new bas
   expect(guard).toHaveBeenLastCalledWith(false);
   await user.type(name, " More");
   expect(guard).toHaveBeenLastCalledWith(true);
+});
+
+it("successful password changes disable the guard before broadcasting the new session", async () => {
+  const user = userEvent.setup();
+  const disable = vi.fn((action?: () => void) => {
+    expect(announceSessionChange).not.toHaveBeenCalled();
+    action?.();
+  });
+  vi.mocked(announceSessionChange).mockClear();
+  guard.mockReturnValue(disable);
+  vi.mocked(api).mockResolvedValue({ message: "Password changed." });
+  mount(<PasswordRow {...rowProps} />);
+  await user.type(screen.getByLabelText(/^Current password/), "Old-pass1");
+  await user.type(screen.getByLabelText(/^New password/), "Malolos2026#");
+  await user.type(screen.getByLabelText(/^Confirm new password/), "Malolos2026#");
+  await user.click(screen.getByRole("button", { name: "Update password" }));
+  await screen.findByText("Password changed. You're still signed in here.");
+  expect(disable).toHaveBeenCalledExactlyOnceWith(announceSessionChange);
+  expect(announceSessionChange).toHaveBeenCalledOnce();
+  expect(guard).toHaveBeenLastCalledWith(false);
 });

@@ -21,11 +21,13 @@ type Navigation = {
   register: (id: string, guard?: Guard) => void;
   disable: (id: string, action?: Action) => void;
   confirmNavigation: (action: Action) => void;
+  sessionNavigation: (action: Action) => void;
 };
 const NavigationContext = createContext<Navigation>({
   register: () => {},
   disable: (_id, action) => action?.(),
   confirmNavigation: (action) => action(),
+  sessionNavigation: (action) => action(),
 });
 
 /** A single same-tab anchor navigation; external links use beforeunload. */
@@ -99,6 +101,13 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
       },
       disable(id, action) {
         guards.current.delete(id);
+        reconcile();
+        consume(action);
+      },
+      sessionNavigation(action) {
+        guards.current.clear();
+        pending.current = null;
+        setQuestion(null);
         reconcile();
         consume(action);
       },
@@ -219,4 +228,9 @@ export function useUnsavedChanges(isDirty: boolean, options?: Guard) {
 
 export function useConfirmNavigation() {
   return useContext(NavigationContext).confirmNavigation;
+}
+
+/** Session changes must proceed even when a form has unsaved edits. */
+export function useSessionNavigation() {
+  return useContext(NavigationContext).sessionNavigation;
 }

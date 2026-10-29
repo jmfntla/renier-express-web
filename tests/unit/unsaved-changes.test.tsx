@@ -6,6 +6,7 @@ import {
   UnsavedChangesProvider,
   useUnsavedChanges,
   useConfirmNavigation,
+  useSessionNavigation,
   guardedHref,
 } from "@/components/layout/unsaved-changes";
 const push = vi.fn();
@@ -14,10 +15,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 function Form({ dirty = true }: { dirty?: boolean }) {
   const disable = useUnsavedChanges(dirty);
   const confirm = useConfirmNavigation();
+  const session = useSessionNavigation();
   return (
     <>
       <Link href="/orders">Orders</Link>
       <button onClick={() => disable(() => push("/saved"))}>Save</button>
+      <button onClick={() => session(() => push("/session"))}>Session</button>
       <button onClick={() => confirm(() => push("/action"))}>Action</button>
     </>
   );
@@ -154,4 +157,15 @@ it("a second Back while the question is open cannot bypass the guard", async () 
   expect(unload()).toBe(true);
   expect(push).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Keep editing"));
+});
+
+it("session navigation clears dirty guards and an open discard question before continuing", async () => {
+  mount();
+  fireEvent.click(screen.getByText("Orders"));
+  expect(screen.getByRole("alertdialog")).toBeTruthy();
+  fireEvent.click(screen.getByText("Session"));
+  expect(unload()).toBe(false);
+  await waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith("/session"));
+  expect(history.state.renierUnsaved).toBeUndefined();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
 });

@@ -1,4 +1,5 @@
 import { test, expect, factories, signInAs } from "./support";
+import { addDays, manilaToday } from "@/lib/format";
 import { expectUnloadGuard } from "./support/unsaved-changes";
 
 test("sign-in input leaves for registration without a discard dialog", async ({ page }) => {
@@ -44,9 +45,15 @@ test("reschedule date changes guard browser Back; cancelling the date clears it"
   api,
 }) => {
   await signInAs(context);
+  const today = manilaToday();
   api.set({
     "GET /api/customer/bookings/:id": {
-      json: factories.orderDetailOf({ id: "date-order", currentStatus: "order_placed" }),
+      json: factories.orderDetailOf({
+        id: "date-order",
+        currentStatus: "confirmed",
+        preferredPickupDate: addDays(today, 3),
+        preferredDeliveryDate: addDays(today, 4),
+      }),
     },
     "GET /api/customer/ai/capacity/:date": ({ params }) => ({
       json: factories.capacity({ date: params.date }),
@@ -54,11 +61,15 @@ test("reschedule date changes guard browser Back; cancelling the date clears it"
   });
   await page.goto("/member/bookings/date-order");
   await page.getByRole("button", { name: "Change date", exact: true }).click();
-  await page.getByLabel("New delivery date").fill("2030-11-10");
+  const reschedule = page.getByRole("dialog", {
+    name: "Choose a new delivery date",
+    exact: true,
+  });
+  await reschedule.getByLabel("New delivery date", { exact: true }).fill(addDays(today, 10));
   await expectUnloadGuard(page, true);
   await page.evaluate(() => history.back());
   const dialog = page.getByRole("alertdialog", { name: "Discard your changes?" });
   await dialog.getByRole("button", { name: "Keep editing" }).click();
-  await page.getByRole("button", { name: "Keep current date" }).click();
+  await reschedule.getByRole("button", { name: "Keep current date", exact: true }).click();
   await expectUnloadGuard(page, false);
 });

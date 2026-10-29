@@ -23,7 +23,7 @@ test("profile compares details with loaded values before leaving for Home", asyn
 test("the password card Cancel discards its own edits without a prompt", async ({ page }) => {
   await page.goto("/member/profile");
   await page.getByRole("button", { name: "Change password", exact: true }).click();
-  await page.getByLabel("Current password", { exact: true }).fill("Old-password1");
+  await page.getByLabel(/^Current password/).fill("Old-password1");
   await expectUnloadGuard(page, true);
   await page.locator("#password").getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
