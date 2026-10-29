@@ -36,11 +36,7 @@ function Route({ problem, children }: { problem: string; children: React.ReactNo
   );
 }
 
-/**
- * Support routes each common problem to the page that solves it. Real
- * contact channels do not exist yet; the owner asked for placeholder text in
- * their place (decision 7, 2026-10-17), replaced before release.
- */
+/** Support routes each common problem to the page that solves it. */
 function supportSections(member: boolean): DocumentSection[] {
   const orders = member ? (
     <Link className="text-link" href="/member/orders">
@@ -98,18 +94,28 @@ function supportSections(member: boolean): DocumentSection[] {
     {
       heading: "Contact channels",
       body: (
-        <>
-          {/* Placeholder by owner decision 7; the app's numbers and email do not work yet. */}
-          <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua.
-          </p>
-          <ul>
-            <li>Lorem ipsum: dolor sit amet</li>
-            <li>Consectetur: adipiscing elit</li>
-            <li>Sed do eiusmod: tempor incididunt</li>
-          </ul>
-        </>
+        <ul>
+          <li>
+            <a
+              className="text-link"
+              href="https://www.facebook.com/renier.alvarez.1"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Renier Alvarez<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a
+              className="text-link"
+              href="https://www.facebook.com/borjnethe"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Nette Flores<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        </ul>
       ),
     },
   ];

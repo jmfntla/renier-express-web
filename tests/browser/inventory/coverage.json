@@ -540,7 +540,9 @@
         "link \"Payments and fees\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
         "link \"Reset your password\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
         "link \"Sign in to see your orders\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
-        "link \"Why is my account pending?\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members"
+        "link \"Why is my account pending?\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
+        "link \"Renier Alvarez (opens in a new tab)\"": "content-pages.spec.ts › Support contact channels contain only the approved links in",
+        "link \"Nette Flores (opens in a new tab)\"": "content-pages.spec.ts › Support contact channels contain only the approved links in"
       }
     },
     "FE-PUB-10-guidelines": {

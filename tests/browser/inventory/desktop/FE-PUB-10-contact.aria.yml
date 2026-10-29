@@ -57,11 +57,13 @@
       - text: in Help.
   - region "Contact channels":
     - heading "Contact channels" [level=2]
-    - paragraph: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
     - list:
-      - listitem: "Lorem ipsum: dolor sit amet"
-      - listitem: "Consectetur: adipiscing elit"
-      - listitem: "Sed do eiusmod: tempor incididunt"
+      - listitem:
+        - link "Renier Alvarez (opens in a new tab)":
+          - /url: https://www.facebook.com/renier.alvarez.1
+      - listitem:
+        - link "Nette Flores (opens in a new tab)":
+          - /url: https://www.facebook.com/borjnethe
 - contentinfo:
   - text: Renier Express
   - navigation "Information":
