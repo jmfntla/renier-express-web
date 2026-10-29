@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -63,6 +64,10 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
       inviteCode: initialCode.trim() || undefined,
     },
   });
+  const disableGuard = useUnsavedChanges(
+    form.formState.isDirty || Boolean(confirmation || photo || agreed),
+    { title: "Leave registration?" },
+  );
   const password = useWatch({ control: form.control, name: "password" });
 
   useEffect(() => {
@@ -198,7 +203,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         throw new ClientError("The account response could not be confirmed.", 502, "CONTRACT");
       keepLocked = true;
       announceSessionChange();
-      window.location.assign(result.destination);
+      disableGuard(() => window.location.assign(result.destination));
     } catch (e) {
       if (sent && (!(e instanceof ClientError) || e.status === 0 || e.status >= 500)) {
         // Never register twice: the account may exist already.

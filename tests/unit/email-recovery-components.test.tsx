@@ -7,6 +7,12 @@ import { RecoveryForm } from "@/features/auth/recovery-form";
 import { EmailConfirmationReminder } from "@/features/profile/email-confirmation";
 import { api } from "@/lib/api/client";
 
+const guard = vi.hoisted(() => vi.fn(() => (action?: () => void) => action?.()));
+vi.mock("@/components/layout/unsaved-changes", () => ({
+  useUnsavedChanges: guard,
+  useConfirmNavigation: () => (action: () => void) => action(),
+}));
+
 const member = vi.hoisted(() => ({
   id: "member",
   email: "member@example.invalid",
@@ -101,4 +107,17 @@ it("the reminder is absent once the email is confirmed", () => {
   member.emailVerifiedAt = "2026-10-14T00:00:00Z";
   mount(<EmailConfirmationReminder />);
   expect(screen.queryByRole("heading", { name: "Confirm your email" })).toBeNull();
+});
+
+it("recovery guards edits and restores its initial email baseline", async () => {
+  const user = userEvent.setup();
+  mount(<RecoveryForm />);
+  const email = screen.getByLabelText("Email");
+  const initial = (email as HTMLInputElement).value;
+  expect(guard).toHaveBeenLastCalledWith(false);
+  await user.type(email, "changed");
+  expect(guard).toHaveBeenLastCalledWith(true);
+  await user.clear(email);
+  if (initial) await user.type(email, initial);
+  expect(guard).toHaveBeenLastCalledWith(false);
 });
