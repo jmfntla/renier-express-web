@@ -5,6 +5,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BookingSummary } from "@/features/booking/booking-summary";
+import { emptyParcel } from "@/features/bookings/booking-draft";
+import { longDate } from "@/lib/format";
 import { BookingForm } from "@/features/booking/booking-form";
 import { LocationPickerDialog } from "@/components/address/location-picker-dialog";
 import { loadMaps } from "@/lib/maps/loader";
@@ -313,4 +316,41 @@ it("a map that cannot load says so with Try again and no blank canvas", async ()
   expect(await screen.findByText("The map couldn't load.")).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Try again" }));
   await waitFor(() => expect(screen.queryByText("The map couldn't load.")).toBeNull());
+});
+
+it.each(["scheduled", "intraday"] as const)("%s summary has separate dates", (service) => {
+  const draft = {
+    ...emptyParcel,
+    recipientName: "",
+    recipientContact: "",
+    itemDescription: "",
+    pickupDate: "2030-10-01",
+    deliveryDate: "2030-10-02",
+    timeWindow: "morning" as const,
+    cod: false,
+    itemAmount: "",
+  };
+  const view = render(
+    <BookingSummary draft={draft} service={service} submitting={false} locked={false} online />,
+  );
+  const facts = view.container.querySelector(".summary-facts")!;
+  expect(facts.children[2].textContent).toBe(
+    `Pickup${service === "intraday" ? "Today" : longDate(draft.pickupDate)}`,
+  );
+  expect(facts.children[3].textContent).toBe(
+    `Delivery${longDate(draft.deliveryDate)}${service === "scheduled" ? ", morning" : ""}`,
+  );
+  view.rerender(
+    <BookingSummary
+      draft={{ ...draft, pickupDate: "", deliveryDate: "" }}
+      service={service}
+      submitting={false}
+      locked={false}
+      online
+    />,
+  );
+  expect(facts.children[2].textContent).toBe(
+    `Pickup${service === "intraday" ? "Today" : "Not chosen yet"}`,
+  );
+  expect(facts.children[3].textContent).toBe("DeliveryNot chosen yet");
 });

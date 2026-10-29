@@ -378,3 +378,19 @@ test("Adjust on map and Change keep the chosen address when closed without a cho
   await expect(page.getByRole("button", { name: "Change delivery address" })).toBeFocused();
   await expect(page.getByRole("group", { name: "Delivery address" })).toContainText("Grace");
 });
+
+test("summary separates pickup and delivery dates, including empty dates", async ({ page }) => {
+  await page.goto("/member/bookings/new");
+  const facts = page.locator(".summary-facts");
+  await expect(
+    facts.locator("div").filter({ has: page.getByText("Pickup", { exact: true }) }),
+  ).toHaveText("PickupTue, Oct 1, 2030");
+  await expect(
+    facts.locator("div").filter({ has: page.getByText("Delivery", { exact: true }) }),
+  ).toHaveText("DeliveryWed, Oct 2, 2030, morning");
+  await page.locator("#pickup-date").fill("");
+  await page.locator("#delivery-date").fill("");
+  await expect(facts).toContainText("PickupNot chosen yet");
+  await expect(facts).toContainText("DeliveryNot chosen yet");
+  await expectNoHorizontalScroll(page);
+});

@@ -42,12 +42,15 @@ export function BookingSummary({
   const dropoff = draft.dropoff
     ? [draft.recipientName.trim(), draft.dropoff.formattedAddress].filter(Boolean).join(" · ")
     : "Not chosen yet";
-  const when =
+  const pickupDate =
     service === "intraday"
-      ? `Pickup today · Delivery ${draft.deliveryDate ? longDate(draft.deliveryDate) : "not chosen yet"}`
-      : draft.pickupDate && draft.deliveryDate
-        ? `Pickup ${longDate(draft.pickupDate)} · Delivery ${longDate(draft.deliveryDate)}, ${timeWindowLabel(draft.timeWindow).toLowerCase()}`
+      ? "Today"
+      : draft.pickupDate
+        ? longDate(draft.pickupDate)
         : "Not chosen yet";
+  const deliveryDate = draft.deliveryDate
+    ? `${longDate(draft.deliveryDate)}${service === "scheduled" ? `, ${timeWindowLabel(draft.timeWindow).toLowerCase()}` : ""}`
+    : "Not chosen yet";
   const showMap = mapsConfigured() && !mapFailed && Boolean(draft.pickup && draft.dropoff);
   return (
     <aside className="booking-summary" aria-labelledby="summary-title">
@@ -76,8 +79,12 @@ export function BookingSummary({
             <dd>{dropoff}</dd>
           </div>
           <div>
-            <dt>When</dt>
-            <dd>{when}</dd>
+            <dt>Pickup</dt>
+            <dd>{pickupDate}</dd>
+          </div>
+          <div>
+            <dt>Delivery</dt>
+            <dd>{deliveryDate}</dd>
           </div>
         </dl>
         <dl className="summary-money">

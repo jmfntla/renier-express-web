@@ -94,8 +94,10 @@
     - definition: Home · Test pickup address
     - term: To
     - definition: Test Recipient · Test recipient address
-    - term: When
-    - definition: /Pickup Tue, Oct 1, \d+ · Delivery Wed, Oct 2, \d+, morning/
+    - term: Pickup
+    - definition: /Tue, Oct 1, \d+/
+    - term: Delivery
+    - definition: /Wed, Oct 2, \d+, morning/
     - term: Delivery fee
     - definition: /₱\d+\.\d+/
     - term: Item amount
