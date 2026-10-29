@@ -4,7 +4,8 @@ import { test, expect, expectRequests } from "./support";
 import type { Page } from "@playwright/test";
 
 async function details(page: Page) {
-  await page.getByLabel(/^Full name/).fill("Test Member");
+  await page.getByLabel(/^First name/).fill("Test");
+  await page.getByLabel(/^Last name/).fill("Member");
   await page.getByLabel(/^Mobile number/).fill("09123456789");
   await page.getByLabel(/^Email/).fill("member@example.invalid");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -235,11 +236,21 @@ test("an invalid invite is stopped at its field; a valid one opens the member de
     /This invite is unavailable\./,
   );
   await expect(page.getByLabel(/^Or an invite code/)).toBeFocused();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByLabel(/^First name/).fill(" Juan ");
+  await page.getByLabel(/^Last name/).fill(" Dela Cruz ");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   valid = true;
   await review(page);
+  await expect(page.getByRole("main")).toContainText("Juan Dela Cruz");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/member$/);
   expect(writes.count).toBe(1);
+  expect(writes.bodies()[0]).toMatchObject({ fullName: "Juan Dela Cruz" });
+  expect(writes.bodies()[0]).not.toHaveProperty("firstName");
+  expect(writes.bodies()[0]).not.toHaveProperty("lastName");
 });
 
 test("the terms must be accepted, and Terms and Privacy open in a new tab", async ({

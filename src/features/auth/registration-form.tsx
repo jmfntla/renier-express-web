@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { joinRegistrationName } from "@/lib/api/input-rules";
+import { registrationFormSchema } from "./registration-values";
 import { registerSchema } from "@/lib/api/contracts";
 import { api, announceSessionChange, ClientError } from "@/lib/api/client";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -51,9 +53,10 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
   const uploaded = useRef<{ file: File; path: string } | null>(null);
   const version = useRef(0);
   const form = useForm<RegistrationValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(registrationFormSchema),
     defaultValues: {
-      fullName: "",
+      firstName: "",
+      lastName: "",
       email: "",
       contactNumber: "",
       password: "",
@@ -106,7 +109,9 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
   /** Checks the current step; true when the member can move on. */
   async function stepIsValid() {
     if (step === 1)
-      return form.trigger(["fullName", "contactNumber", "email"], { shouldFocus: true });
+      return form.trigger(["firstName", "lastName", "contactNumber", "email"], {
+        shouldFocus: true,
+      });
     if (step === 2) {
       if (!(await form.trigger("password", { shouldFocus: true }))) return false;
       if (password === confirmation) return true;
@@ -178,7 +183,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         dcphIdPhotoPath = uploaded.current!.path;
       }
       const body = registerSchema.parse({
-        fullName: values.fullName,
+        fullName: joinRegistrationName(values.firstName, values.lastName),
         email: values.email,
         contactNumber: values.contactNumber,
         password: values.password,

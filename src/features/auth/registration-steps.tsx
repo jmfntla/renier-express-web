@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { passwordChecks } from "@/lib/api/input-rules";
+import { joinRegistrationName, passwordChecks } from "@/lib/api/input-rules";
 import { mobileNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/browser/media";
 import { Button } from "@/components/ui/button";
@@ -11,14 +11,9 @@ import { Field, PasswordField, PasswordRules } from "@/components/ui/form-contro
 import { Icon } from "@/components/ui/icon";
 import { fileSize } from "./id-photo";
 
-export type RegistrationValues = {
-  fullName: string;
-  email: string;
-  contactNumber: string;
-  password: string;
-  inviteCode?: string;
-  dcphIdPhotoPath?: string;
-};
+import type { RegistrationValues } from "./registration-values";
+export type { RegistrationValues } from "./registration-values";
+
 export type ChosenPhoto = { file: File; name: string; preview: string };
 type Form = UseFormReturn<RegistrationValues>;
 
@@ -45,14 +40,25 @@ export function DetailsStep({ form }: { form: Form }) {
   const errors = form.formState.errors;
   return (
     <>
-      <Field
-        id="fullName"
-        label="Full name"
-        markRequired
-        autoComplete="name"
-        error={errors.fullName?.message}
-        {...form.register("fullName")}
-      />
+      <div className="field-row registration-names">
+        <Field
+          id="firstName"
+          label="First name"
+          markRequired
+          autoComplete="given-name"
+          hint="Include your middle name here if you use one."
+          error={errors.firstName?.message}
+          {...form.register("firstName")}
+        />
+        <Field
+          id="lastName"
+          label="Last name"
+          markRequired
+          autoComplete="family-name"
+          error={errors.lastName?.message}
+          {...form.register("lastName")}
+        />
+      </div>
       <Field
         id="contactNumber"
         label="Mobile number"
@@ -256,7 +262,7 @@ export function ReviewStep({
     [
       "Your details",
       <>
-        {values.fullName}
+        {joinRegistrationName(values.firstName, values.lastName)}
         <br />
         {mobileNumber(values.contactNumber)}
         <br />

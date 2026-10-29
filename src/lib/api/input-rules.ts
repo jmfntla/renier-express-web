@@ -65,6 +65,42 @@ export const registrationName = z
   .max(LIMITS.personName.max, "Use 100 characters or fewer.")
   .regex(REGISTRATION_NAME_PATTERN, "Use letters, spaces, apostrophes or hyphens.");
 
+/** Registration keeps separate name fields and sends the backend one fullName. */
+export function joinRegistrationName(firstName: string, lastName: string) {
+  return `${firstName.trim()} ${lastName.trim()}`;
+}
+
+function registrationNamePart(label: string) {
+  return z
+    .string()
+    .trim()
+    .superRefine((value, context) => {
+      if (!value) {
+        context.addIssue({ code: "custom", message: `Enter your ${label} name.` });
+      } else if (!REGISTRATION_NAME_PATTERN.test(value)) {
+        context.addIssue({
+          code: "custom",
+          message: "Use letters, spaces, apostrophes or hyphens.",
+        });
+      }
+    });
+}
+
+export const registrationNames = z
+  .object({
+    firstName: registrationNamePart("first"),
+    lastName: registrationNamePart("last"),
+  })
+  .superRefine((values, context) => {
+    if (joinRegistrationName(values.firstName, values.lastName).length > LIMITS.personName.max) {
+      context.addIssue({
+        code: "custom",
+        path: ["lastName"],
+        message: "First and last name together must be 100 characters or fewer.",
+      });
+    }
+  });
+
 export const addressText = z
   .string()
   .trim()

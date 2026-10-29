@@ -55,7 +55,8 @@ test("every password field's Show button reveals and hides the password", async 
   await page.goto("/login");
   await expectPasswordToggle(page, "Password");
   await page.goto("/register");
-  await page.getByLabel(/^Full name/).fill("Juan Cruz");
+  await page.getByLabel(/^First name/).fill("Juan");
+  await page.getByLabel(/^Last name/).fill("Dela Cruz");
   await page.getByLabel(/^Mobile number/).fill("09171234567");
   await page.getByLabel(/^Email/).fill("juan@example.invalid");
   await page.getByRole("button", { name: "Continue" }).click();

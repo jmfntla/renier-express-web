@@ -65,8 +65,25 @@ test("registration moves through four steps, Back keeps entries and the review e
   const buttonHeight = (await continueButton.boundingBox())!.height;
   await expect(page.getByText("Your invite code is filled in.")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByLabel(/^Full name/)).toBeFocused();
-  await page.getByLabel(/^Full name/).fill("Juan Cruz");
+  await expect(page.getByLabel(/^First name/)).toBeFocused();
+  await expect(page.getByText("Enter your first name.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Enter your last name.", { exact: true })).toBeVisible();
+  const firstName = page.getByLabel(/^First name/);
+  const lastName = page.getByLabel(/^Last name/);
+  await expect(firstName).toHaveAttribute("autocomplete", "given-name");
+  await expect(lastName).toHaveAttribute("autocomplete", "family-name");
+  const firstBox = (await firstName.boundingBox())!;
+  const lastBox = (await lastName.boundingBox())!;
+  if (info.project.name === "mobile") {
+    expect(lastBox.y).toBeGreaterThan(firstBox.y + firstBox.height);
+    expect(lastBox.x).toBe(firstBox.x);
+  } else {
+    expect(lastBox.y).toBe(firstBox.y);
+    expect(lastBox.x).toBeGreaterThan(firstBox.x + firstBox.width);
+  }
+  await expectNoHorizontalScroll(page);
+  await page.getByLabel(/^First name/).fill("Juan");
+  await page.getByLabel(/^Last name/).fill("Dela Cruz");
   await page.getByLabel(/^Mobile number/).fill("0917 123 4567");
   await page.getByLabel(/^Email/).fill("juan@example.invalid");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -82,7 +99,8 @@ test("registration moves through four steps, Back keeps entries and the review e
   await page.locator("#confirm-password").fill("Renier2026!");
   await expect(page.getByText("Passwords match")).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByLabel(/^Full name/)).toHaveValue("Juan Cruz");
+  await expect(page.getByLabel(/^First name/)).toHaveValue("Juan");
+  await expect(page.getByLabel(/^Last name/)).toHaveValue("Dela Cruz");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#password")).toHaveValue("Renier2026!");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -97,6 +115,7 @@ test("registration moves through four steps, Back keeps entries and the review e
   await expect(page.getByRole("heading", { name: "Check your details" })).toBeFocused();
   await expect(continueButton).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Create account", exact: true })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Juan Dela Cruz");
   await expect(page.getByRole("main")).toContainText("0917 123 4567");
   await expect(page.getByRole("main")).toContainText("Invite code: Abcdef1234");
   await page.getByRole("button", { name: "Create account" }).click();
@@ -113,7 +132,8 @@ test("registration moves through four steps, Back keeps entries and the review e
 
 test("membership needs a DCPH ID photo or an invite code", async ({ page }, info) => {
   await page.goto("/register");
-  await page.getByLabel(/^Full name/).fill("Juan Cruz");
+  await page.getByLabel(/^First name/).fill("Juan");
+  await page.getByLabel(/^Last name/).fill("Dela Cruz");
   await page.getByLabel(/^Mobile number/).fill("09171234567");
   await page.getByLabel(/^Email/).fill("juan@example.invalid");
   await page.getByRole("button", { name: "Continue" }).click();

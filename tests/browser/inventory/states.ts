@@ -116,8 +116,9 @@ async function bookingFilled(state: StateContext) {
 
 async function registrationDetails(page: Page, path = "/register") {
   await page.goto(path);
-  await expectInteractive(page.getByLabel(/^Full name/));
-  await page.getByLabel(/^Full name/).fill("Test Member");
+  await expectInteractive(page.getByLabel(/^First name/));
+  await page.getByLabel(/^First name/).fill("Test");
+  await page.getByLabel(/^Last name/).fill("Member");
   await page.getByLabel(/^Mobile number/).fill("09123456789");
   await page.getByLabel(/^Email/).fill("member@example.invalid");
   await page.getByRole("button", { name: "Continue" }).click();
