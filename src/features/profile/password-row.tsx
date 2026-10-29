@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { changePasswordSchema } from "@/lib/api/contracts";
@@ -34,6 +35,9 @@ export function PasswordRow({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { currentPassword: "", newPassword: "" },
   });
+  const isDirty = open && !lost && (form.formState.isDirty || confirmation !== "");
+  useUnsavedChanges(isDirty);
+  useEffect(() => onDirty(isDirty), [isDirty, onDirty]);
   const newPassword = useWatch({ control: form.control, name: "newPassword" });
 
   function close() {
@@ -79,7 +83,6 @@ export function PasswordRow({
         <form
           noValidate
           className="security-panel form"
-          onChange={() => onDirty(true)}
           onSubmit={(event) => {
             void form.handleSubmit(async (values) => {
               if (values.newPassword !== confirmation) {

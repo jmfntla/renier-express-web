@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { changeEmailSchema, emailCodeSchema } from "@/lib/api/contracts";
@@ -41,6 +42,9 @@ export function EmailRow({
     defaultValues: { newEmail: "", currentPassword: "" },
   });
   const confirm = useForm({ resolver: zodResolver(emailCodeSchema), defaultValues: { code: "" } });
+  const isDirty = pending ? confirm.formState.isDirty : open && request.formState.isDirty;
+  useUnsavedChanges(isDirty);
+  useEffect(() => onDirty(isDirty), [isDirty, onDirty]);
   const locked = write.busy || write.uncertain;
 
   async function cancelChange(reopen: boolean) {
@@ -154,7 +158,6 @@ export function EmailRow({
           <form
             noValidate
             className="security-panel form"
-            onChange={() => onDirty(true)}
             onSubmit={(event) => {
               void request.handleSubmit(async (values) => {
                 const email = values.newEmail.trim().toLowerCase();

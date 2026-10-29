@@ -1,4 +1,5 @@
 "use client";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,6 +28,7 @@ export function EmailConfirmationReminder({ compact = false }: { compact?: boole
   const [resending, setResending] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const form = useForm({ resolver: zodResolver(emailCodeSchema), defaultValues: { code: "" } });
+  useUnsavedChanges(!confirmed && member.emailVerifiedAt === null && form.formState.isDirty);
   const { setFocus } = form;
   useEffect(() => {
     if (expanded && compact) setFocus("code");
