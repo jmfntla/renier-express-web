@@ -7,14 +7,14 @@ async function details(page: Page) {
   await page.getByLabel(/^Full name/).fill("Test Member");
   await page.getByLabel(/^Mobile number/).fill("09123456789");
   await page.getByLabel(/^Email/).fill("member@example.invalid");
-  await page.getByRole("button", { name: "Next: password" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#password").fill("Testing123!");
   await page.locator("#confirm-password").fill("Testing123!");
-  await page.getByRole("button", { name: "Next: membership" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
 }
 /** From the membership step to the review, agreeing to the terms. */
 async function review(page: Page) {
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Check your details" })).toBeVisible();
   await page.getByRole("checkbox").check();
 }
@@ -86,9 +86,9 @@ test("photo converts locally, can be removed, and a failed upload keeps everythi
   // A definite refusal is corrected without uploading the same image again.
   await page.getByRole("button", { name: "Edit your details" }).click();
   await page.getByLabel(/^Email/).fill("corrected@example.invalid");
-  await page.getByRole("button", { name: "Next: password" }).click();
-  await page.getByRole("button", { name: "Next: membership" }).click();
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Create account" }).click();
   await registrations.toHaveCount(2);
   expect(registrations.bodies()[1]).toMatchObject({
@@ -230,7 +230,7 @@ test("an invalid invite is stopped at its field; a valid one opens the member de
   );
   await page.goto("/register?token=Abcdef1234");
   await details(page);
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByLabel(/^Or an invite code/)).toHaveAccessibleDescription(
     /This invite is unavailable\./,
   );
@@ -251,7 +251,7 @@ test("the terms must be accepted, and Terms and Privacy open in a new tab", asyn
   const registrations = expectRequests(page, "POST", "/api/auth/register");
   await page.goto("/register?token=Abcdef1234");
   await details(page);
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   const agreement = page.getByRole("checkbox", {
     name: "I agree to the Terms of Service and the Privacy Policy.",
   });

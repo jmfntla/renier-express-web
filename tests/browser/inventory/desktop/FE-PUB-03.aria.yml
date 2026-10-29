@@ -20,7 +20,7 @@
     - text: /\d+ digits, starting with \d+\. Email/
     - textbox "Email"
     - text: We send your confirmation and password reset codes here.
-  - 'button "Next: password"'
+  - 'button "Continue"'
   - paragraph:
     - text: Already have an account?
     - link "Sign in":

@@ -24,7 +24,6 @@ const TITLES = [
   "Verify your membership",
   "Check your details",
 ];
-const NEXT = ["Next: password", "Next: membership", "Next: review"];
 const DESTINATIONS = ["/member", "/account-status/rejected", "/account-status/suspended"];
 
 /**
@@ -300,7 +299,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
           busyLabel={busy ? "Creating account…" : "Checking…"}
           disabled={preparing}
         >
-          {step < 4 ? NEXT[step - 1] : "Create account"}
+          {step < 4 ? "Continue" : "Create account"}
         </Button>
       </div>
       {step === 1 && (

@@ -49,6 +49,7 @@ test("registration moves through four steps, Back keeps entries and the review e
   page,
   api,
 }, info) => {
+  if (info.project.name === "mobile") await page.setViewportSize({ width: 375, height: 812 });
   const registrations = expectRequests(page, "POST", "/api/auth/register");
   api.set({
     "GET /api/auth/invite": ({ query }) => ({
@@ -60,34 +61,42 @@ test("registration moves through four steps, Back keeps entries and the review e
   });
   await page.goto("/register?token=Abcdef1234");
   await expect(page.getByText("Step 1 of 4 · Your details")).toBeVisible();
+  const continueButton = page.getByRole("button", { name: "Continue", exact: true });
+  const buttonHeight = (await continueButton.boundingBox())!.height;
   await expect(page.getByText("Your invite code is filled in.")).toBeVisible();
-  await page.getByRole("button", { name: "Next: password" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByLabel(/^Full name/)).toBeFocused();
   await page.getByLabel(/^Full name/).fill("Juan Cruz");
   await page.getByLabel(/^Mobile number/).fill("0917 123 4567");
   await page.getByLabel(/^Email/).fill("juan@example.invalid");
-  await page.getByRole("button", { name: "Next: password" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Choose a password" })).toBeFocused();
+  await expect(continueButton).toBeVisible();
+  expect((await continueButton.boundingBox())!.height).toBe(buttonHeight);
   const rules = page.getByRole("list", { name: "Password rules" });
   await page.locator("#password").fill("Renier2026!");
   await expect(rules.locator("[data-met='true']")).toHaveCount(4);
   await page.locator("#confirm-password").fill("Renier2026");
-  await page.getByRole("button", { name: "Next: membership" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Passwords do not match.")).toBeVisible();
   await page.locator("#confirm-password").fill("Renier2026!");
   await expect(page.getByText("Passwords match")).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel(/^Full name/)).toHaveValue("Juan Cruz");
-  await page.getByRole("button", { name: "Next: password" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#password")).toHaveValue("Renier2026!");
-  await page.getByRole("button", { name: "Next: membership" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(continueButton).toBeVisible();
+  expect((await continueButton.boundingBox())!.height).toBe(buttonHeight);
   await expect(page.getByLabel(/^Or an invite code/)).toHaveValue("Abcdef1234");
   await page.getByLabel(/^Or an invite code/).fill("Usedcode12");
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("This invite code has already been used.")).toBeVisible();
   await page.getByLabel(/^Or an invite code/).fill("Abcdef1234");
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Check your details" })).toBeFocused();
+  await expect(continueButton).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Create account", exact: true })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("0917 123 4567");
   await expect(page.getByRole("main")).toContainText("Invite code: Abcdef1234");
   await page.getByRole("button", { name: "Create account" }).click();
@@ -107,11 +116,11 @@ test("membership needs a DCPH ID photo or an invite code", async ({ page }, info
   await page.getByLabel(/^Full name/).fill("Juan Cruz");
   await page.getByLabel(/^Mobile number/).fill("09171234567");
   await page.getByLabel(/^Email/).fill("juan@example.invalid");
-  await page.getByRole("button", { name: "Next: password" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#password").fill("Renier2026!");
   await page.locator("#confirm-password").fill("Renier2026!");
-  await page.getByRole("button", { name: "Next: membership" }).click();
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(
     page.getByText("Upload your DCPH ID photo or enter a valid invite code to continue."),
   ).toBeVisible();

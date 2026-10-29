@@ -23,7 +23,7 @@
       - text: Abcdef1234
     - text: Invite codes are shared on the Renier Express Facebook page.
   - button "Back"
-  - 'button "Next: review"'
+  - 'button "Continue"'
 - contentinfo:
   - text: Renier Express
   - navigation "Information":
