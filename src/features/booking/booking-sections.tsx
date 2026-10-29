@@ -298,7 +298,7 @@ export function ScheduleFields({
             value={draft.pickupDate}
             disabled={disabled}
             error={errors.pickupDate}
-            hint={`${draft.pickupDate ? `${longDate(draft.pickupDate)}. ` : ""}Earliest ${longDate(earliest)}. Bookings after ${cutoff} start a day later.`}
+            hint={`Bookings after ${cutoff} are picked up a day later.`}
             onChange={(event) => onPickupDate(event.target.value)}
           />
         ) : (

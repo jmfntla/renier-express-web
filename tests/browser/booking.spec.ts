@@ -72,6 +72,10 @@ test("the saved Home pickup is preselected and a saved recipient fills the name 
   await expect(pickup).toContainText("Home");
   await expect(pickup).toContainText("Test pickup address");
   await expect(page.getByText("Sender: Test Member · 0912 345 6789")).toBeVisible();
+  await expect(page.locator("#pickup-date-hint")).toHaveText(
+    "Bookings after 8:00 PM are picked up a day later.",
+  );
+  await expect(page.locator("#pickup-date")).toHaveAttribute("min", "2030-10-01");
   // Dates start from the settings: earliest pickup, delivery the day after.
   await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-01");
   await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-02");

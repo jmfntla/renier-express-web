@@ -354,3 +354,14 @@ it.each(["scheduled", "intraday"] as const)("%s summary has separate dates", (se
   );
   expect(facts.children[3].textContent).toBe("DeliveryNot chosen yet");
 });
+
+it("pickup hint only explains the cutoff while the minimum stays enforced", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  expect(document.querySelector("#pickup-date-hint")?.textContent).toBe(
+    "Bookings after 8:00 PM are picked up a day later.",
+  );
+  expect(screen.getByLabelText(/^Pickup date/).getAttribute("min")).toBe(
+    settings.earliestBookablePickupDate,
+  );
+});
