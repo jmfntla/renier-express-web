@@ -1,7 +1,8 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import Link from "next/link";
 import type { OrderDetail } from "@/lib/api/bookings";
-import { canCancel, canReschedule } from "@/lib/api/order-actions";
+import { canCancel, cancelClosedByBatch, canReschedule } from "@/lib/api/order-actions";
 import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -48,7 +49,7 @@ function SameDayWait({ order, now }: { order: OrderDetail; now: number }) {
 
 /**
  * The status block (orders-and-booking.md §4.1): the status as the h1, what it
- * means, the time that matters, then the actions the backend allows.
+ * means, the time that matters, then the available member actions.
  */
 export function StatusBlock({
   order,
@@ -122,7 +123,10 @@ export function StatusBlock({
       {rateable && (
         <RateDelivery order={order} disabled={!online} focusOnLoad={action === "rate"} />
       )}
-      {(reschedulable || canCancel(order.currentStatus) || order.currentStatus === "cancelled") && (
+      {(reschedulable ||
+        canCancel(order.currentStatus) ||
+        cancelClosedByBatch(order.currentStatus) ||
+        order.currentStatus === "cancelled") && (
         <div className="button-row status-actions">
           {reschedulable && (
             <RescheduleDelivery
@@ -133,6 +137,14 @@ export function StatusBlock({
               onDone={onDone}
               onProblem={setProblem}
             />
+          )}
+          {cancelClosedByBatch(order.currentStatus) && (
+            <p className="muted type-small">
+              This booking can no longer be cancelled because it is assigned to a batch.{" "}
+              <Link className="text-link" href="/contact-support">
+                Contact support
+              </Link>
+            </p>
           )}
           {canCancel(order.currentStatus) && (
             <CancelBooking

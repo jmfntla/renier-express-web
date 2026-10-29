@@ -1,4 +1,13 @@
-import { test, expect, expectRequests, factories, pressEnterOn, signInAs, tab } from "./support";
+import {
+  test,
+  expect,
+  expectRequests,
+  factories,
+  pressEnterOn,
+  signInAs,
+  tab,
+  expectNoHorizontalScroll,
+} from "./support";
 import { addDays, longDate, manilaToday, shortDate } from "@/lib/format";
 
 // Dates relative to today: the reschedule dialog accepts today to 60 days ahead.
@@ -270,4 +279,66 @@ test("an unknown cancel result that did not happen says so and keeps the order a
   );
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Confirmed");
   await cancels.toHaveCount(1);
+});
+
+for (const colorScheme of ["light", "dark"] as const)
+  for (const status of [
+    "order_placed",
+    "confirmed",
+    "batched",
+    "assigned",
+    "picked_up",
+    "cancelled",
+  ])
+    test(`cancellation eligibility for ${status} in ${colorScheme} theme`, async ({
+      page,
+      api,
+    }, info) => {
+      if (info.project.name === "mobile") {
+        await page.setViewportSize({ width: 375, height: 812 });
+      }
+      await page.emulateMedia({ colorScheme });
+      api.set({ [detailPath]: { json: { ...original, currentStatus: status } } });
+      await page.goto("/member/bookings/action-order");
+      const cancel = page.getByRole("button", { name: "Cancel booking", exact: true });
+      const note = page.locator(".status-actions p").filter({
+        hasText: "This booking can no longer be cancelled because it is assigned to a batch.",
+      });
+      const cancellable = status === "order_placed" || status === "confirmed";
+      const closedByBatch = status === "batched" || status === "assigned";
+      await expect(cancel).toHaveCount(cancellable ? 1 : 0);
+      await expect(note).toHaveCount(closedByBatch ? 1 : 0);
+      if (closedByBatch) {
+        await expect(note).toHaveText(
+          "This booking can no longer be cancelled because it is assigned to a batch. Contact support",
+        );
+        await expect(
+          note.getByRole("link", { name: "Contact support", exact: true }),
+        ).toHaveAttribute("href", "/contact-support");
+      }
+      await expect(page.getByRole("button", { name: "Change date", exact: true })).toHaveCount(
+        ["confirmed", "batched", "assigned"].includes(status) ? 1 : 0,
+      );
+      await expect(
+        page.getByRole("main").getByRole("link", { name: "Book a delivery", exact: true }),
+      ).toHaveCount(status === "cancelled" ? 1 : 0);
+      await expectNoHorizontalScroll(page);
+    });
+
+test("a fresh read stops cancelling when a confirmed booking is batched", async ({ page, api }) => {
+  let current = { ...original };
+  const cancels = expectRequests(page, "PATCH", "/api/customer/bookings/action-order/cancel");
+  api.set({ [detailPath]: () => ({ json: current }) });
+  await page.goto("/member/bookings/action-order");
+  await page.getByRole("button", { name: "Cancel booking", exact: true }).click();
+  current = { ...current, currentStatus: "batched" };
+  await page.getByRole("alertdialog").getByRole("button", { name: "Cancel booking" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "This booking can no longer be cancelled. It is now batched.",
+  );
+  await expect(page.getByRole("button", { name: "Cancel booking", exact: true })).toHaveCount(0);
+  await expect(page.locator(".status-actions")).toContainText(
+    "This booking can no longer be cancelled because it is assigned to a batch.",
+  );
+  expect(cancels.count).toBe(0);
 });

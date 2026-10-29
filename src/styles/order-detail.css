@@ -42,6 +42,10 @@
 .arrival {
   display: grid;
 }
+.status-actions .text-link {
+  display: inline-block;
+  min-height: 24px;
+}
 .status-actions {
   margin-top: var(--space-2);
 }
