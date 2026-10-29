@@ -8,7 +8,9 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `d610de9` (includes jmfntla/renier-express#124, required parcel size and weight, and #125, mobile 1.0.12) | 2026-10-26 |
 | Synced commit (check upstream from here) | `d610de9` | 2026-10-26 |
 
-Phase 10 (required parcel size and weight, 2026-10-26): **DONE in code, PR open; live write check not run (owner)**, see [Phase 10](#phase-10-required-parcel-size-and-weight).
+Phase 10 (required parcel size and weight, 2026-10-26): **DONE in code, merged in PR #7; live write check not run (owner)**, see [Phase 10](#phase-10-required-parcel-size-and-weight).
+
+Phase 11 (QA defect fixes, 2026-10-29): **IN PROGRESS** on `fix/qa-defects`, see [Phase 11](#phase-11-qa-defect-fixes-2026-10-29).
 
 Overall state: **BLOCKED on the owner** (2026-10-22). Everything that needs no staging account is DONE; what is left needs the owner (see [Owner checklist for blocked items](#owner-checklist-for-blocked-items)). The UI overhaul (Phase 9) is on [PR #6](https://github.com/jmfntla/renier-express-web/pull/6), not merged. Phases 0 to 4 and 6 are DONE and merged into `main` through PR #1 (`217137c`). Phases 5 and 7 are BLOCKED on staging checks that need the owner to sign in. Phase 8 (QA) is merged into `main` ([PR #2](https://github.com/WatIsGameDev/RenierExpressWeb/pull/2), `297c883`). On 2026-10-15 the repository moved to [`jmfntla/renier-express-web`](https://github.com/jmfntla/renier-express-web), where CI runs; its first run found failures to fix (see Phase 8), and the live checks still need staging test accounts. Everything that can be done without an account is done.
 
@@ -35,6 +37,20 @@ A member can do everything in the browser that the mobile app lets them do, agai
 8. Figma prototype before code, in the owner's Starter team. A branding kit comes first for owner review; then the core journeys at 1440px and 390px. Use the mobile app icon and the wordmark. Keep concurrent agents few.
 9. Brand direction (2026-10-18): proposal C, map-first, with Figtree for all type, a refined floating-pill navbar on desktop and the search-first navbar on phones. Order search moves into the navbar on every page; Home's own search box is removed. AGENTS.md and WEBSITE-DESIGN-REQUIREMENTS.md are updated to match.
 10. Defect inventory (2026-10-19): fix rows 1, 2, 3, 6, 8, 11 and 12 in the prototype; registration becomes a four-step flow with a live password checklist (the app keeps one form); the Default address stays removed (row 9). Results in `docs/ui-audit/defect-inventory-check.md`.
+
+## Owner decisions (2026-10-29, QA defect fixes)
+
+Sources: the QA report of 2026-10-26 (`DEF-001` to `DEF-005`) and `Defect-Inventory.xlsx` sheet "Defect Report" (rows 2 to 17; sheet "Sheet1" is the 2026-10-19 inventory, already closed in Phase 9).
+
+1. Support (DEF-001): Contact channels shows only two Facebook links, with the person's name as the link text: Renier Alvarez (`https://www.facebook.com/renier.alvarez.1`) and Nette Flores (`https://www.facebook.com/borjnethe`). Nothing else for now. This replaces decision 7 of 2026-10-17 (lorem ipsum).
+2. Cancellation (DEF-004): the website follows the published Terms. Members can cancel only `order_placed` and `confirmed`. For `batched` and `assigned` there is no Cancel button, only a muted note ("This booking can no longer be cancelled because it is assigned to a batch.") with a link to Contact support. This is stricter than the backend and the app, which allow cancelling through `assigned`; the backend fix is listed under findings.
+3. Registration name (inventory row 15): separate First name and Last name fields, side by side on desktop and stacked on phones, each checked with the backend name rule, sent joined as `fullName` ("First Last"). Middle names go in First name. Profile keeps one name field; the app is unchanged.
+4. Leaving a form (inventory row 16): every form with unsaved changes is guarded (booking, registration, forgot password, profile edits, change email and password, add and edit saved address). In-app navigation asks "Discard your changes?" ("Leave registration?" on registration) with "What you entered on this page will be lost.", "Keep editing" (focused) and "Discard" (danger). Refresh and close use the browser prompt. No prompt after a successful save or submit.
+5. Notification email (inventory row 17): fix the website preferences section, and add an opt-in Email channel per category (default off) in `renier-express` through its own PR, sending through the existing Brevo mail service. The website shows the Email switch only after that PR is on `renier-express` main.
+6. Navbar (inventory row 3): a blur and fade band behind the floating navbar (about 12 px blur, page colour about 90% at the top fading to transparent), on member and public pages, desktop and phone, light and dark.
+7. Copy (inventory rows 2, 4, 5, 11, 13, 14 and DEF-005), as approved: registration buttons "Continue" on steps 1 to 3 and "Create account" on step 4; booking summary has separate Pickup and Delivery rows; pickup hint "Bookings after 8:00 PM are picked up a day later."; parcel errors name the field and the entered value ("Length is 130 cm. The maximum is 100 cm."); booking fields validate on leaving a field that has a value, and live after the first failed submit; invite code errors separate length ("Invite codes have 10 characters. You entered 9.") from format ("Invite codes use only letters and numbers, with at least one uppercase letter, one lowercase letter and one number."), and a well-formed code the backend refuses shows the backend message.
+8. Help link on help-family pages (2026-10-19 inventory row 14) stays as it is.
+9. GitHub Actions minutes ran out: the "Website checks" workflow is disabled (2026-10-29). Every check runs locally before each commit (AGENTS.md checks, WebKit browser suites).
 
 ## How the website differs from the app today
 
@@ -461,6 +477,33 @@ Remaining and open items:
 - **Mobile copy difference (deliberate):** the app's Delivery Guidelines (`mobile/lib/screens/common/support_screens.dart`, around lines 227 and 231) still say 30 kg and 60 cm × 60 cm × 60 cm. The website follows the backend rule (2 kg, 100 cm). The owner is fixing the app copy separately.
 - **Backend Swagger gap:** the four measurements are not in the `required` list of `CreateBookingDto` / `CreateIntradayDto` in Swagger, because the DTO declares them with `?`. Validation does require them. Worth fixing in `renier-express` so the contract snapshot can check it.
 - Live check not run: no booking was created on staging (shared data). A live write check with a test account is still owed (owner checklist, W3 write cases).
+
+### Phase 11: QA defect fixes (2026-10-29)
+
+State: IN PROGRESS. Branch `fix/qa-defects` from `main` at `33887d2`. Decisions: [Owner decisions (2026-10-29)](#owner-decisions-2026-10-29-qa-defect-fixes). Upstream: `renier-express` main is still `d610de9`.
+
+Triage against `main` (PRs #6 and #7 merged on 2026-10-26 and 27, after both test runs):
+
+| Item | Source | State | Notes |
+| --- | --- | --- | --- |
+| DEF-001 support contacts placeholder | QA report | NOT STARTED | Decision 1 |
+| DEF-002 parcel limits disagree with guidelines | QA report | DONE on main (Phase 10) | Retest locally: 100 cm / 2 kg in guidelines, form and contract |
+| DEF-003 weight error focuses Length, `aria-invalid=false` | QA report | DONE on main (Phase 9 per-field errors) | Retest and add a browser test |
+| DEF-004 Cancel offered on batched and assigned | QA report | NOT STARTED | Decision 2 |
+| DEF-005 invite code error repeats the length rule | QA report | NOT STARTED | Decision 7 |
+| Row 2 registration buttons repeat the step | Inventory | NOT STARTED | Decision 7 |
+| Row 3 content shows around the floating navbar | Inventory | NOT STARTED | Decision 6 |
+| Row 4 cramped When row in the summary | Inventory | NOT STARTED | Decision 7 |
+| Row 5 long pickup hint | Inventory | NOT STARTED | Decision 7 |
+| Rows 6, 8, 9 run-on error banner, errors hidden in a closed section | Inventory | DONE on main (Phase 9 and 10) | Retest |
+| Row 7 optional vs required parcel fields | Inventory | DONE on main (Phase 10) | Retest |
+| Row 10 limits only shown in errors | Inventory | DONE on main (Phase 10 hint) | Retest |
+| Rows 11 and 14 same unnamed message, no entered value | Inventory | NOT STARTED | Decision 7 |
+| Row 12 invalid fields look valid | Inventory | DONE on main (Phase 9) | Retest |
+| Row 13 no validation on leaving a field | Inventory | NOT STARTED | Decision 7 |
+| Row 15 one Full name field | Inventory | NOT STARTED | Decision 3 |
+| Row 16 no warning before leaving a form | Inventory | NOT STARTED | Decision 4 |
+| Row 17 notification preferences show nothing; email wanted | Inventory | NOT STARTED | Decision 5; backend PR in `renier-express` |
 
 ## Owner checklist for blocked items
 
