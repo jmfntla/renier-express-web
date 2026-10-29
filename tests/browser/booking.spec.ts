@@ -273,11 +273,11 @@ test("length, width, height and weight are required and checked like the backend
   await fillParcel(page, { length: "101", width: "20.125", height: "100", weight: "2.01" });
   await book.click();
   await expect(page.getByLabel("Length (cm)")).toBeFocused();
-  await expect(page.getByText("Each side can be at most 100 cm.")).toHaveCount(1);
+  await expect(page.getByText("Length is 101 cm. The maximum is 100 cm.")).toHaveCount(1);
   await expect(
     page.getByText("Width must be a number with at most 2 decimal places."),
   ).toBeVisible();
-  await expect(page.getByText("Weight can be at most 2 kg.")).toBeVisible();
+  await expect(page.getByText("Weight is 2.01 kg. The maximum is 2 kg.")).toBeVisible();
   await expect(page.getByLabel("Height (cm)")).toHaveAttribute("aria-invalid", "false");
   expect(writes.count).toBe(0);
   // The limits themselves are accepted.
@@ -334,7 +334,7 @@ test("the server refuses a booking without measurements before it reaches the ba
   expect(missing.body.message).toContain("Length is required.");
   const tooHeavy = await send({ ...body, ...SENT_PARCEL, itemWeightKg: 2.01 });
   expect(tooHeavy.status).toBe(400);
-  expect(tooHeavy.body.message).toBe("Weight can be at most 2 kg.");
+  expect(tooHeavy.body.message).toBe("Weight is 2.01 kg. The maximum is 2 kg.");
   const valid = await send({ ...body, ...SENT_PARCEL });
   expect(valid.status).toBe(200);
   expect(valid.body).toMatchObject({ referenceCode: "REF-FIXTURE" });

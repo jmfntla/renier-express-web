@@ -165,17 +165,20 @@ const twoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value *
  */
 function measurement(label: string, limits: { min: number; max: number }, unit: "cm" | "kg") {
   const notANumber = `${label} must be a number with at most 2 decimal places.`;
-  const tooLarge =
-    unit === "kg"
-      ? `Weight can be at most ${limits.max} kg.`
-      : `Each side can be at most ${limits.max} cm.`;
   return z
     .number({
       error: (issue) => (issue.input == null ? `${label} is required.` : notANumber),
     })
     .refine(twoDecimals, notANumber)
     .min(limits.min, `${label} must be at least ${limits.min} ${unit}.`)
-    .max(limits.max, tooLarge);
+    .superRefine((value, context) => {
+      if (value > limits.max) {
+        context.addIssue({
+          code: "custom",
+          message: `${label} is ${value} ${unit}. The maximum is ${limits.max} ${unit}.`,
+        });
+      }
+    });
 }
 
 /**
