@@ -10,7 +10,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 
 Phase 10 (required parcel size and weight, 2026-10-26): **DONE in code, merged in PR #7; live write check not run (owner)**, see [Phase 10](#phase-10-required-parcel-size-and-weight).
 
-Phase 11 (QA defect fixes, 2026-10-29): **IN PROGRESS** on `fix/qa-defects`, see [Phase 11](#phase-11-qa-defect-fixes-2026-10-29).
+Phase 11 (QA defect fixes, 2026-10-29): **DONE in code on `fix/qa-defects` (not pushed); live staging checks and the backend email PR are open**, see [Phase 11](#phase-11-qa-defect-fixes-2026-10-29).
 
 Overall state: **BLOCKED on the owner** (2026-10-22). Everything that needs no staging account is DONE; what is left needs the owner (see [Owner checklist for blocked items](#owner-checklist-for-blocked-items)). The UI overhaul (Phase 9) is on [PR #6](https://github.com/jmfntla/renier-express-web/pull/6), not merged. Phases 0 to 4 and 6 are DONE and merged into `main` through PR #1 (`217137c`). Phases 5 and 7 are BLOCKED on staging checks that need the owner to sign in. Phase 8 (QA) is merged into `main` ([PR #2](https://github.com/WatIsGameDev/RenierExpressWeb/pull/2), `297c883`). On 2026-10-15 the repository moved to [`jmfntla/renier-express-web`](https://github.com/jmfntla/renier-express-web), where CI runs; its first run found failures to fix (see Phase 8), and the live checks still need staging test accounts. Everything that can be done without an account is done.
 
@@ -51,6 +51,11 @@ Sources: the QA report of 2026-10-26 (`DEF-001` to `DEF-005`) and `Defect-Invent
 7. Copy (inventory rows 2, 4, 5, 11, 13, 14 and DEF-005), as approved: registration buttons "Continue" on steps 1 to 3 and "Create account" on step 4; booking summary has separate Pickup and Delivery rows; pickup hint "Bookings after 8:00 PM are picked up a day later."; parcel errors name the field and the entered value ("Length is 130 cm. The maximum is 100 cm."); booking fields validate on leaving a field that has a value, and live after the first failed submit; invite code errors separate length ("Invite codes have 10 characters. You entered 9.") from format ("Invite codes use only letters and numbers, with at least one uppercase letter, one lowercase letter and one number."), and a well-formed code the backend refuses shows the backend message.
 8. Help link on help-family pages (2026-10-19 inventory row 14) stays as it is.
 9. GitHub Actions minutes ran out: the "Website checks" workflow is disabled (2026-10-29). Every check runs locally before each commit (AGENTS.md checks, WebKit browser suites).
+10. Amendments on 2026-10-29, same session:
+    - Navbar (decision 6): the blur band applies only where the navbar floats and is sticky (960 px and up). The phone navbar keeps scrolling away with the page, and the signed-out header bar is unchanged.
+    - Invite code hint (decision 7): "Contact Renier Express on Facebook to receive an invite code: Renier Alvarez or Nette Flores." with the two Facebook links.
+    - Leaving a form (decision 4): the guard also covers Rate delivery, the Reschedule dialog and the email confirmation code. Sign in is not guarded.
+    - Email channel (decision 5): emails go only to a confirmed address; the backend reads the website address from the optional `MEMBER_WEB_BASE_URL` env var for the "View order" link (no link when unset).
 
 ## How the website differs from the app today
 
@@ -480,30 +485,44 @@ Remaining and open items:
 
 ### Phase 11: QA defect fixes (2026-10-29)
 
-State: IN PROGRESS. Branch `fix/qa-defects` from `main` at `33887d2`. Decisions: [Owner decisions (2026-10-29)](#owner-decisions-2026-10-29-qa-defect-fixes). Upstream: `renier-express` main is still `d610de9`.
+State: DONE in code on `fix/qa-defects` (branched from `main` at `33887d2`, not pushed, no PR yet). Decisions: [Owner decisions (2026-10-29)](#owner-decisions-2026-10-29-qa-defect-fixes). Upstream: `renier-express` main is still `d610de9`.
 
-Triage against `main` (PRs #6 and #7 merged on 2026-10-26 and 27, after both test runs):
+Sources: the QA report of 2026-10-26 (live run, DEF-001 to DEF-005) and `Defect-Inventory.xlsx` sheet "Defect Report" (rows 2 to 17). Both runs were before PRs #6 and #7 reached the live site, so several items were already fixed on `main`; those got regression tests.
 
-| Item | Source | State | Notes |
+| Item | Source | State | Commit(s) |
 | --- | --- | --- | --- |
-| DEF-001 support contacts placeholder | QA report | NOT STARTED | Decision 1 |
-| DEF-002 parcel limits disagree with guidelines | QA report | DONE on main (Phase 10) | Retest locally: 100 cm / 2 kg in guidelines, form and contract |
-| DEF-003 weight error focuses Length, `aria-invalid=false` | QA report | DONE on main (Phase 9 per-field errors) | Retest and add a browser test |
-| DEF-004 Cancel offered on batched and assigned | QA report | NOT STARTED | Decision 2 |
-| DEF-005 invite code error repeats the length rule | QA report | NOT STARTED | Decision 7 |
-| Row 2 registration buttons repeat the step | Inventory | NOT STARTED | Decision 7 |
-| Row 3 content shows around the floating navbar | Inventory | NOT STARTED | Decision 6 |
-| Row 4 cramped When row in the summary | Inventory | NOT STARTED | Decision 7 |
-| Row 5 long pickup hint | Inventory | NOT STARTED | Decision 7 |
-| Rows 6, 8, 9 run-on error banner, errors hidden in a closed section | Inventory | DONE on main (Phase 9 and 10) | Retest |
-| Row 7 optional vs required parcel fields | Inventory | DONE on main (Phase 10) | Retest |
-| Row 10 limits only shown in errors | Inventory | DONE on main (Phase 10 hint) | Retest |
-| Rows 11 and 14 same unnamed message, no entered value | Inventory | NOT STARTED | Decision 7 |
-| Row 12 invalid fields look valid | Inventory | DONE on main (Phase 9) | Retest |
-| Row 13 no validation on leaving a field | Inventory | NOT STARTED | Decision 7 |
-| Row 15 one Full name field | Inventory | NOT STARTED | Decision 3 |
-| Row 16 no warning before leaving a form | Inventory | NOT STARTED | Decision 4 |
-| Row 17 notification preferences show nothing; email wanted | Inventory | NOT STARTED | Decision 5; backend PR in `renier-express` |
+| DEF-001 support contacts placeholder | QA report | DONE | `db53d9c`, `005632a` |
+| DEF-002 parcel limits disagree with guidelines | QA report | DONE on main (Phase 10); regression tests added | `d382c51` |
+| DEF-003 weight error focuses Length, `aria-invalid=false` | QA report | DONE on main for desktop; phone fixed here (see below); regression tests | `d382c51` |
+| DEF-004 Cancel offered on batched and assigned | QA report | DONE (website follows the Terms; backend still allows it, see findings) | `219ad8d` |
+| DEF-005 invite code error repeats the length rule | QA report | DONE | `f0d3d8c` |
+| Row 2 registration buttons repeat the step | Inventory | DONE | `057d9d2` |
+| Row 3 content shows around the floating navbar | Inventory | DONE (desktop band) | `4c92aa3` |
+| Row 4 cramped When row in the summary | Inventory | DONE | `742584a` |
+| Row 5 long pickup hint | Inventory | DONE | `b12eefc` |
+| Rows 6, 8, 9 run-on error banner, errors hidden in a closed section | Inventory | DONE on main; regression tests | `d382c51` |
+| Row 7 optional vs required parcel fields | Inventory | DONE on main; regression test | `d382c51` |
+| Row 10 limits only shown in errors | Inventory | DONE on main; regression test | `d382c51` |
+| Rows 11 and 14 same unnamed message, no entered value | Inventory | DONE | `bcca9ca` |
+| Row 12 invalid fields look valid | Inventory | DONE on main; regression test | `d382c51` |
+| Row 13 no validation on leaving a field | Inventory | DONE | `d382c51` |
+| Row 15 one Full name field | Inventory | DONE (website only; app and profile keep one field) | `afb376d` |
+| Row 16 no warning before leaving a form | Inventory | DONE | `23d1cb4`, `adbbd49`, `4df3c5b`, `f64846a`, `f21754f`, `c324a3f` |
+| Row 17 notification preferences show nothing; email wanted | Inventory | Website: robustness fix only, the empty table was not reproducible from code (needs a signed-in staging check). Email: backend branch ready, website switch waits for it | `f438af0`; backend `23c36a4`, `d06bdd5` |
+
+What came up while fixing:
+
+- Validate-on-leave first broke booking on phones: pressing Book delivery blurred the focused field, its new inline error pushed the button down, and the tap never submitted. A press on the submit button now defers blur validation until release (`d382c51`). The same commit makes failed-submit focus reliable on phone WebKit (DEF-003 on phones).
+- The first leave-guard version blocked the Sign in link after an uncertain registration and could delay the session reload after a password change; fixed in `c324a3f`.
+- Codex agents cannot run Playwright WebKit (the macOS sandbox aborts it at launch) or write git metadata, so WebKit suites ran outside the sandbox (QA agents) and commits were made by the orchestrator as the owner.
+
+Test evidence (Node 24, branch head after `c324a3f`): `npm run lint`, `format:check`, `typecheck`, `npm test` (601 passed), `npm run build`, `test:inventory-coverage` (988/988) and `test:client-boundary` pass. Full WebKit suite, desktop and phone: 562 passed, 232 skipped, 0 failed (560 in the full run plus the reschedule guard test re-run 24/24 after its locator fix); guard, booking and intraday specs also passed with `--repeat-each=3`. Not run: `visual.spec.ts` (Linux references, `VISUAL=1`), live staging checks.
+
+Remaining:
+
+- Owner: push `fix/qa-defects`, open the PR into `main`, and deploy; retest DEF-001 to DEF-005 and the inventory rows on the live site.
+- Owner: signed-in staging check of Profile notification preferences (row 17 "nothing displayed").
+- `renier-express` branch `feature/email-notification-channel` (`23c36a4`, `d06bdd5`, not pushed): owner review, PR, merge, and set `MEMBER_WEB_BASE_URL` on Railway. Then the website adds the Email switch to the preferences table (and refreshes the contract snapshot), and the mobile app gets the same switch.
 
 ## Owner checklist for blocked items
 
@@ -553,6 +572,8 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 
 ## Findings to report to the owner
 
+- **Member cancellation rule (2026-10-29, QA DEF-004).** The backend (`booking.service.ts` `cancellableStatuses`) and the app allow members to cancel `batched` and `assigned` orders, and because `arrived_at_hub` returns to `batched` for the delivery leg, even parcels already at the hub. The Terms, Help and BUSINESS-RULES say cancellation stops once a booking is batched. The website now follows the Terms; the backend and the app should be changed to match (a `renier-express` PR).
+- **Backend lint and e2e baseline (2026-10-29).** On `renier-express` `d610de9`, `npx eslint "{src,test}/**/*.ts"` reports 367 errors and 3 warnings, and `npm run test:e2e` has 3 failures (fleet allocation expects 6 batches and gets 7; two OSRM tests receive HTML from the external service).
 - **GitHub Actions artifact storage is full (2026-10-26).** About 2.1 GB of unexpired artifacts (1.8 GB in this repository, 0.3 GB in `renier-express`) hit the account quota, so every artifact upload failed and with it the `checks` job. CI no longer depends on uploads: they are `continue-on-error`, and the browser, visual and performance jobs build the site themselves when `site-build` cannot be downloaded (slower). Owner action, optional: delete old artifacts or wait for them to expire to get the shared build and failure reports back.
 - **Sign-in fails on `https://renierexpress.jmtf.dev` (2026-10-17).** Every write on that domain returns `403` `{"message":"Reload this page and try again.","code":"ORIGIN"}`, because Railway's `WEB_ORIGIN` names another HTTPS origin. Owner action: set `WEB_ORIGIN=https://renierexpress.jmtf.dev` on the website service, redeploy, and run the check in [DEPLOYMENT.md](DEPLOYMENT.md#adding-or-changing-a-domain). Also add the domain to the Maps key's referrers. The website assumes this is the only public domain; sign-in on the `*.up.railway.app` address is not supported, and supporting both would need a separate security change.
 - Typing into a server-rendered form before the page's scripts load (possible on a slow phone) loses that input: react-hook-form resets the fields when it attaches. Tests now wait for the page to become interactive; the website itself is unchanged.
@@ -588,6 +609,8 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 - The same-day outcome (accepted, declined, timed out) has no field on the order; the website reads it from the status-history remark text ("Intra-day insertion accepted by rider", "declined: …", "timed out …"). A wording change in `intraday.service.ts` would break it; an outcome field on the order would be safer.
 
 ## Progress log
+
+- 2026-10-29: Phase 11 (QA defect fixes). Two QA reports triaged against `main`; owner decisions recorded; 18 commits on `fix/qa-defects` cover DEF-001 to DEF-005 and inventory rows 2 to 17 (details and commits in Phase 11). Backend email channel prepared on `renier-express` `feature/email-notification-channel`. GitHub Actions "Website checks" disabled (minutes exhausted); all checks run locally. Unit 601/601; WebKit desktop and phone 562 passed, 232 skipped, 0 failed; coverage 988/988. Open: push and PR, live retest, staging preferences check, backend email PR, backend cancellation rule.
 
 - 2026-10-26: Phase 10 (required parcel size and weight, following jmfntla/renier-express#124). Upstream synced to `d610de9`. Length, width, height and weight are now required on scheduled and same-day bookings (100 cm a side, 2 kg), checked in the browser and on the Next server with the backend's messages; help copy says 2 kg and 100 cm; contract snapshot refreshed. Unit 482/482; WebKit desktop and phone 465 passed, 227 skipped, 0 failed; coverage 983/983. CI's `npm audit --omit=dev` then failed on advisories published since `main` (Next 16.3.8 critical, Zod 4.5.4 high, fast-uri moderate): upgraded to Next and `eslint-config-next` 16.4.3, Zod 4.6.7 and fast-uri via `npm audit fix`; production audit 0 vulnerabilities, and all checks and the full WebKit run (465 passed, 227 skipped, 0 failed) pass again. Open: staged-booking owner decision, stale mobile guideline copy, Swagger `required` gap, live write check.
 
