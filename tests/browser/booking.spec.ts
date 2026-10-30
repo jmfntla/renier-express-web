@@ -72,6 +72,10 @@ test("the saved Home pickup is preselected and a saved recipient fills the name 
   await expect(pickup).toContainText("Home");
   await expect(pickup).toContainText("Test pickup address");
   await expect(page.getByText("Sender: Test Member · 0912 345 6789")).toBeVisible();
+  await expect(page.locator("#pickup-date-hint")).toHaveText(
+    "Bookings after 8:00 PM are picked up a day later.",
+  );
+  await expect(page.locator("#pickup-date")).toHaveAttribute("min", "2030-10-01");
   // Dates start from the settings: earliest pickup, delivery the day after.
   await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-01");
   await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-02");
@@ -269,11 +273,11 @@ test("length, width, height and weight are required and checked like the backend
   await fillParcel(page, { length: "101", width: "20.125", height: "100", weight: "2.01" });
   await book.click();
   await expect(page.getByLabel("Length (cm)")).toBeFocused();
-  await expect(page.getByText("Each side can be at most 100 cm.")).toHaveCount(1);
+  await expect(page.getByText("Length is 101 cm. The maximum is 100 cm.")).toHaveCount(1);
   await expect(
     page.getByText("Width must be a number with at most 2 decimal places."),
   ).toBeVisible();
-  await expect(page.getByText("Weight can be at most 2 kg.")).toBeVisible();
+  await expect(page.getByText("Weight is 2.01 kg. The maximum is 2 kg.")).toBeVisible();
   await expect(page.getByLabel("Height (cm)")).toHaveAttribute("aria-invalid", "false");
   expect(writes.count).toBe(0);
   // The limits themselves are accepted.
@@ -330,7 +334,7 @@ test("the server refuses a booking without measurements before it reaches the ba
   expect(missing.body.message).toContain("Length is required.");
   const tooHeavy = await send({ ...body, ...SENT_PARCEL, itemWeightKg: 2.01 });
   expect(tooHeavy.status).toBe(400);
-  expect(tooHeavy.body.message).toBe("Weight can be at most 2 kg.");
+  expect(tooHeavy.body.message).toBe("Weight is 2.01 kg. The maximum is 2 kg.");
   const valid = await send({ ...body, ...SENT_PARCEL });
   expect(valid.status).toBe(200);
   expect(valid.body).toMatchObject({ referenceCode: "REF-FIXTURE" });
@@ -377,4 +381,218 @@ test("Adjust on map and Change keep the chosen address when closed without a cho
   await search.press("Escape");
   await expect(page.getByRole("button", { name: "Change delivery address" })).toBeFocused();
   await expect(page.getByRole("group", { name: "Delivery address" })).toContainText("Grace");
+});
+
+test("summary separates pickup and delivery dates, including empty dates", async ({ page }) => {
+  await page.goto("/member/bookings/new");
+  const facts = page.locator(".summary-facts");
+  await expect(
+    facts.locator("div").filter({ has: page.getByText("Pickup", { exact: true }) }),
+  ).toHaveText("PickupTue, Oct 1, 2030");
+  await expect(
+    facts.locator("div").filter({ has: page.getByText("Delivery", { exact: true }) }),
+  ).toHaveText("DeliveryWed, Oct 2, 2030, morning");
+  await page.locator("#pickup-date").fill("");
+  await page.locator("#delivery-date").fill("");
+  await expect(facts).toContainText("PickupNot chosen yet");
+  await expect(facts).toContainText("DeliveryNot chosen yet");
+  await expectNoHorizontalScroll(page);
+});
+
+for (const theme of ["light", "dark"] as const)
+  test(`non-empty fields validate on blur and update live in ${theme} theme`, async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ colorScheme: theme });
+    if (info.project.name === "mobile") await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/member/bookings/new");
+    const name = page.locator("#recipient-name");
+    await name.focus();
+    await name.press("Tab");
+    await expect(name).toHaveAttribute("aria-invalid", "false");
+    await name.fill("A");
+    await expect(name).toHaveAttribute("aria-invalid", "false");
+    await name.press("Tab");
+    await expect(page.locator("#recipient-contact")).toBeFocused();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toHaveAttribute("aria-describedby", "recipient-name-error");
+    await expect(page.locator("#recipient-name-error")).toBeVisible();
+    await name.fill("Grace Santos");
+    await expect(name).toHaveAttribute("aria-invalid", "false");
+    await expect(page.locator("#recipient-name-error")).toHaveCount(0);
+    const weight = page.locator("#parcel-weight");
+    await weight.fill("3");
+    await expect(weight).toHaveAttribute("aria-invalid", "false");
+    await weight.press("Tab");
+    await expect(weight).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#parcel-weight-error")).toHaveText(
+      "Weight is 3 kg. The maximum is 2 kg.",
+    );
+    await weight.fill("2");
+    await expect(weight).toHaveAttribute("aria-invalid", "false");
+    await expectNoHorizontalScroll(page);
+  });
+
+test("QA DEF-003: only the invalid measurement is styled, described and focused", async ({
+  page,
+}) => {
+  await page.goto("/member/bookings/new");
+  await chooseRecipient(page);
+  await page.getByLabel("What are you sending?").fill("Parcel");
+  const book = page.getByRole("button", { name: "Book delivery" });
+  for (const [id, invalid] of [
+    ["parcel-weight", "101"],
+    ["parcel-weight", "-1"],
+    ["parcel-weight", "2.01"],
+    ["parcel-length", "100.01"],
+    ["parcel-width", "100.01"],
+    ["parcel-height", "100.01"],
+  ]) {
+    await fillParcel(page, { length: "1", width: "1", height: "1", weight: "1" });
+    const field = page.locator(`#${id}`);
+    await field.fill(invalid);
+    await book.click();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAttribute("aria-describedby", new RegExp(`${id}-error`));
+    await expect(page.locator(`#${id}-error`)).toBeVisible();
+    const valid = page.locator(id === "parcel-length" ? "#parcel-width" : "#parcel-length");
+    await expect(valid).toHaveAttribute("aria-invalid", "false");
+    const border = await field.evaluate((element) => getComputedStyle(element).borderColor);
+    expect(border).not.toBe(
+      await valid.evaluate((element) => getComputedStyle(element).borderColor),
+    );
+    await field.fill("1");
+    await expect(field).toHaveAttribute("aria-invalid", "false");
+    await expect(page.locator(`#${id}-error`)).toHaveCount(0);
+  }
+});
+
+test("QA DEF-002: guidelines and booking agree on the maximum parcel", async ({ page, api }) => {
+  await page.goto("/delivery-guidelines");
+  const main = page.getByRole("main");
+  await expect(main).toContainText("2 kg");
+  await expect(main).toContainText("100 cm");
+  api.set({ "POST /api/customer/bookings": created() });
+  const writes = expectRequests(page, "POST", "/api/customer/bookings");
+  await page.goto("/member/bookings/new");
+  await chooseRecipient(page);
+  await page.getByLabel("What are you sending?").fill("Parcel");
+  await fillParcel(page, { length: "100", width: "100", height: "100", weight: "2" });
+  await page.getByRole("button", { name: "Book delivery" }).click();
+  await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
+  await writes.toHaveCount(1);
+  expect(writes.bodies()[0]).toMatchObject({
+    itemLengthCm: 100,
+    itemWidthCm: 100,
+    itemHeightCm: 100,
+    itemWeightKg: 2,
+  });
+});
+
+test("inventory rows 6 to 10: required parcel limits and separate inline errors", async ({
+  page,
+}) => {
+  await page.goto("/member/bookings/new");
+  await expect(page.getByText("Max 100 x 100 x 100 cm, up to 2 kg.")).toBeVisible();
+  for (const label of ["Length (cm)", "Width (cm)", "Height (cm)", "Weight (kg)"]) {
+    const field = page.getByRole("textbox", { name: label, exact: true });
+    await expect(field).toHaveAttribute("aria-required", "true");
+    const labelText = await field.evaluate(
+      (element) => (element as HTMLInputElement).labels?.[0].textContent,
+    );
+    expect(labelText).not.toContain("optional");
+  }
+  await page.getByRole("button", { name: "Book delivery" }).click();
+  const messages = [
+    "Length is required.",
+    "Width is required.",
+    "Height is required.",
+    "Weight is required.",
+  ];
+  for (const message of messages)
+    await expect(page.getByText(message, { exact: true })).toBeVisible();
+  // Every field has its own error; no notice or alert combines field messages.
+  for (const error of await page.locator("#booking-form .field-error").all()) {
+    const text = await error.textContent();
+    expect(messages.filter((message) => text?.includes(message)).length).toBeLessThanOrEqual(1);
+  }
+  await expect(page.locator("#booking-form .notice, #booking-form [role='alert']")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+});
+
+test("dates, COD and typed addresses validate on blur without submitting", async ({ page }) => {
+  await page.goto("/member/bookings/new");
+  const address = page.getByRole("combobox", { name: "Delivery address" });
+  await address.fill("Unchosen address");
+  await expect(page.getByText("Choose the delivery address.")).toHaveCount(0);
+  await address.press("Tab");
+  await expect(address).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("Choose the delivery address.")).toBeVisible();
+  await address.fill("");
+  await chooseRecipient(page);
+  await expect(page.getByText("Choose the delivery address.")).toHaveCount(0);
+  await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
+  const amount = page.locator("#item-amount");
+  await amount.fill("0");
+  await amount.press("Tab");
+  await expect(amount).toHaveAttribute("aria-invalid", "true");
+  await amount.fill("50");
+  await expect(amount).toHaveAttribute("aria-invalid", "false");
+  const pickup = page.locator("#pickup-date");
+  await pickup.fill("2030-09-30");
+  // Native date inputs tab through their date segments before leaving.
+  await pickup.blur();
+  await expect(pickup).not.toBeFocused();
+  await expect(pickup).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#pickup-date-error")).toHaveText("Choose Tue, Oct 1, 2030 or later.");
+  await pickup.fill("2030-10-01");
+  await expect(pickup).toHaveAttribute("aria-invalid", "false");
+  const delivery = page.locator("#delivery-date");
+  await delivery.fill("2030-09-30");
+  await delivery.blur();
+  await expect(delivery).not.toBeFocused();
+  await expect(delivery).toHaveAttribute("aria-invalid", "true");
+  await expect(delivery).toHaveAttribute(
+    "aria-describedby",
+    "delivery-date-hint delivery-date-error",
+  );
+  await expect(page.locator("#delivery-date-error")).toHaveText("Delivery can't be before pickup.");
+  await delivery.fill("2030-10-02");
+  await expect(delivery).toHaveAttribute("aria-invalid", "false");
+});
+
+test("mobile: one submit tap validates all errors without moving the button during the press", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "mobile", "Phone summary follows the form in document flow.");
+  const writes = expectRequests(page, "POST", "/api/customer/bookings");
+  await page.goto("/member/bookings/new");
+  await chooseRecipient(page);
+  await page.getByLabel("What are you sending?").fill("Parcel");
+  await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
+  await fillParcel(page);
+  const form = page.locator("#booking-form");
+  await form.evaluate((element) => {
+    element.addEventListener("submit", () => {
+      const form = element as HTMLFormElement;
+      form.dataset.submitCount = String(Number(form.dataset.submitCount ?? 0) + 1);
+    });
+  });
+  const weight = page.locator("#parcel-weight");
+  await weight.fill("101");
+  await expect(weight).toBeFocused();
+  await expect(weight).toHaveAttribute("aria-invalid", "false");
+  await page.getByRole("button", { name: "Book delivery" }).tap();
+  await expect(form).toHaveAttribute("data-submit-count", "1");
+  await expect(weight).toBeFocused();
+  await expect(page.locator("#parcel-weight-error")).toHaveText(
+    "Weight is 101 kg. The maximum is 2 kg.",
+  );
+  await expect(page.locator("#item-amount-error")).toHaveText(
+    "Enter the item amount, with at most two decimal places.",
+  );
+  await expect(weight).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#item-amount")).toHaveAttribute("aria-invalid", "true");
+  await writes.toHaveCount(0);
 });

@@ -1,3 +1,4 @@
+import { expectUnloadGuard } from "./support/unsaved-changes";
 import { test, expect, expectRequests, sessionCookie, signInAs, tokensSeen } from "./support";
 
 test.beforeEach(async ({ context }) => {
@@ -87,8 +88,9 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
   api.set({ "POST /api/customer/me/change-password": "passthrough" });
   const changes = expectRequests(page, "POST", "/api/customer/me/change-password");
   await page.goto("/member/profile");
-  await other.goto("/member/orders");
-  await expect(other.getByRole("heading", { name: "Orders", exact: true })).toBeVisible();
+  await other.goto("/member/profile");
+  await other.getByLabel("Full name", { exact: true }).fill("Unsaved member");
+  await expectUnloadGuard(other, true);
   const profileReads = expectRequests(page, "GET", "/member/profile");
   const pageReloaded = page.waitForRequest((request) => request.isNavigationRequest());
   const otherReloaded = other.waitForRequest((request) => request.isNavigationRequest());
@@ -101,7 +103,10 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
     { currentPassword: "current-pass", newPassword: "Replacement-pass1" },
   ]);
   await otherReloaded;
-  await expect(other.getByRole("heading", { name: "Orders", exact: true })).toBeVisible();
+  await expect(other.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
+  await expect(other.getByLabel("Full name", { exact: true })).toHaveValue("Test Member");
+  await expectUnloadGuard(other, false);
+  await expect(other.getByRole("alertdialog")).toHaveCount(0);
   // The reloaded tab's session check reached the backend with the new token.
   await expect.poll(() => tokensSeen(id)).toContain(replaced);
   expect(await sessionCookie(context)).toMatchObject({ value: replaced, httpOnly: true });
@@ -109,6 +114,7 @@ test("password replacement refreshes the second tab with the new HttpOnly cookie
   await pageReloaded;
   await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
   await expect(page.locator("#new-password")).toHaveCount(0);
+  await expectUnloadGuard(page, false);
   // The rotated cookie and refreshed session suffice; an unnecessary RSC refresh
   // could be cancelled by a queued sibling sign-out (see docs/PLAN.md).
   expect(

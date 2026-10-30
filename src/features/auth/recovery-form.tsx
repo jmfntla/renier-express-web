@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,6 +47,9 @@ export function RecoveryForm() {
     resolver: zodResolver(resetForm),
     defaultValues: { code: "", newPassword: "", confirmPassword: "" },
   });
+  useUnsavedChanges(
+    step === "request" ? request.formState.isDirty : step === "reset" && reset.formState.isDirty,
+  );
   const newPassword = useWatch({ control: reset.control, name: "newPassword" });
 
   useEffect(() => {

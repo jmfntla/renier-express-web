@@ -200,7 +200,7 @@ test("a same-day request needs the parcel size and weight, within the limits", a
   const send = page.getByRole("button", { name: "Send pickup request" });
   await send.click();
   await expect(page.getByText("Length is required.")).toBeVisible();
-  await expect(page.getByText("Weight can be at most 2 kg.")).toBeVisible();
+  await expect(page.getByText("Weight is 2.5 kg. The maximum is 2 kg.")).toBeVisible();
   await expect(page.getByLabel("Length (cm)")).toBeFocused();
   expect(requests.count).toBe(0);
   await fillParcel(page);

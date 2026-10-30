@@ -1,8 +1,11 @@
 "use client";
 import Link from "next/link";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { joinRegistrationName } from "@/lib/api/input-rules";
+import { registrationFormSchema } from "./registration-values";
 import { registerSchema } from "@/lib/api/contracts";
 import { api, announceSessionChange, ClientError } from "@/lib/api/client";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -24,7 +27,6 @@ const TITLES = [
   "Verify your membership",
   "Check your details",
 ];
-const NEXT = ["Next: password", "Next: membership", "Next: review"];
 const DESTINATIONS = ["/member", "/account-status/rejected", "/account-status/suspended"];
 
 /**
@@ -45,6 +47,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [requestSent, setRequestSent] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const lock = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -52,15 +55,20 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
   const uploaded = useRef<{ file: File; path: string } | null>(null);
   const version = useRef(0);
   const form = useForm<RegistrationValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(registrationFormSchema),
     defaultValues: {
-      fullName: "",
+      firstName: "",
+      lastName: "",
       email: "",
       contactNumber: "",
       password: "",
       inviteCode: initialCode.trim() || undefined,
     },
   });
+  const disableGuard = useUnsavedChanges(
+    !requestSent && (form.formState.isDirty || Boolean(confirmation || photo || agreed)),
+    { title: "Leave registration?" },
+  );
   const password = useWatch({ control: form.control, name: "password" });
 
   useEffect(() => {
@@ -107,7 +115,9 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
   /** Checks the current step; true when the member can move on. */
   async function stepIsValid() {
     if (step === 1)
-      return form.trigger(["fullName", "contactNumber", "email"], { shouldFocus: true });
+      return form.trigger(["firstName", "lastName", "contactNumber", "email"], {
+        shouldFocus: true,
+      });
     if (step === 2) {
       if (!(await form.trigger("password", { shouldFocus: true }))) return false;
       if (password === confirmation) return true;
@@ -179,13 +189,14 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         dcphIdPhotoPath = uploaded.current!.path;
       }
       const body = registerSchema.parse({
-        fullName: values.fullName,
+        fullName: joinRegistrationName(values.firstName, values.lastName),
         email: values.email,
         contactNumber: values.contactNumber,
         password: values.password,
         ...(code ? { inviteCode: code } : { dcphIdPhotoPath }),
       });
       sent = true;
+      setRequestSent(true);
       const result = await api<{ destination: string }>("/api/auth/register", {
         method: "POST",
         body,
@@ -194,7 +205,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         throw new ClientError("The account response could not be confirmed.", 502, "CONTRACT");
       keepLocked = true;
       announceSessionChange();
-      window.location.assign(result.destination);
+      disableGuard(() => window.location.assign(result.destination));
     } catch (e) {
       if (sent && (!(e instanceof ClientError) || e.status === 0 || e.status >= 500)) {
         // Never register twice: the account may exist already.
@@ -205,7 +216,10 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         setUncertain(true);
       } else setError((e as Error).message);
     } finally {
-      if (!keepLocked) lock.current = false;
+      if (!keepLocked) {
+        lock.current = false;
+        setRequestSent(false);
+      }
       setBusy(false);
     }
   }
@@ -300,7 +314,7 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
           busyLabel={busy ? "Creating account…" : "Checking…"}
           disabled={preparing}
         >
-          {step < 4 ? NEXT[step - 1] : "Create account"}
+          {step < 4 ? "Continue" : "Create account"}
         </Button>
       </div>
       {step === 1 && (

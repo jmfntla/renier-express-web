@@ -13,14 +13,16 @@
   - heading "Create your account" [level=1]
   - paragraph: Fields marked * are required.
   - group "Create your account":
-    - text: Create your account Full name
-    - textbox "Full name"
+    - text: Create your account First name
+    - textbox "First name"
+    - text: Include your middle name here if you use one. Last name
+    - textbox "Last name"
     - text: Mobile number
     - textbox "Mobile number"
     - text: /\d+ digits, starting with \d+\. Email/
     - textbox "Email"
     - text: We send your confirmation and password reset codes here.
-  - 'button "Next: password"'
+  - 'button "Continue"'
   - paragraph:
     - text: Already have an account?
     - link "Sign in":

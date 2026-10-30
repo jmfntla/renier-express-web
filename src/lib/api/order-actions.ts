@@ -13,8 +13,9 @@ export const ratingResult = z.object({
 });
 export const rescheduleInput = z.object({ newDate: dateOnly }).strict();
 export const cancelledResult = z.object({ id: z.string(), currentStatus: z.literal("cancelled") });
-export const canCancel = (status: string) =>
-  ["order_placed", "confirmed", "batched", "assigned"].includes(status);
+// The website follows published Terms (owner decision 2026-10-29), stricter than the backend allowing batched and assigned.
+export const canCancel = (status: string) => ["order_placed", "confirmed"].includes(status);
+export const cancelClosedByBatch = (status: string) => ["batched", "assigned"].includes(status);
 export const canReschedule = (status: string) =>
   ["confirmed", "batched", "assigned", "failed_attempt"].includes(status);
 export const philippineToday = () =>

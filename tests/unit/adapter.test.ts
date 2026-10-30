@@ -406,6 +406,32 @@ describe("adapter validation", () => {
     expect(response.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+  it.each([
+    ["AbCdE1234", "Invite codes have 10 characters. You entered 9."],
+    [
+      "ZZZZZZZZZZ",
+      "Invite codes use only letters and numbers, with at least one uppercase letter, one lowercase letter and one number.",
+    ],
+  ])("rejects invite %s with the same 400 message on both auth routes", async (code, message) => {
+    const responses = [
+      await authGet(request(`/api/auth/invite?code=${code}`), authContext("invite")),
+      await authPost(
+        request("/api/auth/register", "POST", {
+          fullName: "Test Member",
+          email: profile.email,
+          contactNumber: profile.contactNumber,
+          password: "Testing123!",
+          inviteCode: code,
+        }),
+        authContext("register"),
+      ),
+    ];
+    for (const response of responses) {
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ message });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it("preserves invite code case and returns only the validation result", async () => {
     fetchMock.mockResolvedValueOnce(
       ok({
@@ -759,6 +785,25 @@ describe("notification preference channels", () => {
     account: { inApp: true, push: true },
     marketing: { inApp: true, push: false },
   };
+  it.each([false, true])(
+    "reads the backend envelope with future email fields: %s",
+    async (email) => {
+      state.token = "fixture-token";
+      const response = Object.fromEntries(
+        Object.entries(preferences).map(([category, channels]) => [
+          category,
+          email ? { ...channels, email: false } : channels,
+        ]),
+      );
+      fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(ok(response));
+      const result = await customerRequest("me/notification-preferences");
+      expect(result.status).toBe(200);
+      expect(await result.json()).toEqual(preferences);
+      expect(fetchMock.mock.calls[1][0]).toBe(
+        "https://api.example.invalid/me/notification-preferences",
+      );
+    },
+  );
   it("forwards a single channel patch without overwriting the other channel", async () => {
     state.token = "fixture-token";
     fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(ok(preferences));

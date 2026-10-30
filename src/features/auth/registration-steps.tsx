@@ -3,22 +3,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRef } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { passwordChecks } from "@/lib/api/input-rules";
+import { joinRegistrationName, passwordChecks } from "@/lib/api/input-rules";
+import { supportContacts } from "@/lib/content/support-contacts";
 import { mobileNumber } from "@/lib/format";
 import { useMediaQuery } from "@/lib/browser/media";
 import { Button } from "@/components/ui/button";
+import { SupportContactLink } from "@/components/content/support-contact-link";
 import { Field, PasswordField, PasswordRules } from "@/components/ui/form-controls";
 import { Icon } from "@/components/ui/icon";
 import { fileSize } from "./id-photo";
 
-export type RegistrationValues = {
-  fullName: string;
-  email: string;
-  contactNumber: string;
-  password: string;
-  inviteCode?: string;
-  dcphIdPhotoPath?: string;
-};
+import type { RegistrationValues } from "./registration-values";
+export type { RegistrationValues } from "./registration-values";
+
 export type ChosenPhoto = { file: File; name: string; preview: string };
 type Form = UseFormReturn<RegistrationValues>;
 
@@ -45,14 +42,25 @@ export function DetailsStep({ form }: { form: Form }) {
   const errors = form.formState.errors;
   return (
     <>
-      <Field
-        id="fullName"
-        label="Full name"
-        markRequired
-        autoComplete="name"
-        error={errors.fullName?.message}
-        {...form.register("fullName")}
-      />
+      <div className="field-row registration-names">
+        <Field
+          id="firstName"
+          label="First name"
+          markRequired
+          autoComplete="given-name"
+          hint="Include your middle name here if you use one."
+          error={errors.firstName?.message}
+          {...form.register("firstName")}
+        />
+        <Field
+          id="lastName"
+          label="Last name"
+          markRequired
+          autoComplete="family-name"
+          error={errors.lastName?.message}
+          {...form.register("lastName")}
+        />
+      </div>
       <Field
         id="contactNumber"
         label="Mobile number"
@@ -226,7 +234,18 @@ export function MembershipStep({
         autoComplete="off"
         maxLength={10}
         placeholder="Only if you don't have a DCPH ID photo"
-        hint="Invite codes are shared on the Renier Express Facebook page."
+        hint={
+          <>
+            Contact Renier Express on Facebook to receive an invite code:{" "}
+            {supportContacts.map((contact, index) => (
+              <span key={contact.href}>
+                {index > 0 && " or "}
+                <SupportContactLink name={contact.name} href={contact.href} />
+              </span>
+            ))}
+            .
+          </>
+        }
         error={form.formState.errors.inviteCode?.message}
         {...form.register("inviteCode", {
           setValueAs: (value?: string) => value?.trim() || undefined,
@@ -256,7 +275,7 @@ export function ReviewStep({
     [
       "Your details",
       <>
-        {values.fullName}
+        {joinRegistrationName(values.firstName, values.lastName)}
         <br />
         {mobileNumber(values.contactNumber)}
         <br />

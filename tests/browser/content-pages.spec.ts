@@ -1,6 +1,6 @@
 // Every Help, guidelines, privacy, terms and Support item (FE-PUB-09, FE-PUB-10).
 // Questions come from the website's own content, so a new one is covered automatically.
-import { test, expect, signInAs } from "./support";
+import { test, expect, signInAs, expectNoHorizontalScroll } from "./support";
 import {
   guidelineSections,
   helpSections,
@@ -131,7 +131,7 @@ test("Support sends each problem to the page that solves it, for visitors and me
       "href",
       href,
     );
-  // Placeholder channels by owner decision; never the app's non-working contacts.
+  // Only the owner-approved contacts are published.
   await expect(main.getByRole("heading", { name: "Contact channels" })).toBeVisible();
   await expect(main.getByRole("link", { name: /@|\+63|tel:|mailto:/ })).toHaveCount(0);
   await expect(main.getByText(/renierexpress\.com|\+63/)).toHaveCount(0);
@@ -149,3 +149,35 @@ test("Support sends each problem to the page that solves it, for visitors and me
     "/member/profile#security",
   );
 });
+
+for (const colorScheme of ["light", "dark"] as const)
+  test(`Support contact channels contain only the approved links in ${colorScheme} theme`, async ({
+    page,
+  }, info) => {
+    if (info.project.name === "mobile") {
+      await page.setViewportSize({ width: 375, height: 812 });
+    }
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/contact-support");
+    await expectIndex(page, ["Find help for your problem", "Contact channels"]);
+    const section = page.getByRole("region", { name: "Contact channels", exact: true });
+    await expect(section.locator("ul")).toHaveCount(1);
+    await expect(section.getByRole("link")).toHaveCount(2);
+    await expect(section.getByRole("listitem")).toHaveCount(2);
+    await expect(section.locator("p")).toHaveCount(0);
+    for (const [name, href] of [
+      ["Renier Alvarez", "https://www.facebook.com/renier.alvarez.1"],
+      ["Nette Flores", "https://www.facebook.com/borjnethe"],
+    ]) {
+      const link = section.getByRole("link", { name: `${name} (opens in a new tab)`, exact: true });
+      await expect(link).toHaveClass("text-link");
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      await expect(link).toHaveAttribute("rel", /noreferrer/);
+      const box = await link.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(24);
+    }
+    await expect(page.getByText(/Lorem/i)).toHaveCount(0);
+    await expectNoHorizontalScroll(page);
+  });

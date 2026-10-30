@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmNavigation } from "@/components/layout/unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ export function Inbox({ onClose }: { onClose: (returnFocus: boolean) => void }) 
   const approved = member.registrationStatus === "approved";
   const client = useQueryClient();
   const router = useRouter();
+  const confirmNavigation = useConfirmNavigation();
   const online = useOnline();
   const query = useNotifications();
   // The recipient's name comes from the order; pending members have no orders.
@@ -238,10 +240,13 @@ export function Inbox({ onClose }: { onClose: (returnFocus: boolean) => void }) 
                     <Link
                       ref={register}
                       href={href}
+                      data-unsaved-navigation="action"
                       className="inbox-target"
                       onClick={(event) => {
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                          return;
                         event.preventDefault();
-                        void open(item, href);
+                        confirmNavigation(() => void open(item, href));
                       }}
                     >
                       {content}

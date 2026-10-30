@@ -1,4 +1,5 @@
 "use client";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useMember } from "@/features/auth/member-session";
@@ -49,6 +50,8 @@ export function RescheduleDelivery({
   const today = manilaToday();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(() => suggestedDate(order, today));
+  const [initialDate, setInitialDate] = useState(date);
+  useUnsavedChanges(open && date !== initialDate);
   const write = useOrderWrite(order);
   const trigger = useRef<HTMLButtonElement>(null);
   const capacity = useCapacity(date, open);
@@ -67,7 +70,9 @@ export function RescheduleDelivery({
 
   function show() {
     write.setError("");
-    setDate(suggestedDate(order, manilaToday()));
+    const initial = suggestedDate(order, manilaToday());
+    setInitialDate(initial);
+    setDate(initial);
     setOpen(true);
   }
 

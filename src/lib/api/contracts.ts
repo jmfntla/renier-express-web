@@ -44,7 +44,20 @@ export const verifyEmailResult = z.object({ message: z.string(), emailVerifiedAt
 export const inviteSchema = z
   .string()
   .trim()
-  .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{10}$/, "Enter the 10-character invite code.");
+  .superRefine((value, context) => {
+    if (value.length !== 10) {
+      context.addIssue({
+        code: "custom",
+        message: `Invite codes have 10 characters. You entered ${value.length}.`,
+      });
+    } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{10}$/.test(value)) {
+      context.addIssue({
+        code: "custom",
+        message:
+          "Invite codes use only letters and numbers, with at least one uppercase letter, one lowercase letter and one number.",
+      });
+    }
+  });
 export const registerSchema = z
   .object({
     fullName: rules.registrationName,

@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useBookingUnsavedChanges } from "./use-booking-unsaved-changes";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMember } from "@/features/auth/member-session";
@@ -27,7 +29,8 @@ import { useShippingSettings } from "@/components/address/location-picker-dialog
 import { Field, RequiredKey } from "@/components/ui/form-controls";
 import { Notice } from "@/components/ui/notice";
 import { addDays, manilaToday, mobileNumber } from "@/lib/format";
-import { AddressPicker } from "@/components/address/address-picker";
+import { BookingAddressField } from "./booking-address-field";
+import { useTouchedFields } from "./use-touched-fields";
 import { BookingSummary } from "./booking-summary";
 import {
   ParcelFields,
@@ -54,6 +57,7 @@ import {
   type Service,
 } from "./booking-rules";
 import { handOffUnsaved } from "./booked-handoff";
+import { focusAfterSubmit } from "./focus-after-submit";
 
 const blankDraft: BookingDraft = {
   recipientName: "",
@@ -98,7 +102,7 @@ function firstProblem(errors: FieldErrors) {
       document
         .querySelector<HTMLDetailsElement>(".booking-section details")
         ?.setAttribute("open", "");
-    document.querySelector<HTMLElement>(fieldTargets[first])?.focus();
+    focusAfterSubmit(document.querySelector<HTMLElement>(fieldTargets[first]));
   };
 }
 
@@ -134,6 +138,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
   const [draft, setDraft] = useState<BookingDraft>(blankDraft);
   const [savePickup, setSavePickup] = useState<SaveChoice>({ save: false, label: "Home" });
   const [saveRecipient, setSaveRecipient] = useState<SaveChoice>({ save: false, label: "" });
+  const { onBlur, visibleErrors, submitPressHandlers } = useTouchedFields();
   const [showErrors, setShowErrors] = useState(false);
   const [extraErrors, setExtraErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
@@ -158,6 +163,16 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
     setFocusRequests((count) => count + 1);
   }
   const today = manilaToday();
+  const disableGuard = useBookingUnsavedChanges(
+    draft,
+    service,
+    intradayEnabled && params.get("service") === "same-day" ? "intraday" : "scheduled",
+    savePickup,
+    saveRecipient,
+    settings.data,
+    addresses.data,
+    today,
+  );
 
   // Dates start from the settings; they update when settings arrive, until the member changes them.
   // Dates start from the settings and follow them (and the service) until the
@@ -209,7 +224,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
         : undefined,
   };
   const liveErrors = validateDraft(draft, service, settings.data, saves, today);
-  const errors: FieldErrors = showErrors ? { ...liveErrors, ...extraErrors } : extraErrors;
+  const errors = visibleErrors(liveErrors, showErrors, extraErrors);
   const locked = submitting || uncertain;
 
   function chooseService(next: Service) {
@@ -230,7 +245,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
 
   function report(message: string) {
     setFormError(message);
-    focusAfterRender(() => formErrorRef.current?.focus());
+    focusAfterRender(() => focusAfterSubmit(formErrorRef.current));
   }
 
   async function saveAddresses(orderId: string) {
@@ -275,12 +290,16 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
     if (lock.current || uncertain) return;
     setFormError("");
     setServiceMessage("");
-    setShowErrors(true);
     if (Object.keys(liveErrors).length) {
-      if (liveErrors.handlingNotes) setHandlingOpen(true);
-      focusAfterRender(firstProblem(liveErrors));
+      // Commit errors before focusing, while still in the submit gesture.
+      flushSync(() => {
+        setShowErrors(true);
+        if (liveErrors.handlingNotes) setHandlingOpen(true);
+      });
+      firstProblem(liveErrors)();
       return;
     }
+    setShowErrors(true);
     lock.current = true;
     setSubmitting(true);
     let sent = false;
@@ -317,7 +336,9 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
       void client.invalidateQueries({ queryKey: [member.id, "orders"] });
       void client.invalidateQueries({ queryKey: [member.id, "capacity"] });
       await saveAddresses(created.id);
-      router.push(`/member/bookings/${encodeURIComponent(created.id)}?booked=1`);
+      disableGuard(() =>
+        router.push(`/member/bookings/${encodeURIComponent(created.id)}?booked=1`),
+      );
     } catch (e) {
       const unknown = sent && (!(e instanceof ClientError) || e.status === 0 || e.status >= 500);
       if (unknown) {
@@ -338,7 +359,9 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
         setService("scheduled");
         setDatesTouched(false);
         setServiceMessage(message);
-        focusAfterRender(() => document.querySelector<HTMLElement>("#service-scheduled")?.focus());
+        focusAfterRender(() =>
+          focusAfterSubmit(document.querySelector<HTMLElement>("#service-scheduled")),
+        );
         return;
       }
       if (/capacity|fully booked/i.test(message)) {
@@ -414,7 +437,9 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
             />
           )}
           <Section title="Pickup">
-            <AddressPicker
+            <BookingAddressField
+              field="pickup"
+              onBlur={onBlur}
               id="pickup-address"
               leg="pickup"
               label="Pickup address"
@@ -439,12 +464,15 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
                 choice={savePickup}
                 onChange={setSavePickup}
                 errors={errors}
+                onBlur={onBlur}
                 disabled={locked}
               />
             )}
           </Section>
           <Section title="Recipient">
-            <AddressPicker
+            <BookingAddressField
+              field="dropoff"
+              onBlur={onBlur}
               id="delivery-address"
               leg="delivery"
               label="Delivery address"
@@ -464,6 +492,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
                 value={draft.recipientName}
                 disabled={locked}
                 error={errors.recipientName}
+                onBlur={(event) => onBlur("recipientName", event.target.value)}
                 onChange={(event) => change("recipientName", event.target.value)}
               />
               <Field
@@ -475,6 +504,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
                 value={draft.recipientContact}
                 disabled={locked}
                 error={errors.recipientContact}
+                onBlur={(event) => onBlur("recipientContact", event.target.value)}
                 hint="Format: 09XXXXXXXXX"
                 onChange={(event) => change("recipientContact", event.target.value)}
               />
@@ -485,6 +515,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
                 choice={saves.recipient}
                 onChange={setSaveRecipient}
                 errors={errors}
+                onBlur={onBlur}
                 disabled={locked}
               />
             )}
@@ -493,15 +524,23 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
             draft={draft}
             change={change}
             errors={errors}
+            onBlur={onBlur}
             disabled={locked}
             open={showHandling}
             onToggle={setHandlingOpen}
           />
-          <PaymentFields draft={draft} change={change} errors={errors} disabled={locked} />
+          <PaymentFields
+            draft={draft}
+            change={change}
+            errors={errors}
+            onBlur={onBlur}
+            disabled={locked}
+          />
           <ScheduleFields
             draft={draft}
             service={service}
             errors={errors}
+            onBlur={onBlur}
             disabled={locked}
             earliest={service === "scheduled" ? earliest : today}
             latest={latest}
@@ -522,6 +561,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
           submitting={submitting}
           locked={locked}
           online={online}
+          submitPressHandlers={submitPressHandlers}
         />
       </div>
     </div>

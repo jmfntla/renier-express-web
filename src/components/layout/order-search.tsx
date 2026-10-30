@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useConfirmNavigation } from "./unsaved-changes";
 import { Icon } from "@/components/ui/icon";
 import { PHONE_LAYOUT_QUERY, useMediaQuery } from "@/lib/browser/media";
 
@@ -11,6 +12,7 @@ import { PHONE_LAYOUT_QUERY, useMediaQuery } from "@/lib/browser/media";
  */
 export function OrderSearch() {
   const router = useRouter();
+  const confirmNavigation = useConfirmNavigation();
   const pathname = usePathname();
   const params = useSearchParams();
   const onOrders = pathname === "/member/orders";
@@ -51,7 +53,7 @@ export function OrderSearch() {
         const query = new URLSearchParams();
         if (search) query.set("search", search);
         const suffix = query.size ? `?${query}` : "";
-        router.push(`/member/orders${suffix}`);
+        confirmNavigation(() => router.push(`/member/orders${suffix}`));
       }}
     >
       <label htmlFor="order-search" className="sr-only">

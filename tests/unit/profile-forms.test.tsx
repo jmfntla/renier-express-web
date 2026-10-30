@@ -5,9 +5,16 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DetailsCard } from "@/features/profile/details-card";
 import { EmailRow } from "@/features/profile/email-row";
 import { PasswordRow } from "@/features/profile/password-row";
-import { api, ClientError } from "@/lib/api/client";
+import { api, announceSessionChange, ClientError } from "@/lib/api/client";
+
+const guard = vi.hoisted(() => vi.fn(() => (action?: () => void) => action?.()));
+vi.mock("@/components/layout/unsaved-changes", () => ({
+  useUnsavedChanges: guard,
+  useConfirmNavigation: () => (action: () => void) => action(),
+}));
 
 const member = vi.hoisted(() => ({
   id: "member",
@@ -143,4 +150,65 @@ it("a lost password change clears the form and offers Sign in again", async () =
   expect(await screen.findByRole("button", { name: "Sign in again" })).toBeTruthy();
   expect(screen.getByText(/Your password may have changed/)).toBeTruthy();
   expect(api).toHaveBeenCalledTimes(1);
+});
+
+it("password confirmation alone is guarded; Cancel clears its input", async () => {
+  const user = userEvent.setup();
+  mount(<PasswordRow {...rowProps} />);
+  expect(guard).toHaveBeenLastCalledWith(false);
+  const confirmation = screen.getByLabelText(/^Confirm new password/);
+  await user.type(confirmation, "Changed");
+  expect(guard).toHaveBeenLastCalledWith(true);
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(guard).toHaveBeenLastCalledWith(false);
+});
+it("pending email guards only the code that differs from its initial value", async () => {
+  member.pendingEmail = "new@example.invalid";
+  const user = userEvent.setup();
+  mount(<EmailRow {...rowProps} />);
+  const code = screen.getByLabelText(/^6-digit code/);
+  expect(guard).toHaveBeenLastCalledWith(false);
+  await user.type(code, "123");
+  expect(guard).toHaveBeenLastCalledWith(true);
+  await user.clear(code);
+  expect(guard).toHaveBeenLastCalledWith(false);
+});
+
+it("profile details compares the loaded name, and successful save sets a new baseline", async () => {
+  const user = userEvent.setup();
+  vi.mocked(api).mockResolvedValue({
+    fullName: "Changed Member",
+    contactNumber: member.contactNumber,
+  });
+  mount(<DetailsCard />);
+  const name = screen.getByLabelText("Full name");
+  expect(guard).toHaveBeenLastCalledWith(false);
+  await user.clear(name);
+  await user.type(name, "Changed Member");
+  expect(guard).toHaveBeenLastCalledWith(true);
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  await screen.findByText("Your details were saved.");
+  expect(guard).toHaveBeenLastCalledWith(false);
+  await user.type(name, " More");
+  expect(guard).toHaveBeenLastCalledWith(true);
+});
+
+it("successful password changes disable the guard before broadcasting the new session", async () => {
+  const user = userEvent.setup();
+  const disable = vi.fn((action?: () => void) => {
+    expect(announceSessionChange).not.toHaveBeenCalled();
+    action?.();
+  });
+  vi.mocked(announceSessionChange).mockClear();
+  guard.mockReturnValue(disable);
+  vi.mocked(api).mockResolvedValue({ message: "Password changed." });
+  mount(<PasswordRow {...rowProps} />);
+  await user.type(screen.getByLabelText(/^Current password/), "Old-pass1");
+  await user.type(screen.getByLabelText(/^New password/), "Malolos2026#");
+  await user.type(screen.getByLabelText(/^Confirm new password/), "Malolos2026#");
+  await user.click(screen.getByRole("button", { name: "Update password" }));
+  await screen.findByText("Password changed. You're still signed in here.");
+  expect(disable).toHaveBeenCalledExactlyOnceWith(announceSessionChange);
+  expect(announceSessionChange).toHaveBeenCalledOnce();
+  expect(guard).toHaveBeenLastCalledWith(false);
 });

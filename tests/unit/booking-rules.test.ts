@@ -184,10 +184,16 @@ describe("parcel measurements", () => {
   });
 
   it("refuses values over or under the limits with the backend's wording", () => {
-    expect(errorsFor({ lengthCm: "100.01" }).lengthCm).toBe("Each side can be at most 100 cm.");
-    expect(errorsFor({ widthCm: "101" }).widthCm).toBe("Each side can be at most 100 cm.");
-    expect(errorsFor({ heightCm: "300" }).heightCm).toBe("Each side can be at most 100 cm.");
-    expect(errorsFor({ weightKg: "2.01" }).weightKg).toBe("Weight can be at most 2 kg.");
+    expect(errorsFor({ lengthCm: "100.01" }).lengthCm).toBe(
+      "Length is 100.01 cm. The maximum is 100 cm.",
+    );
+    expect(errorsFor({ widthCm: "101" }).widthCm).toBe("Width is 101 cm. The maximum is 100 cm.");
+    expect(errorsFor({ heightCm: "300" }).heightCm).toBe(
+      "Height is 300 cm. The maximum is 100 cm.",
+    );
+    expect(errorsFor({ weightKg: "2.01" }).weightKg).toBe(
+      "Weight is 2.01 kg. The maximum is 2 kg.",
+    );
     expect(errorsFor({ lengthCm: "0" }).lengthCm).toBe("Length must be at least 0.1 cm.");
     expect(errorsFor({ weightKg: "0" }).weightKg).toBe("Weight must be at least 0.01 kg.");
   });
@@ -201,4 +207,14 @@ describe("parcel measurements", () => {
     );
     expect(errorsFor({ weightKg: "1.25" })).toEqual({});
   });
+});
+
+it.each([
+  ["lengthCm", " 130.00 ", "Length is 130 cm. The maximum is 100 cm."],
+  ["widthCm", "130", "Width is 130 cm. The maximum is 100 cm."],
+  ["heightCm", "130", "Height is 130 cm. The maximum is 100 cm."],
+  ["weightKg", "2.50", "Weight is 2.5 kg. The maximum is 2 kg."],
+] as const)("normalizes %s in the entered-value error", (key, value, message) => {
+  const errors = validateDraft({ ...draft, [key]: value }, "scheduled", settings, {}, "2026-10-20");
+  expect(errors[key]).toBe(message);
 });

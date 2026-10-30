@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { api, ClientError } from "@/lib/api/client";
+import { canCancel } from "@/lib/api/order-actions";
 import { useOrderWrite, bookingKey } from "@/features/order-detail/use-order-write";
 import { useAccountWrite } from "@/features/profile/account-write";
 import type { OrderDetail } from "@/lib/api/bookings";
@@ -33,7 +34,7 @@ const cancelled = { id: "o1", currentStatus: "cancelled" } as OrderDetail;
 
 function cancelWrite(send: () => Promise<unknown>) {
   return {
-    allowed: (fresh: OrderDetail) => fresh.currentStatus === "confirmed",
+    allowed: (fresh: OrderDetail) => canCancel(fresh.currentStatus),
     verb: "cancelled",
     send,
     apply: (fresh: OrderDetail) => ({ ...fresh, currentStatus: "cancelled" }),
@@ -62,10 +63,14 @@ describe("order writes", () => {
       "cancelled",
     );
   });
-  it("refuses without sending when the order changed, and names its status", async () => {
-    vi.mocked(api).mockResolvedValueOnce({ ...order, currentStatus: "out_for_pickup" });
+  it.each([
+    ["out_for_pickup", "out for pickup"],
+    ["batched", "batched"],
+    ["assigned", "assigned"],
+  ])("refuses cancellation without sending when a fresh read is %s", async (status, label) => {
+    vi.mocked(api).mockResolvedValueOnce({ ...order, currentStatus: status });
     const send = vi.fn();
-    const { hook } = renderOrderWrite();
+    const { client, hook } = renderOrderWrite();
     let result;
     await act(async () => {
       result = await hook.result.current.run(cancelWrite(send));
@@ -73,9 +78,12 @@ describe("order writes", () => {
     expect(send).not.toHaveBeenCalled();
     expect(result).toEqual({
       outcome: "refused",
-      message: "This booking can no longer be cancelled. It is now out for pickup.",
+      message: `This booking can no longer be cancelled. It is now ${label}.`,
     });
     expect(hook.result.current.error).toContain("no longer be cancelled");
+    expect(client.getQueryData<OrderDetail>(bookingKey("member", "o1"))?.currentStatus).toBe(
+      status,
+    );
   });
   it("shows the backend's refusal and does not read again", async () => {
     vi.mocked(api).mockResolvedValueOnce(order);

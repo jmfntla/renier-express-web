@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/layout/site-shell";
+import { SupportContactLink } from "@/components/content/support-contact-link";
 import {
   DocumentPage,
   faqDocument,
@@ -8,6 +9,7 @@ import {
   type DocumentSection,
 } from "@/components/content/support-content";
 import { guidelineSections, privacySections, termsSections } from "@/lib/content/support-pages";
+import { supportContacts } from "@/lib/content/support-contacts";
 import { optionalPageSession } from "@/lib/server/session";
 
 type Page = { title: string; intro?: string; sections: (member: boolean) => DocumentSection[] };
@@ -36,11 +38,7 @@ function Route({ problem, children }: { problem: string; children: React.ReactNo
   );
 }
 
-/**
- * Support routes each common problem to the page that solves it. Real
- * contact channels do not exist yet; the owner asked for placeholder text in
- * their place (decision 7, 2026-10-17), replaced before release.
- */
+/** Support routes each common problem to the page that solves it. */
 function supportSections(member: boolean): DocumentSection[] {
   const orders = member ? (
     <Link className="text-link" href="/member/orders">
@@ -98,18 +96,13 @@ function supportSections(member: boolean): DocumentSection[] {
     {
       heading: "Contact channels",
       body: (
-        <>
-          {/* Placeholder by owner decision 7; the app's numbers and email do not work yet. */}
-          <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
-            incididunt ut labore et dolore magna aliqua.
-          </p>
-          <ul>
-            <li>Lorem ipsum: dolor sit amet</li>
-            <li>Consectetur: adipiscing elit</li>
-            <li>Sed do eiusmod: tempor incididunt</li>
-          </ul>
-        </>
+        <ul>
+          {supportContacts.map((contact) => (
+            <li key={contact.href}>
+              <SupportContactLink name={contact.name} href={contact.href} />
+            </li>
+          ))}
+        </ul>
       ),
     },
   ];

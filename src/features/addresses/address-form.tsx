@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -17,7 +18,6 @@ import { useMember } from "@/features/auth/member-session";
 import { AddressPicker } from "@/components/address/address-picker";
 import { LiveMap } from "@/components/map/live-map";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { Field, RequiredKey, TextAreaField } from "@/components/ui/form-controls";
 import { LIMITS } from "@/lib/api/input-rules";
 import { matchingSavedAddress } from "./address-recovery";
@@ -101,7 +101,11 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
   const [location, setLocation] = useState<LocationSelection | undefined>(() =>
     initial && onMap(initial) ? toLocation(initial) : undefined,
   );
-  const [dirty, setDirty] = useState(false);
+  const [baseline] = useState(() => ({ values, location }));
+  const disableGuard = useUnsavedChanges(
+    JSON.stringify(values) !== JSON.stringify(baseline.values) ||
+      JSON.stringify(location) !== JSON.stringify(baseline.location),
+  );
   const [shown, setShown] = useState(false);
   const [problem, setProblem] = useState("");
   const [saving, setSaving] = useState(false);
@@ -111,15 +115,6 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
   const sent = useRef<{ body: AddressInput; priorIds: string[] }>(undefined);
   const notice = useRef<HTMLDivElement>(null);
   const pendingFocus = useRef("");
-  const [discarding, setDiscarding] = useState(false);
-  const keep = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
   useEffect(() => {
     if (saving || !pendingFocus.current) return;
     document.getElementById(pendingFocus.current)?.focus();
@@ -165,14 +160,14 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
 
   function change(key: keyof Values, value: string) {
     setValues((current) => ({ ...current, [key]: value }));
-    setDirty(true);
   }
 
   function done(saved: SavedAddress) {
-    setDirty(false);
     noteSaved(saved.id, saved.label);
     void client.invalidateQueries({ queryKey: [member.id, "addresses"] });
-    router.push(listPath(saved.addressType === "recipient" ? "recipients" : "pickup"));
+    disableGuard(() =>
+      router.push(listPath(saved.addressType === "recipient" ? "recipients" : "pickup")),
+    );
   }
 
   async function save(event: React.FormEvent) {
@@ -308,7 +303,6 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
               disabled={saving || uncertain}
               onChoose={(next) => {
                 setLocation(next);
-                setDirty(true);
                 setMapFailed(!mapsConfigured());
               }}
             />
@@ -349,15 +343,7 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
             />
           </fieldset>
           <div className="button-row form-actions">
-            <Link
-              href={listPath(tab)}
-              className="button button-secondary"
-              onClick={(event) => {
-                if (!dirty) return;
-                event.preventDefault();
-                setDiscarding(true);
-              }}
-            >
+            <Link href={listPath(tab)} className="button button-secondary">
               Cancel
             </Link>
             <Button
@@ -370,27 +356,6 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
             </Button>
           </div>
         </form>
-        <Dialog
-          open={discarding}
-          onClose={() => setDiscarding(false)}
-          title="Discard changes to this address?"
-          initialFocus={keep}
-        >
-          <DialogActions>
-            <Button ref={keep} variant="secondary" onClick={() => setDiscarding(false)}>
-              Keep editing
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setDirty(false);
-                router.push(listPath(tab));
-              }}
-            >
-              Discard
-            </Button>
-          </DialogActions>
-        </Dialog>
         <div className="address-map-panel">
           {location && !mapFailed ? (
             <LiveMap

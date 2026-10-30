@@ -68,7 +68,7 @@
       - heading "Schedule" [level=2]
       - text: Pickup date
       - textbox "Pickup date": /\d+-\d+-\d+/
-      - text: /Tue, Oct 1, \d+\. Earliest Tue, Oct 1, \d+\. Bookings after 8:\d+ PM start a day later\. Delivery date/
+      - text: Bookings after 8:00 PM are picked up a day later. Delivery date
       - textbox "Delivery date": /\d+-\d+-\d+/
       - text: /Wed, Oct 2, \d+\. Space available\. Delivery time \(optional\)/
       - combobox "Delivery time (optional)":
@@ -82,8 +82,10 @@
     - definition: Home · Test pickup address
     - term: To
     - definition: Not chosen yet
-    - term: When
-    - definition: /Pickup Tue, Oct 1, \d+ · Delivery Wed, Oct 2, \d+, morning/
+    - term: Pickup
+    - definition: /Tue, Oct 1, \d+/
+    - term: Delivery
+    - definition: /Wed, Oct 2, \d+, morning/
     - term: Delivery fee
     - definition: /₱\d+\.\d+/
     - term: Recipient pays

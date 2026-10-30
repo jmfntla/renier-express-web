@@ -1,4 +1,5 @@
 "use client";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,6 +19,7 @@ export function DetailsCard() {
     resolver: zodResolver(profileInputSchema),
     defaultValues: { fullName: member.fullName, contactNumber: member.contactNumber },
   });
+  useUnsavedChanges(form.formState.isDirty);
   const locked = write.busy || write.uncertain;
   return (
     <section className="card profile-card" id="details" aria-labelledby="details-title">
@@ -36,7 +38,10 @@ export function DetailsCard() {
                 profile.fullName === values.fullName.trim() &&
                 profile.contactNumber === values.contactNumber,
             });
-            if (result) setSaved("Your details were saved.");
+            if (result) {
+              form.reset(values);
+              setSaved("Your details were saved.");
+            }
           })(event);
         }}
       >
@@ -73,7 +78,10 @@ export function DetailsCard() {
               busy={write.busy}
               busyLabel="Checking…"
               onClick={async () => {
-                if (await write.check()) setSaved("Your details were saved.");
+                if (await write.check()) {
+                  form.reset(form.getValues());
+                  setSaved("Your details were saved.");
+                }
               }}
             >
               Check if it was saved

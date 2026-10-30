@@ -1,4 +1,5 @@
 "use client";
+import { useUnsavedChanges } from "@/components/layout/unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import { api, ClientError } from "@/lib/api/client";
 import { ratingInput } from "@/lib/api/order-actions";
@@ -56,6 +57,7 @@ export function RateDelivery({
 }) {
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState("");
+  const disableGuard = useUnsavedChanges(stars !== 0 || comment !== "");
   const first = useRef<HTMLInputElement>(null);
   const write = useOrderWrite(order);
   useEffect(() => {
@@ -87,7 +89,10 @@ export function RateDelivery({
     // The summary may already show, or appear when the order is read again.
     const shown = document.getElementById("rating-summary");
     if (outcome !== "done" || shown) focusSummaryOnMount = false;
-    if (outcome === "done") shown?.focus();
+    if (outcome === "done") {
+      disableGuard();
+      shown?.focus();
+    }
   }
 
   return (

@@ -1,20 +1,22 @@
+import { expectUnloadGuard } from "./support/unsaved-changes";
 // Registration in four steps: photo handling, invite checks, single submits
 // and lost results (shell-and-public.md §4.2, Figma 21 to 24).
 import { test, expect, expectRequests } from "./support";
 import type { Page } from "@playwright/test";
 
 async function details(page: Page) {
-  await page.getByLabel(/^Full name/).fill("Test Member");
+  await page.getByLabel(/^First name/).fill("Test");
+  await page.getByLabel(/^Last name/).fill("Member");
   await page.getByLabel(/^Mobile number/).fill("09123456789");
   await page.getByLabel(/^Email/).fill("member@example.invalid");
-  await page.getByRole("button", { name: "Next: password" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#password").fill("Testing123!");
   await page.locator("#confirm-password").fill("Testing123!");
-  await page.getByRole("button", { name: "Next: membership" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
 }
 /** From the membership step to the review, agreeing to the terms. */
 async function review(page: Page) {
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Check your details" })).toBeVisible();
   await page.getByRole("checkbox").check();
 }
@@ -86,9 +88,9 @@ test("photo converts locally, can be removed, and a failed upload keeps everythi
   // A definite refusal is corrected without uploading the same image again.
   await page.getByRole("button", { name: "Edit your details" }).click();
   await page.getByLabel(/^Email/).fill("corrected@example.invalid");
-  await page.getByRole("button", { name: "Next: password" }).click();
-  await page.getByRole("button", { name: "Next: membership" }).click();
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Create account" }).click();
   await registrations.toHaveCount(2);
   expect(registrations.bodies()[1]).toMatchObject({
@@ -202,6 +204,8 @@ for (const outcome of ["lost", "unreadable", "invalid-destination"] as const)
     await page.getByRole("button", { name: "Create account" }).click();
     const heading = page.getByRole("heading", { name: "We couldn't confirm your registration" });
     await expect(heading).toBeFocused();
+    await expectUnloadGuard(page, false);
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
     // The form and its password are gone; nothing can be sent again.
     await expect(page.locator("form")).toHaveCount(0);
     expect(writes.count).toBe(1);
@@ -230,16 +234,26 @@ test("an invalid invite is stopped at its field; a valid one opens the member de
   );
   await page.goto("/register?token=Abcdef1234");
   await details(page);
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByLabel(/^Or an invite code/)).toHaveAccessibleDescription(
     /This invite is unavailable\./,
   );
   await expect(page.getByLabel(/^Or an invite code/)).toBeFocused();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByLabel(/^First name/).fill(" Juan ");
+  await page.getByLabel(/^Last name/).fill(" Dela Cruz ");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   valid = true;
   await review(page);
+  await expect(page.getByRole("main")).toContainText("Juan Dela Cruz");
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/member$/);
   expect(writes.count).toBe(1);
+  expect(writes.bodies()[0]).toMatchObject({ fullName: "Juan Dela Cruz" });
+  expect(writes.bodies()[0]).not.toHaveProperty("firstName");
+  expect(writes.bodies()[0]).not.toHaveProperty("lastName");
 });
 
 test("the terms must be accepted, and Terms and Privacy open in a new tab", async ({
@@ -251,7 +265,7 @@ test("the terms must be accepted, and Terms and Privacy open in a new tab", asyn
   const registrations = expectRequests(page, "POST", "/api/auth/register");
   await page.goto("/register?token=Abcdef1234");
   await details(page);
-  await page.getByRole("button", { name: "Next: review" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   const agreement = page.getByRole("checkbox", {
     name: "I agree to the Terms of Service and the Privacy Policy.",
   });
@@ -275,4 +289,66 @@ test("the terms must be accepted, and Terms and Privacy open in a new tab", asyn
     await document.close();
   }
   await expect(agreement).toBeChecked();
+});
+
+test("invite errors distinguish length, format and backend refusal", async ({ page, api }) => {
+  const invites = expectRequests(page, "GET", "/api/auth/invite");
+  api.set({
+    "GET /api/auth/invite": {
+      json: { valid: false, message: "This invite code has already been used." },
+    },
+  });
+  await page.goto("/register");
+  await details(page);
+  const field = page.getByLabel(/^Or an invite code/);
+  await expect(field).toHaveAttribute("maxlength", "10");
+  for (const [code, message] of [
+    [
+      "ZZZZZZZZZZ",
+      "Invite codes use only letters and numbers, with at least one uppercase letter, one lowercase letter and one number.",
+    ],
+    ["AbCd1", "Invite codes have 10 characters. You entered 5."],
+    ["AbCdE12345", "This invite code has already been used."],
+  ]) {
+    await field.fill(code);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.locator("#inviteCode-error")).toHaveText(message);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAttribute("aria-describedby", "inviteCode-hint inviteCode-error");
+    await expect(field).toBeFocused();
+    if (code === "ZZZZZZZZZZ") {
+      await expect(page.getByText(/Invite codes have 10 characters/)).toHaveCount(0);
+    }
+  }
+  expect(invites.count).toBe(1);
+});
+
+test("invite hint contacts open safely in new tabs", async ({ page, context, guards }) => {
+  guards.allowHost("www.facebook.com");
+  await context.route("https://www.facebook.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Fixture contact</h1>" }),
+  );
+  await page.goto("/register");
+  await details(page);
+  await expect(page.locator("#inviteCode-hint")).toHaveText(
+    "Contact Renier Express on Facebook to receive an invite code: Renier Alvarez (opens in a new tab) or Nette Flores (opens in a new tab).",
+  );
+  for (const [name, href] of [
+    ["Renier Alvarez", "https://www.facebook.com/renier.alvarez.1"],
+    ["Nette Flores", "https://www.facebook.com/borjnethe"],
+  ]) {
+    const link = page.getByRole("link", { name: `${name} (opens in a new tab)`, exact: true });
+    await expect(link).toHaveAttribute("class", "text-link");
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    await link.focus();
+    const popup = context.waitForEvent("page");
+    await page.keyboard.press("Enter");
+    const contact = await popup;
+    await expect(contact).toHaveURL(href);
+    await expect(contact.getByRole("heading", { name: "Fixture contact" })).toBeVisible();
+    expect(await contact.evaluate(() => window.opener === null)).toBe(true);
+    await contact.close();
+  }
 });

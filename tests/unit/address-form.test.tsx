@@ -30,6 +30,12 @@ vi.mock("@/features/auth/member-session", () => ({
   useMember: () => ({ id: "member", fullName: "Sender Name", contactNumber: "09123456789" }),
 }));
 vi.mock("@/features/auth/connectivity", () => ({ useOnline: () => true }));
+const guard = vi.hoisted(() => vi.fn(() => (action?: () => void) => action?.()));
+vi.mock("@/components/layout/unsaved-changes", () => ({
+  useUnsavedChanges: guard,
+  useConfirmNavigation: () => (action: () => void) => action(),
+}));
+
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
@@ -193,4 +199,14 @@ it("a searched place commits on choice and a new recipient is saved once", async
     isDefault: false,
   });
   expect(takeSavedNote()).toEqual({ id: "new", message: "Grace saved." });
+});
+
+it("a new address guards label edits but restoring the label is clean", async () => {
+  mount(<AddressFormPage tab="recipients" />);
+  const label = screen.getByLabelText(/^Label/);
+  expect(guard).toHaveBeenLastCalledWith(false);
+  await user.type(label, "Office");
+  expect(guard).toHaveBeenLastCalledWith(true);
+  await user.clear(label);
+  expect(guard).toHaveBeenLastCalledWith(false);
 });

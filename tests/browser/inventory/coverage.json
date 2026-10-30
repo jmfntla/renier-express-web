@@ -465,17 +465,18 @@
     "FE-PUB-03": {
       "priority": "P1",
       "controls": {
-        "button \"Next: password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Continue\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
         "textbox \"Email\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
-        "textbox \"Full name\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
-        "textbox \"Mobile number\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
+        "textbox \"Mobile number\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"First name\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "textbox \"Last name\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
       }
     },
     "FE-PUB-03-password": {
       "priority": "P2",
       "controls": {
         "button \"Back\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
-        "button \"Next: membership\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Continue\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
         "button \"Show confirmation\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
         "textbox \"Confirm password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
         "textbox \"Password\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step"
@@ -486,9 +487,11 @@
       "controls": {
         "button \"Back\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
         "button \"Choose photo\"": "auth.spec.ts › membership needs a DCPH ID photo or an invite code",
-        "button \"Next: review\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
+        "button \"Continue\"": "auth.spec.ts › registration moves through four steps, Back keeps entries and the review edits a step",
         "button \"Take photo\"": "auth.spec.ts › membership needs a DCPH ID photo or an invite code",
-        "textbox \"Or an invite code\"": "registration-recovery.spec.ts › an invalid invite is stopped at its field; a valid one opens the member destination"
+        "textbox \"Or an invite code\"": "registration-recovery.spec.ts › an invalid invite is stopped at its field; a valid one opens the member destination",
+        "link \"Renier Alvarez (opens in a new tab)\"": "registration-recovery.spec.ts › invite hint contacts open safely in new tabs",
+        "link \"Nette Flores (opens in a new tab)\"": "registration-recovery.spec.ts › invite hint contacts open safely in new tabs"
       }
     },
     "FE-PUB-04-review": {
@@ -540,7 +543,9 @@
         "link \"Payments and fees\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
         "link \"Reset your password\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
         "link \"Sign in to see your orders\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
-        "link \"Why is my account pending?\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members"
+        "link \"Why is my account pending?\"": "content-pages.spec.ts › Support sends each problem to the page that solves it, for visitors and members",
+        "link \"Renier Alvarez (opens in a new tab)\"": "content-pages.spec.ts › Support contact channels contain only the approved links in",
+        "link \"Nette Flores (opens in a new tab)\"": "content-pages.spec.ts › Support contact channels contain only the approved links in"
       }
     },
     "FE-PUB-10-guidelines": {

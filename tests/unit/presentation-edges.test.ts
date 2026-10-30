@@ -146,8 +146,8 @@ describe("order location and estimate", () => {
 });
 
 describe("order rules", () => {
-  it("allows cancel and reschedule only in the backend's statuses", () => {
-    expect(canCancel("assigned")).toBe(true);
+  it("follows published Terms for cancel and keeps backend reschedule statuses", () => {
+    expect(canCancel("assigned")).toBe(false);
     expect(canCancel("out_for_pickup")).toBe(false);
     expect(canReschedule("failed_attempt")).toBe(true);
     expect(canReschedule("order_placed")).toBe(false);

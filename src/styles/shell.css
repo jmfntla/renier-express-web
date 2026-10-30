@@ -41,6 +41,36 @@
   z-index: 40;
   padding-top: var(--space-4);
   pointer-events: none;
+  isolation: isolate;
+}
+.navbar-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--space-3));
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--background) 90%, transparent) 0%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 100%);
+}
+@supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+  .navbar-frame::before {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .navbar-frame::before {
+    background: var(--background);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 .navbar {
   display: flex;
@@ -494,6 +524,9 @@ button.inbox-target:hover {
   .navbar-frame {
     position: static;
     padding-top: 0;
+  }
+  .navbar-frame::before {
+    display: none;
   }
   .navbar {
     display: grid;
