@@ -206,6 +206,74 @@
   font-size: 16px;
   line-height: 24px;
 }
+
+/* Android app. */
+.download-title {
+  font-size: 30px;
+  line-height: 36px;
+}
+.download-steps {
+  gap: var(--space-6);
+}
+.download-steps > li > div {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.download-steps h3 {
+  font-size: 16px;
+  line-height: 24px;
+}
+.download-steps strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.download-screens summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.download-screens summary::-webkit-details-marker {
+  display: none;
+}
+.download-screens summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg);
+}
+.download-screens[open] summary::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+.download-screens img {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+}
+/* A phone can act on the button; a computer needs telling. */
+.download-computer-note {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .download-computer-note {
+    display: block;
+  }
+}
+
 @media (max-width: 959px) {
   .doc-page {
     grid-template-columns: minmax(0, 1fr);

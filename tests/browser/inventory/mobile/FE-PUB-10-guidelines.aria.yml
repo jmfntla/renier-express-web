@@ -58,6 +58,9 @@
   - text: Renier Express
   - navigation "Information":
     - list:
+      - listitem:
+        - link "Android app":
+          - /url: /download
       - listitem: Delivery guidelines
       - listitem:
         - link "Terms of Service":

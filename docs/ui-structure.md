@@ -62,7 +62,7 @@ These settle the open questions the specs raised that the source of truth or AGE
 
 | Question | Decision | Why |
 | --- | --- | --- |
-| Account menu contents | Email (identity line), **Profile**, **Help**, **Sign out**. No separate Notification preferences item | Preferences becomes a section of Profile (account spec §1). Shell spec §3.2 is superseded |
+| Account menu contents | Email (identity line), **Profile**, **Help**, **Android app**, **Sign out**. No separate Notification preferences item | Preferences becomes a section of Profile (account spec §1). Shell spec §3.2 is superseded |
 | Inbox "Preferences" link | Kept, pointing to `/member/profile#notifications` | Owner requirement for the panel; inbox and account menu are never open together (P3) |
 | Sign-out confirmation | Kept from the account menu (mobile confirms). No dialog on the rejected page | Mobile parity; on the rejected page Sign out is the only way forward |
 | Address control in booking vs saved addresses | One shared `AddressField` per leg. Typing searches **saved addresses first, then places**. Picking a result commits it. "Adjust on map" opens the shared `LocationPickerDialog` (fixed centre pin, one Cancel, one "Use this address") | Merges the booking spec's "saved plus search" control with the account spec's field and dialog contract. One control per leg (BK-H15) |

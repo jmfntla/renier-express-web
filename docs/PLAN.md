@@ -610,6 +610,8 @@ The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are go
 
 ## Progress log
 
+- 2026-11-04: Android app page. `/download` is now a page on this site, in the site shell, with its version and size read from the API's `/download/android/latest.json`; only `/download/android` is still forwarded to the API. Linked from the footer on every page, the account menu, and the signed-out header on wide screens. Screenshots sit closed on their steps and ship with this site. Inventory state FE-PUB-09-download added; the other snapshots gained only the new link. Open: on-device install check after deploy.
+
 - 2026-11-04: App download link. `/download` and `/download/*` on this site now serve the API's download page through a rewrite in `src/proxy.ts`, so the link can be `https://renierexpress.jmtf.dev/download`. The session cookie is removed before forwarding. Checked on a production build: real staging API (read-only GETs) returned the page, icon, `latest.json` and the APK redirect; a local echo server confirmed the cookie does not reach the upstream. Open: on-device install check after deploy.
 
 - 2026-10-29: Phase 11 (QA defect fixes). Two QA reports triaged against `main`; owner decisions recorded; 18 commits on `fix/qa-defects` cover DEF-001 to DEF-005 and inventory rows 2 to 17 (details and commits in Phase 11). Backend email channel prepared on `renier-express` `feature/email-notification-channel`. GitHub Actions "Website checks" disabled (minutes exhausted); all checks run locally. Unit 601/601; WebKit desktop and phone 562 passed, 232 skipped, 0 failed; coverage 988/988. Open: push and PR, live retest, staging preferences check, backend email PR, backend cancellation rule.

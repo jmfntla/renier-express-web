@@ -10,11 +10,12 @@ import { LogoutButton } from "@/features/auth/logout-button";
 const links = [
   { href: "/member/profile", label: "Profile" },
   { href: "/help-faqs", label: "Help" },
+  { href: "/download", label: "Android app" },
 ];
 
 /**
  * Account menu (ui-structure.md reconciled decisions): the email as the
- * identity line, Profile, Help and Sign out. A link to the page you are on is
+ * identity line, Profile, Help, Android app and Sign out. A link to the page you are on is
  * shown as the current page, not as a link to itself.
  */
 export function AccountMenu({

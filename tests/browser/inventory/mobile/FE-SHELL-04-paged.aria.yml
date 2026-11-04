@@ -137,6 +137,9 @@
   - navigation "Information":
     - list:
       - listitem:
+        - link "Android app":
+          - /url: /download
+      - listitem:
         - link "Delivery guidelines":
           - /url: /delivery-guidelines
       - listitem:

@@ -273,6 +273,16 @@ export const pageStates: PageState[] = [
       await expect(page.getByRole("heading", { name: "Help", level: 1 })).toBeVisible();
     },
   },
+  {
+    id: "FE-PUB-09-download",
+    title: "Android app",
+    setup: async ({ page }) => {
+      await page.goto("/download");
+      await expect(
+        page.getByRole("heading", { name: "Renier Express for Android", level: 1 }),
+      ).toBeVisible();
+    },
+  },
   ...(
     [
       ["guidelines", "/delivery-guidelines", "Delivery guidelines"],

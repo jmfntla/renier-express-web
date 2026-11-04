@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
-// The app download page lives on the API; serving it here keeps the link on this domain.
-const DOWNLOAD_PATH = /^\/download(\/|$)/;
+// The Android file is resolved by the API; /download itself is a page on this site.
+const DOWNLOAD_PATH = /^\/download\/android(\/|$)/;
 
 function rewriteDownload(request: NextRequest, api: string) {
   const { pathname, search } = request.nextUrl;
   const headers = new Headers(request.headers);
-  // The page is public, so the member's session cookie has no reason to leave this site.
+  // The file is public, so the member's session cookie has no reason to leave this site.
   headers.delete("cookie");
   return NextResponse.rewrite(new URL(pathname + search, api), { request: { headers } });
 }

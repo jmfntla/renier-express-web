@@ -134,6 +134,8 @@ function fixtureBooking(pathname, rawBody) {
 globalThis.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : (input.url ?? input.toString()));
   if (url.origin !== "https://api.example.invalid") return originalFetch(input, init);
+  if (url.pathname === "/download/android/latest.json")
+    return Response.json({ version: "1.0.16", sizeBytes: 65676043 });
   if (url.pathname === "/health")
     return Response.json({
       success: true,

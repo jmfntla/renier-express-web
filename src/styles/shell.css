@@ -473,6 +473,11 @@ button.inbox-target:hover {
   align-items: center;
   gap: var(--space-2);
 }
+@media (max-width: 767px) {
+  .public-bar-app {
+    display: none;
+  }
+}
 
 /* Footer. -------------------------------------------------------------- */
 .site-footer {
