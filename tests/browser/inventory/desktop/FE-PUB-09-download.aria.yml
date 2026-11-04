@@ -1,0 +1,82 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /login
+  - navigation "Main":
+    - link "Help":
+      - /url: /help-faqs
+    - text: Android app
+    - link "Sign in":
+      - /url: /login
+- main:
+  - complementary:
+    - heading "Renier Express for Android" [level=1]
+    - link "Download":
+      - /url: /download/android
+    - paragraph: /Version 1\.\d+\.\d+ · \d+\.\d+ MB/
+    - paragraph: Open this page on your phone to install.
+  - region "Install":
+    - heading "Install" [level=2]
+    - list:
+      - listitem:
+        - heading "Download the file" [level=3]
+        - paragraph:
+          - text: If Chrome warns you, tap
+          - strong: Download anyway
+          - text: .
+      - listitem:
+        - heading "Open it" [level=3]
+        - paragraph:
+          - text: Tap the download notification. If asked, choose
+          - strong: Package installer
+          - text: .
+        - group: Screenshots
+      - listitem:
+        - heading "Allow the install" [level=3]
+        - paragraph:
+          - text: If Android asks, turn on
+          - strong: Install unknown apps
+          - text: for your browser, then go back.
+      - listitem:
+        - heading "If Play Protect blocks it" [level=3]
+        - paragraph:
+          - text: Tap
+          - strong: More details
+          - text: ", then"
+          - strong: Install anyway
+          - text: .
+        - group: Screenshots
+      - listitem:
+        - heading "Tap Install" [level=3]
+        - group: Screenshot
+  - region "Help":
+    - heading "Help" [level=2]
+    - heading "Why does Android warn me?" [level=3]
+    - paragraph: The app is not on the Play Store yet.
+    - heading "Updating" [level=3]
+    - paragraph: Install the new version over the old one.
+    - heading "Can't find the file" [level=3]
+    - paragraph: Check Downloads in your browser menu, or the Files app.
+    - heading "Nothing happens when I tap the file" [level=3]
+    - paragraph: In Settings, search for Install unknown apps and turn it on for your browser.
+    - heading "App not installed" [level=3]
+    - paragraph: Uninstall your current version and try again. If it still fails, download the file again.
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem: Android app
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
+- alert

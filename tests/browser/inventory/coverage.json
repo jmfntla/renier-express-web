@@ -65,6 +65,7 @@
     "button /Move delivery to [A-Z][a-z]{2} \\d+/": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
     "button /Out for delivery \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "checkbox \"Keep upright\"": "controls.spec.ts › Keep upright and a changed recipient number are sent with the booking",
+    "link \"Android app\"": "download.spec.ts › every page links to the Android app from the footer",
     "link \"Back to sign in\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
     "link \"Call rider\"": "order-tracking.spec.ts › out for delivery leads with the rider and the live state, never coordinates",
     "link \"Continue without saving\"": "onboarding-offline.spec.ts › if saving the guide fails, the member can continue and open it again later",
@@ -533,6 +534,14 @@
         "link \"Getting started\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
         "link \"Payments and fees\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links",
         "link \"Request a password reset\"": "content-pages.spec.ts › answer is visible under its question, with the index and working links"
+      }
+    },
+    "FE-PUB-09-download": {
+      "priority": "P2",
+      "controls": {
+        "link \"Download\"": "download.spec.ts › the Android app page offers the file and keeps screenshots closed until asked",
+        "disclosure \"Screenshots\"": "download.spec.ts › the Android app page offers the file and keeps screenshots closed until asked",
+        "disclosure \"Screenshot\"": "download.spec.ts › the Android app page offers the file and keeps screenshots closed until asked"
       }
     },
     "FE-PUB-10-contact": {

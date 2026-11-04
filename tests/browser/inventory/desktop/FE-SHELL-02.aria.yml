@@ -22,6 +22,9 @@
     - listitem:
       - link "Help":
         - /url: /help-faqs
+    - listitem:
+      - link "Android app":
+        - /url: /download
   - button "Sign out"
 - main:
   - heading "Orders" [level=1]
@@ -34,6 +37,9 @@
   - text: Renier Express
   - navigation "Information":
     - list:
+      - listitem:
+        - link "Android app":
+          - /url: /download
       - listitem:
         - link "Delivery guidelines":
           - /url: /delivery-guidelines

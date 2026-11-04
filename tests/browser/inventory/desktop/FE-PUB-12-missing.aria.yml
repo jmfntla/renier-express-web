@@ -6,6 +6,8 @@
   - navigation "Main":
     - link "Help":
       - /url: /help-faqs
+    - link "Android app":
+      - /url: /download
     - link "Sign in":
       - /url: /login
 - main:
@@ -18,6 +20,9 @@
   - text: Renier Express
   - navigation "Information":
     - list:
+      - listitem:
+        - link "Android app":
+          - /url: /download
       - listitem:
         - link "Delivery guidelines":
           - /url: /delivery-guidelines

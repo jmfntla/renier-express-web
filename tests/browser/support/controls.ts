@@ -164,8 +164,10 @@ const linkResults = new Map<string, number>();
 
 /** Every internal link opens a page (after any redirect, such as to sign-in). */
 export async function brokenLinks(page: Page, request: APIRequestContext, cacheKey: string) {
+  // /download/android is proxied straight to the API, past the fetch fixture, so
+  // the test server cannot answer it. download.spec.ts checks where it points.
   const hrefs = await page
-    .locator('a[href^="/"]')
+    .locator('a[href^="/"]:not([href="/download/android"])')
     .evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!))]);
   const problems: string[] = [];
   for (const href of hrefs) {
