@@ -53,6 +53,44 @@ describe("security response policy", () => {
   });
 });
 
+describe("app download link", () => {
+  const rewriteTarget = "x-middleware-rewrite";
+
+  it.each([
+    ["/download", "https://api.example.invalid/download"],
+    ["/download/android", "https://api.example.invalid/download/android"],
+    ["/download/android/latest.json", "https://api.example.invalid/download/android/latest.json"],
+    ["/download/img/app-icon.png?v=2", "https://api.example.invalid/download/img/app-icon.png?v=2"],
+  ])("serves %s from the API", (path, target) => {
+    const result = proxy(new NextRequest(`https://web.example.invalid${path}`));
+    expect(result.headers.get(rewriteTarget)).toBe(target);
+  });
+
+  it("does not send the member's session cookie to the API", () => {
+    const request = new NextRequest("https://web.example.invalid/download", {
+      headers: { cookie: "session=private", "user-agent": "phone" },
+    });
+    const result = proxy(request);
+    const forwarded = result.headers.get("x-middleware-override-headers")?.split(",");
+    expect(forwarded).toContain("user-agent");
+    expect(forwarded).not.toContain("cookie");
+  });
+
+  it.each(["/downloads", "/download-app", "/member/download", "/%2e%2e/download/../login"])(
+    "leaves %s to the website",
+    (path) => {
+      const result = proxy(new NextRequest(`https://web.example.invalid${path}`));
+      expect(result.headers.has(rewriteTarget)).toBe(false);
+    },
+  );
+
+  it("falls through to the website when the API origin is not configured", () => {
+    vi.stubEnv("RENIER_API_BASE_URL", "");
+    const result = proxy(new NextRequest("https://web.example.invalid/download"));
+    expect(result.headers.has(rewriteTarget)).toBe(false);
+  });
+});
+
 describe("read-only health", () => {
   it("checks the fixed dependency without credentials and strips infrastructure details", async () => {
     const fetchMock = vi.fn().mockResolvedValue(

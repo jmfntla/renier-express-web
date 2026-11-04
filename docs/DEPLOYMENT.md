@@ -23,7 +23,7 @@ Health checks:
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `RENIER_API_BASE_URL` | Yes | HTTPS origin of the backend, for example `https://renier-api-staging.up.railway.app`. Server-only. |
+| `RENIER_API_BASE_URL` | Yes | HTTPS origin of the backend, for example `https://renier-api-staging.up.railway.app`. Server-only. Also the target of the `/download` rewrite in `src/proxy.ts`, read at runtime. |
 | `WEB_ORIGIN` | Yes | The exact public origin of the website. Must be HTTPS except `http://localhost`. Used for origin checks on writes. |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | For map selection | A browser key restricted to this website's origin, with Maps JavaScript, Places (New) and Geocoding. See [GOOGLE-MAPS-SETUP.md](GOOGLE-MAPS-SETUP.md). Build-time value. |
 | `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | No | Enables advanced map pins. Build-time value. |

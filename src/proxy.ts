@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// The app download page lives on the API; serving it here keeps the link on this domain.
+const DOWNLOAD_PATH = /^\/download(\/|$)/;
+
+function rewriteDownload(request: NextRequest, api: string) {
+  const { pathname, search } = request.nextUrl;
+  const headers = new Headers(request.headers);
+  // The page is public, so the member's session cookie has no reason to leave this site.
+  headers.delete("cookie");
+  return NextResponse.rewrite(new URL(pathname + search, api), { request: { headers } });
+}
+
 export function proxy(request: NextRequest) {
+  const api = process.env.RENIER_API_BASE_URL;
+  if (api && DOWNLOAD_PATH.test(request.nextUrl.pathname)) {
+    return rewriteDownload(request, api);
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const development = process.env.NODE_ENV === "development";
   // Transport policy comes from server configuration, never untrusted forwarded headers.
