@@ -501,10 +501,10 @@ test("the reschedule dialog closes with Keep current date or Escape and sends no
     }),
   });
   await page.goto("/member/bookings/order-1");
-  const trigger = page.getByRole("button", { name: "Change date", exact: true });
+  const trigger = page.getByRole("button", { name: "Reschedule", exact: true });
   await pressEnterOn(trigger);
-  const dialog = page.getByRole("dialog", { name: "Choose a new delivery date" });
-  await dialog.getByRole("button", { name: "Keep current date" }).click();
+  const dialog = page.getByRole("dialog", { name: "Reschedule" });
+  await dialog.getByRole("button", { name: "Keep current dates" }).click();
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
   await page.keyboard.press("Enter");

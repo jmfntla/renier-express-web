@@ -94,7 +94,9 @@ test("the arrival time, declared parcel details and sender show their actual con
   await expect(main).not.toContainText("Model estimate");
   await expect(main).toContainText("30 × 20 × 15 cm · 2.5 kg");
   await expect(main).toContainText("Fragile · Keep upright · Glass inside");
-  await expect(main).toContainText("Test Sender · 0912 345 6789");
+  const route = page.getByRole("region", { name: "Route info" });
+  await expect(route).toContainText("SenderTest Sender");
+  await expect(route).toContainText("Sender contact0912 345 6789");
   await expect(page.getByRole("region", { name: "Delivery proof" })).toHaveCount(0);
 });
 
@@ -131,11 +133,13 @@ test("payment rows, status chips and history labels follow the member contract",
     },
   });
   await page.goto("/member/bookings/proof-order");
-  const details = page.getByRole("region", { name: "Details" });
-  await expect(details).toContainText("Delivery fee₱100.00");
-  await expect(details).toContainText("CollectNothing to collect");
-  await expect(details).toContainText("PaymentPending");
-  await expect(details).not.toContainText("Cash on delivery");
+  // The app's summary lines: the flat fee is always due; nothing extra without cash on delivery.
+  const summary = page.getByRole("region", { name: "Summary" });
+  await expect(summary).toContainText("Cash on deliveryNo");
+  await expect(summary).toContainText("Flat delivery fee₱100.00");
+  await expect(summary).toContainText("Recipient total due₱100.00");
+  await expect(summary).toContainText("PaymentPending");
+  await expect(summary).not.toContainText("Item amount to collect");
   const history = page.getByRole("region", { name: "History" }).getByRole("listitem");
   await expect(history.nth(0)).toContainText("Failed attempt");
   await expect(history.nth(0)).toContainText("Recipient unavailable");
