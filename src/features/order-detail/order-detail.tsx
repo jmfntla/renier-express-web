@@ -11,7 +11,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { LiveMap } from "@/components/map/live-map";
 import { mapsConfigured } from "@/lib/maps/loader";
 import { clockTime, mobileNumber } from "@/lib/format";
-import { OrderDetailsBlock, OrderHistory } from "./order-facts-blocks";
+import { OrderHistory, OrderSummary, RouteInfo } from "./order-facts-blocks";
 import { ProofSection } from "./order-proof";
 import { LiveStatus, RiderRow, trackingDenied, useTracking } from "./live-delivery";
 import { StatusBlock, type StatusNotice } from "./status-block";
@@ -69,14 +69,8 @@ export function OrderDetail({ id }: { id: string }) {
     router.replace(pathname, { scroll: false });
   }, [booked, params, pathname, router]);
 
-  function done(message: string) {
-    setNotice({
-      tone: "success",
-      title: message,
-      text: message.startsWith("Delivery moved")
-        ? "We'll let you know when it is out for delivery."
-        : undefined,
-    });
+  function done(next: StatusNotice) {
+    setNotice(next);
   }
   // After a change, focus the heading once the page shows the new status
   // (the control that started it may be gone). A rating keeps focus on the
@@ -182,8 +176,13 @@ export function OrderDetail({ id }: { id: string }) {
             <OrderHistory order={order} />
           </div>
         </div>
-        <aside className="card order-aside">
-          <OrderDetailsBlock order={order} />
+        <aside className="order-aside" aria-label="Order details">
+          <div className="card">
+            <OrderSummary order={order} />
+          </div>
+          <div className="card">
+            <RouteInfo order={order} />
+          </div>
         </aside>
       </div>
     </div>
@@ -255,8 +254,9 @@ function MapLayout({
           </a>
         </section>
         {proofs}
+        <OrderSummary order={order} />
+        <RouteInfo order={order} compact />
         <OrderHistory order={order} />
-        <OrderDetailsBlock order={order} compact />
       </div>
     </div>
   );

@@ -8,13 +8,16 @@ import { orderDetailOf } from "../browser/support/factories";
 vi.mock("@/features/order-detail/cancel-booking", () => ({
   CancelBooking: () => <button>Cancel booking</button>,
 }));
-vi.mock("@/features/order-detail/reschedule-delivery", () => ({
-  RescheduleDelivery: () => <button>Change date</button>,
+vi.mock("@/features/order-detail/reschedule-booking", () => ({
+  RescheduleBooking: () => <button>Reschedule</button>,
+}));
+vi.mock("@/features/order-detail/edit-contacts", () => ({
+  EditContacts: () => <button>Edit contact details</button>,
 }));
 afterEach(cleanup);
 
 it.each(["batched", "assigned"])(
-  "shows the exact support note after Change date for %s",
+  "shows the exact support note after the edit actions for %s",
   (status) => {
     render(
       <StatusBlock
@@ -33,7 +36,7 @@ it.each(["batched", "assigned"])(
       "This booking can no longer be cancelled because it is assigned to a batch. Contact support",
     );
     expect(link.parentElement?.className).toBe("muted type-small");
-    expect(link.parentElement?.previousElementSibling?.textContent).toBe("Change date");
+    expect(link.parentElement?.previousElementSibling?.textContent).toBe("Edit contact details");
     expect(screen.getByText("You're offline.")).toBeTruthy();
   },
 );

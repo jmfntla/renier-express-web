@@ -79,6 +79,7 @@ describe("order writes", () => {
     expect(result).toEqual({
       outcome: "refused",
       message: `This booking can no longer be cancelled. It is now ${label}.`,
+      stale: true,
     });
     expect(hook.result.current.error).toContain("no longer be cancelled");
     expect(client.getQueryData<OrderDetail>(bookingKey("member", "o1"))?.currentStatus).toBe(

@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RateDelivery } from "@/features/order-detail/rate-delivery";
-import { RescheduleDelivery } from "@/features/order-detail/reschedule-delivery";
+import { RescheduleBooking } from "@/features/order-detail/reschedule-booking";
+import { EditContacts } from "@/features/order-detail/edit-contacts";
 import { orderDetailOf } from "../browser/support/factories";
 const guard = vi.hoisted(() => vi.fn(() => vi.fn()));
 vi.mock("@/components/layout/unsaved-changes", () => ({ useUnsavedChanges: guard }));
@@ -30,19 +31,21 @@ it("rating compares both stars and comment with the empty form", () => {
   fireEvent.click(screen.getByLabelText("4 of 5 stars"));
   expect(guard).toHaveBeenLastCalledWith(true);
 });
-it("rescheduling guards a changed date while open; its own Cancel is clean", () => {
+function dialogs() {
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
   };
   HTMLDialogElement.prototype.close = function () {
     this.removeAttribute("open");
   };
+}
+it("rescheduling guards a changed date while open; its own Keep current dates is clean", () => {
+  dialogs();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <RescheduleDelivery
+      <RescheduleBooking
         order={orderDetailOf()}
-        primary={false}
         disabled={false}
         openOnLoad={false}
         onDone={vi.fn()}
@@ -50,16 +53,29 @@ it("rescheduling guards a changed date while open; its own Cancel is clean", () 
       />
     </QueryClientProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Change date" }));
+  fireEvent.click(screen.getByRole("button", { name: "Reschedule" }));
   expect(guard).toHaveBeenLastCalledWith(false);
-  const date = screen.getByLabelText("New delivery date");
+  const date = screen.getByLabelText("Delivery date");
   const initial = (date as HTMLInputElement).value;
-  fireEvent.change(date, { target: { value: "2030-11-10" } });
+  fireEvent.change(date, { target: { value: "2099-11-10" } });
   expect(guard).toHaveBeenLastCalledWith(true);
   fireEvent.change(date, { target: { value: initial } });
   expect(guard).toHaveBeenLastCalledWith(false);
-  fireEvent.change(date, { target: { value: "2030-11-10" } });
-  fireEvent.click(screen.getByRole("button", { name: "Keep current date" }));
+  fireEvent.change(date, { target: { value: "2099-11-10" } });
+  fireEvent.click(screen.getByRole("button", { name: "Keep current dates" }));
   expect(guard).toHaveBeenLastCalledWith(false);
   client.clear();
+});
+it("editing contacts guards a changed field while open; Keep current details is clean", () => {
+  dialogs();
+  render(
+    <EditContacts order={orderDetailOf()} disabled={false} onDone={vi.fn()} onProblem={vi.fn()} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Edit contact details" }));
+  expect(guard).toHaveBeenLastCalledWith(false);
+  const name = screen.getAllByLabelText("Name")[1]!;
+  fireEvent.change(name, { target: { value: "Ana Cruz" } });
+  expect(guard).toHaveBeenLastCalledWith(true);
+  fireEvent.click(screen.getByRole("button", { name: "Keep current details" }));
+  expect(guard).toHaveBeenLastCalledWith(false);
 });

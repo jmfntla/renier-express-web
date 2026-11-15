@@ -7,6 +7,7 @@ import {
   timeWindowLabel,
 } from "@/lib/api/order-status";
 import { longDate, mobileNumber, money, timestamp } from "@/lib/format";
+import { contactValues } from "./leg-editing";
 
 /** History, newest first (mobile reverses), with the backend remark when there is one. */
 export function OrderHistory({ order }: { order: OrderDetail }) {
@@ -54,8 +55,74 @@ function Row({ term, children }: { term: string; children: React.ReactNode }) {
   );
 }
 
-/** Details (orders-and-booking.md §4.7): route, schedule, parcel and payment. */
-export function OrderDetailsBlock({
+/**
+ * The money lines as the app's summary card shows them: the recipient always
+ * owes the flat delivery fee, and cash on delivery adds the item amount on top.
+ */
+function paymentLines(order: OrderDetail) {
+  const collecting = order.paymentOnDelivery === true;
+  const total = order.totalCollectionAmount ?? 0;
+  const itemAmount = collecting ? (order.codAmount ?? 0) : 0;
+  const fee = order.deliveryFeeAmount ?? (total > itemAmount ? total - itemAmount : 0);
+  return [
+    { term: "Cash on delivery", value: collecting ? "Yes" : "No" },
+    { term: "Payment", value: paymentStatusLabel(order.paymentStatus) },
+    { term: "Flat delivery fee", value: money(fee) },
+    ...(collecting ? [{ term: "Item amount to collect", value: money(itemAmount) }] : []),
+    { term: "Recipient total due", value: total > 0 ? money(total) : "None" },
+  ];
+}
+
+/** The pickup contact: the pickup stop's, else the member who booked. */
+function senderOf(order: OrderDetail) {
+  const contacts = contactValues(order);
+  return {
+    name: contacts.pickupContactName.trim(),
+    number: contacts.pickupContactNumber.trim(),
+  };
+}
+
+/**
+ * Summary (the app's _SummaryCard): who it is for, who sends it, the two
+ * dates, and what the recipient pays.
+ */
+export function OrderSummary({ order }: { order: OrderDetail }) {
+  const pickedUp = isAfterPickup(order.history) || order.currentStatus === "failed_attempt";
+  const sender = senderOf(order);
+  const dates = [
+    {
+      term: "Pickup",
+      value: `${longDate(order.preferredPickupDate)}${pickedUp ? " (done)" : ""}`,
+    },
+    { term: "Delivery", value: longDate(order.preferredDeliveryDate) },
+    { term: "Time window", value: timeWindowLabel(order.timeWindowPreference) },
+  ];
+  return (
+    <section className="detail-section" aria-labelledby="summary-title">
+      <h2 id="summary-title" className="type-heading-2">
+        Summary
+      </h2>
+      <div>
+        <p className="summary-recipient">{order.recipientName}</p>
+        {sender.name && <p className="muted">Sender: {sender.name}</p>}
+      </div>
+      <dl className="compact-meta">
+        {[...dates, ...paymentLines(order)].map((line) => (
+          <div key={line.term}>
+            <dt>{line.term}</dt>
+            <dd>{line.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/**
+ * Route info (the app's Route Info card): sender first, then the recipient,
+ * the parcel and its handling.
+ */
+export function RouteInfo({
   order,
   compact = false,
 }: {
@@ -64,76 +131,26 @@ export function OrderDetailsBlock({
   compact?: boolean;
 }) {
   const parcel = describeParcel(order);
-  const collecting = order.paymentOnDelivery === true || (order.codAmount ?? 0) > 0;
-  const pickedUp = isAfterPickup(order.history) || order.currentStatus === "failed_attempt";
-  const sender = [
-    order.orderedByName,
-    order.orderedByContact && mobileNumber(order.orderedByContact),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const sender = senderOf(order);
   const handling = [...parcel.handling, parcel.notes].filter(Boolean).join(" · ");
   return (
-    <section className="detail-section" aria-labelledby="details-title">
-      <h2 id="details-title" className="type-heading-2">
-        Details
+    <section className="detail-section" aria-labelledby="route-title">
+      <h2 id="route-title" className="type-heading-2">
+        Route info
       </h2>
-      {!compact && (
-        <div className="detail-group">
-          <h3 className="type-caption muted">Delivering to</h3>
-          <dl className="facts">
-            <Row term="Recipient">
-              {order.recipientName} · {mobileNumber(order.recipientContact)}
-            </Row>
-            <Row term="Address">{order.dropoffAddress}</Row>
-          </dl>
-        </div>
-      )}
-      <div className="detail-group">
-        <h3 className="type-caption muted">Pickup</h3>
-        <dl className="facts">
-          <Row term="From">{[sender, order.pickupAddress].filter(Boolean).join(" · ")}</Row>
-        </dl>
-      </div>
-      <div className="detail-group">
-        <h3 className="type-caption muted">Schedule</h3>
-        <dl className="facts">
-          <Row term="Pickup">
-            {longDate(order.preferredPickupDate)}
-            {pickedUp ? " (done)" : ""}
-          </Row>
-          <Row term="Delivery">
-            {longDate(order.preferredDeliveryDate)} · {timeWindowLabel(order.timeWindowPreference)}
-          </Row>
-        </dl>
-      </div>
-      <div className="detail-group">
-        <h3 className="type-caption muted">Parcel</h3>
-        <dl className="facts">
-          <Row term="Contents">{order.itemDescription}</Row>
-          {parcel.sizeAndWeight && <Row term="Size">{parcel.sizeAndWeight}</Row>}
-          {handling && <Row term="Handling">{handling}</Row>}
-        </dl>
-      </div>
-      <div className="detail-group">
-        <h3 className="type-caption muted">Payment</h3>
-        <dl className="facts">
-          {order.deliveryFeeAmount !== undefined && (
-            <Row term="Delivery fee">{money(order.deliveryFeeAmount)}</Row>
-          )}
-          <Row term="Collect">
-            {collecting && order.codAmount !== undefined
-              ? `${money(order.codAmount)} from the recipient`
-              : "Nothing to collect"}
-          </Row>
-          {order.totalCollectionAmount !== undefined && collecting && (
-            <Row term="Recipient pays">{money(order.totalCollectionAmount)}</Row>
-          )}
-          {order.paymentStatus && (
-            <Row term="Payment">{paymentStatusLabel(order.paymentStatus)}</Row>
-          )}
-        </dl>
-      </div>
+      <dl className="facts route-facts">
+        {sender.name && <Row term="Sender">{sender.name}</Row>}
+        {sender.number && <Row term="Sender contact">{mobileNumber(sender.number)}</Row>}
+        <Row term="Pickup address">{order.pickupAddress}</Row>
+        {!compact && <Row term="Recipient">{order.recipientName}</Row>}
+        {!compact && order.recipientContact.trim() && (
+          <Row term="Recipient contact">{mobileNumber(order.recipientContact)}</Row>
+        )}
+        {!compact && <Row term="Dropoff address">{order.dropoffAddress}</Row>}
+        <Row term="Item description">{order.itemDescription}</Row>
+        {parcel.sizeAndWeight && <Row term="Size and weight">{parcel.sizeAndWeight}</Row>}
+        {handling && <Row term="Handling">{handling}</Row>}
+      </dl>
     </section>
   );
 }
