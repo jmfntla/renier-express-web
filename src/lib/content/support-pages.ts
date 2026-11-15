@@ -1,11 +1,10 @@
 // Help, guidelines, privacy, terms and contact text, copied from renier-express
-// mobile/lib/screens/common/support_screens.dart and terms_of_service_screen.dart.
+// mobile/lib/screens/common/support_screens.dart and terms_of_service_screen.dart
+// (origin/main be24679, terms version 2026-11-11 in ./legal.ts).
 // Changes from the app, each kept deliberately:
-// - Website wording ("Orders page", "Profile", "notification") instead of app tabs.
-// - The delivery fee and daily cutoff are admin settings, so the booking form
-//   shows the current values instead of the app's fixed "PHP 100" and "8:00 PM".
-// - Password reset and same-day pickup describe what the backend does (emailed
-//   code; a nearby rider has 10 minutes to accept).
+// - Website wording ("Orders page", "Profile page", "Contact support page")
+//   instead of app tabs and screens, and "this website or the mobile app"
+//   where the app says "this app".
 // - "Can I use my existing account?" is left out: it compares the website with
 //   the app (ui-structure/shell-and-public.md §4.4).
 // - The app's support email and phone numbers are not published: the
@@ -17,7 +16,9 @@ export type Part = string | { href: string; label: string };
 
 export type Question = { question: string; answer: Part[] };
 export type FaqSection = { heading: string; questions: Question[] };
-export type TermsSection = { heading: string; paragraphs?: Part[][]; list?: string[] };
+/** A paragraph, or a bulleted list of items. */
+export type TermsBlock = Part[] | { list: Part[][] };
+export type TermsSection = { heading: string; blocks: TermsBlock[] };
 
 const contactSupport = { href: "/contact-support", label: "Contact support" };
 
@@ -132,13 +133,13 @@ export const guidelineSections: FaqSection[] = [
       {
         question: "Do I need special packaging for fragile items?",
         answer: [
-          "Yes. Fragile items must be clearly labelled “FRAGILE” and have enough internal padding (bubble wrap, foam and similar) to absorb impact. Tick Fragile when you book.",
+          "Yes. Fragile items must be clearly labelled “FRAGILE” and have adequate internal padding (bubble wrap, foam and similar) to absorb impact.",
         ],
       },
       {
-        question: "Can I send liquids?",
+        question: "What can I send?",
         answer: [
-          "Liquids are accepted only if sealed in leak-proof, airtight containers and wrapped in absorbent material inside the outer packaging.",
+          "Toy collectibles only: diecast cars, Hot Wheels, Tomica, figures and similar items. We do not carry general parcels.",
         ],
       },
     ],
@@ -149,13 +150,13 @@ export const guidelineSections: FaqSection[] = [
       {
         question: "What is the maximum parcel weight?",
         answer: [
-          "Parcels can weigh up to 2 kg. The booking form asks for the weight of every parcel.",
+          "Parcels can weigh at most 2 kg. The booking form does not accept a heavier parcel.",
         ],
       },
       {
         question: "What are the maximum dimensions?",
         answer: [
-          "Each side can be at most 100 cm (up to 100 cm × 100 cm × 100 cm). The booking form asks for the length, width and height of every parcel.",
+          "Each side (length, width and height) can be at most 100 cm. The booking form does not accept a larger parcel. A rider may decline a parcel at pickup if it is bigger or heavier than what was booked.",
         ],
       },
     ],
@@ -166,7 +167,7 @@ export const guidelineSections: FaqSection[] = [
       {
         question: "What items are not accepted?",
         answer: [
-          "We do not accept hazardous materials (flammable, explosive or corrosive), illegal or controlled substances, firearms or ammunition, cash in envelopes, and perishables without proper cold packaging.",
+          "We do not accept hazardous materials (flammable, explosive or corrosive), illegal or controlled substances, firearms or ammunition, cash in envelopes, and food or other perishables.",
         ],
       },
     ],
@@ -185,7 +186,7 @@ export const guidelineSections: FaqSection[] = [
         answer: [
           "Check the booking status on the Orders page. If your pickup is past the expected window, ",
           { href: "/contact-support", label: "contact support" },
-          " with your booking reference.",
+          " immediately with your booking reference number.",
         ],
       },
     ],
@@ -215,9 +216,21 @@ export const privacySections: FaqSection[] = [
         ],
       },
       {
+        question: "Photos and signatures",
+        answer: [
+          "We store photos you or your rider take: your DCPH ID photo (for account approval), profile photo, item photos, pickup and delivery photos, and the recipient’s signature.",
+        ],
+      },
+      {
+        question: "Recipient details",
+        answer: [
+          "When you book, you give us your recipient’s name, contact number and address. Please share them only with your recipient’s permission.",
+        ],
+      },
+      {
         question: "Location data",
         answer: [
-          "Rider accounts share their location during active deliveries so deliveries can be tracked. Member accounts do not share background location.",
+          "Rider accounts share their location during active deliveries so deliveries can be tracked. Member accounts do not share background location. Rider location history is deleted after 48 hours.",
         ],
       },
     ],
@@ -261,18 +274,54 @@ export const privacySections: FaqSection[] = [
     ],
   },
   {
+    heading: "Service providers",
+    questions: [
+      {
+        question: "Who processes data for us",
+        answer: [
+          "We use Railway (servers and database), Cloudflare R2 (photo storage), Brevo (email), Firebase Cloud Messaging (notifications) and Google Maps Platform (address search and maps in the app and on this website). Route lines may also be requested from the public OSRM routing service. Some of these providers store data outside the Philippines; we use them only to run the service.",
+        ],
+      },
+    ],
+  },
+  {
+    heading: "How long we keep data",
+    questions: [
+      {
+        question: "Retention",
+        answer: [
+          "We keep personal data only as long as we need it to deliver your bookings and to meet legal, tax and accounting requirements. Booking and payment records are kept as Philippine tax rules require. When an older completed booking is cleaned up, the recipient’s name, contact number, addresses, item description and notes are removed from it and kept in an encrypted archive with no end date, so we can handle disputes and legal requests. Only administrators can open the archive, one booking at a time, and every opening is recorded. Delivery photos and signatures are deleted, not archived. Rider location history is deleted after 48 hours.",
+        ],
+      },
+    ],
+  },
+  {
     heading: "Your rights",
     questions: [
       {
         question: "Access and correction",
-        answer: ["You can view and update your profile information at any time in Profile."],
+        answer: [
+          "You can view and update your profile information at any time on the Profile page.",
+        ],
+      },
+      {
+        question: "A copy of your data",
+        answer: [
+          "Download a copy of your data at any time from Download my data on the Profile page.",
+        ],
+      },
+      {
+        question: "Questions and complaints",
+        answer: [
+          "Contact our Data Protection Officer through the ",
+          contactSupport,
+          " page. You may also file a complaint with the National Privacy Commission.",
+        ],
       },
       {
         question: "Account deletion",
         answer: [
-          "To request deletion of your account and its data, ",
-          { href: "/contact-support", label: "contact support" },
-          ". We will process your request within 30 days.",
+          "You can ask for your account to be deleted from Delete account on the Profile page. An administrator reviews each request within 30 days. Your personal details are then removed; booking records are kept as required by law.",
         ],
       },
     ],
@@ -283,13 +332,13 @@ export const privacySections: FaqSection[] = [
       {
         question: "How is my data secured?",
         answer: [
-          "We use industry-standard encryption for data in transit (HTTPS) and at rest. Passwords are stored using one-way hashing and are never visible to staff.",
+          "Data is encrypted in transit (HTTPS) and passwords are stored with one-way hashing; staff never see them. If a data breach puts your information at risk, we will notify you and the National Privacy Commission as the Data Privacy Act requires.",
         ],
       },
       {
         question: "Policy updates",
         answer: [
-          "This Privacy Policy may be updated from time to time. Significant changes will be announced in a notification.",
+          "This Privacy Policy may be updated from time to time. Significant changes will be shown in the app and on this website for acceptance.",
         ],
       },
     ],
@@ -299,7 +348,7 @@ export const privacySections: FaqSection[] = [
 export const termsSections: TermsSection[] = [
   {
     heading: "Acceptance of terms",
-    paragraphs: [
+    blocks: [
       [
         "By using Renier Express, through this website or the mobile app, you agree to be bound by these Terms of Service. If you do not agree to these terms, stop using the service.",
       ],
@@ -307,25 +356,33 @@ export const termsSections: TermsSection[] = [
   },
   {
     heading: "Eligibility",
-    paragraphs: [
+    blocks: [
       [
-        "Renier Express is a delivery service for DCPH (Dachshund Club of the Philippines) members and their approved contacts. A valid, administrator-approved account is required to place bookings. New accounts go through an approval process that typically takes 1–2 business days.",
+        "Renier Express is a delivery service for DCPH (Diecast Philippines) members and their approved contacts. A valid, administrator-approved account is required to place bookings. New accounts go through an approval process that typically takes 1–2 business days.",
       ],
     ],
   },
   {
     heading: "Booking policy",
-    list: [
-      "All bookings are subject to daily capacity limits and delivery area coverage.",
-      "Bookings for next-day delivery must be placed before the daily cutoff time shown on the booking form (Philippine time).",
-      "Same-day bookings are accepted subject to rider availability.",
-      "Bookings outside our service area will not be accepted.",
-      "Once a booking is assigned to a batch or picked up by a rider, cancellation is no longer possible.",
+    blocks: [
+      ["All bookings are subject to daily capacity limits and delivery area coverage."],
+      {
+        list: [
+          [
+            "Bookings for next-day delivery must be placed before the daily cutoff time shown on the booking form (Philippine time).",
+          ],
+          ["Same-day bookings are accepted subject to rider availability."],
+          ["Bookings outside our service area will not be accepted."],
+          [
+            "Once a booking is assigned to a batch or picked up by a rider, cancellation is no longer possible.",
+          ],
+        ],
+      },
     ],
   },
   {
     heading: "Payments and fees",
-    paragraphs: [
+    blocks: [
       [
         "A flat delivery fee applies to each booking regardless of distance within the service area. The booking form shows the current fee before you confirm.",
       ],
@@ -336,42 +393,88 @@ export const termsSections: TermsSection[] = [
   },
   {
     heading: "Sender responsibilities",
-    paragraphs: [["As a sender, you are responsible for:"]],
-    list: [
-      "Making sure the item is properly packaged and within our size and weight limits.",
-      "Giving accurate pickup and delivery addresses, and making sure someone is available.",
-      "Not sending prohibited items (see the Delivery guidelines).",
-      "Making sure the recipient’s contact details are correct.",
+    blocks: [
+      ["As a sender, you are responsible for:"],
+      {
+        list: [
+          [
+            "Making sure the item is properly packaged and within our size and weight limits: at most 100 cm on each side and 2 kg.",
+          ],
+          ["Giving accurate pickup and delivery addresses, and making sure someone is available."],
+          [
+            "Not sending prohibited items (see the ",
+            { href: "/delivery-guidelines", label: "Delivery guidelines" },
+            ").",
+          ],
+          ["Making sure the recipient’s contact details are correct."],
+        ],
+      },
     ],
   },
   {
     heading: "Limitation of liability",
-    paragraphs: [["Renier Express is not liable for:"]],
-    list: [
-      "Loss or damage resulting from inaccurate address or contact information given by the sender.",
-      "Items that are prohibited, improperly packaged or over our size and weight limits.",
-      "Delays caused by force majeure events (weather, traffic, emergencies).",
-      "Claims for lost or damaged goods raised later than 24 hours after the expected delivery date.",
-    ],
-  },
-  {
-    heading: "Account suspension and termination",
-    paragraphs: [
+    blocks: [
+      ["Renier Express is not liable for:"],
+      {
+        list: [
+          [
+            "Loss or damage resulting from inaccurate address or contact information given by the sender.",
+          ],
+          [
+            "Items that are prohibited, improperly packaged or over our size and weight limits (100 cm on each side, 2 kg).",
+          ],
+          ["Delays caused by force majeure events (weather, traffic, emergencies)."],
+        ],
+      },
       [
-        "Renier Express may suspend or permanently close accounts that violate these Terms of Service, engage in fraudulent activity, abuse the platform or harass staff or riders, or repeatedly give false information in bookings.",
+        "Renier Express is not liable for claims for lost or damaged goods raised later than 24 hours after the expected delivery date. Raise claims through the ",
+        contactSupport,
+        " page.",
       ],
     ],
   },
   {
+    heading: "Account suspension and termination",
+    blocks: [
+      ["Renier Express may suspend or permanently close accounts that:"],
+      {
+        list: [
+          ["Violate these Terms of Service."],
+          ["Engage in fraudulent activity."],
+          ["Abuse the platform or harass staff or riders."],
+          ["Repeatedly give false information in bookings."],
+        ],
+      },
+    ],
+  },
+  {
+    heading: "Your account and data",
+    blocks: [
+      {
+        list: [
+          ["You can download a copy of your data from Download my data on the Profile page."],
+          [
+            "You can ask for your account to be deleted from Delete account on the Profile page. An administrator reviews each request within 30 days.",
+          ],
+          [
+            "How we collect, use and keep personal data is explained in the ",
+            { href: "/privacy-policy", label: "Privacy Policy" },
+            ".",
+          ],
+        ],
+      },
+    ],
+  },
+  {
     heading: "Changes to terms",
-    paragraphs: [
+    blocks: [
       [
-        "Renier Express may update these Terms of Service at any time. Continued use of the service after a change means you accept the revised terms. Significant changes will be announced in a notification.",
+        "We may update these Terms of Service. When the changes are significant, the app and this website will ask you to read and accept the new version before you continue.",
       ],
     ],
   },
   {
     heading: "Contact",
-    paragraphs: [["For questions about these Terms of Service, see ", contactSupport, "."]],
+    blocks: [["For questions about these Terms of Service, see the ", contactSupport, " page."]],
   },
 ];

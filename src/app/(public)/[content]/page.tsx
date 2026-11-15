@@ -9,21 +9,44 @@ import {
   type DocumentSection,
 } from "@/components/content/support-content";
 import { guidelineSections, privacySections, termsSections } from "@/lib/content/support-pages";
-import { supportContacts } from "@/lib/content/support-contacts";
-import { optionalPageSession } from "@/lib/server/session";
+import {
+  supportContacts,
+  supportHours,
+  supportIntro,
+  supportTips,
+} from "@/lib/content/support-contacts";
+import { TERMS_VERSION_LABEL } from "@/lib/content/legal";
+import { optionalPageSession, redirectWhileTermsPending } from "@/lib/server/session";
 
-type Page = { title: string; intro?: string; sections: (member: boolean) => DocumentSection[] };
+type Page = {
+  title: string;
+  intro?: string;
+  version?: string;
+  /** Still open to a member who has to accept new terms (app.dart). */
+  openWhileTermsPending?: boolean;
+  sections: (member: boolean) => DocumentSection[];
+};
 
 const pages: Record<string, Page> = {
   "delivery-guidelines": {
     title: "Delivery guidelines",
     sections: () => faqDocument(guidelineSections),
   },
-  "privacy-policy": { title: "Privacy Policy", sections: () => faqDocument(privacySections) },
-  "terms-of-service": { title: "Terms of Service", sections: () => termsDocument(termsSections) },
+  "privacy-policy": {
+    title: "Privacy Policy",
+    version: TERMS_VERSION_LABEL,
+    openWhileTermsPending: true,
+    sections: () => faqDocument(privacySections),
+  },
+  "terms-of-service": {
+    title: "Terms of Service",
+    version: TERMS_VERSION_LABEL,
+    openWhileTermsPending: true,
+    sections: () => termsDocument(termsSections),
+  },
   "contact-support": {
     title: "Support",
-    intro: "Most problems can be solved from the right page. Pick yours below.",
+    intro: supportIntro.text,
     sections: (member) => supportSections(member),
   },
 };
@@ -50,6 +73,42 @@ function supportSections(member: boolean): DocumentSection[] {
     </Link>
   );
   return [
+    {
+      heading: "Contact channels",
+      body: (
+        <ul className="contact-list">
+          {supportContacts.map((contact) => (
+            <li key={contact.href}>
+              <span className="muted type-small">Facebook</span>
+              <SupportContactLink name={contact.name} href={contact.href} />
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    {
+      heading: "Business hours",
+      body: (
+        <dl className="facts support-hours">
+          {supportHours.map((row) => (
+            <div key={row.day}>
+              <dt>{row.day}</dt>
+              <dd>{row.hours}</dd>
+            </div>
+          ))}
+        </dl>
+      ),
+    },
+    {
+      heading: "Tips for faster support",
+      body: (
+        <ul>
+          {supportTips.map((tip) => (
+            <li key={tip}>{tip}</li>
+          ))}
+        </ul>
+      ),
+    },
     {
       heading: "Find help for your problem",
       body: (
@@ -93,18 +152,6 @@ function supportSections(member: boolean): DocumentSection[] {
         </>
       ),
     },
-    {
-      heading: "Contact channels",
-      body: (
-        <ul>
-          {supportContacts.map((contact) => (
-            <li key={contact.href}>
-              <SupportContactLink name={contact.name} href={contact.href} />
-            </li>
-          ))}
-        </ul>
-      ),
-    },
   ];
 }
 
@@ -117,11 +164,17 @@ export default async function ContentPage({ params }: { params: Promise<{ conten
   const { content } = await params;
   if (!Object.hasOwn(pages, content)) notFound();
   const page = pages[content];
+  if (!page.openWhileTermsPending) await redirectWhileTermsPending();
   const session = content === "contact-support" ? await optionalPageSession() : undefined;
   const member = session?.profile.registrationStatus === "approved";
   return (
     <SiteShell>
-      <DocumentPage title={page.title} intro={page.intro} sections={page.sections(member)} />
+      <DocumentPage
+        title={page.title}
+        intro={page.intro}
+        version={page.version}
+        sections={page.sections(member)}
+      />
     </SiteShell>
   );
 }

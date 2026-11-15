@@ -9,6 +9,8 @@ import {
   type FaqSection,
   type Part,
 } from "@/lib/content/support-pages";
+import { TERMS_VERSION_LABEL } from "@/lib/content/legal";
+import { supportHours, supportTips } from "@/lib/content/support-contacts";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 const links = (parts: Part[]) =>
@@ -98,9 +100,10 @@ test("every Terms of Service section is shown and its links resolve", async ({ p
   const headings = termsSections.map((section, index) => `${index + 1}. ${section.heading}`);
   for (const [index, section] of termsSections.entries()) {
     await expect(page.getByRole("heading", { name: headings[index], level: 2 })).toBeVisible();
-    for (const item of section.list ?? [])
-      await expect(page.getByText(item, { exact: true })).toBeVisible();
-    for (const link of (section.paragraphs ?? []).flatMap(links)) {
+    const parts = section.blocks.flatMap((block) => (Array.isArray(block) ? [block] : block.list));
+    for (const item of parts.filter((part) => part.every((text) => typeof text === "string")))
+      await expect(page.getByText(item.join(""), { exact: true })).toBeVisible();
+    for (const link of parts.flatMap(links)) {
       await expect(
         page.getByRole("main").getByRole("link", { name: link.label }).first(),
       ).toHaveAttribute("href", link.href);
@@ -108,6 +111,7 @@ test("every Terms of Service section is shown and its links resolve", async ({ p
     }
   }
   await expectIndex(page, headings);
+  await expect(page.getByText(TERMS_VERSION_LABEL)).toBeVisible();
   await expectPagesLoad(request, hrefs);
 });
 
@@ -133,6 +137,14 @@ test("Support sends each problem to the page that solves it, for visitors and me
     );
   // Only the owner-approved contacts are published.
   await expect(main.getByRole("heading", { name: "Contact channels" })).toBeVisible();
+  // The app's business hours and tips (ContactSupportScreen).
+  const hours = main.getByRole("region", { name: "Business hours" });
+  for (const row of supportHours) {
+    await expect(hours.getByText(row.day, { exact: true })).toBeVisible();
+    await expect(hours.getByText(row.hours, { exact: true }).first()).toBeVisible();
+  }
+  const tips = main.getByRole("region", { name: "Tips for faster support" });
+  await expect(tips.getByRole("listitem")).toHaveText([...supportTips]);
   await expect(main.getByRole("link", { name: /@|\+63|tel:|mailto:/ })).toHaveCount(0);
   await expect(main.getByText(/renierexpress\.com|\+63/)).toHaveCount(0);
   await expectPagesLoad(
@@ -159,7 +171,12 @@ for (const colorScheme of ["light", "dark"] as const)
     }
     await page.emulateMedia({ colorScheme });
     await page.goto("/contact-support");
-    await expectIndex(page, ["Find help for your problem", "Contact channels"]);
+    await expectIndex(page, [
+      "Contact channels",
+      "Business hours",
+      "Tips for faster support",
+      "Find help for your problem",
+    ]);
     const section = page.getByRole("region", { name: "Contact channels", exact: true });
     await expect(section.locator("ul")).toHaveCount(1);
     await expect(section.getByRole("link")).toHaveCount(2);

@@ -3,7 +3,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import ContentPage from "@/app/(public)/[content]/page";
 
-vi.mock("@/lib/server/session", () => ({ optionalPageSession: async () => undefined }));
+vi.mock("@/lib/server/session", () => ({
+  optionalPageSession: async () => undefined,
+  redirectWhileTermsPending: async () => undefined,
+}));
 vi.mock("@/components/layout/site-shell", () => ({
   SiteShell: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
 }));
