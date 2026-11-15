@@ -4,8 +4,10 @@ These requirements record the owner's explicit feedback. Apply them to future UI
 
 ## Navigation and placement
 
-- Reuse the Renier Express brand colours, status colours and app icon. Design layout and interaction for a website. The chosen direction is proposal C, map-first (owner, 2026-10-18): where live location exists (an order out for delivery, the address picker), the map fills the page and controls sit on solid white panels over it. Elsewhere pages are plain.
-- Type is Figtree for headings and body (owner, 2026-10-18). It replaces the app's Plus Jakarta Sans and Be Vietnam Pro on the website only.
+- Reuse the mobile app's current look (owner, 2026-11-15): the brand red with navy in place of teal, cool grey neutrals, the status colours, Geist, rounded Material icons, the pin logo and the app's component shapes. Design layout and interaction for a website. The chosen direction is proposal C, map-first (owner, 2026-10-18): where live location exists (an order out for delivery, the address picker), the map fills the page and controls sit on solid white panels over it. Elsewhere pages are plain.
+- Type is Geist for headings and body, the app's font (owner, 2026-11-15; it replaces Figtree, chosen 2026-10-18). It is self-hosted from `@fontsource-variable/geist`, and the sizes follow the app's type scale (`--fs-*` in `src/styles/tokens.css`), never under 12px.
+- Icons are Material Icons in the variants the app uses (owner, 2026-11-04, renier-express `2e6ff01`): rounded everywhere, except the outlined `inventory_2`, `home` and `delivery_dining`. They are inline SVG from `src/components/ui/icon.tsx` (no icon font or CDN); add one through `scripts/build-icons.mjs`. The brand mark is the pin logo.
+- Colours, radii, shadows and spacing come only from `src/styles/tokens.css`, which mirrors `mobile/lib/config/design_tokens.dart` and `app_theme.dart`. Status colours never use the brand red, and the brand red never marks a status or an error.
 - Keep Home, Orders and Saved addresses as ordinary top-navigation links. Do not restore a sidebar, bottom mobile tabs or oversized homepage shortcut cards.
 - Keep the notification bell and profile/account control at the top right. Profile links belong in the account dropdown.
 - Desktop navbar: a refined white pill floating over the map or page (logo, page links, search, bell, account). Phone navbar: a solid bar with logo, bell and account, then a full-width search field, then the page links (owner, 2026-10-18).
@@ -32,8 +34,8 @@ The row-by-row alignment rules that used to be here were replaced by the inbox s
 The site must not look like a generic template. None of these may appear in a design or in the built site:
 
 - **Styling:** purple-to-blue gradients or gradient text; glassmorphism (frosted, translucent or backdrop-blur cards); cards marked by a coloured left border; grain or noise textures; a low-contrast dark mode. The only gradient allowed is the one inside the app icon image.
-- **Type and copy:** emojis in headings or labels; a badge or pill placed directly above a page's main heading; serif italics used to accent single words (only Figtree is used); em dashes in member-facing copy (use a colon, a comma, parentheses or two sentences); buzzwords such as "seamless", "effortless", "unlock", "supercharge", "all-in-one" or "next-level".
-- **Layout and components:** "three icon boxes in a row" feature grids; stock icons used everywhere without adaptation (icons follow the Renier icon rules in the brand kit and appear only where they add meaning); untouched component-library defaults (no shadcn/ui or similar default look; every component is built on the Renier tokens); decorative dashboard or interface previews.
+- **Type and copy:** emojis in headings or labels; a badge or pill placed directly above a page's main heading; serif italics used to accent single words (only Geist is used); em dashes in member-facing copy (use a colon, a comma, parentheses or two sentences); buzzwords such as "seamless", "effortless", "unlock", "supercharge", "all-in-one" or "next-level".
+- **Layout and components:** "three icon boxes in a row" feature grids; stock icons used everywhere without adaptation (icons are the app's rounded Material set and appear only where they add meaning); untouched component-library defaults (no shadcn/ui or similar default look; every component is built on the Renier tokens); decorative dashboard or interface previews.
 
 How these apply here: status is shown as the heading of a status block, never as a badge above it; callouts and notices use a tinted background with a full 1px border or no border; lists of facts or steps are text lists, not grids of icon cards.
 
