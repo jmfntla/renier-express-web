@@ -10,6 +10,7 @@ import { api, announceSessionChange, ClientError } from "@/lib/api/client";
 import { sessionLock } from "@/lib/session/browser";
 import { Button } from "@/components/ui/button";
 import { Field, PasswordField } from "@/components/ui/form-controls";
+import { AuthPin } from "./auth-pin";
 import { carriedEmail, carryEmail } from "./email-handoff";
 
 /** Sign in (Figma 01). A suspended account goes to its own page. */
@@ -50,6 +51,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
   return (
     <form onSubmit={form.handleSubmit(submit)} noValidate className="form auth-form">
       <div className="auth-head">
+        <AuthPin />
         <h1>Sign in</h1>
         <p className="muted">Use the email and password from your Renier Express account.</p>
       </div>

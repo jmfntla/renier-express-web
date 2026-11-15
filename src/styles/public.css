@@ -12,7 +12,6 @@
 .auth-card {
   width: 100%;
   padding: var(--space-8) var(--space-6);
-  box-shadow: var(--shadow-raised);
 }
 .auth-form,
 .auth-card.pending {
@@ -26,23 +25,35 @@
 .auth-head h1,
 .auth-form > h1,
 .auth-card.pending h1 {
-  font-size: 28px;
-  line-height: 36px;
+  font-size: var(--fs-headline-lg);
+  line-height: var(--lh-tight);
+}
+.auth-head > p {
+  font-size: var(--fs-body-md);
+  line-height: var(--lh-body);
+}
+/* The app's BrandPin, 36 to 40pt, leading Sign in and the account states. */
+.auth-pin {
+  display: block;
+  width: 29px;
+  height: 40px;
+  margin-bottom: var(--space-2);
 }
 .auth-forgot {
   justify-self: end;
+  font-size: var(--fs-body-md);
 }
 .auth-foot {
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);
-  font-size: 14px;
+  font-size: var(--fs-body-md);
 }
 .auth-inline-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  font-size: 14px;
+  font-size: var(--fs-body-md);
 }
 .step-actions {
   justify-content: space-between;
@@ -55,7 +66,8 @@
 }
 .step-progress-name {
   color: var(--text-primary);
-  font-weight: 500;
+  font-size: var(--fs-title-sm);
+  font-weight: 600;
 }
 .step-progress-bars {
   display: grid;
@@ -82,7 +94,7 @@
 .photo-thumb {
   width: 64px;
   height: 48px;
-  border-radius: 8px;
+  border-radius: var(--radius-pill);
   object-fit: cover;
 }
 .photo-meta {
@@ -143,19 +155,20 @@
   height: 24px;
   flex: none;
   border-radius: 50%;
-  background: var(--primary-tint);
-  color: var(--primary-pressed);
-  font-size: 12px;
-  font-weight: 600;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: var(--fs-label-sm);
+  font-weight: 700;
 }
 .auth-card.pending .status-chip {
   justify-self: start;
 }
 
-/* Help, guidelines, legal pages and Support. */
+/* Help, guidelines, legal pages and Support: each section is a card, as the
+   app's info pages are (SurfaceCard with a title and divided entries). */
 .doc-page {
   display: grid;
-  grid-template-columns: minmax(200px, 260px) minmax(0, 720px);
+  grid-template-columns: minmax(200px, 260px) minmax(0, 760px);
   align-items: start;
   gap: var(--space-12);
 }
@@ -165,28 +178,39 @@
   display: grid;
   gap: var(--space-4);
 }
+.doc-version {
+  margin-top: calc(-1 * var(--space-2));
+}
 .doc-index ul {
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-2);
   list-style: none;
-  font-size: 14px;
+  font-size: var(--fs-body-md);
 }
 .doc-body {
   display: grid;
-  gap: var(--space-8);
-  line-height: 24px;
+  gap: var(--space-3);
+  line-height: 1.5;
 }
 .doc-body > section {
   display: grid;
-  gap: var(--space-4);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--border);
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
   scroll-margin-top: 112px;
 }
 .doc-body h2 {
-  font-size: 22px;
-  line-height: 30px;
+  font-size: var(--fs-title-bar);
+  line-height: var(--lh-title);
+  letter-spacing: 0;
+}
+.doc-body p,
+.doc-body li {
+  color: var(--text-secondary);
 }
 .doc-body ul {
   display: grid;
@@ -202,15 +226,93 @@
   gap: var(--space-1);
   scroll-margin-top: 112px;
 }
+.doc-item + .doc-item {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
 .doc-item h3 {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--fs-title-md);
+  line-height: var(--lh-title);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Support: the contact rows and the business hours (ContactSupportScreen). */
+.doc-body .contact-list {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.contact-list li + li {
+  border-top: 1px solid var(--border);
+}
+.contact-list .icon-tile {
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+}
+.contact-list .text-link {
+  justify-self: start;
+  font-weight: 600;
+}
+.support-hours > div {
+  grid-template-columns: 1fr auto;
+}
+.support-hours dd {
+  font-weight: 600;
+  text-align: end;
+}
+
+/* Terms update (terms_update_screen.dart): the terms to read, then accept. */
+.terms-update {
+  display: grid;
+  gap: var(--space-6);
+}
+.terms-update-head {
+  display: grid;
+  gap: var(--space-2);
+}
+.terms-update-document {
+  display: grid;
+  gap: var(--space-4);
+  line-height: 1.5;
+}
+.terms-update-document-head {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.terms-update-section {
+  display: grid;
+  gap: var(--space-2);
+}
+.terms-update-section h3 {
+  font-size: var(--fs-title-md);
+  line-height: var(--lh-title);
+}
+.terms-update-section p,
+.terms-update-section li {
+  color: var(--text-secondary);
+}
+.terms-update-section ul {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-6);
 }
 
 /* Android app. */
 .download-title {
-  font-size: 30px;
-  line-height: 36px;
+  font-size: var(--fs-headline-lg);
+  line-height: var(--lh-tight);
 }
 .download-steps {
   gap: var(--space-6);
@@ -222,8 +324,8 @@
   min-width: 0;
 }
 .download-steps h3 {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--fs-title-md);
+  line-height: var(--lh-title);
 }
 .download-steps strong {
   color: var(--text-primary);
@@ -235,7 +337,7 @@
   gap: var(--space-2);
   min-height: 32px;
   color: var(--link);
-  font-size: 14px;
+  font-size: var(--fs-body-md);
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -289,6 +391,9 @@
   }
   .auth-card {
     padding: var(--space-6) var(--space-4);
+  }
+  .doc-body > section {
+    padding: var(--space-4);
   }
   .step-actions > .button {
     flex: 1;

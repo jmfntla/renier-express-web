@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/layout/site-shell";
+import { Icon } from "@/components/ui/icon";
 import { SupportContactLink } from "@/components/content/support-contact-link";
 import {
   DocumentPage,
@@ -79,6 +80,9 @@ function supportSections(member: boolean): DocumentSection[] {
         <ul className="contact-list">
           {supportContacts.map((contact) => (
             <li key={contact.href}>
+              <span className="icon-tile">
+                <Icon name="chat" size={20} />
+              </span>
               <span className="muted type-small">Facebook</span>
               <SupportContactLink name={contact.name} href={contact.href} />
             </li>
