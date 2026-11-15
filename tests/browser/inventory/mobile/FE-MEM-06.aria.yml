@@ -18,9 +18,15 @@
 - main:
   - heading "Book a delivery" [level=1]
   - paragraph: Fields marked * are required.
-  - form "Book a delivery":
+  - 'heading "Step 1 of 4: Addresses" [level=2]'
+  - list "Booking steps":
+    - listitem: 1. Addresses
+    - listitem: 2. Parcel
+    - listitem: 3. Schedule
+    - listitem: 4. Review
+  - 'form "Book a delivery Step 1 of 4: Addresses"':
     - region "Service":
-      - heading "Service" [level=2]
+      - heading "Service" [level=3]
       - group "Service":
         - text: ""
         - radio "Scheduled pickup" [checked]
@@ -28,7 +34,7 @@
         - radio "Same-day pickup"
         - text: /Same-day pickup A nearby rider collects it today\. Closes at 8:\d+ PM\./
     - region "Pickup":
-      - heading "Pickup" [level=2]
+      - heading "Pickup" [level=3]
       - text: Pickup address
       - group "Pickup address":
         - paragraph: Home
@@ -37,7 +43,7 @@
         - button "Change pickup address"
       - text: "/Sender: Test Member · \\d+ \\d+ \\d+/"
     - region "Recipient":
-      - heading "Recipient" [level=2]
+      - heading "Recipient" [level=3]
       - text: Delivery address
       - combobox "Delivery address"
       - text: Recipient name
@@ -45,37 +51,7 @@
       - text: Recipient mobile
       - textbox "Recipient mobile"
       - text: "Format: 09XXXXXXXXX"
-    - region "Parcel":
-      - heading "Parcel" [level=2]
-      - text: What are you sending?
-      - textbox "What are you sending?"
-      - text: Length (cm)
-      - textbox "Length (cm)"
-      - text: Width (cm)
-      - textbox "Width (cm)"
-      - text: Height (cm)
-      - textbox "Height (cm)"
-      - text: Weight (kg)
-      - textbox "Weight (kg)"
-      - paragraph: /Max \d+ x \d+ x \d+ cm, up to 2 kg\./
-      - group: Add handling instructions (optional)
-    - region "Payment":
-      - heading "Payment" [level=2]
-      - text: Collect item payment on delivery
-      - paragraph: The rider collects the amount from the recipient.
-      - switch "Collect item payment on delivery"
-    - region "Schedule":
-      - heading "Schedule" [level=2]
-      - text: Pickup date
-      - textbox "Pickup date": /\d+-\d+-\d+/
-      - text: Bookings after 8:00 PM are picked up a day later. Delivery date
-      - textbox "Delivery date": /\d+-\d+-\d+/
-      - text: /Wed, Oct 2, \d+\. Space available\. Delivery time \(optional\)/
-      - combobox "Delivery time (optional)":
-        - option "Morning" [selected]
-        - option "Afternoon"
-        - option "Evening"
-        - option "Any time"
+    - button "Next"
   - complementary "Summary":
     - heading "Summary" [level=2]
     - term: From
@@ -90,7 +66,6 @@
     - definition: /₱\d+\.\d+/
     - term: Recipient pays
     - definition: /₱\d+\.\d+/
-    - button "Book delivery"
     - paragraph: Paid by the recipient on delivery.
 - contentinfo:
   - text: Renier Express
