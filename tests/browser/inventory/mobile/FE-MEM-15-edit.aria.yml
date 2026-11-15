@@ -21,7 +21,13 @@
   - group "Edit Home":
     - text: Edit Home Label
     - textbox "Label": Home
-    - text: Give each address its own name, like Home or Shop, so you can tell them apart when booking. Address
+    - text: Each name must be different.
+    - group "Suggested labels":
+      - button "Home" [pressed]
+      - button "Office"
+      - button "Shop"
+      - button "Warehouse"
+    - text: Address
     - group "Address":
       - paragraph: Test pickup address
       - button "Adjust on map"
@@ -30,8 +36,10 @@
     - textbox "Contact name": Pickup Contact
     - text: Contact mobile
     - textbox "Contact mobile": /\d+/
-    - text: "Format: 09XXXXXXXXX Notes for the rider (optional)"
-    - textbox "Notes for the rider (optional)": Keep these saved notes
+    - text: "The rider calls this number. Format: 09XXXXXXXXX Notes for the rider (optional)"
+    - textbox "Notes for the rider (optional)":
+      - /placeholder: Green gate beside the sari-sari store, ring twice
+      - text: Keep these saved notes
   - link "Cancel":
     - /url: /member/saved-addresses?type=pickup
   - button "Save address"

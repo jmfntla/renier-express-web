@@ -766,7 +766,7 @@ export const pageStates: PageState[] = [
       ]);
       await page.getByLabel(/^Label/).fill("Home");
       await page.getByRole("button", { name: "Save address" }).click();
-      await expect(page.getByText("Choose the address.")).toBeVisible();
+      await expect(page.getByText("Pick this address on the map before saving.")).toBeVisible();
     },
   },
   {
@@ -777,6 +777,7 @@ export const pageStates: PageState[] = [
       state.api.set({ "DELETE /api/customer/addresses/pickup-1": { json: { deleted: true } } });
       await memberPage(state, "/member/saved-addresses", ["button", { name: "Delete Home" }]);
       await state.page.getByRole("button", { name: "Delete Home" }).click();
+      await state.page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
       await expect(state.page.getByText("Home deleted.")).toBeVisible();
     },
   },
@@ -788,7 +789,7 @@ export const pageStates: PageState[] = [
       state.api.set({ "GET /api/customer/bookings": { json: factories.ordersPage(orders) } });
       await memberPage(state, "/member/profile", ["heading", { name: "Profile" }]);
       await expect(state.page.getByRole("switch", { name: "Booking updates: Push" })).toBeVisible();
-      await expect(state.page.getByRole("term").first()).toHaveText("Ongoing");
+      await expect(state.page.getByRole("term").first()).toHaveText("Total bookings");
     },
   },
   {
@@ -817,6 +818,28 @@ export const pageStates: PageState[] = [
       await page.getByRole("button", { name: "Change password" }).click();
       await page.locator("#new-password").fill("Malolos2026#");
       await expect(page.getByRole("list", { name: "Password rules" })).toBeVisible();
+    },
+  },
+  {
+    id: "FE-MEM-19",
+    title: "Delete account, no request yet",
+    account: "approved",
+    setup: async (state) => {
+      state.api.set({
+        "GET /api/customer/me/deletion-request": { body: "null", contentType: "application/json" },
+      });
+      await memberPage(state, "/member/delete-account", ["button", { name: "Request deletion" }]);
+    },
+  },
+  {
+    id: "FE-MEM-19-pending",
+    title: "Delete account, request waiting for review",
+    account: "approved",
+    setup: async (state) => {
+      state.api.set({
+        "GET /api/customer/me/deletion-request": { json: factories.deletionRequest() },
+      });
+      await memberPage(state, "/member/delete-account", ["button", { name: "Cancel request" }]);
     },
   },
 ];

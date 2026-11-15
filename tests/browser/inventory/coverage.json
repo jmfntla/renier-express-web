@@ -24,10 +24,12 @@
     "button \"Delete notification: Delivery update 9\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Out for delivery\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delivered\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"Download my data\"": "account-lifecycle.spec.ts › Download my data › saves the export as a dated JSON file and says it is ready",
     "button \"Enlarge delivery proof photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Enlarge pickup proof photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Enlarge recipient signature\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Go to Home\"": "onboarding-offline.spec.ts › a new member sees the guide once and finishing it is saved on the account",
+    "button \"Home\"": "addresses.spec.ts › label suggestions fill the label: places for pickup, the name for a recipient",
     "button \"Keep booking\"": "order-actions.spec.ts › cancellation asks first, keeps focus safe, and cannot close while the request is pending",
     "button \"Keep current date\"": "controls.spec.ts › the reschedule dialog closes with Keep current date or Escape and sends nothing",
     "button \"Load more\"": "notification-panel.spec.ts › inbox recovers from loading and errors, contains long titles, and pages within the panel",
@@ -35,12 +37,14 @@
     "button \"Next\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Notifications\"": "notification-panel.spec.ts › bell opens an inbox without navigation; logo and Help preserve the session",
     "button \"Notifications, unread\"": "customer-queries.spec.ts › inbox mutations refresh the unread dot",
+    "button \"Office\"": "addresses.spec.ts › label suggestions fill the label: places for pickup, the name for a recipient",
     "button \"Ongoing\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Previous\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Save changes\"": "profile-validation.spec.ts › repeated profile submissions send one request and failure unlocks correction",
     "button \"Send another code\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
     "button \"Send code\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
     "button \"Set new password\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
+    "button \"Shop\"": "addresses.spec.ts › label suggestions fill the label: places for pickup, the name for a recipient",
     "button \"Show current password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
     "button \"Show new password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
     "button \"Show password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
@@ -50,6 +54,7 @@
     "button \"Submit rating\"": "order-actions.spec.ts › rating is inline, needs a star, submits once and shows the saved rating",
     "button \"Update password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
     "button \"Use a different email\"": "profile-validation.spec.ts › a pending email change shows on load and can be cancelled",
+    "button \"Warehouse\"": "addresses.spec.ts › label suggestions fill the label: places for pickup, the name for a recipient",
     "button /Delete notification: Delivery update \\d+/": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button /Delivery update 0 \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "button /Delivery update 1 \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
@@ -70,6 +75,7 @@
     "link \"Call rider\"": "order-tracking.spec.ts › out for delivery leads with the rider and the live state, never coordinates",
     "link \"Continue without saving\"": "onboarding-offline.spec.ts › if saving the guide fails, the member can continue and open it again later",
     "link \"Create an account\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
+    "link \"Delete account\"": "account-lifecycle.spec.ts › Delete account › Profile links to the request page, which explains what happens",
     "link \"Delivery guidelines\"": "controls.spec.ts › the public header and the footer open their pages",
     "link \"Forgot password?\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
     "link \"Help\"": "controls.spec.ts › the public header and the footer open their pages",
@@ -97,6 +103,10 @@
     "radio \"4 of 5 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
     "radio \"5 of 5 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
     "searchbox \"Search orders\"": "website-navigation.spec.ts › Home uses only existing endpoints and the navbar search opens the Orders page",
+    "switch \"Account and security: Email\"": "preferences.spec.ts › the Email switch saves only the email channel and says where emails go",
+    "switch \"Booking updates: Email\"": "preferences.spec.ts › the Email switch saves only the email channel and says where emails go",
+    "switch \"Delivery updates: Email\"": "preferences.spec.ts › the Email switch saves only the email channel and says where emails go",
+    "switch \"Promotions: Email\"": "preferences.spec.ts › the Email switch saves only the email channel and says where emails go",
     "textbox \"6-digit code\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
     "textbox \"Comment (optional)\"": "order-actions.spec.ts › rating is inline, needs a star, submits once and shows the saved rating",
     "textbox \"Confirm new password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
@@ -329,7 +339,7 @@
     "FE-MEM-15": {
       "priority": "P1",
       "controls": {
-        "button \"Delete Home\"": "addresses.spec.ts › delete needs no confirmation and the card becomes a line naming what was removed",
+        "button \"Delete Home\"": "addresses.spec.ts › a confirmed delete turns the card into a line naming what was removed",
         "link \"Add pickup address\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields",
         "link \"Edit Home\"": "addresses.spec.ts › edit keeps the place and type, sends no Default, and returns to the list",
         "link \"Pickup addresses (1)\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields",
@@ -648,6 +658,23 @@
       "priority": "P1",
       "controls": {
         "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member sees one way to book on the empty Orders page"
+      }
+    },
+    "FE-MEM-19": {
+      "priority": "P1",
+      "controls": {
+        "link \"Profile\"": "account-lifecycle.spec.ts › Delete account › Profile links to the request page, which explains what happens",
+        "textbox \"Reason (optional)\"": "account-lifecycle.spec.ts › Delete account › a sent request shows as pending with the reason and password sent once",
+        "textbox \"Current password\"": "account-lifecycle.spec.ts › Delete account › the current password is required, and a wrong one shows the backend message",
+        "button \"Show current password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+        "button \"Request deletion\"": "account-lifecycle.spec.ts › Delete account › the current password is required, and a wrong one shows the backend message"
+      }
+    },
+    "FE-MEM-19-pending": {
+      "priority": "P1",
+      "controls": {
+        "link \"Profile\"": "account-lifecycle.spec.ts › Delete account › Profile links to the request page, which explains what happens",
+        "button \"Cancel request\"": "account-lifecycle.spec.ts › Delete account › a pending request can be cancelled; keeping it sends nothing"
       }
     }
   }
