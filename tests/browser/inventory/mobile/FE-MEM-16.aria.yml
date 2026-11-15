@@ -20,9 +20,12 @@
   - region "Your details":
     - heading "Your details" [level=2]
     - paragraph: Test Member
-    - paragraph: Verified DCPH member
+    - paragraph: member@example.invalid
+    - paragraph: /\d+ \d+ \d+/
     - button "Change photo"
     - paragraph: /JPEG, PNG or WebP, up to \d+ MB\./
+    - heading "Verified DCPH member" [level=3]
+    - paragraph: Your account is active.
     - text: Full name
     - textbox "Full name": Test Member
     - text: Mobile number
@@ -30,12 +33,21 @@
     - button "Save changes"
   - region "Your orders":
     - heading "Your orders" [level=2]
-    - term: Ongoing
-    - definition: "2"
-    - term: Delivered
+    - term: Total bookings
+    - definition: "3"
+    - term: Completed
     - definition: "1"
-    - term: Cancelled
-    - definition: "0"
+    - term: Active
+    - definition: "2"
+  - region "Your account":
+    - heading "Your account" [level=2]
+    - paragraph: Download my data
+    - paragraph: A file with your profile, addresses, bookings and notifications.
+    - button "Download my data"
+    - paragraph: Delete account
+    - paragraph: Ask an administrator to delete your account. Booking records are kept.
+    - link "Delete account":
+      - /url: /member/delete-account
   - region "Sign-in and security":
     - heading "Sign-in and security" [level=2]
     - paragraph: Email
@@ -48,35 +60,44 @@
     - paragraph: Choose how you hear about each kind of update. Changes save as you make them.
     - table:
       - rowgroup:
-        - row "Updates In-app Push":
+        - row "Updates In-app Push Email":
           - columnheader "Updates"
           - columnheader "In-app"
           - columnheader "Push"
+          - columnheader "Email"
       - rowgroup:
-        - 'row "Booking updates Confirmations, reschedules and booking changes. Booking updates: In-app Booking updates: Push"':
+        - 'row "Booking updates Confirmations, reschedules and booking changes. Booking updates: In-app Booking updates: Push Booking updates: Email"':
           - rowheader "Booking updates Confirmations, reschedules and booking changes."
           - 'cell "Booking updates: In-app"':
             - 'switch "Booking updates: In-app" [checked]'
           - 'cell "Booking updates: Push"':
             - 'switch "Booking updates: Push" [checked]'
-        - 'row "Delivery updates Status changes, pickups and proof of delivery. Delivery updates: In-app Delivery updates: Push"':
+          - 'cell "Booking updates: Email"':
+            - 'switch "Booking updates: Email"'
+        - 'row "Delivery updates Status changes, pickups and proof of delivery. Delivery updates: In-app Delivery updates: Push Delivery updates: Email"':
           - rowheader "Delivery updates Status changes, pickups and proof of delivery."
           - 'cell "Delivery updates: In-app"':
             - 'switch "Delivery updates: In-app" [checked]'
           - 'cell "Delivery updates: Push"':
             - 'switch "Delivery updates: Push" [checked]'
-        - 'row "Account and security Sign-in, profile and account alerts. Account and security: In-app Account and security: Push"':
+          - 'cell "Delivery updates: Email"':
+            - 'switch "Delivery updates: Email"'
+        - 'row "Account and security Sign-in, profile and account alerts. Account and security: In-app Account and security: Push Account and security: Email"':
           - rowheader "Account and security Sign-in, profile and account alerts."
           - 'cell "Account and security: In-app"':
             - 'switch "Account and security: In-app" [checked]'
           - 'cell "Account and security: Push"':
             - 'switch "Account and security: Push" [checked]'
-        - 'row "Promotions News, offers and announcements. Promotions: In-app Promotions: Push"':
+          - 'cell "Account and security: Email"':
+            - 'switch "Account and security: Email"'
+        - 'row "Promotions News, offers and announcements. Promotions: In-app Promotions: Push Promotions: Email"':
           - rowheader "Promotions News, offers and announcements."
           - 'cell "Promotions: In-app"':
             - 'switch "Promotions: In-app"'
           - 'cell "Promotions: Push"':
             - 'switch "Promotions: Push"'
+          - 'cell "Promotions: Email"':
+            - 'switch "Promotions: Email"'
 - contentinfo:
   - text: Renier Express
   - navigation "Information":

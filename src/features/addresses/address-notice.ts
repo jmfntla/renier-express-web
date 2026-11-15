@@ -2,8 +2,9 @@
 // Kept in memory only: it is account data, so never in storage or the URL.
 let pending: { id: string; message: string } | undefined;
 
-export function noteSaved(id: string, label: string) {
-  pending = { id, message: `${label} saved.` };
+/** "Home saved." after adding, "Home updated." after an edit, as the app says. */
+export function noteSaved(id: string, label: string, updated = false) {
+  pending = { id, message: `${label} ${updated ? "updated" : "saved"}.` };
 }
 
 export function takeSavedNote() {

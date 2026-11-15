@@ -7,7 +7,7 @@ import {
   signInAs,
 } from "./support";
 
-const original = factories.preferences({ marketing: { inApp: true, push: false } });
+const original = factories.preferences({ marketing: { inApp: true, push: false, email: false } });
 test.beforeEach(async ({ context }) => {
   await signInAs(context);
 });
@@ -40,7 +40,7 @@ test("preferences change only one channel and persist across refresh without req
   });
   await page.goto("/member/profile");
   const table = page.getByRole("region", { name: "Notifications" });
-  await expect(table.getByRole("switch")).toHaveCount(8);
+  await expect(table.getByRole("switch")).toHaveCount(12);
   const push = table.getByRole("switch", { name: "Promotions: Push", exact: true });
   await expect(push).not.toBeChecked();
   await Promise.all([
@@ -124,11 +124,11 @@ test("a failed load shows the backend message and Try again in place of the tabl
   await expect(table.getByRole("alert")).toContainText("Settings are unavailable right now.");
   api.set({ "GET /api/customer/me/notification-preferences": { json: original } });
   await table.getByRole("button", { name: "Try again" }).click();
-  await expect(table.getByRole("switch")).toHaveCount(8);
+  await expect(table.getByRole("switch")).toHaveCount(12);
 });
 
 // The backend returns these four categories directly (inside its transport envelope).
-// Do not run this response through the website factory: it would strip email first.
+// Without email the Email column is left out; with it, it shows.
 const backendDefaults = {
   booking: { inApp: true, push: true },
   delivery: { inApp: true, push: true },
@@ -204,4 +204,34 @@ test("loading notification settings has an accessible status", async ({ page, ap
   } finally {
     release();
   }
+});
+
+test("the Email switch saves only the email channel and says where emails go", async ({
+  page,
+  context,
+  api,
+}) => {
+  await signInAs(context, "unconfirmed");
+  let state = factories.preferences();
+  const writes = expectRequests(page, "PATCH", "/api/customer/me/notification-preferences");
+  api.set({
+    "GET /api/customer/me/notification-preferences": () => ({ json: state }),
+    "PATCH /api/customer/me/notification-preferences": () => {
+      state = { ...state, delivery: { ...state.delivery, email: true } };
+      return { json: state };
+    },
+  });
+  await page.goto("/member/profile#notifications");
+  const section = page.getByRole("region", { name: "Notifications" });
+  await expect(section.getByRole("columnheader", { name: "Email" })).toBeVisible();
+  const email = section.getByRole("switch", { name: "Delivery updates: Email" });
+  await expect(email).not.toBeChecked();
+  await email.click();
+  await expect(
+    section.getByRole("row").filter({ hasText: "Delivery updates" }).getByRole("status"),
+  ).toHaveText("Saved");
+  await expect(email).toBeChecked();
+  await writes.toHaveBodies([{ delivery: { email: true } }]);
+  await expect(section).toContainText("Emails go only to a confirmed email address.");
+  await expectNoHorizontalScroll(page);
 });

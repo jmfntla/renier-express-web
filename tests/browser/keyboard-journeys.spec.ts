@@ -271,6 +271,10 @@ test("saved address edit and delete using only the keyboard", async ({ page, con
   await edits.toHaveCount(1);
   expect(edits.bodies()[0]).toMatchObject({ label: "Main home", isDefault: false });
   await activate(page, page.getByRole("button", { name: "Delete Main home" }));
+  // The confirmation opens on Cancel, as the app asks first.
+  const dialog = page.getByRole("alertdialog", { name: "Delete Main home?" });
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await activate(page, dialog.getByRole("button", { name: "Delete", exact: true }));
   await deletes.toHaveCount(1);
   await expect(page.getByRole("status").filter({ hasText: "Main home deleted." })).toBeFocused();
   await expect(page.getByText("No pickup addresses yet.")).toBeVisible();

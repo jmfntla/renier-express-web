@@ -196,6 +196,8 @@ it("a searched place commits on choice and a new recipient is saved once", async
     addressType: "recipient",
     personName: "Grace Villanueva",
     contactNumber: "09185550177",
+    // Always sent, so clearing a note clears it (renier-express 0fc7b63).
+    notes: "",
     isDefault: false,
   });
   expect(takeSavedNote()).toEqual({ id: "new", message: "Grace saved." });

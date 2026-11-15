@@ -6,6 +6,8 @@ import type { MemberProfile } from "@/lib/api/contracts";
 import { useMember } from "@/features/auth/member-session";
 import { MemberAvatar } from "@/components/brand/member-avatar";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { mobileNumber } from "@/lib/format";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -118,12 +120,21 @@ export function AvatarControl() {
         <MemberAvatar name={member.fullName} url={member.avatarUrl} large />
       </span>
       <div className="avatar-text">
-        <p className="type-body-strong">{member.fullName}</p>
-        <p className="muted type-small">
-          {approved
-            ? "Verified DCPH member"
-            : "Awaiting approval. You can update your details while you wait."}
+        <p className="type-heading-2 avatar-name">{member.fullName}</p>
+        <p className="avatar-line">
+          {member.email}
+          {approved && (
+            <span className="avatar-verified" title="Verified DCPH member">
+              <Icon name="verified" size={16} />
+            </span>
+          )}
         </p>
+        {member.contactNumber && (
+          <p className="avatar-line">
+            <Icon name="call" size={16} />
+            {mobileNumber(member.contactNumber)}
+          </p>
+        )}
         <input
           ref={input}
           type="file"

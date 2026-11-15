@@ -21,14 +21,20 @@
   - group "Add pickup address":
     - text: Add pickup address Label
     - textbox "Label" [invalid]: Home
-    - text: Give each address its own name, like Home or Shop, so you can tell them apart when booking. You already have a pickup address called Home. Use another name. Address
+    - text: Each name must be different. You already have an address called Home. Use a different name, such as Home, Malolos.
+    - group "Suggested labels":
+      - button "Office"
+      - button "Shop"
+      - button "Warehouse"
+    - text: Address
     - combobox "Address" [invalid]
-    - text: Choose the address. Contact name
+    - text: Pick this address on the map before saving. Contact name
     - textbox "Contact name": Test Member
     - text: Contact mobile
     - textbox "Contact mobile": /\d+/
-    - text: "Format: 09XXXXXXXXX Notes for the rider (optional)"
-    - textbox "Notes for the rider (optional)"
+    - text: "The rider calls this number. Format: 09XXXXXXXXX Notes for the rider (optional)"
+    - textbox "Notes for the rider (optional)":
+      - /placeholder: Green gate beside the sari-sari store, ring twice
   - link "Cancel":
     - /url: /member/saved-addresses?type=pickup
   - button "Save address"

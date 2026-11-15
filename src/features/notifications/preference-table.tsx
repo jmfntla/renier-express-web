@@ -24,7 +24,8 @@ const CATEGORIES = [
   { id: "marketing", title: "Promotions", text: "News, offers and announcements." },
 ] as const;
 type Category = (typeof CATEGORIES)[number]["id"];
-type Channel = "inApp" | "push";
+type Channel = "inApp" | "push" | "email";
+const CHANNEL_NAMES: Record<Channel, string> = { inApp: "In-app", push: "Push", email: "Email" };
 type RowState = { saving?: boolean; message?: string; failed?: boolean };
 
 function Switch({
@@ -107,6 +108,13 @@ export function PreferenceTable() {
     }
   }
 
+  // The backend adds an opt-in email switch per category (renier-express
+  // d06bdd5); the column shows only when every category reports one.
+  const withEmail = Boolean(
+    query.data && CATEGORIES.every((category) => query.data[category.id].email !== undefined),
+  );
+  const channels: Channel[] = withEmail ? ["inApp", "push", "email"] : ["inApp", "push"];
+
   return (
     <section className="card profile-card" id="notifications" aria-labelledby="notifications-title">
       <h2 id="notifications-title" className="type-heading-2">
@@ -135,8 +143,11 @@ export function PreferenceTable() {
           <thead>
             <tr>
               <th scope="col">Updates</th>
-              <th scope="col">In-app</th>
-              <th scope="col">Push</th>
+              {channels.map((channel) => (
+                <th key={channel} scope="col">
+                  {CHANNEL_NAMES[channel]}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -155,11 +166,11 @@ export function PreferenceTable() {
                       {row.message}
                     </span>
                   </th>
-                  {(["inApp", "push"] as const).map((channel) => (
+                  {channels.map((channel) => (
                     <td key={channel}>
                       <Switch
-                        label={`${category.title}: ${channel === "inApp" ? "In-app" : "Push"}`}
-                        checked={query.data[category.id][channel]}
+                        label={`${category.title}: ${CHANNEL_NAMES[channel]}`}
+                        checked={query.data[category.id][channel] ?? false}
                         disabled={disabled}
                         onChange={(value) => void update(category.id, channel, value)}
                       />
@@ -168,16 +179,19 @@ export function PreferenceTable() {
                 </tr>
               );
             })}
-            <BrowserAlertsRow />
+            <BrowserAlertsRow withEmail={withEmail} />
           </tbody>
         </table>
+      )}
+      {withEmail && member.emailVerifiedAt === null && (
+        <p className="muted type-small">Emails go only to a confirmed email address.</p>
       )}
     </section>
   );
 }
 
 /** Push in this browser: a row only when it can be turned on here. */
-export function BrowserAlertsRow() {
+export function BrowserAlertsRow({ withEmail = false }: { withEmail?: boolean }) {
   const push = useBrowserPush();
   if (!push?.status?.available || !push.supported || push.permission === "denied") return null;
   const enabled = push.status.registered;
@@ -205,6 +219,7 @@ export function BrowserAlertsRow() {
           onChange={(value) => void push.change(value)}
         />
       </td>
+      {withEmail && <td />}
     </tr>
   );
 }

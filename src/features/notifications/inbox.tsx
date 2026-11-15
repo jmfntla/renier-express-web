@@ -18,6 +18,16 @@ import { noticeOrderId, notificationsKey, useNotifications } from "./notificatio
 type Pages = InfiniteData<Notice[], number>;
 
 /**
+ * The order's reference shows once, in the row's last line, so the app
+ * (notifications_screen.dart) takes it and the order id out of the text.
+ */
+export function withoutReferences(body: string, references: (string | undefined)[]) {
+  let text = body;
+  for (const reference of references) if (reference) text = text.split(reference).join("");
+  return text.replace(/ {2,}/g, " ").trim();
+}
+
+/**
  * The floating inbox (shell-and-public.md §3.3). Each row is one link that
  * marks the notification read and opens its order. Delete removes one row at
  * once; Clear all asks first.
@@ -215,7 +225,10 @@ export function Inbox({ onClose }: { onClose: (returnFocus: boolean) => void }) 
               const orderId = noticeOrderId(item);
               const order = orderId ? orderById.get(orderId) : undefined;
               const href = orderId ? `/member/bookings/${orderId}` : undefined;
-              const detail = order ? `${order.recipientName} · ${item.body}` : item.body;
+              const body = order
+                ? withoutReferences(item.body, [order.referenceCode, orderId])
+                : item.body;
+              const detail = order ? `${order.recipientName} · ${body}` : body;
               const meta = [relativeTimestamp(item.createdAt), order?.referenceCode]
                 .filter(Boolean)
                 .join(" · ");

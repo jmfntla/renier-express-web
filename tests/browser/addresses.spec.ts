@@ -90,7 +90,21 @@ test("an empty list has one Add button inside it", async ({ page, api }) => {
   await expect(page.getByRole("link", { name: "Add pickup address" })).toHaveCount(1);
 });
 
-test("delete needs no confirmation and the card becomes a line naming what was removed", async ({
+test("delete asks first, as the app does; Cancel sends nothing", async ({ page }) => {
+  const deletes = expectRequests(page, "DELETE", "/api/customer/addresses/pickup-1");
+  await page.goto("/member/saved-addresses");
+  await page.getByRole("button", { name: "Delete Home" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Delete Home?" });
+  await expect(dialog).toContainText(
+    "This removes the saved address. Bookings already made with it are not affected.",
+  );
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Home", exact: true })).toBeVisible();
+  expect(deletes.count).toBe(0);
+});
+
+test("a confirmed delete turns the card into a line naming what was removed", async ({
   page,
   api,
 }) => {
@@ -98,6 +112,7 @@ test("delete needs no confirmation and the card becomes a line naming what was r
   api.set({ "DELETE /api/customer/addresses/pickup-1": { json: { deleted: true } } });
   await page.goto("/member/saved-addresses");
   await page.getByRole("button", { name: "Delete Home" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   const line = page.getByRole("status").filter({ hasText: "Home deleted." });
   await expect(line).toBeFocused();
   await expect(page.getByRole("heading", { name: "Home", exact: true })).toHaveCount(0);
@@ -115,6 +130,7 @@ test("a refused delete keeps the card with the backend message", async ({ page, 
   });
   await page.goto("/member/saved-addresses");
   await page.getByRole("button", { name: "Delete Home" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   const card = page.getByRole("listitem").filter({ hasText: "Test pickup address" });
   await expect(card.getByRole("alert")).toHaveText("Address not found");
   await expect(card.getByRole("button", { name: "Delete Home" })).toBeEnabled();
@@ -134,6 +150,7 @@ test("a lost delete is checked by reading the list, never resent", async ({ page
   });
   await page.goto("/member/saved-addresses");
   await page.getByRole("button", { name: "Delete Home" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("We couldn't confirm the delete.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Delete Shop" })).toBeDisabled();
   await page.getByRole("button", { name: "Check if it was deleted" }).click();
@@ -166,7 +183,7 @@ test("edit keeps the place and type, sends no Default, and returns to the list",
   await page.getByLabel(/^Label/).fill("Main home");
   await page.getByRole("button", { name: "Save address" }).click();
   await expect(page).toHaveURL(/\/member\/saved-addresses\?type=pickup$/);
-  await expect(page.getByRole("status").filter({ hasText: "Main home saved." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Main home updated." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Main home" })).toBeVisible();
   await edits.toHaveCount(1);
   const sent = edits.bodies()[0];
@@ -184,6 +201,49 @@ test("edit keeps the place and type, sends no Default, and returns to the list",
   expect(sent).not.toHaveProperty("id");
 });
 
+test("clearing the notes sends them empty so the old note does not stay", async ({ page, api }) => {
+  const edits = expectRequests(page, "PATCH", "/api/customer/addresses/pickup-1");
+  api.set({ "PATCH /api/customer/addresses/pickup-1": { json: { ...pickup, notes: "" } } });
+  await page.goto("/member/saved-addresses/pickup-1/edit");
+  await page.getByLabel(/^Notes for the rider/).fill("");
+  await page.getByRole("button", { name: "Save address" }).click();
+  await edits.toHaveCount(1);
+  expect(edits.bodies()[0]).toMatchObject({ notes: "" });
+});
+
+test("a place outside the delivery area cannot be saved", async ({ page, api }) => {
+  const edits = expectRequests(page, "PATCH", "/api/customer/addresses/pickup-1");
+  api.set({
+    "GET /api/customer/addresses": {
+      json: [{ ...pickup, latitude: 10.3, longitude: 123.9 }, shop, recipient],
+    },
+  });
+  await page.goto("/member/saved-addresses/pickup-1/edit");
+  await page.getByRole("button", { name: "Save address" }).click();
+  await expect(
+    page.getByText(
+      "The address selected is not covered by Renier Express. Please select an address inside the geographic scope of Renier Express.",
+    ),
+  ).toBeVisible();
+  expect(edits.count).toBe(0);
+});
+
+test("label suggestions fill the label: places for pickup, the name for a recipient", async ({
+  page,
+}) => {
+  await page.goto("/member/saved-addresses/new?type=pickup");
+  const pickupSuggestions = page.getByRole("group", { name: "Suggested labels" });
+  // Home and Shop are taken by saved pickup addresses.
+  await expect(pickupSuggestions.getByRole("button")).toHaveText(["Office", "Warehouse"]);
+  await pickupSuggestions.getByRole("button", { name: "Warehouse" }).click();
+  await expect(page.getByLabel(/^Label/)).toHaveValue("Warehouse");
+  await page.goto("/member/saved-addresses/new?type=recipients");
+  await page.getByLabel(/^Contact name/).fill("Maria Santos");
+  await expect(
+    page.getByRole("group", { name: "Suggested labels" }).getByRole("button"),
+  ).toHaveText(["Maria Santos"]);
+});
+
 test("problems show at their fields: a used label, a missing name and a bad number", async ({
   page,
 }) => {
@@ -194,7 +254,9 @@ test("problems show at their fields: a used label, a missing name and a bad numb
   await page.getByLabel(/^Contact mobile/).fill("0912");
   await page.getByRole("button", { name: "Save address" }).click();
   await expect(
-    page.getByText("You already have a pickup address called Shop. Use another name."),
+    page.getByText(
+      "You already have an address called Shop. Use a different name, such as Shop, Malolos.",
+    ),
   ).toBeVisible();
   await expect(page.getByLabel(/^Label/)).toBeFocused();
   await expect(page.getByLabel(/^Contact name/)).toHaveAccessibleDescription(/Enter a name\./);
@@ -203,7 +265,7 @@ test("problems show at their fields: a used label, a missing name and a bad numb
   );
   // The same label is fine in the other list.
   await page.getByLabel(/^Label/).fill("Office");
-  await expect(page.getByText(/already have a pickup address/)).toHaveCount(0);
+  await expect(page.getByText(/already have an address/)).toHaveCount(0);
   expect(edits.count).toBe(0);
 });
 
@@ -217,7 +279,7 @@ test("a new pickup address starts with the member's details and needs a place", 
   await expect(page.getByLabel(/^Contact mobile/)).toHaveValue("09123456789");
   await page.getByLabel(/^Label/).fill("Warehouse");
   await page.getByRole("button", { name: "Save address" }).click();
-  await expect(page.getByText("Choose the address.")).toBeVisible();
+  await expect(page.getByText("Pick this address on the map before saving.")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Address" })).toBeFocused();
   expect(creates.count).toBe(0);
   await page.goto("/member/saved-addresses/new?type=recipients");
@@ -237,7 +299,7 @@ test("an address the app saved without a map point asks for one before saving", 
     page.getByText("This address isn't on the map yet. Choose it on the map before saving."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Save address" }).click();
-  await expect(page.getByText("Choose the address.")).toBeVisible();
+  await expect(page.getByText("Pick this address on the map before saving.")).toBeVisible();
 });
 
 test("Cancel with changes asks first; Keep editing keeps them", async ({ page }) => {
