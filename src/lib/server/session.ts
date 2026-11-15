@@ -3,7 +3,12 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { NextResponse } from "next/server";
-import { profileSchema, type MemberProfile, memberDestination } from "@/lib/api/contracts";
+import {
+  profileSchema,
+  type MemberProfile,
+  memberDestination,
+  safeReturnTo,
+} from "@/lib/api/contracts";
 import { ApiError, upstream } from "./http";
 import { serverEnvironment } from "./env";
 
@@ -53,7 +58,28 @@ export const pageSession = cache(async () => {
   const token = (await cookies()).get(sessionCookieName())?.value;
   return resolveSession(token);
 });
-export async function requirePageSession(path = "/member", allowPending = false) {
+/** The page a member must accept new terms on (renier-express app.dart /account/terms-update). */
+export const TERMS_UPDATE_PATH = "/member/terms-update";
+
+/** The terms update page, with the page the member was going to. */
+export function termsUpdateHref(returnTo: string) {
+  const destination = safeReturnTo(returnTo);
+  if (new URL(destination, "https://local.invalid").pathname === TERMS_UPDATE_PATH)
+    return TERMS_UPDATE_PATH;
+  return `${TERMS_UPDATE_PATH}?returnTo=${encodeURIComponent(destination)}`;
+}
+
+/**
+ * The signed-in member for a page under /member. As in the app's router, a
+ * member who has to accept new terms reaches only the terms update page (the
+ * public Terms of Service and Privacy Policy stay open) until they accept,
+ * whatever their approval state. `termsUpdate` is set by that page alone.
+ */
+export async function requirePageSession(
+  path = "/member",
+  allowPending = false,
+  { termsUpdate = false } = {},
+) {
   let session;
   try {
     session = await pageSession();
@@ -61,6 +87,10 @@ export async function requirePageSession(path = "/member", allowPending = false)
     if (error instanceof ApiError && [401, 403].includes(error.status))
       redirect(`/login?returnTo=${encodeURIComponent(path)}`);
     throw error; // An outage is not an empty account or an invalid password.
+  }
+  if (session.profile.termsAcceptanceRequired === true) {
+    if (!termsUpdate) redirect(termsUpdateHref(path));
+    return session;
   }
   if (session.profile.registrationStatus === "rejected")
     redirect(memberDestination(session.profile));
@@ -86,4 +116,14 @@ export async function optionalPageSession() {
 export async function redirectSignedIn() {
   const session = await optionalPageSession();
   if (session) redirect(memberDestination(session.profile));
+}
+
+/**
+ * For public pages other than the Terms of Service and Privacy Policy: a
+ * signed-in member who has to accept new terms goes to the terms update page
+ * first, as the app's router sends them.
+ */
+export async function redirectWhileTermsPending() {
+  const session = await optionalPageSession();
+  if (session?.profile.termsAcceptanceRequired === true) redirect(TERMS_UPDATE_PATH);
 }

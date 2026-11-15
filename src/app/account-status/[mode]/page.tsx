@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AuthShell } from "@/components/layout/auth-shell";
 import { ButtonLink } from "@/components/ui/button";
+import { AuthPin } from "@/features/auth/auth-pin";
 import { DirectSignOut } from "@/features/auth/logout-button";
-import { optionalPageSession, pageSession } from "@/lib/server/session";
+import { optionalPageSession, pageSession, TERMS_UPDATE_PATH } from "@/lib/server/session";
 import { ApiError } from "@/lib/server/http";
 
 export const dynamic = "force-dynamic";
@@ -33,10 +34,15 @@ async function Rejected() {
     throw error;
   });
   if (session.profile.registrationStatus !== "rejected") redirect("/member");
+  // As in the app, new terms are accepted before anything else is shown.
+  if (session.profile.termsAcceptanceRequired === true) redirect(TERMS_UPDATE_PATH);
   return (
     <AuthShell minimal>
       <div className="form auth-form">
-        <h1>Registration not approved</h1>
+        <div className="auth-head">
+          <AuthPin />
+          <h1>Registration not approved</h1>
+        </div>
         <div className="notice notice-danger reason">
           <p className="type-small reason-label">Reason from our team</p>
           <p>
@@ -78,6 +84,7 @@ async function Suspended() {
     <AuthShell minimal>
       <div className="form auth-form">
         <div className="auth-head">
+          <AuthPin />
           <h1>Account suspended</h1>
           <p className="muted">
             You can&apos;t sign in or book deliveries while your account is suspended. Contact the

@@ -37,6 +37,7 @@ export function RecoveryForm() {
   const [error, setError] = useState("");
   const [resend, setResend] = useState({ busy: false, message: "", failed: false });
   const heading = useRef<HTMLHeadingElement>(null);
+  const alert = useRef<HTMLDivElement>(null);
   // The heading changes with the step; it takes focus after a move, not on load.
   const [moved, setMoved] = useState(false);
   const request = useForm({
@@ -55,6 +56,11 @@ export function RecoveryForm() {
   useEffect(() => {
     if (moved) heading.current?.focus();
   }, [step, moved]);
+  // A refusal (a wrong or expired code, which is also how the backend answers
+  // a suspended account) is read out and takes focus, as on Sign in.
+  useEffect(() => {
+    if (error) alert.current?.focus();
+  }, [error]);
 
   function go(next: Step) {
     setMoved(true);
@@ -113,7 +119,7 @@ export function RecoveryForm() {
   });
 
   const problem = error && (
-    <div className="notice notice-danger" role="alert">
+    <div ref={alert} tabIndex={-1} className="notice notice-danger" role="alert">
       {error}
     </div>
   );

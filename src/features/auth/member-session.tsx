@@ -107,12 +107,18 @@ function SessionMonitor({
       sessionNavigation(() => window.location.reload());
       return;
     }
-    if (session.data.profile.registrationStatus !== profile.registrationStatus) router.refresh();
+    // The page's server guard decides where an approval, a rejection or new
+    // terms to accept (the terms gate) take the member.
+    const changed =
+      session.data.profile.registrationStatus !== profile.registrationStatus ||
+      session.data.profile.termsAcceptanceRequired !== profile.termsAcceptanceRequired;
+    if (changed) router.refresh();
   }, [
     session.error,
     session.data,
     profile.id,
     profile.registrationStatus,
+    profile.termsAcceptanceRequired,
     client,
     pathname,
     router,

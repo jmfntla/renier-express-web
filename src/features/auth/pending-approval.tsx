@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { EmailReminder } from "@/features/profile/email-reminder";
+import { AuthPin } from "./auth-pin";
 import { useMember, useSessionProblem } from "./member-session";
 
 /**
@@ -19,6 +20,7 @@ export function PendingApproval() {
     <div className="auth-page">
       <section className="card auth-card pending" aria-labelledby="pending-title">
         <div className="auth-head">
+          <AuthPin />
           <h1 id="pending-title">We&apos;re checking your membership</h1>
           <p className="muted">
             This usually takes 1 to 2 business days. We&apos;ll notify you here when your account is

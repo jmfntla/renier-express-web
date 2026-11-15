@@ -1,4 +1,11 @@
-import { test, expect, expectNoHorizontalScroll, expectRequests, tab } from "./support";
+import {
+  test,
+  expect,
+  expectNoHorizontalScroll,
+  expectRequests,
+  sessionCookie,
+  tab,
+} from "./support";
 
 test("sign-in is usable, validates and contains no development captions", async ({
   page,
@@ -234,6 +241,40 @@ test("password reset sends a code, then sets a new password with it", async ({ p
   await page.getByRole("link", { name: "Sign in" }).last().click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByLabel("Email", { exact: true })).toHaveValue("member@example.invalid");
+});
+
+test("a suspended account's reset shows the backend's refusal and signs no one in", async ({
+  page,
+  context,
+}) => {
+  // renier-express 3effa90: a suspended account gets the unknown-email
+  // acknowledgement and no code, and a reset is refused with the generic
+  // wrong-code message before any code is checked.
+  const acknowledgement =
+    "If an account exists for that email, we have sent it a 6-digit reset code.";
+  const refusal = "That code is incorrect or has expired. Request a new one.";
+  await page.route("**/api/auth/forgot-password", (route) =>
+    route.fulfill({ json: { message: acknowledgement } }),
+  );
+  await page.route("**/api/auth/reset-password", (route) =>
+    route.fulfill({ status: 400, json: { message: refusal, code: "UPSTREAM" } }),
+  );
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email", { exact: true }).fill("suspended@example.invalid");
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByRole("main")).toContainText(acknowledgement);
+  await page.getByLabel(/^6-digit code/).fill("123456");
+  await page.locator("#reset-new-password").fill("New-password1");
+  await page.locator("#reset-confirm-password").fill("New-password1");
+  await page.getByRole("button", { name: "Set new password" }).click();
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toHaveText(refusal);
+  await expect(alert).toBeFocused();
+  // Still on the code step, with a way to ask again, and no session.
+  await expect(page.getByRole("heading", { name: "Enter the code" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send a new code" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Password updated" })).toHaveCount(0);
+  expect(await sessionCookie(context)).toBeUndefined();
 });
 
 test("password reset sends a new code to the same email, or goes back for another", async ({
