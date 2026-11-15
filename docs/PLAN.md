@@ -564,12 +564,19 @@ Work runs in stages. One orchestrator assigns work, merges it, runs the checks a
 | --- | --- | --- | --- |
 | P0 sync | orchestrator | Upstream list (above). `npm run contracts:update`. New contracts: `account-lifecycle.ts` (deletion request, accept terms, data export), per-leg `rescheduleInput`, `contactsInput`, `orderDetail.editability` and stop contacts, profile terms fields, `acceptedTermsVersion` on registration, `email` channel, weight to 3 decimals. Six routes added to `customer-routes.ts`. Unit tests. | DONE |
 | P1 foundation | agent | Design tokens as CSS variables from `mobile/lib/config/design_tokens.dart` and `app_theme.dart`. Geist replaces Figtree. Rounded Material icon set. Pin logo. Base components: buttons, fields, cards, status pills, page headers, empty states, dialogs. Shell reskin: navbar, search, inbox, account menu, footer. AGENTS.md and WEBSITE-DESIGN-REQUIREMENTS.md updated for decision 2. | DONE ([evidence](#p1-evidence-2026-11-15)) |
-| P2-A public and auth | agent | Login, 4-step registration (terms version on the review step), forgot/reset (suspended refusal message), verify email, pending/rejected/suspended, onboarding, help/guidelines/terms/privacy/support pages with the new text, **terms update gate** (server-side redirect while `termsAcceptanceRequired`; only the terms update and privacy pages are reachable). | NOT STARTED |
-| P2-B home, orders, booking | agent | Home, Orders list and search, scheduled and same-day booking: g/kg weight input, readable reference codes, staged booking form as the app has it. | NOT STARTED |
-| P2-C order detail | agent | Status, arrival time, rider, tracking map, proof, cancel, rating; **reschedule per leg** and **edit contacts**, each disabled with the reason when its leg is locked. | NOT STARTED |
-| P2-D account | agent | Profile and avatar, change email/password, saved addresses, notifications inbox and preferences (email channel), **download my data**, **account deletion request** (request, status, cancel). | NOT STARTED |
+| P2-A public and auth | agent | Login, 4-step registration (terms version on the review step), forgot/reset (suspended refusal message), verify email, pending/rejected/suspended, onboarding, help/guidelines/terms/privacy/support pages with the new text, **terms update gate** (server-side redirect while `termsAcceptanceRequired`; only the terms update and privacy pages are reachable). | DONE (merged; P3 checks open) |
+| P2-B home, orders, booking | agent | Home, Orders list and search, scheduled and same-day booking: g/kg weight input, readable reference codes, staged booking form as the app has it. | DONE (merged; P3 checks open) |
+| P2-C order detail | agent | Status, arrival time, rider, tracking map, proof, cancel, rating; **reschedule per leg** and **edit contacts**, each disabled with the reason when its leg is locked. | DONE (merged; P3 checks open) |
+| P2-D account | agent | Profile and avatar, change email/password, saved addresses, notifications inbox and preferences (email channel), **download my data**, **account deletion request** (request, status, cancel). | DONE (merged; P3 checks open) |
 | P3 verification | orchestrator + a read-only audit agent | Full checks; parity audit against `mobile/lib/screens/{member,auth,common}` and `backend_repository.dart`; visual review at 1440 and 390 beside the app; inventory snapshots and visual references rebaselined with a reviewed diff; live checks on staging with the QA member account. | NOT STARTED |
 | P4 ship | orchestrator | Update this register, PR into `main`. The owner merges. | NOT STARTED |
+
+#### P2 evidence (2026-11-15)
+
+- Merged into `feature/mobile-parity-refresh`: P2-A `4393450`, P2-C `d4c9f65`, P2-B (merge after `d4c9f65`), P2-D `9999f0e`. Only conflict: `tests/browser/inventory/coverage.json` (both new lines kept).
+- On the merged branch: lint, format:check, typecheck, build pass; `npm test` 50 files, 665 tests pass; WebKit browser suite 642 passed, 246 skipped, 0 failed. The 10 extra skips are 8 new `@visual` Delete account states (references come in P3), 1 renamed phone-only booking test, and 1 screenshot helper gated by `P2D_SHOTS_DIR` (to remove).
+- P2-B and P2-D were stopped by a usage limit after committing all their work; their final verification is the merged-branch run above. P2-B's booking form screenshots were not taken (P3 visual review).
+- Agents from P3 on are Codex (owner, 2026-11-15).
 
 #### Acceptance (each needs test evidence before DONE)
 
