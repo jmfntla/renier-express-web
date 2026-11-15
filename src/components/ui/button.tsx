@@ -1,9 +1,13 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-// Figma "C / Button" (23:83): 48px pills. One primary per view; destructive
-// confirmations use danger, never the brand primary.
-export type ButtonVariant = "primary" | "secondary" | "text" | "danger" | "danger-outline";
+// The app's buttons (app_theme.dart): 48px, 12px corners. One primary (brand
+// red) per view. secondary: white with a grey outline. navy: the strong
+// non-brand action beside a secondary one. text: brand-coloured, borderless.
+// quiet: grey, borderless (Cancel in dialogs). danger and danger-outline use
+// the status error colour, never the brand red.
+export type ButtonVariant =
+  "primary" | "secondary" | "navy" | "text" | "quiet" | "danger" | "danger-outline";
 
 type Look = {
   variant?: ButtonVariant;

@@ -1,5 +1,7 @@
-/* Shared components (Figma "Components": C / Button 23:83, C / Status badge
-   23:105) and the patterns every page uses. */
+/* Shared components, shaped like the app's (mobile/lib/config/app_theme.dart
+   and mobile/lib/widgets/app_ui.dart): buttons, links, status pills, cards,
+   fields, notices, dialogs, order cards, empty states. Every value comes from
+   tokens.css. */
 
 /* Page frame ------------------------------------------------------------- */
 .page {
@@ -49,24 +51,30 @@
   }
 }
 
-/* Buttons: 48px pills. One primary per view. ----------------------------- */
+/* Buttons: 12px corners like the app's. One primary (red) per view;
+   secondary is white with a grey outline; navy is the strong non-brand action;
+   text and quiet are borderless; danger uses the status error colour, never
+   the brand red. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   min-height: 48px;
-  padding: 12px 24px;
+  padding: 12px 20px;
   border: 1px solid transparent;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: var(--primary);
   color: var(--text-on-brand);
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
+  font-size: var(--fs-label-lg);
+  line-height: 22px;
+  font-weight: 700;
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
 }
 .button:hover {
   background: var(--primary-pressed);
@@ -75,10 +83,18 @@
   background: var(--surface);
   color: var(--text-primary);
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-raised);
+  font-weight: 600;
 }
 .button-secondary:hover {
   background: var(--surface-alt);
+  border-color: var(--border-field);
+}
+.button-navy {
+  background: var(--ink);
+  color: var(--text-on-brand);
+}
+.button-navy:hover {
+  background: var(--ink-pressed);
 }
 .button-text {
   padding-inline: 14px;
@@ -86,29 +102,40 @@
   color: var(--link);
 }
 .button-text:hover {
+  background: var(--primary-tint);
+}
+.button-quiet {
+  padding-inline: 14px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.button-quiet:hover {
   background: var(--surface-alt);
+  color: var(--text-primary);
 }
 .button-danger {
   background: var(--danger);
   color: var(--text-on-brand);
 }
 .button-danger:hover {
-  background: #7f0e2e;
+  background: var(--danger-pressed);
 }
 /* A destructive trigger before its confirmation: danger text, outlined. */
 .button-danger-outline {
   background: var(--surface);
   color: var(--danger);
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-raised);
+  font-weight: 600;
 }
 .button-danger-outline:hover {
   background: var(--status-error-tint);
+  border-color: var(--status-error-border);
 }
 .button-small {
   min-height: 40px;
-  padding: 8px 16px;
-  font-size: 14px;
+  padding: 8px 14px;
+  font-size: var(--fs-body-md);
   line-height: 20px;
 }
 .button-block {
@@ -122,7 +149,8 @@
   box-shadow: none;
   cursor: not-allowed;
 }
-.button-text:disabled {
+.button-text:disabled,
+.button-quiet:disabled {
   background: transparent;
   border-color: transparent;
 }
@@ -132,12 +160,22 @@
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--text-primary);
 }
 .icon-button:hover {
+  background: var(--surface-alt);
+}
+/* The app's white circle with a hairline border (bell, title-bar back and
+   close buttons). */
+.icon-button-outlined {
+  border-color: var(--border);
+  background: var(--surface);
+}
+.icon-button-outlined:hover {
+  border-color: var(--border-strong);
   background: var(--surface-alt);
 }
 .icon-button:disabled {
@@ -198,24 +236,24 @@
   color: var(--text-primary);
 }
 
-/* Status chip: tint, a short vertical marker, the label. ------------------ */
+/* Status pill (InfoPill): the status colour on its tint, an 8px rounded
+   rectangle, never the brand red. */
 .status-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px 3px 8px;
-  border-radius: 6px;
-  font-size: 14px;
-  line-height: 20px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--status-progress-tint);
+  color: var(--status-progress);
+  font-size: var(--fs-label-sm);
+  line-height: 16px;
   font-weight: 600;
   white-space: nowrap;
 }
-.status-chip::before {
-  content: "";
-  width: 4px;
-  height: 12px;
-  border-radius: 2px;
-  background: currentColor;
+.status-chip .icon {
+  width: 14px;
+  height: 14px;
 }
 .status-chip[data-role="pending"] {
   background: var(--status-pending-tint);
@@ -246,12 +284,45 @@
   color: var(--status-neutral);
 }
 
-/* Cards: flat, 1px border. Only overlays get a shadow. -------------------- */
+/* Cards (SurfaceCard): white, 14px corners, a hairline border and the app's
+   soft shadow. Overlays lift further. ------------------------------------- */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
   padding: var(--space-6);
+}
+/* HeroCard: the navy panel for the one figure a page is about. */
+.card-hero {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--text-on-brand);
+  box-shadow: none;
+}
+/* IconTile: one icon in a rounded square (red on its tint, or neutral). */
+.icon-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+.icon-tile-neutral {
+  background: var(--surface-alt);
+  color: var(--text-primary);
+}
+.icon-tile-navy {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.icon-tile-large {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
 }
 .card-plain {
   padding: 0;
@@ -264,7 +335,7 @@
 .overlay {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-overlay);
 }
 
@@ -276,7 +347,7 @@
 }
 .field > label,
 .field-label {
-  font-size: 14px;
+  font-size: var(--fs-title-sm);
   line-height: 20px;
   font-weight: 600;
 }
@@ -290,6 +361,7 @@
 .required-mark {
   color: var(--link);
   margin-left: 2px;
+  font-weight: 700;
 }
 .optional-mark {
   color: var(--text-secondary);
@@ -306,29 +378,39 @@
 .field textarea {
   width: 100%;
   min-height: 48px;
-  padding: 11px 14px;
+  padding: 11px 15px;
   border: 1px solid var(--border-field);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  font-size: 16px;
+  font-size: var(--fs-body-lg);
   line-height: 24px;
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+}
+.input::placeholder,
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
 }
 .field textarea {
   min-height: 96px;
   resize: vertical;
 }
+/* Focused: the app's 1.5px brand-red border (1px border plus a 0.5px ring
+   would blur, so a 1px ring makes it 2px). */
 .field input:focus-visible,
 .field select:focus-visible,
 .field textarea:focus-visible,
 .input:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -1px;
-  border-color: var(--focus-ring);
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 .field [aria-invalid="true"] {
   border-color: var(--danger);
-  border-width: 2px;
-  padding: 10px 13px;
+  box-shadow: 0 0 0 1px var(--danger);
 }
 .field input:disabled,
 .field select:disabled,
@@ -338,14 +420,14 @@
 }
 .field-hint {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--fs-body-md);
   line-height: 20px;
 }
 .field-error {
   color: var(--danger);
-  font-size: 14px;
+  font-size: var(--fs-body-md);
   line-height: 20px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .field-row {
   display: grid;
@@ -366,13 +448,13 @@
   min-height: 40px;
   padding: 8px 14px;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: 9px;
   background: transparent;
   color: var(--link);
-  font-weight: 600;
+  font-weight: 700;
 }
 .input-with-action > button:hover {
-  background: var(--surface-alt);
+  background: var(--primary-tint);
 }
 .check {
   display: flex;
@@ -385,7 +467,7 @@
   height: 20px;
   margin: 2px 0 0;
   flex: none;
-  accent-color: var(--primary-pressed);
+  accent-color: var(--primary);
 }
 .switch {
   position: relative;
@@ -409,6 +491,9 @@
   background: var(--border-field);
   transition: background 120ms;
 }
+.switch input:hover + .switch-track {
+  background: var(--text-secondary);
+}
 .switch-track::after {
   content: "";
   position: absolute;
@@ -422,7 +507,7 @@
   transition: transform 120ms;
 }
 .switch input:checked + .switch-track {
-  background: var(--primary-pressed);
+  background: var(--primary);
 }
 .switch input:checked + .switch-track::after {
   transform: translateX(20px);
@@ -457,6 +542,107 @@ fieldset.plain > legend {
   border-top: 1px solid var(--border);
 }
 
+/* Combobox (address search): a field with a leading icon and a floating
+   list. ------------------------------------------------------------------ */
+.combobox {
+  position: relative;
+}
+.combobox-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 15px;
+  border: 1px solid var(--border-field);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+.combobox-field:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.combobox-field:has([aria-invalid="true"]) {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+.combobox-field input,
+.field .combobox-field input,
+.field .combobox-field input:focus-visible,
+.field .combobox-field input[aria-invalid="true"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: var(--fs-body-lg);
+}
+.combobox-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 30;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: var(--space-2);
+}
+.combobox-popup ul {
+  list-style: none;
+}
+.combobox-option {
+  display: grid;
+  gap: 2px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.combobox-group {
+  display: block;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-label-sm);
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+.combobox-option-main {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  color: var(--text-secondary);
+}
+.combobox-option-main > span {
+  display: grid;
+  color: var(--text-primary);
+}
+.combobox-option:hover .combobox-option-main,
+.combobox-option[aria-selected="true"] .combobox-option-main {
+  background: var(--surface-alt);
+}
+.combobox-option[aria-selected="true"] .combobox-option-main {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.combobox-detail {
+  color: var(--text-secondary);
+  font-size: var(--fs-body-md);
+  line-height: 20px;
+}
+.combobox-status {
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--fs-body-md);
+  line-height: 20px;
+}
+
 /* Live password checklist. */
 .rule-list {
   display: grid;
@@ -489,46 +675,65 @@ fieldset.plain > legend {
     center / 14px no-repeat;
 }
 
-/* Notices: tinted with a full 1px border, never a left accent. ----------- */
+/* Notices (AlertCard): the status tint with a full 1px border at 28% of the
+   status colour, never a left accent. The title takes the status colour; the
+   body stays primary text so long messages stay readable. ---------------- */
 .notice {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--border-strong);
+  padding: 14px var(--space-4);
+  border: 1px solid var(--status-neutral-border);
   border-radius: var(--radius-sm);
   background: var(--surface-alt);
+  line-height: var(--lh-caption);
 }
 .notice > :where(h2, h3) {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
+  font-size: var(--fs-title-md);
+  line-height: var(--lh-title);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 .notice-info {
   background: var(--status-confirmed-tint);
-  border-color: #c6d4ef;
+  border-color: var(--status-confirmed-border);
+}
+.notice-info > :where(h2, h3) {
+  color: var(--status-confirmed);
 }
 .notice-success {
   background: var(--status-success-tint);
-  border-color: #bfe0cb;
+  border-color: var(--status-success-border);
+}
+.notice-success > :where(h2, h3) {
+  color: var(--status-success);
 }
 .notice-warning {
   background: var(--status-warning-tint);
-  border-color: #f4cdb2;
+  border-color: var(--status-warning-border);
+}
+.notice-warning > :where(h2, h3) {
+  color: var(--status-warning);
 }
 .notice-danger {
   background: var(--status-error-tint);
-  border-color: #ecbccb;
+  border-color: var(--status-error-border);
+}
+.notice-danger > :where(h2, h3) {
+  color: var(--status-error);
 }
 .notice-pending {
-  background: var(--amber-tint);
-  border-color: #f3dc94;
+  background: var(--status-pending-tint);
+  border-color: var(--status-pending-border);
+}
+.notice-pending > :where(h2, h3) {
+  color: var(--status-pending);
 }
 .notice .button-row {
   margin-top: var(--space-1);
 }
 .status-line {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--fs-body-md);
   line-height: 20px;
 }
 .status-line.success {
@@ -562,42 +767,41 @@ fieldset.plain > legend {
 }
 
 /* Segmented control (filters, tabs). ------------------------------------- */
+/* Filter chips (the app's ChoiceChip): white with a grey outline; the
+   selected one takes the red tint. */
 .segmented {
   display: inline-flex;
   justify-self: start;
   max-width: 100%;
-  gap: 2px;
-  padding: 4px;
+  gap: var(--space-2);
+  padding: 2px;
   overflow-x: auto;
-  border-radius: var(--radius-full);
-  background: var(--surface-alt);
   scrollbar-width: none;
 }
 .segmented > a,
 .segmented > button {
   flex: none;
   min-height: 36px;
-  padding: 6px 16px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 14px;
+  padding: 6px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: var(--fs-body-md);
   line-height: 22px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 .segmented > a:hover,
 .segmented > button:hover {
-  color: var(--text-primary);
+  background: var(--surface-alt);
 }
 .segmented > [aria-pressed="true"],
 .segmented > [aria-current="page"] {
-  background: var(--surface);
-  border-color: var(--border);
-  color: var(--text-primary);
-  font-weight: 600;
-  box-shadow: var(--shadow-raised);
+  background: var(--primary-tint);
+  border-color: var(--primary-tint);
+  color: var(--primary-pressed);
+  font-weight: 700;
 }
 
 /* Dialogs. ---------------------------------------------------------------- */
@@ -605,14 +809,18 @@ fieldset.plain > legend {
   width: min(100% - 2 * var(--space-4), 520px);
   max-height: calc(100% - 2 * var(--space-4));
   padding: var(--space-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 0;
+  border-radius: var(--radius-dialog);
   background: var(--surface);
   color: var(--text-primary);
   box-shadow: var(--shadow-overlay);
 }
 .dialog::backdrop {
-  background: rgb(61 36 36 / 40%);
+  background: var(--scrim);
+}
+.dialog-body > p,
+.dialog-body > .muted {
+  color: var(--text-secondary);
 }
 .dialog-body {
   display: grid;
@@ -643,6 +851,7 @@ fieldset.plain > legend {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .order-card:hover {
   border-color: var(--border-strong);
@@ -658,9 +867,9 @@ fieldset.plain > legend {
 }
 .order-card-title {
   min-width: 0;
-  font-size: 19px;
+  font-size: var(--fs-title-lg);
   line-height: 26px;
-  font-weight: 500;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -687,7 +896,7 @@ fieldset.plain > legend {
 }
 .order-card-meta {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--fs-body-md);
   line-height: 20px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -733,7 +942,8 @@ fieldset.plain > legend {
   list-style: none;
 }
 
-/* Empty, loading and error states. ---------------------------------------- */
+/* Empty, loading and error states (EmptyStateCard: a card, an optional
+   .icon-tile-large, the title, the message). -------------------------------- */
 .empty-state {
   display: grid;
   justify-items: start;
@@ -742,6 +952,12 @@ fieldset.plain > legend {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.empty-state > :where(h2, h3) {
+  font-size: 18px;
+  line-height: var(--lh-heading);
+  font-weight: 700;
 }
 .empty-state > .button {
   margin-top: var(--space-2);
@@ -816,6 +1032,6 @@ fieldset.plain > legend {
   appearance: none;
   padding-right: 44px;
   background: var(--surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%237a6363' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.88 9.29 12 13.17 8.12 9.29a.996.996 0 1 0-1.41 1.41l4.59 4.59c.39.39 1.02.39 1.41 0l4.59-4.59a.996.996 0 0 0 0-1.41c-.39-.38-1.03-.39-1.42 0z' fill='%23646872'/%3E%3C/svg%3E")
     right 14px center / 20px no-repeat;
 }

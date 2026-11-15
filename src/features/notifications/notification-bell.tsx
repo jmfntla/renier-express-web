@@ -63,13 +63,13 @@ export function NotificationBell({
       <button
         ref={bell}
         type="button"
-        className="icon-button bell-button"
+        className="icon-button icon-button-outlined bell-button"
         aria-label={unread ? "Notifications, unread" : "Notifications"}
         aria-expanded={open}
         aria-controls="notification-panel"
         onClick={() => onOpenChange(!open)}
       >
-        <Icon name="bell" />
+        <Icon name="bell" size={20} />
         {unread && <span className="bell-dot" aria-hidden="true" />}
       </button>
       {open && (

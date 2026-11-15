@@ -232,7 +232,7 @@
   background: var(--surface);
 }
 .photo-viewer::backdrop {
-  background: rgb(61 36 36 / 70%);
+  background: var(--scrim-strong);
 }
 .photo-viewer img {
   max-width: 100%;

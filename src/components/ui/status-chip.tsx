@@ -1,7 +1,8 @@
 import { statusLabel, statusRole } from "@/lib/api/order-status";
 
-// Figma "C / Status badge" (23:105): tint, a short vertical marker in the
-// status colour, then the label. It sits beside its text, never above a heading.
+// The app's status pill (InfoPill with statusStyleFor): the status colour on
+// its tint, in an 8px rounded rectangle. It sits beside its text, never above
+// a heading.
 export function StatusChip({ status, className }: { status: string; className?: string }) {
   return (
     <span
