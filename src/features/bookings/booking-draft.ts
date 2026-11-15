@@ -26,7 +26,9 @@ export type BookingDraft = {
   lengthCm: string;
   widthCm: string;
   heightCm: string;
-  weightKg: string;
+  /** The weight as typed, in weightUnit. The request always sends kilograms. */
+  weight: string;
+  weightUnit: WeightUnit;
   fragile: boolean;
   keepUpright: boolean;
   handlingNotes: string;
@@ -36,7 +38,8 @@ export const emptyParcel = {
   lengthCm: "",
   widthCm: "",
   heightCm: "",
-  weightKg: "",
+  weight: "",
+  weightUnit: "kg" as WeightUnit,
   fragile: false,
   keepUpright: false,
   handlingNotes: "",
@@ -47,6 +50,43 @@ export function measurementValue(text: string) {
   const trimmed = text.trim();
   if (!trimmed) return undefined;
   return Number(trimmed);
+}
+
+/** The app's weight units (validators.dart WeightUnit): kilograms or whole grams. */
+export type WeightUnit = "kg" | "g";
+
+const KG_TEXT = /^\d*(\.\d{0,3})?$/;
+const GRAM_TEXT = /^\d+$/;
+
+/**
+ * The typed weight in kilograms, rounded to 3 decimals so whole grams survive
+ * (mobile weightKgFrom). Blank stays undefined and text becomes NaN, so the
+ * booking rules refuse them with the backend's message.
+ */
+export function weightKgFrom(text: string, unit: WeightUnit) {
+  const value = measurementValue(text);
+  if (value === undefined || Number.isNaN(value)) return value;
+  const kg = unit === "g" ? value / 1000 : value;
+  return Number(kg.toFixed(3));
+}
+
+/** "1.5" kg reads "1500" in grams, and back; anything malformed is cleared (parcel_measurements.dart). */
+export function convertWeightText(text: string, from: WeightUnit, to: WeightUnit) {
+  if (from === to) return text;
+  const trimmed = text.trim();
+  const wellFormed = from === "g" ? GRAM_TEXT.test(trimmed) : KG_TEXT.test(trimmed);
+  const kg = weightKgFrom(trimmed, from);
+  if (!wellFormed || kg === undefined || Number.isNaN(kg)) return "";
+  if (to === "g") return String(Math.round(kg * 1000));
+  return kg.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+/** The weight as the member entered it, with its unit ("850 g", "1.5 kg"). */
+export function weightLabel(draft: Pick<BookingDraft, "weight" | "weightUnit">) {
+  const text = draft.weight.trim();
+  if (!text) return "";
+  const shown = draft.weightUnit === "g" && GRAM_TEXT.test(text) ? String(Number(text)) : text;
+  return `${shown} ${draft.weightUnit}`;
 }
 
 /**
@@ -64,7 +104,7 @@ export function parcelPayload(draft: BookingDraft) {
     itemLengthCm: measurementValue(draft.lengthCm),
     itemWidthCm: measurementValue(draft.widthCm),
     itemHeightCm: measurementValue(draft.heightCm),
-    itemWeightKg: measurementValue(draft.weightKg),
+    itemWeightKg: weightKgFrom(draft.weight, draft.weightUnit),
     ...(Object.fromEntries(
       Object.entries(handling).filter(([, value]) => value !== undefined),
     ) as Partial<typeof handling>),

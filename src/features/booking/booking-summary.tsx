@@ -3,37 +3,30 @@ import { useState } from "react";
 import type { BookingDraft } from "@/features/bookings/booking-draft";
 import { moneyCentavos, type ShippingSettings } from "@/lib/api/shipping";
 import { timeWindowLabel } from "@/lib/api/order-status";
-import { Button } from "@/components/ui/button";
 import { LiveMap } from "@/components/map/live-map";
 import { mapsConfigured } from "@/lib/maps/loader";
 import { longDate, money } from "@/lib/format";
 import type { Service } from "./booking-rules";
-import type { SubmitPressHandlers } from "./use-touched-fields";
 
 /**
- * Summary (orders-and-booking.md §3.2): every value about to be sent, the
- * fee, and the one primary button. The backend collects the delivery fee and
- * any item amount from the recipient (totalCollectionAmount), as the app's
- * "Recipient total due" says.
+ * Summary beside the steps (orders-and-booking.md §3.2): the route on the
+ * map, where and when, the fee and what the recipient pays. The backend
+ * collects the delivery fee and any item amount from the recipient
+ * (totalCollectionAmount), as the app's "Recipient total due" says. On the
+ * review step only the map stays: the review lists everything itself.
  */
 export function BookingSummary({
   draft,
   service,
   settings,
   pickupLabel,
-  submitting,
-  locked,
-  online,
-  submitPressHandlers,
+  mapOnly = false,
 }: {
   draft: BookingDraft;
   service: Service;
   settings?: ShippingSettings;
   pickupLabel?: string;
-  submitting: boolean;
-  locked: boolean;
-  online: boolean;
-  submitPressHandlers?: SubmitPressHandlers;
+  mapOnly?: boolean;
 }) {
   const [mapFailed, setMapFailed] = useState(false);
   const fee = settings?.deliveryFeePhp;
@@ -55,8 +48,13 @@ export function BookingSummary({
     ? `${longDate(draft.deliveryDate)}${service === "scheduled" ? `, ${timeWindowLabel(draft.timeWindow).toLowerCase()}` : ""}`
     : "Not chosen yet";
   const showMap = mapsConfigured() && !mapFailed && Boolean(draft.pickup && draft.dropoff);
+  if (mapOnly && !showMap) return null;
   return (
-    <aside className="booking-summary" aria-labelledby="summary-title">
+    <aside
+      className="booking-summary"
+      aria-label={mapOnly ? "Map" : undefined}
+      aria-labelledby={mapOnly ? undefined : "summary-title"}
+    >
       {showMap && (
         <div className="summary-map">
           <LiveMap
@@ -68,59 +66,48 @@ export function BookingSummary({
           />
         </div>
       )}
-      <div className="card summary-card">
-        <h2 id="summary-title" className="type-heading-2">
-          Summary
-        </h2>
-        <dl className="facts summary-facts">
-          <div>
-            <dt>From</dt>
-            <dd>{pickup}</dd>
-          </div>
-          <div>
-            <dt>To</dt>
-            <dd>{dropoff}</dd>
-          </div>
-          <div>
-            <dt>Pickup</dt>
-            <dd>{pickupDate}</dd>
-          </div>
-          <div>
-            <dt>Delivery</dt>
-            <dd>{deliveryDate}</dd>
-          </div>
-        </dl>
-        <dl className="summary-money">
-          <div>
-            <dt>Delivery fee</dt>
-            <dd>{fee === undefined ? "Shown before you book" : money(fee)}</dd>
-          </div>
-          {draft.cod && (
+      {!mapOnly && (
+        <div className="card summary-card">
+          <h2 id="summary-title" className="type-heading-2">
+            Summary
+          </h2>
+          <dl className="facts summary-facts">
             <div>
-              <dt>Item amount</dt>
-              <dd>{centavos ? money(centavos / 100) : "Not entered yet"}</dd>
+              <dt>From</dt>
+              <dd>{pickup}</dd>
             </div>
-          )}
-          <div className="summary-total">
-            <dt>Recipient pays</dt>
-            <dd>{total === undefined ? "Shown before you book" : money(total)}</dd>
-          </div>
-        </dl>
-        <Button
-          {...submitPressHandlers}
-          type="submit"
-          form="booking-form"
-          block
-          busy={submitting}
-          busyLabel={service === "intraday" ? "Sending…" : "Booking…"}
-          disabled={locked || !online}
-        >
-          {service === "intraday" ? "Send pickup request" : "Book delivery"}
-        </Button>
-        <p className="muted type-small">
-          {online ? "Paid by the recipient on delivery." : "You're offline."}
-        </p>
-      </div>
+            <div>
+              <dt>To</dt>
+              <dd>{dropoff}</dd>
+            </div>
+            <div>
+              <dt>Pickup</dt>
+              <dd>{pickupDate}</dd>
+            </div>
+            <div>
+              <dt>Delivery</dt>
+              <dd>{deliveryDate}</dd>
+            </div>
+          </dl>
+          <dl className="summary-money">
+            <div>
+              <dt>Delivery fee</dt>
+              <dd>{fee === undefined ? "Shown before you book" : money(fee)}</dd>
+            </div>
+            {draft.cod && (
+              <div>
+                <dt>Item amount</dt>
+                <dd>{centavos ? money(centavos / 100) : "Not entered yet"}</dd>
+              </div>
+            )}
+            <div className="summary-total">
+              <dt>Recipient pays</dt>
+              <dd>{total === undefined ? "Shown before you book" : money(total)}</dd>
+            </div>
+          </dl>
+          <p className="muted type-small">Paid by the recipient on delivery.</p>
+        </div>
+      )}
     </aside>
   );
 }

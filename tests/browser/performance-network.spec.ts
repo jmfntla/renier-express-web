@@ -8,6 +8,7 @@ import {
   expectRequests,
   backendBooking,
   fillParcel,
+  nextStep,
   FIXTURE_PASSWORD,
   SENT_PARCEL,
 } from "./support";
@@ -145,14 +146,18 @@ test.describe("WEB-PERF-02 synthetic Fast 3G", () => {
     await expect(page.getByRole("group", { name: "Pickup address" })).toContainText("Home");
     await page.getByRole("combobox", { name: "Delivery address" }).click();
     await page.getByRole("option", { name: /^Office/ }).click();
+    await nextStep(page);
     await page.getByLabel("What are you sending?").fill("Slow connection parcel");
     await fillParcel(page);
+    await nextStep(page);
     await page.getByLabel("Delivery time").selectOption("evening");
-    const summary = page.getByRole("complementary", { name: "Summary" });
-    await summary.getByRole("button", { name: "Book delivery" }).click();
+    await nextStep(page);
+    await page.getByRole("button", { name: "Book delivery" }).click();
     // In flight: the button stays put, says so, and cannot send again.
-    await expect(summary.getByRole("button", { name: "Booking…" })).toBeDisabled();
-    await expect(page.getByLabel("What are you sending?")).toHaveValue("Slow connection parcel");
+    await expect(page.getByRole("button", { name: "Booking…" })).toBeDisabled();
+    await expect(page.getByRole("region", { name: "Parcel" })).toContainText(
+      "Slow connection parcel",
+    );
     await expect(page).toHaveURL(/\/member\/bookings\/order-new$/, { timeout: 15000 });
     await writes.toHaveCount(1);
     expect(writes.bodies()[0]).toMatchObject({

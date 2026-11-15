@@ -18,39 +18,15 @@
 - main:
   - heading "Book a delivery" [level=1]
   - paragraph: Fields marked * are required.
-  - form "Book a delivery":
-    - region "Service":
-      - heading "Service" [level=2]
-      - group "Service":
-        - text: ""
-        - radio "Scheduled pickup" [checked]
-        - text: Scheduled pickup Choose a pickup and a delivery date.
-        - radio "Same-day pickup"
-        - text: /Same-day pickup A nearby rider collects it today\. Closes at 8:\d+ PM\./
-    - region "Pickup":
-      - heading "Pickup" [level=2]
-      - text: Pickup address
-      - group "Pickup address":
-        - paragraph: Home
-        - paragraph: Test pickup address
-        - button "Adjust on map"
-        - button "Change pickup address"
-      - text: "/Sender: Test Member · \\d+ \\d+ \\d+/"
-    - region "Recipient":
-      - heading "Recipient" [level=2]
-      - text: Delivery address
-      - group "Delivery address":
-        - paragraph: Office
-        - paragraph: Test recipient address
-        - button "Adjust on map"
-        - button "Change delivery address"
-      - text: Recipient name
-      - textbox "Recipient name": Test Recipient
-      - text: Recipient mobile
-      - textbox "Recipient mobile": /\d+/
-      - text: "Format: 09XXXXXXXXX"
+  - 'heading "Step 2 of 4: Parcel" [level=2]'
+  - list "Booking steps":
+    - listitem: 1. Addresses
+    - listitem: 2. Parcel
+    - listitem: 3. Schedule
+    - listitem: 4. Review
+  - 'form "Book a delivery Step 2 of 4: Parcel"':
     - region "Parcel":
-      - heading "Parcel" [level=2]
+      - heading "Parcel" [level=3]
       - text: What are you sending?
       - textbox "What are you sending?": Test parcel
       - text: Length (cm)
@@ -60,7 +36,12 @@
       - text: Height (cm)
       - textbox "Height (cm)": /\d+/
       - text: Weight (kg)
-      - textbox "Weight (kg)": "1.5"
+      - group "Weight unit":
+        - button "kg" [pressed]
+        - button "g"
+      - textbox "Weight (kg)":
+        - /placeholder: "1.5"
+        - text: "1.5"
       - paragraph: /Max \d+ x \d+ x \d+ cm, up to 2 kg\./
       - group:
         - text: Add handling instructions (optional)
@@ -70,24 +51,14 @@
         - text: Keep upright Handling notes (optional)
         - textbox "Handling notes (optional)"
     - region "Payment":
-      - heading "Payment" [level=2]
+      - heading "Payment" [level=3]
       - text: Collect item payment on delivery
       - paragraph: The rider collects the amount from the recipient.
       - switch "Collect item payment on delivery" [checked]
       - text: Item amount (₱)
       - textbox "Item amount (₱)": /\d+\.\d+/
-    - region "Schedule":
-      - heading "Schedule" [level=2]
-      - text: Pickup date
-      - textbox "Pickup date": /\d+-\d+-\d+/
-      - text: Bookings after 8:00 PM are picked up a day later. Delivery date
-      - textbox "Delivery date": /\d+-\d+-\d+/
-      - text: /Wed, Oct 2, \d+\. Space available\. Delivery time \(optional\)/
-      - combobox "Delivery time (optional)":
-        - option "Morning" [selected]
-        - option "Afternoon"
-        - option "Evening"
-        - option "Any time"
+    - button "Back"
+    - button "Next"
   - complementary "Summary":
     - heading "Summary" [level=2]
     - term: From
@@ -104,7 +75,6 @@
     - definition: /₱\d+\.\d+/
     - term: Recipient pays
     - definition: /₱\d+\.\d+/
-    - button "Book delivery"
     - paragraph: Paid by the recipient on delivery.
 - contentinfo:
   - text: Renier Express

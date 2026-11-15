@@ -1,7 +1,7 @@
 // WEB-SEC-07: text with HTML or script in names, addresses, notes and messages is
 // shown as text. Members type some of it; other text comes from the backend and
 // may have been entered in the mobile or admin app.
-import { test, expect, factories, signInAs } from "./support";
+import { test, expect, factories, fillParcel, signInAs } from "./support";
 import type { Page } from "@playwright/test";
 
 const MARKUP = '<img src="x" onerror="window.__injected=1"><script>window.__injected=1</script>';
@@ -127,14 +127,24 @@ test("a booking description with markup is summarised as text", async ({ page, c
   await page.goto("/member/bookings/new");
   await page.getByRole("combobox", { name: "Delivery address" }).click();
   await page.getByRole("option", { name: /^Office/ }).click();
-  await page.getByLabel("What are you sending?").fill(`Parcel ${MARKUP}`);
-  await page.getByText("Add handling instructions (optional)").click();
-  await page.getByLabel("Handling notes").fill(`Notes ${MARKUP}`);
-  const summary = page.getByRole("complementary", { name: "Summary" });
-  await expect(summary).toContainText(`Test Recipient ${MARKUP}`);
-  await expect(summary).toContainText(`Test recipient address ${MARKUP}`);
   await expect(page.getByRole("group", { name: "Delivery address" })).toContainText(
     `Office ${MARKUP}`,
   );
+  const summary = page.getByRole("complementary", { name: "Summary" });
+  await expect(summary).toContainText(`Test Recipient ${MARKUP}`);
+  await expect(summary).toContainText(`Test recipient address ${MARKUP}`);
+  await expectShownAsText(page);
+  // The saved name is not a valid recipient name: the Parcel step needs a real one.
+  await page.getByLabel("Recipient name").fill("Test Recipient");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("What are you sending?").fill(`Parcel ${MARKUP}`);
+  await page.getByText("Add handling instructions (optional)").click();
+  await page.getByLabel("Handling notes").fill(`Notes ${MARKUP}`);
+  await fillParcel(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  const parcel = page.getByRole("region", { name: "Parcel" });
+  await expect(parcel).toContainText(`Parcel ${MARKUP}`);
+  await expect(parcel).toContainText(`Notes ${MARKUP}`);
   await expectShownAsText(page);
 });

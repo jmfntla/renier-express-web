@@ -1,4 +1,4 @@
-// Mobile's booking rules as the one-page form applies them.
+// Mobile's booking rules as the booking steps apply them.
 import { describe, expect, it } from "vitest";
 import {
   cutoffLabel,
@@ -29,7 +29,7 @@ const draft: BookingDraft = {
   lengthCm: "30",
   widthCm: "20",
   heightCm: "15",
-  weightKg: "1.5",
+  weight: "1.5",
 };
 
 describe("booking rules", () => {
@@ -165,7 +165,7 @@ describe("parcel measurements", () => {
     validateDraft({ ...draft, ...changes }, "scheduled", settings, {}, "2026-10-20");
 
   it("requires all four, each with its own message", () => {
-    const errors = errorsFor({ lengthCm: "", widthCm: " ", heightCm: "", weightKg: "" });
+    const errors = errorsFor({ lengthCm: "", widthCm: " ", heightCm: "", weight: "" });
     expect(errors).toEqual({
       lengthCm: "Length is required.",
       widthCm: "Width is required.",
@@ -175,12 +175,12 @@ describe("parcel measurements", () => {
   });
 
   it("accepts the limits: 100 cm a side and 2 kg", () => {
-    expect(errorsFor({ lengthCm: "100", widthCm: "100", heightCm: "100", weightKg: "2" })).toEqual(
+    expect(errorsFor({ lengthCm: "100", widthCm: "100", heightCm: "100", weight: "2" })).toEqual(
       {},
     );
-    expect(
-      errorsFor({ lengthCm: "0.1", widthCm: "0.1", heightCm: "0.1", weightKg: "0.01" }),
-    ).toEqual({});
+    expect(errorsFor({ lengthCm: "0.1", widthCm: "0.1", heightCm: "0.1", weight: "0.01" })).toEqual(
+      {},
+    );
   });
 
   it("refuses values over or under the limits with the backend's wording", () => {
@@ -191,21 +191,19 @@ describe("parcel measurements", () => {
     expect(errorsFor({ heightCm: "300" }).heightCm).toBe(
       "Height is 300 cm. The maximum is 100 cm.",
     );
-    expect(errorsFor({ weightKg: "2.01" }).weightKg).toBe(
-      "Weight is 2.01 kg. The maximum is 2 kg.",
-    );
+    expect(errorsFor({ weight: "2.01" }).weightKg).toBe("Weight is 2.01 kg. The maximum is 2 kg.");
     expect(errorsFor({ lengthCm: "0" }).lengthCm).toBe("Length must be at least 0.1 cm.");
-    expect(errorsFor({ weightKg: "0" }).weightKg).toBe("Weight must be at least 0.01 kg.");
+    expect(errorsFor({ weight: "0" }).weightKg).toBe("Weight must be at least 0.01 kg.");
   });
 
   it("refuses text and more decimal places than the backend allows", () => {
-    expect(errorsFor({ weightKg: "heavy" }).weightKg).toBe(
+    expect(errorsFor({ weight: "heavy" }).weightKg).toBe(
       "Weight must be a number with at most 3 decimal places.",
     );
     expect(errorsFor({ heightCm: "10.125" }).heightCm).toBe(
       "Height must be a number with at most 2 decimal places.",
     );
-    expect(errorsFor({ weightKg: "1.25" })).toEqual({});
+    expect(errorsFor({ weight: "1.25" })).toEqual({});
   });
 });
 
@@ -213,8 +211,8 @@ it.each([
   ["lengthCm", " 130.00 ", "Length is 130 cm. The maximum is 100 cm."],
   ["widthCm", "130", "Width is 130 cm. The maximum is 100 cm."],
   ["heightCm", "130", "Height is 130 cm. The maximum is 100 cm."],
-  ["weightKg", "2.50", "Weight is 2.5 kg. The maximum is 2 kg."],
+  ["weight", "2.50", "Weight is 2.5 kg. The maximum is 2 kg."],
 ] as const)("normalizes %s in the entered-value error", (key, value, message) => {
   const errors = validateDraft({ ...draft, [key]: value }, "scheduled", settings, {}, "2026-10-20");
-  expect(errors[key]).toBe(message);
+  expect(errors[key === "weight" ? "weightKg" : key]).toBe(message);
 });

@@ -4,7 +4,8 @@ import {
   factories,
   signInAs,
   pressEnterOn,
-  fillParcel,
+  nextStep,
+  parcelToReview,
   tab,
   backendBooking,
   expectRequests,
@@ -96,12 +97,13 @@ test("a successful booking opens its order without a discard prompt", async ({ p
   await page.goto("/member/bookings/new");
   await page.getByRole("combobox", { name: "Delivery address" }).click();
   await page.getByRole("option", { name: /^Grace/ }).click();
-  await page.getByLabel("What are you sending?").fill("Parcel");
-  await fillParcel(page);
+  await nextStep(page);
+  await parcelToReview(page);
   await expectUnloadGuard(page, true);
   await page.getByRole("button", { name: /Book delivery/ }).click();
   await writes.toHaveCount(1);
-  await expect(page).toHaveURL(/\/member\/bookings\/saved-order\?booked=1$/);
+  // The order page drops ?booked=1 once it has shown "Booking created".
+  await expect(page).toHaveURL(/\/member\/bookings\/saved-order(\?booked=1)?$/);
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expectUnloadGuard(page, false);
 });

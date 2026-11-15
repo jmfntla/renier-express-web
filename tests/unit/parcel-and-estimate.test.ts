@@ -36,7 +36,7 @@ describe("parcel details", () => {
   it("always sends all four measurements and only the ticked flags", () => {
     expect(
       parcelPayload(
-        draft({ lengthCm: "30", widthCm: "20", heightCm: "15", weightKg: " 1.5 ", fragile: true }),
+        draft({ lengthCm: "30", widthCm: "20", heightCm: "15", weight: " 1.5 ", fragile: true }),
       ),
     ).toEqual({
       itemLengthCm: 30,

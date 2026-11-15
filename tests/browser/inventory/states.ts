@@ -112,8 +112,18 @@ async function bookingFilled(state: StateContext) {
   await expect(page.getByRole("group", { name: "Pickup address" })).toBeVisible();
   await page.getByRole("combobox", { name: "Delivery address" }).click();
   await page.getByRole("option", { name: /^Office/ }).click();
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("What are you sending?").fill("Test parcel");
   await fillParcel(page);
+}
+
+/** The filled booking, on its Review step. */
+async function bookingReview(state: StateContext) {
+  const { page } = state;
+  await bookingFilled(state);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("heading", { name: "Step 4 of 4: Review" })).toBeVisible();
 }
 
 async function registrationDetails(page: Page, path = "/register") {
@@ -593,7 +603,7 @@ export const pageStates: PageState[] = [
       const { page } = state;
       state.api.set({ "GET /api/customer/addresses": { json: [] } });
       await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-      await page.getByRole("button", { name: "Book delivery" }).click();
+      await page.getByRole("button", { name: "Next" }).click();
       await expect(page.getByText("Choose the pickup address.")).toBeVisible();
     },
   },
@@ -609,7 +619,7 @@ export const pageStates: PageState[] = [
           json: { message: "The service is unavailable." },
         },
       });
-      await bookingFilled(state);
+      await bookingReview(state);
       await page.getByRole("button", { name: "Book delivery" }).click();
       await expect(page.getByRole("link", { name: "Orders page" })).toBeVisible();
     },
@@ -620,8 +630,10 @@ export const pageStates: PageState[] = [
     account: "approved",
     setup: async (state) => {
       const { page } = state;
-      await bookingFilled(state);
+      await bookingReview(state);
+      await page.getByRole("button", { name: "Edit addresses" }).click();
       await page.getByLabel("Same-day pickup", { exact: true }).check();
+      await page.getByRole("button", { name: "Save and review" }).click();
       await expect(page.getByRole("button", { name: "Send pickup request" })).toBeVisible();
     },
   },

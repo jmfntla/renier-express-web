@@ -124,17 +124,23 @@ for (const sameDay of [false, true]) {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("group", { name: "Delivery address" })).toContainText("Office");
+    const next = page.getByRole("button", { name: "Next" });
+    await activate(page, next);
+    await expect(page.locator("#booking-step-title")).toHaveText(/Parcel$/);
     await type(page, page.getByLabel("What are you sending?"), "Keyboard parcel");
     await type(page, page.getByLabel("Length (cm)"), PARCEL.length);
     await type(page, page.getByLabel("Width (cm)"), PARCEL.width);
     await type(page, page.getByLabel("Height (cm)"), PARCEL.height);
     await type(page, page.getByLabel("Weight (kg)"), PARCEL.weight);
+    await activate(page, next);
     if (!sameDay) {
       await date(page, page.getByLabel(/^Delivery date/), "2030-10-03");
       await tabUntil(page, page.getByLabel("Delivery time"));
       await page.keyboard.type("Afternoon");
       await expect(page.getByLabel("Delivery time")).toHaveValue("afternoon");
     }
+    await activate(page, next);
+    await expect(page.locator("#booking-step-title")).toHaveText(/Review$/);
     await activate(
       page,
       page.getByRole("button", { name: sameDay ? "Send pickup request" : "Book delivery" }),

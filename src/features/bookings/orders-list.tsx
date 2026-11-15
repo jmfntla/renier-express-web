@@ -22,11 +22,14 @@ import { useRecentOrders } from "./recent-orders";
 export const ORDERS_PAGE_SIZE = 20;
 
 const emptyView: Record<OrderView, string> = {
-  all: "No orders yet.",
-  active: "No ongoing orders.",
-  delivered: "No delivered orders.",
-  cancelled: "No cancelled orders.",
+  all: "No orders yet",
+  active: "No ongoing orders",
+  delivered: "No delivered orders",
+  cancelled: "No cancelled orders",
 };
+
+// The app's messages under "No orders found" (member_orders_screen.dart).
+const SEARCH_EMPTY = "No bookings match your search. Try another reference, recipient or address.";
 
 function pageNumber(value: string | null) {
   const number = Number(value ?? 1);
@@ -154,8 +157,9 @@ export function OrdersList() {
           )}
 
           {items && items.length === 0 && filtering && (
-            <div className="empty-state">
-              <p>{search ? "No orders match this search." : emptyView[view]}</p>
+            <section className="empty-state" aria-labelledby="orders-none-found">
+              <h2 id="orders-none-found">{search ? "No orders found" : emptyView[view]}</h2>
+              {search && <p className="muted">{SEARCH_EMPTY}</p>}
               {search ? (
                 <Button variant="secondary" onClick={() => go({ search: "", page: 1 })}>
                   Clear search
@@ -165,7 +169,7 @@ export function OrdersList() {
                   Show all orders
                 </Button>
               )}
-            </div>
+            </section>
           )}
 
           {items && items.length > 0 && (

@@ -111,7 +111,9 @@ test("Home shows actual records and retries a failed read", async ({ page, api }
     "href",
     "/member/bookings/order-1",
   );
-  await expect(recent).toContainText("REF-001 · Test address");
+  // The reference leads the card in full, then the recipient and the address.
+  await expect(recent.locator(".order-card-ref")).toHaveText("REF-001");
+  await expect(recent).toContainText("Test address");
   await expect(recent).toContainText("Delivered");
   await expect(recent.getByRole("link", { name: "View all orders" })).toHaveAttribute(
     "href",

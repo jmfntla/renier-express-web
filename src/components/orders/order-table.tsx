@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
 import { StatusChip } from "@/components/ui/status-chip";
 import { orderFact, type OrderListItem } from "@/lib/api/order-facts";
-import { orderHref } from "./order-card";
+import { orderHref, orderPlace } from "./order-card";
 
 /**
- * The desktop Orders table (Figma screen 05). The recipient cell holds the
+ * The desktop Orders table (Figma screen 05). The reference leads each row in
+ * full, as on the app's order cards. The recipient cell holds the
  * row's one link (the keyboard and screen-reader target); a click anywhere
  * else on the row follows the same link, unless the member is selecting text.
  */
@@ -21,10 +22,10 @@ export function OrderTable({ orders }: { orders: OrderListItem[] }) {
         <caption className="sr-only">Orders</caption>
         <thead>
           <tr>
+            <th scope="col">Reference</th>
             <th scope="col">Recipient</th>
             <th scope="col">Status</th>
             <th scope="col">Delivery</th>
-            <th scope="col">Reference</th>
             <th scope="col">Address</th>
             <td aria-hidden="true" />
           </tr>
@@ -41,6 +42,7 @@ export function OrderTable({ orders }: { orders: OrderListItem[] }) {
                   confirmNavigation(() => router.push(href));
                 }}
               >
+                <td className="order-table-ref">{order.referenceCode}</td>
                 <td>
                   <Link href={href} className="order-table-main">
                     {order.recipientName}
@@ -50,9 +52,8 @@ export function OrderTable({ orders }: { orders: OrderListItem[] }) {
                   <StatusChip status={order.currentStatus} />
                 </td>
                 <td>{orderFact(order)}</td>
-                <td className="muted">{order.referenceCode}</td>
                 <td className="muted order-table-address">
-                  <span>{order.dropoffAddress}</span>
+                  <span>{orderPlace(order)}</span>
                 </td>
                 <td className="order-table-chevron" aria-hidden="true">
                   <Icon name="chevron" size={20} />
