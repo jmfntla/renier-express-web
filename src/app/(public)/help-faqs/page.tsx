@@ -1,10 +1,12 @@
 import { SiteShell } from "@/components/layout/site-shell";
 import { DocumentPage, faqDocument } from "@/components/content/support-content";
 import { helpSections } from "@/lib/content/support-pages";
+import { redirectWhileTermsPending } from "@/lib/server/session";
 
 export const metadata = { title: "Help" };
 
-export default function Page() {
+export default async function Page() {
+  await redirectWhileTermsPending();
   return (
     <SiteShell>
       <DocumentPage

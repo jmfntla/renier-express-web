@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { AuthShell } from "@/components/layout/auth-shell";
 import { ButtonLink } from "@/components/ui/button";
 import { DirectSignOut } from "@/features/auth/logout-button";
-import { optionalPageSession, pageSession } from "@/lib/server/session";
+import { optionalPageSession, pageSession, TERMS_UPDATE_PATH } from "@/lib/server/session";
 import { ApiError } from "@/lib/server/http";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +33,8 @@ async function Rejected() {
     throw error;
   });
   if (session.profile.registrationStatus !== "rejected") redirect("/member");
+  // As in the app, new terms are accepted before anything else is shown.
+  if (session.profile.termsAcceptanceRequired === true) redirect(TERMS_UPDATE_PATH);
   return (
     <AuthShell minimal>
       <div className="form auth-form">
