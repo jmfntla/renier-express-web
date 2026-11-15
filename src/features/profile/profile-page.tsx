@@ -2,14 +2,16 @@
 import { useMember } from "@/features/auth/member-session";
 import { PreferenceTable } from "@/features/notifications/preference-table";
 import { EmailConfirmationReminder } from "./email-confirmation";
+import { AccountCard } from "./account-card";
 import { DetailsCard } from "./details-card";
 import { OrderStats } from "./order-stats";
 import { SecurityCard } from "./security-card";
 
 /**
- * Profile on one page (Figma 14): your details and order counts on the left,
- * sign-in and security and notifications on the right. Pending members get
- * the same page without order counts (mobile lets them reach all of it).
+ * Profile on one page: your details, order counts and your account (download
+ * my data, delete account) on the left; sign-in and security and
+ * notifications on the right. Pending members get the same page without order counts (the
+ * app lets them reach all of it).
  */
 export function ProfilePage() {
   const member = useMember();
@@ -23,6 +25,7 @@ export function ProfilePage() {
         <div className="profile-column">
           <DetailsCard />
           {member.registrationStatus === "approved" && <OrderStats />}
+          <AccountCard />
         </div>
         <div className="profile-column">
           <SecurityCard />

@@ -1,16 +1,24 @@
-/* Saved addresses (Figma 15, 17, 26) and Profile (Figma 14, 40, 41). */
+/* Saved addresses, Profile and Delete account, in the app's look
+   (saved_addresses_screen.dart, member_profile_screen.dart). */
 
-/* Saved addresses list. */
+/* Saved addresses list: the neutral pin tile, then the address. */
 .address-card {
   display: grid;
-  align-content: start;
-  gap: var(--space-2);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
   padding: var(--space-6);
 }
+.address-card-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.address-card-body > p:first-of-type {
+  color: var(--text-secondary);
+}
 .address-card-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   overflow-wrap: anywhere;
 }
 .address-card p {
@@ -29,8 +37,14 @@
   margin-top: var(--space-2);
   margin-left: calc(-1 * var(--space-3));
 }
+.address-card-actions .button {
+  gap: var(--space-1);
+}
 .text-danger {
   color: var(--danger);
+}
+.label-suggestions {
+  margin-top: calc(-1 * var(--space-2));
 }
 .skeleton-card {
   height: 160px;
@@ -138,6 +152,22 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.avatar-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--fs-body-md);
+}
+.avatar-line .icon {
+  color: var(--text-tertiary);
+}
+.avatar-line .avatar-verified,
+.avatar-line .avatar-verified .icon {
+  display: inline-flex;
+  color: var(--status-success);
+}
 .avatar-change {
   margin-left: calc(-1 * var(--space-3));
 }
@@ -148,31 +178,53 @@
 .profile-card .form-actions .status-line {
   margin-right: auto;
 }
+/* One card split in three, as the app's stats row. */
 .profile-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.profile-stats-loading {
   gap: var(--space-3);
+  border: 0;
 }
 .profile-stat {
   display: flex;
   flex-direction: column-reverse;
-  gap: 2px;
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--surface-alt);
+  align-items: center;
+  gap: var(--space-1);
+  padding: 14px var(--space-2);
+  text-align: center;
+}
+.profile-stat + .profile-stat {
+  border-left: 1px solid var(--border);
 }
 .profile-stat dt {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--fs-body-sm);
 }
 .profile-stat dd {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
   margin: 0;
-  font-size: 32px;
-  line-height: 40px;
+  font-size: var(--fs-headline-sm);
+  line-height: var(--lh-heading);
   font-weight: 700;
 }
+.profile-stat[data-tone="brand"] dd {
+  color: var(--primary);
+}
+.profile-stat[data-tone="success"] dd {
+  color: var(--status-success);
+}
+.profile-stat[data-tone="progress"] dd {
+  color: var(--status-progress);
+}
 .profile-stat-skeleton {
-  height: 80px;
+  height: 96px;
+  min-height: 96px;
 }
 .security-row {
   display: grid;
@@ -256,10 +308,22 @@
   }
   .preference-table thead th + th,
   .preference-table td {
-    width: 60px;
+    width: 56px;
   }
-  .profile-stat dd {
-    font-size: 24px;
-    line-height: 32px;
+}
+
+/* Delete account. */
+.account-deletion .form {
+  padding: var(--space-6);
+}
+.account-deletion .form-actions {
+  justify-content: flex-end;
+}
+@media (max-width: 767px) {
+  .account-deletion .form {
+    padding: var(--space-4);
+  }
+  .account-deletion .form-actions > .button {
+    width: 100%;
   }
 }

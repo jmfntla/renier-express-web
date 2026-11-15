@@ -7,10 +7,14 @@ import { profileInputSchema } from "@/lib/api/contracts";
 import { useMember } from "@/features/auth/member-session";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/form-controls";
+import { Notice } from "@/components/ui/notice";
 import { AvatarControl } from "./avatar-control";
 import { useAccountWrite } from "./account-write";
 
-/** Your details: the photo, then full name and mobile number (PATCH /me/profile). */
+/**
+ * Your details: the photo, name, email and number with the account status the
+ * app shows, then full name and mobile number to edit (PATCH /me/profile).
+ */
 export function DetailsCard() {
   const member = useMember();
   const write = useAccountWrite();
@@ -27,6 +31,15 @@ export function DetailsCard() {
         Your details
       </h2>
       <AvatarControl />
+      {member.registrationStatus === "approved" ? (
+        <Notice tone="success" title="Verified DCPH member" headingLevel={3} live={false}>
+          <p>Your account is active.</p>
+        </Notice>
+      ) : (
+        <Notice tone="warning" title="Account pending verification" headingLevel={3} live={false}>
+          <p>Booking access unlocks after admin approval.</p>
+        </Notice>
+      )}
       <form
         noValidate
         className="form"

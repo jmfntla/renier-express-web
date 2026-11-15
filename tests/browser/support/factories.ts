@@ -7,6 +7,7 @@ import { z } from "zod";
 import { profileSchema } from "@/lib/api/contracts";
 import { orderDetail, orderPage, orderSummary } from "@/lib/api/bookings";
 import { notice, preferences as preferencesSchema } from "@/lib/api/notifications";
+import { deletionRequest as deletionRequestSchema } from "@/lib/api/account-lifecycle";
 import { ratingResult } from "@/lib/api/order-actions";
 import { proofSchema, trackingSchema } from "@/lib/api/order-evidence";
 import {
@@ -192,13 +193,31 @@ export function preferences(overrides: Partial<Input<typeof preferencesSchema>> 
   return checked(
     preferencesSchema,
     {
-      booking: { inApp: true, push: true },
-      delivery: { inApp: true, push: true },
-      account: { inApp: true, push: true },
-      marketing: { inApp: false, push: false },
+      // The backend sends the opt-in email channel, off by default (d06bdd5).
+      booking: { inApp: true, push: true, email: false },
+      delivery: { inApp: true, push: true, email: false },
+      account: { inApp: true, push: true, email: false },
+      marketing: { inApp: false, push: false, email: false },
       ...overrides,
     },
     "notification preferences",
+  );
+}
+
+/** The member's latest account deletion request, as GET /me/deletion-request returns it. */
+export function deletionRequest(overrides: Partial<Input<typeof deletionRequestSchema>> = {}) {
+  return checked(
+    deletionRequestSchema,
+    {
+      id: "deletion-1",
+      status: "pending",
+      reason: null,
+      requestedAt: "2026-11-10T02:00:00Z",
+      decidedAt: null,
+      decisionNote: null,
+      ...overrides,
+    },
+    "deletion request",
   );
 }
 
