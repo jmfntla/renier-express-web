@@ -155,7 +155,7 @@ for (const sameDay of [false, true]) {
 for (const action of ["cancel", "reschedule"] as const) {
   test(`${action} an order using only the keyboard`, async ({ page, context, api }) => {
     await signInAs(context);
-    // Rescheduling suggests the next valid day: tomorrow, for an order due in the past.
+    // An order due in the past moves its delivery to tomorrow; the pickup is left as it is.
     const newDate = addDays(manilaToday(), 1);
     let order = factories.orderDetailOf({
       preferredPickupDate: "2026-10-01",
@@ -179,24 +179,26 @@ for (const action of ["cancel", "reschedule"] as const) {
     });
     await page.goto("/member/bookings/order-1");
     const opener = page.getByRole("button", {
-      name: action === "cancel" ? "Cancel booking" : "Change date",
+      name: action === "cancel" ? "Cancel booking" : "Reschedule",
       exact: true,
     });
     await activate(page, opener);
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();
     await page.keyboard.press("Enter");
+    if (action === "reschedule")
+      await date(page, page.getByRole("dialog").getByLabel("Delivery date"), newDate);
     await activate(
       page,
       action === "cancel"
         ? page.getByRole("alertdialog").getByRole("button", { name: "Cancel booking" })
-        : page.getByRole("button", { name: /^Move delivery to/ }),
+        : page.getByRole("dialog").getByRole("button", { name: "Reschedule" }),
     );
     await expect(page.getByRole("main").getByRole("status").first()).toContainText(
-      action === "cancel" ? "Booking cancelled." : "Delivery moved to",
+      action === "cancel" ? "Booking cancelled." : "Booking rescheduled.",
     );
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-    await writes.toHaveBodies([action === "cancel" ? {} : { newDate }]);
+    await writes.toHaveBodies([action === "cancel" ? {} : { deliveryDate: newDate }]);
   });
 }
 

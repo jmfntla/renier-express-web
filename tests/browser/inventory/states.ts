@@ -67,6 +67,7 @@ const movingOrder = factories.orderDetailOf({
   id: "order-2",
   referenceCode: "REF-002",
   currentStatus: "out_for_delivery",
+  editability: factories.editabilityFor("out_for_delivery"),
   estimatedDeliveryMinutes: 35,
   etaSource: "xgboost",
   etaComputedAt: "2026-10-14T01:50:00Z",
@@ -77,6 +78,7 @@ const deliveredOrder = factories.orderDetailOf({
   id: "order-3",
   referenceCode: "REF-003",
   currentStatus: "delivered",
+  editability: factories.editabilityFor("delivered"),
   canRate: true,
   pickupProof: factories.proof({ id: "pickup-proof" }),
   pod: factories.proof({
@@ -683,24 +685,13 @@ export const pageStates: PageState[] = [
     title: "Reschedule dialog",
     account: "approved",
     setup: async (state) => {
-      // Due in the past, so the dialog suggests tomorrow (within the 60-day range).
-      const due = {
-        ...activeOrder,
-        preferredPickupDate: "2026-10-01",
-        preferredDeliveryDate: "2026-10-02",
-      };
-      state.api.set({
-        "GET /api/customer/bookings/order-1": { json: due },
-        "GET /api/customer/ai/capacity/:date": ({ params }) => ({
-          json: factories.capacity({ date: params.date }),
-        }),
-      });
+      state.api.set({ "GET /api/customer/bookings/order-1": { json: activeOrder } });
       await memberPage(state, "/member/bookings/order-1", [
         "heading",
         { name: "Confirmed", level: 1 },
       ]);
-      await state.page.getByRole("button", { name: "Change date", exact: true }).click();
-      await expect(state.page.getByText(/Space available on/)).toBeVisible();
+      await state.page.getByRole("button", { name: "Reschedule", exact: true }).click();
+      await expect(state.page.getByRole("dialog", { name: "Reschedule" })).toBeVisible();
     },
   },
   {

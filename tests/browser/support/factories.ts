@@ -94,10 +94,48 @@ export function ordersPage(
   );
 }
 
+const closedStatuses = [
+  "order_placed",
+  "delivered",
+  "cancelled",
+  "returned_to_sender",
+  "rescheduled",
+];
+const afterPickupStatuses = [
+  "out_for_pickup",
+  "picked_up",
+  "in_transit",
+  "arrived_at_hub",
+  "out_for_delivery",
+  "delivered",
+  "failed_attempt",
+  "returned_to_sender",
+];
+
+/**
+ * What the backend's getLegEditability (booking-edit-rules.ts) returns for a
+ * status when no stop is on a confirmed batch. Tests of a batched leg pass
+ * `editability` themselves.
+ */
+export function editabilityFor(status: string) {
+  if (closedStatuses.includes(status))
+    return {
+      pickup: { locked: true, reason: "closed" as const },
+      delivery: { locked: true, reason: "closed" as const },
+    };
+  const open = { locked: false, reason: null };
+  const completed = { locked: true, reason: "completed" as const };
+  return {
+    pickup: afterPickupStatuses.includes(status) ? completed : open,
+    delivery: status === "out_for_delivery" ? completed : open,
+  };
+}
+
 export function orderDetailOf(overrides: Partial<Input<typeof orderDetail>> = {}) {
   return checked(
     orderDetail,
     {
+      editability: editabilityFor(overrides.currentStatus ?? "confirmed"),
       id: "order-1",
       referenceCode: "REF-001",
       currentStatus: "confirmed",

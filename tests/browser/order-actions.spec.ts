@@ -8,13 +8,12 @@ import {
   tab,
   expectNoHorizontalScroll,
 } from "./support";
-import { addDays, longDate, manilaToday, shortDate } from "@/lib/format";
+import { addDays, manilaToday } from "@/lib/format";
 
-// Dates relative to today: the reschedule dialog accepts today to 60 days ahead.
+// Dates relative to today.
 const today = manilaToday();
 const pickupDate = addDays(today, 3);
 const deliveryDate = addDays(today, 4);
-const nextDate = addDays(today, 10);
 const original = factories.orderDetailOf({
   id: "action-order",
   referenceCode: "REF-ACTION",
@@ -26,6 +25,12 @@ const original = factories.orderDetailOf({
   rating: null,
 });
 const detailPath = "GET /api/customer/bookings/action-order";
+// The order at another status, with the leg locks the backend reports for it.
+const withStatus = (status: string) => ({
+  ...original,
+  currentStatus: status,
+  editability: factories.editabilityFor(status),
+});
 
 test.beforeEach(async ({ context, api }) => {
   await signInAs(context);
@@ -130,74 +135,26 @@ test("a fresh read stops cancelling once the rider has started", async ({ page, 
   expect(cancels.count).toBe(0);
 });
 
-test("reschedule prefills the next day, checks capacity, keeps the pickup and names the date", async ({
-  page,
-  api,
-}, info) => {
-  let current = { ...original };
-  let remaining = 0;
-  const reschedules = expectRequests(
-    page,
-    "PATCH",
-    "/api/customer/bookings/action-order/reschedule",
-  );
-  api.set({
-    [detailPath]: () => ({ json: current }),
-    "GET /api/customer/ai/capacity/:date": ({ params }) => ({
-      json: factories.capacity({
-        date: params.date,
-        remainingCapacity: remaining,
-        totalCapacity: 10,
-        usedCapacity: 10 - remaining,
-        source: "test",
-      }),
-    }),
-    "PATCH /api/customer/bookings/action-order/reschedule": () => {
-      current = { ...current, preferredDeliveryDate: nextDate };
-      return { json: current };
-    },
-  });
-  await page.goto("/member/bookings/action-order");
-  await page.getByRole("button", { name: "Change date", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Choose a new delivery date" });
-  const field = dialog.getByLabel("New delivery date");
-  await expect(field).toHaveValue(addDays(deliveryDate, 1));
-  await expect(dialog).toContainText(`Pickup stays on ${longDate(pickupDate)}.`);
-  await expect(dialog).toContainText("Fully booked. Choose another date.");
-  await expect(dialog.getByRole("button", { name: /^Move delivery to/ })).toBeDisabled();
-  await page.screenshot({ path: info.outputPath("reschedule.png"), fullPage: true });
-  remaining = 2;
-  await field.fill(nextDate);
-  await expect(dialog).toContainText(`Space available on ${shortDate(nextDate)}.`);
-  expect(reschedules.count).toBe(0);
-  await dialog.getByRole("button", { name: `Move delivery to ${shortDate(nextDate)}` }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: `Delivery moved to ${longDate(nextDate)}.` }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-  await expect(page.getByRole("main")).toContainText(longDate(nextDate));
-  await reschedules.toHaveBodies([{ newDate: nextDate }]);
-});
-
-test("a failed attempt leads with Choose a new date, and ?action=reschedule opens it", async ({
+test("a failed attempt offers Reschedule for the delivery only, and ?action=reschedule opens it", async ({
   page,
   api,
 }) => {
   api.set({
-    [detailPath]: { json: { ...original, currentStatus: "failed_attempt" } },
+    [detailPath]: { json: withStatus("failed_attempt") },
     "GET /api/customer/ai/capacity/:date": ({ params }) => ({
       json: factories.capacity({ date: params.date }),
     }),
   });
   await page.goto("/member/bookings/action-order?action=reschedule");
-  const dialog = page.getByRole("dialog", { name: "Choose a new delivery date" });
+  const dialog = page.getByRole("dialog", { name: "Reschedule" });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("The parcel is already picked up");
-  await dialog.getByRole("button", { name: "Keep current date" }).click();
+  await expect(dialog).toContainText("This pickup is already done.");
+  await expect(dialog.getByLabel("Pickup date")).toHaveCount(0);
+  await expect(dialog.getByLabel("Delivery date")).toBeVisible();
+  await dialog.getByRole("button", { name: "Keep current dates" }).click();
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/member\/bookings\/action-order$/);
-  // The primary action for a failed attempt.
-  await expect(page.locator(".status-actions .button").first()).toHaveText("Choose a new date");
+  await expect(page.locator(".status-actions .button").first()).toHaveText("Reschedule");
   await expect(page.getByRole("button", { name: "Cancel booking" })).toHaveCount(0);
 });
 
@@ -206,7 +163,7 @@ test("rating is inline, needs a star, submits once and shows the saved rating", 
   api,
 }, info) => {
   const rating = factories.rating({ orderId: original.id, stars: 4, comment: "Careful delivery" });
-  let current = { ...original, currentStatus: "delivered", canRate: true };
+  let current = { ...withStatus("delivered"), canRate: true };
   const ratings = expectRequests(page, "POST", "/api/customer/bookings/action-order/rating");
   api.set({
     [detailPath]: () => ({ json: current }),
@@ -232,12 +189,16 @@ test("rating is inline, needs a star, submits once and shows the saved rating", 
 });
 
 test("delivered without canRate offers no rating and no primary action", async ({ page, api }) => {
-  api.set({ [detailPath]: { json: { ...original, currentStatus: "delivered" } } });
+  api.set({ [detailPath]: { json: withStatus("delivered") } });
   await page.goto("/member/bookings/action-order");
   await expect(page.getByRole("heading", { name: "Delivered", level: 1 })).toBeVisible();
   await expect(page.getByText("REF-ACTION")).toBeVisible();
   await expect(page.getByRole("radio")).toHaveCount(0);
-  await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
+  // Copy reference is the only control left.
+  await expect(page.getByRole("main").getByRole("button")).toHaveCount(1);
+  await expect(page.getByRole("main").getByRole("button", { name: "Copy reference" })).toHaveCount(
+    1,
+  );
 });
 
 test("an unknown cancel result is read back, never resent", async ({ page, api }) => {
@@ -298,7 +259,7 @@ for (const colorScheme of ["light", "dark"] as const)
         await page.setViewportSize({ width: 375, height: 812 });
       }
       await page.emulateMedia({ colorScheme });
-      api.set({ [detailPath]: { json: { ...original, currentStatus: status } } });
+      api.set({ [detailPath]: { json: withStatus(status) } });
       await page.goto("/member/bookings/action-order");
       const cancel = page.getByRole("button", { name: "Cancel booking", exact: true });
       const note = page.locator(".status-actions p").filter({
@@ -316,9 +277,14 @@ for (const colorScheme of ["light", "dark"] as const)
           note.getByRole("link", { name: "Contact support", exact: true }),
         ).toHaveAttribute("href", "/contact-support");
       }
-      await expect(page.getByRole("button", { name: "Change date", exact: true })).toHaveCount(
-        ["confirmed", "batched", "assigned"].includes(status) ? 1 : 0,
+      // Each leg locks on its own: after pickup the delivery can still move.
+      const editable = ["confirmed", "batched", "assigned", "picked_up"].includes(status);
+      await expect(page.getByRole("button", { name: "Reschedule", exact: true })).toHaveCount(
+        editable ? 1 : 0,
       );
+      await expect(
+        page.getByRole("button", { name: "Edit contact details", exact: true }),
+      ).toHaveCount(editable ? 1 : 0);
       await expect(
         page.getByRole("main").getByRole("link", { name: "Book a delivery", exact: true }),
       ).toHaveCount(status === "cancelled" ? 1 : 0);
