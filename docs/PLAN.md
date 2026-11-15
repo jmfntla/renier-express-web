@@ -584,7 +584,7 @@ Work runs in stages. One orchestrator assigns work, merges it, runs the checks a
 
 - `npm run contracts:update`: 17 endpoints added upstream; the 6 member endpoints are now in the route table: `GET /me/export`, `GET`/`POST`/`DELETE /me/deletion-request`, `POST /me/accept-terms`, `PATCH /bookings/:id/contacts`.
 - lint, format:check, typecheck, build: pass. `npm test`: 47 files, 641 tests pass (`booking-edit-contracts.test.ts` is new).
-- WebKit browser baseline: see the progress log.
+- WebKit browser baseline (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`, desktop and phone): 572 passed, 236 skipped (the `@visual` shots, which use Linux references, and project-gated tests), 0 failed. The four `support.spec.ts` guard tests marked as failing are expected failures.
 
 ## Owner checklist for blocked items
 
