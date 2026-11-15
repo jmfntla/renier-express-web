@@ -90,20 +90,22 @@ function fixtureLogin(body) {
 
 // The backend's parcel check on new bookings (normalizeItemHandling in
 // renier-express booking.service.ts): all four measurements are required, each
-// side at most 100 cm and the weight at most 2 kg, with two decimals at most.
+// side at most 100 cm and the weight at most 2 kg; sides take two decimals,
+// the weight three (whole grams, renier-express e11e8a1).
 const PARCEL_MEASUREMENTS = [
-  ["itemLengthCm", "Length", 0.1, 100, "cm"],
-  ["itemWidthCm", "Width", 0.1, 100, "cm"],
-  ["itemHeightCm", "Height", 0.1, 100, "cm"],
-  ["itemWeightKg", "Weight", 0.01, 2, "kg"],
+  ["itemLengthCm", "Length", 0.1, 100, "cm", 2],
+  ["itemWidthCm", "Width", 0.1, 100, "cm", 2],
+  ["itemHeightCm", "Height", 0.1, 100, "cm", 2],
+  ["itemWeightKg", "Weight", 0.01, 2, "kg", 3],
 ];
 function parcelRefusal(body) {
-  for (const [key, label, minimum, maximum, unit] of PARCEL_MEASUREMENTS) {
+  for (const [key, label, minimum, maximum, unit, places] of PARCEL_MEASUREMENTS) {
     const value = body[key];
     if (value === undefined || value === null || value === "") return `${label} is required.`;
-    const twoDecimals = Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
-    if (typeof value !== "number" || !Number.isFinite(value) || !twoDecimals)
-      return `${label} must be a number with at most 2 decimal places.`;
+    const scale = 10 ** places;
+    const fits = Math.abs(value * scale - Math.round(value * scale)) < 1e-9;
+    if (typeof value !== "number" || !Number.isFinite(value) || !fits)
+      return `${label} must be a number with at most ${places} decimal places.`;
     if (value < minimum) return `${label} must be at least ${minimum} ${unit}.`;
     if (value > maximum)
       return unit === "kg" ? "Weight can be at most 2 kg." : "Each side can be at most 100 cm.";

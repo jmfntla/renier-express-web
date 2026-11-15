@@ -263,3 +263,113 @@
     margin-left: 20px;
   }
 }
+
+/* Steps (the app's BookingStepHeader): "Step 2 of 4: Parcel", a segmented
+   bar filled up to the current step, then the step names. */
+.booking-steps {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.booking-steps h2:focus {
+  outline: none;
+}
+.booking-steps h2:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.booking-step-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-width: 640px;
+}
+.booking-step-track > span {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.booking-step-track > span[data-done] {
+  background: var(--primary);
+}
+.booking-step-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: var(--fs-body-md);
+}
+.booking-step-list > [aria-current="step"] {
+  color: var(--link);
+  font-weight: 700;
+}
+
+/* Back and Next under the step (the app's BookingStageNavigation). */
+.booking-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+.booking-actions > .button {
+  min-width: 160px;
+}
+.booking-offline {
+  text-align: right;
+}
+@media (max-width: 767px) {
+  .booking-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: var(--space-3) var(--gutter);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .booking-actions > .button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Weight with its unit choice on the label row. */
+.weight-row {
+  max-width: 320px;
+}
+.weight-unit > button {
+  min-height: 32px;
+  padding: 4px 14px;
+}
+
+/* Review: one card per step, each with its way back. */
+.booking-review {
+  display: grid;
+  gap: var(--space-4);
+}
+.review-card {
+  display: grid;
+  gap: var(--space-3);
+}
+.review-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.review-facts {
+  font-size: var(--fs-body-md);
+  line-height: 20px;
+}
+.review-facts dd {
+  overflow-wrap: anywhere;
+}
+.review-money {
+  display: grid;
+  gap: var(--space-3);
+}
+.review-money .summary-money {
+  padding-top: 0;
+  border-top: 0;
+}
