@@ -12,6 +12,7 @@ import {
   tab,
   backendBooking,
   fillParcel,
+  nextStep,
 } from "./support";
 import type { Locator, Page } from "@playwright/test";
 
@@ -434,14 +435,14 @@ test("Keep upright and a changed recipient number are sent with the booking", as
   await page.getByRole("option", { name: /^Office/ }).click();
   await expect(page.getByLabel("Recipient mobile")).toHaveValue("09123456789");
   await page.getByLabel("Recipient mobile").fill("09170000001");
+  await nextStep(page);
   await page.getByLabel("What are you sending?").fill("Plant");
   await fillParcel(page);
   await page.getByText("Add handling instructions (optional)").click();
   await page.getByLabel("Keep upright", { exact: true }).check();
-  await page
-    .getByRole("complementary", { name: "Summary" })
-    .getByRole("button", { name: "Book delivery" })
-    .click();
+  await nextStep(page);
+  await nextStep(page);
+  await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
   await bookings.toHaveCount(1);
   expect(bookings.bodies()[0]).toMatchObject({

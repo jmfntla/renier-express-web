@@ -34,12 +34,7 @@ import { BookingAddressField } from "./booking-address-field";
 import { useTouchedFields } from "./use-touched-fields";
 import { BookingSummary } from "./booking-summary";
 import { BookingReview, BookingStepBar } from "./booking-review";
-import {
-  REVIEW_STEP,
-  firstStepWithErrors,
-  shownStepErrors,
-  stepErrors,
-} from "./booking-steps";
+import { REVIEW_STEP, firstStepWithErrors, shownStepErrors, stepErrors } from "./booking-steps";
 import {
   ParcelFields,
   PaymentFields,
@@ -239,6 +234,13 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
         : undefined,
   };
   const liveErrors = validateDraft(draft, service, settings.data, saves, today, saved);
+  // A date already known to be full stops Next on the Schedule step, not only Book.
+  if (
+    service === "scheduled" &&
+    !liveErrors.deliveryDate &&
+    (capacity.data?.remainingCapacity ?? 1) < 1
+  )
+    liveErrors.deliveryDate = "Fully booked. Choose another date.";
   const errors = {
     ...visibleErrors(liveErrors, false, {}),
     ...shownStepErrors(liveErrors, shownSteps),

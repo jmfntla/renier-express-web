@@ -656,7 +656,7 @@ it("books in the app's four steps: Next checks one step, Back keeps values, Edit
   expect(stepTitle()).toBe("Step 1 of 4: Addresses");
   expect((screen.getByLabelText(/^Recipient name/) as HTMLInputElement).value).toBe("Grace Santos");
   await next();
-  await user.click(screen.getByRole("button", { name: "g" }));
+  await user.click(screen.getByRole("button", { name: /^g$/ }));
   fillParcel("850");
   await next();
   await next();
@@ -708,10 +708,10 @@ it("weight in grams converts both ways and uses the app's gram messages", async 
   await next();
   const kg = screen.getByLabelText(/^Weight \(kg\)/) as HTMLInputElement;
   fireEvent.change(kg, { target: { value: "1.25" } });
-  await user.click(screen.getByRole("button", { name: "g" }));
+  await user.click(screen.getByRole("button", { name: /^g$/ }));
   const grams = screen.getByLabelText(/^Weight \(g\)/) as HTMLInputElement;
   expect(grams.value).toBe("1250");
-  expect(screen.getByRole("button", { name: "g" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: /^g$/ }).getAttribute("aria-pressed")).toBe("true");
   expect(document.getElementById("parcel-limits")?.textContent).toBe(
     "Max 100 x 100 x 100 cm, up to 2000 g.",
   );
@@ -727,7 +727,7 @@ it("weight in grams converts both ways and uses the app's gram messages", async 
   }
   fireEvent.change(grams, { target: { value: "125" } });
   expect(document.getElementById("parcel-weight-error")).toBeNull();
-  await user.click(screen.getByRole("button", { name: "kg" }));
+  await user.click(screen.getByRole("button", { name: /^kg$/ }));
   expect((screen.getByLabelText(/^Weight \(kg\)/) as HTMLInputElement).value).toBe("0.125");
 });
 

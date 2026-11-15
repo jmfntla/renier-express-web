@@ -6,6 +6,9 @@ import {
   signInAs,
   backendBooking,
   fillParcel,
+  expectStep,
+  nextStep,
+  parcelToReview,
   SENT_PARCEL,
 } from "./support";
 import type { Page } from "@playwright/test";
@@ -83,8 +86,12 @@ async function prepare(page: Page) {
   await page.getByLabel("Same-day pickup", { exact: true }).check();
   await page.getByRole("combobox", { name: "Delivery address" }).click();
   await page.getByRole("option", { name: /^Office/ }).click();
+  await nextStep(page);
   await page.getByLabel("What are you sending?").fill("Parcel");
   await fillParcel(page);
+  await nextStep(page);
+  await nextStep(page);
+  await expectStep(page, "Review");
 }
 
 test("same-day is the second choice card while scheduled booking stays the default", async ({
@@ -107,16 +114,31 @@ test("switching service keeps the chosen dates and sends nothing", async ({ page
   const scheduled = expectRequests(page, "POST", "/api/customer/bookings");
   const sameDay = expectRequests(page, "POST", "/api/customer/bookings/intraday");
   await page.goto("/member/bookings/new");
+  await page.getByRole("combobox", { name: "Delivery address" }).click();
+  await page.getByRole("option", { name: /^Office/ }).click();
+  await nextStep(page);
+  await parcelToReview(page);
+  await page.getByRole("button", { name: "Edit schedule" }).click();
   await page.getByLabel(/^Pickup date/).fill("2030-10-03");
   await page.getByLabel(/^Delivery date/).fill("2030-10-04");
   await page.getByLabel("Delivery time (optional)").selectOption("evening");
+  await nextStep(page);
+  await page.getByRole("button", { name: "Edit addresses" }).click();
   await page.getByLabel("Same-day pickup", { exact: true }).check();
+  await nextStep(page);
   // Same-day: pickup is today, no time window.
+  await expect(page.getByRole("region", { name: "Schedule" })).toContainText("PickupToday, ");
+  await expect(page.getByRole("region", { name: "Schedule" })).not.toContainText("Delivery time");
+  await expect(page.getByRole("button", { name: "Send pickup request" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit schedule" }).click();
   await expect(page.getByLabel(/^Pickup date/)).toHaveCount(0);
   await expect(page.getByText(/^Today, /)).toBeVisible();
   await expect(page.getByLabel("Delivery time (optional)")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Send pickup request" })).toBeVisible();
+  await nextStep(page);
+  await page.getByRole("button", { name: "Edit addresses" }).click();
   await page.getByLabel("Scheduled pickup", { exact: true }).check();
+  await nextStep(page);
+  await page.getByRole("button", { name: "Edit schedule" }).click();
   await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-03");
   await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-04");
   await expect(page.getByLabel("Delivery time (optional)")).toHaveValue("evening");
@@ -195,16 +217,18 @@ test("a same-day request needs the parcel size and weight, within the limits", a
     "GET /api/customer/bookings/same-day-1": { json: order },
   });
   await prepare(page);
+  await page.getByRole("button", { name: "Edit parcel" }).click();
   await page.getByLabel("Length (cm)").fill("");
   await page.getByLabel("Weight (kg)").fill("2.5");
-  const send = page.getByRole("button", { name: "Send pickup request" });
-  await send.click();
+  await nextStep(page);
+  await expectStep(page, "Parcel");
   await expect(page.getByText("Length is required.")).toBeVisible();
   await expect(page.getByText("Weight is 2.5 kg. The maximum is 2 kg.")).toBeVisible();
   await expect(page.getByLabel("Length (cm)")).toBeFocused();
   expect(requests.count).toBe(0);
   await fillParcel(page);
-  await send.click();
+  await nextStep(page);
+  await page.getByRole("button", { name: "Send pickup request" }).click();
   await expect(page).toHaveURL(/\/member\/bookings\/same-day-1$/);
   await requests.toHaveCount(1);
   expect(requests.bodies()[0]).toMatchObject(SENT_PARCEL);
@@ -264,8 +288,16 @@ test("a no-rider refusal keeps the form and switches to a scheduled pickup to bo
   );
   await expect(page.getByLabel("Scheduled pickup", { exact: true })).toBeChecked();
   await expect(page.getByLabel("Scheduled pickup", { exact: true })).toBeFocused();
-  await expect(page.getByLabel("What are you sending?")).toHaveValue("Parcel");
-  await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-01");
+  await expectStep(page, "Addresses");
+  await nextStep(page);
+  await expectStep(page, "Review");
+  await expect(page.getByRole("region", { name: "Addresses" })).toContainText(
+    "Same-day pickupRiders are out today",
+  );
+  await expect(page.getByRole("region", { name: "Parcel" })).toContainText("ItemParcel");
+  await expect(page.getByRole("region", { name: "Schedule" })).toContainText(
+    "PickupTue, Oct 1, 2030",
+  );
   await expect(page.getByRole("button", { name: "Book delivery" })).toBeEnabled();
   await requests.toHaveCount(1);
 });
@@ -280,7 +312,7 @@ test("a lost same-day response is never resent", async ({ page, api }) => {
     page.getByText("We couldn't confirm whether your booking went through."),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Send pickup request" })).toBeDisabled();
-  await expect(page.getByLabel("Scheduled pickup", { exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Edit addresses" })).toBeDisabled();
   await requests.toHaveCount(1);
 });
 

@@ -178,9 +178,9 @@ describe("parcel measurements", () => {
     expect(errorsFor({ lengthCm: "100", widthCm: "100", heightCm: "100", weight: "2" })).toEqual(
       {},
     );
-    expect(
-      errorsFor({ lengthCm: "0.1", widthCm: "0.1", heightCm: "0.1", weight: "0.01" }),
-    ).toEqual({});
+    expect(errorsFor({ lengthCm: "0.1", widthCm: "0.1", heightCm: "0.1", weight: "0.01" })).toEqual(
+      {},
+    );
   });
 
   it("refuses values over or under the limits with the backend's wording", () => {
@@ -191,9 +191,7 @@ describe("parcel measurements", () => {
     expect(errorsFor({ heightCm: "300" }).heightCm).toBe(
       "Height is 300 cm. The maximum is 100 cm.",
     );
-    expect(errorsFor({ weight: "2.01" }).weightKg).toBe(
-      "Weight is 2.01 kg. The maximum is 2 kg.",
-    );
+    expect(errorsFor({ weight: "2.01" }).weightKg).toBe("Weight is 2.01 kg. The maximum is 2 kg.");
     expect(errorsFor({ lengthCm: "0" }).lengthCm).toBe("Length must be at least 0.1 cm.");
     expect(errorsFor({ weight: "0" }).weightKg).toBe("Weight must be at least 0.01 kg.");
   });
