@@ -92,6 +92,253 @@
         ]
       }
     },
+    "/admin/retention": {
+      "get": {
+        "operationId": "RetentionController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Retention"
+        ]
+      },
+      "patch": {
+        "operationId": "RetentionController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRetentionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Retention"
+        ]
+      }
+    },
+    "/admin/retention/preview": {
+      "post": {
+        "operationId": "RetentionController_preview",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Retention"
+        ]
+      }
+    },
+    "/admin/retention/run": {
+      "post": {
+        "operationId": "RetentionController_run",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Retention"
+        ]
+      }
+    },
+    "/upload/image": {
+      "post": {
+        "operationId": "UploadController_uploadImage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "bucket",
+                  "file"
+                ],
+                "properties": {
+                  "bucket": {
+                    "type": "string",
+                    "enum": [
+                      "dcph-ids",
+                      "item-photos",
+                      "pod-photos",
+                      "pickup-photos",
+                      "avatars"
+                    ],
+                    "example": "item-photos"
+                  },
+                  "orderId": {
+                    "type": "string",
+                    "example": "ord-001-abc"
+                  },
+                  "stopId": {
+                    "type": "string",
+                    "example": "stop-001-abc"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload an image (ID photo, item photo, pickup proof, POD photo)",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/upload/registration/ticket": {
+      "post": {
+        "operationId": "UploadController_registrationTicket",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Get a short-lived ticket authorizing one pre-auth ID photo upload",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/upload/registration/dcph-id": {
+      "post": {
+        "operationId": "UploadController_uploadRegistrationDcphId",
+        "parameters": [
+          {
+            "name": "x-registration-upload-ticket",
+            "required": true,
+            "in": "header",
+            "description": "Ticket from POST /upload/registration/ticket. Required — the endpoint cannot use the auth guard because no account exists yet.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload a DCPH ID photo during registration before auth exists",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/upload/signature": {
+      "post": {
+        "operationId": "UploadController_uploadSignature",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "orderId": {
+                    "type": "string",
+                    "example": "ord-001-abc"
+                  },
+                  "stopId": {
+                    "type": "string",
+                    "example": "stop-001-abc"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload a signature capture",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
     "/notifications": {
       "get": {
         "operationId": "NotificationController_list",
@@ -847,182 +1094,6 @@
         ]
       }
     },
-    "/upload/image": {
-      "post": {
-        "operationId": "UploadController_uploadImage",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "bucket",
-                  "file"
-                ],
-                "properties": {
-                  "bucket": {
-                    "type": "string",
-                    "enum": [
-                      "dcph-ids",
-                      "item-photos",
-                      "pod-photos",
-                      "pickup-photos",
-                      "avatars"
-                    ],
-                    "example": "item-photos"
-                  },
-                  "orderId": {
-                    "type": "string",
-                    "example": "ord-001-abc"
-                  },
-                  "stopId": {
-                    "type": "string",
-                    "example": "stop-001-abc"
-                  },
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Upload an image (ID photo, item photo, pickup proof, POD photo)",
-        "tags": [
-          "Uploads"
-        ]
-      }
-    },
-    "/upload/registration/ticket": {
-      "post": {
-        "operationId": "UploadController_registrationTicket",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "summary": "Get a short-lived ticket authorizing one pre-auth ID photo upload",
-        "tags": [
-          "Uploads"
-        ]
-      }
-    },
-    "/upload/registration/dcph-id": {
-      "post": {
-        "operationId": "UploadController_uploadRegistrationDcphId",
-        "parameters": [
-          {
-            "name": "x-registration-upload-ticket",
-            "required": true,
-            "in": "header",
-            "description": "Ticket from POST /upload/registration/ticket. Required — the endpoint cannot use the auth guard because no account exists yet.",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Upload a DCPH ID photo during registration before auth exists",
-        "tags": [
-          "Uploads"
-        ]
-      }
-    },
-    "/upload/signature": {
-      "post": {
-        "operationId": "UploadController_uploadSignature",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "orderId": {
-                    "type": "string",
-                    "example": "ord-001-abc"
-                  },
-                  "stopId": {
-                    "type": "string",
-                    "example": "stop-001-abc"
-                  },
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Upload a signature capture",
-        "tags": [
-          "Uploads"
-        ]
-      }
-    },
     "/addresses": {
       "get": {
         "operationId": "AddressController_list",
@@ -1233,7 +1304,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         },
         "summary": "Get booking details by ID",
@@ -1406,10 +1484,59 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
         },
         "summary": "Reschedule a booking to a new delivery date",
+        "tags": [
+          "Bookings"
+        ]
+      }
+    },
+    "/bookings/{id}/contacts": {
+      "patch": {
+        "operationId": "BookingController_updateContacts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBookingContactsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit pickup and delivery contacts",
         "tags": [
           "Bookings"
         ]
@@ -1852,6 +1979,31 @@
             "description": ""
           }
         },
+        "tags": [
+          "Admin — Batches"
+        ]
+      }
+    },
+    "/admin/batches/unassigned-stops": {
+      "get": {
+        "operationId": "BatchController_unassignedStops",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-05-05",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Stops on a date that are waiting for a batch",
         "tags": [
           "Admin — Batches"
         ]
@@ -2445,6 +2597,29 @@
         ]
       }
     },
+    "/admin/coverage": {
+      "get": {
+        "description": "Only approved, unsuspended riders count. An area whose riders are all offline is reported separately and is not a gap.",
+        "operationId": "RiderController_coverageReport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check that every bookable area has a rider (admin)",
+        "tags": [
+          "Riders"
+        ]
+      }
+    },
     "/admin/riders": {
       "get": {
         "operationId": "RiderController_adminList",
@@ -2543,7 +2718,7 @@
     },
     "/admin/riders/{id}/suspend": {
       "post": {
-        "description": "Refused with 400 while the rider holds a confirmed batch with an incomplete delivery stop; reassign or unconfirm it first. The body is optional.",
+        "description": "Refused with 400 while the rider holds a confirmed batch with an incomplete delivery stop; reassign or unconfirm it first. Refused with 409 when an area would be left with no active rider, unless acknowledgeCoverageGap is true. The body is optional.",
         "operationId": "RiderController_suspendRider",
         "parameters": [
           {
@@ -2562,7 +2737,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/VerifyUserDto"
+                "$ref": "#/components/schemas/SuspendRiderDto"
               }
             }
           }
@@ -2604,7 +2779,7 @@
     },
     "/admin/riders/{id}/coverage-zone": {
       "patch": {
-        "description": "Coverage zones decide which hub a rider is matched to during batch generation. They were readable everywhere and writable nowhere, so a rider kept whatever zones they were created with forever.",
+        "description": "Coverage zones decide which hub a rider is matched to during batch generation. Refused with 409 when the change would leave an area with no active rider.",
         "operationId": "RiderController_setCoverageZone",
         "parameters": [
           {
@@ -2925,6 +3100,44 @@
         ]
       }
     },
+    "/me/export": {
+      "get": {
+        "operationId": "AccountController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
+    "/me/accept-terms": {
+      "post": {
+        "operationId": "AccountController_acceptTerms",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptTermsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Account"
+        ]
+      }
+    },
     "/me": {
       "get": {
         "operationId": "AccountController_getMe",
@@ -3164,6 +3377,248 @@
         "summary": "Record the account's first onboarding completion",
         "tags": [
           "Account"
+        ]
+      }
+    },
+    "/me/deletion-request": {
+      "post": {
+        "operationId": "AccountDeletionController_request",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDeletionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AccountDeletion"
+        ]
+      },
+      "get": {
+        "operationId": "AccountDeletionController_latest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AccountDeletion"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountDeletionController_cancel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AccountDeletion"
+        ]
+      }
+    },
+    "/admin/deletion-requests": {
+      "get": {
+        "operationId": "AdminDeletionRequestsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminDeletionRequests"
+        ]
+      }
+    },
+    "/admin/deletion-requests/{id}/approve": {
+      "post": {
+        "operationId": "AdminDeletionRequestsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminDeletionRequests"
+        ]
+      }
+    },
+    "/admin/deletion-requests/{id}/reject": {
+      "post": {
+        "operationId": "AdminDeletionRequestsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectDeletionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminDeletionRequests"
+        ]
+      }
+    },
+    "/admin/bookings/{id}/archive/unlock": {
+      "post": {
+        "description": "Records the caller and the reason; every unlock is visible to admins through GET /admin/bookings/:id/archive/unlocks.",
+        "operationId": "ArchiveController_unlock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockArchiveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "The reason is under 10 or over 500 characters."
+          },
+          "404": {
+            "description": "The booking has no archived details."
+          },
+          "500": {
+            "description": "An entry could not be decrypted (recorded as failed)."
+          },
+          "503": {
+            "description": "The archive key is not set up."
+          }
+        },
+        "summary": "Decrypt the archived personal details of one booking (admin)",
+        "tags": [
+          "Encrypted archive"
+        ]
+      }
+    },
+    "/admin/bookings/{id}/archive/unlocks": {
+      "get": {
+        "operationId": "ArchiveController_unlocks",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Unlock history of one booking, newest first (admin)",
+        "tags": [
+          "Encrypted archive"
         ]
       }
     },
@@ -3673,6 +4128,39 @@
           }
         }
       },
+      "UpdateRetentionDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "retention_orders_anonymize_after_days": {
+            "type": "number",
+            "minimum": 365,
+            "maximum": 3650
+          },
+          "retention_evidence_delete_after_days": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 3650
+          },
+          "retention_notifications_delete_after_days": {
+            "type": "number",
+            "minimum": 7,
+            "maximum": 3650
+          },
+          "retention_auth_codes_delete_after_hours": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "retention_device_tokens_delete_after_days": {
+            "type": "number",
+            "minimum": 7,
+            "maximum": 3650
+          }
+        }
+      },
       "RegisterDeviceTokenDto": {
         "type": "object",
         "properties": {
@@ -3698,6 +4186,9 @@
       "RegisterDto": {
         "type": "object",
         "properties": {
+          "acceptedTermsVersion": {
+            "type": "string"
+          },
           "email": {
             "type": "string",
             "format": "email",
@@ -3920,7 +4411,7 @@
             "minimum": 0.01,
             "maximum": 2,
             "example": 1.5,
-            "description": "Required weight in kg."
+            "description": "Required weight in kg, with at most 3 decimal places."
           },
           "isFragile": {
             "type": "boolean",
@@ -4060,6 +4551,10 @@
           }
         },
         "required": [
+          "itemLengthCm",
+          "itemWidthCm",
+          "itemHeightCm",
+          "itemWeightKg",
           "pickupAddress",
           "pickupLat",
           "pickupLng",
@@ -4078,13 +4573,42 @@
         "properties": {
           "newDate": {
             "type": "string",
-            "example": "2026-06-20",
-            "description": "New preferred delivery date (ISO date, Philippine time)"
+            "example": "2026-06-20"
+          },
+          "pickupDate": {
+            "type": "string",
+            "example": "2026-06-19"
+          },
+          "deliveryDate": {
+            "type": "string",
+            "example": "2026-06-20"
           }
-        },
-        "required": [
-          "newDate"
-        ]
+        }
+      },
+      "UpdateBookingContactsDto": {
+        "type": "object",
+        "properties": {
+          "pickupContactName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Maria Santos"
+          },
+          "pickupContactNumber": {
+            "type": "string",
+            "example": "09181234567"
+          },
+          "deliveryContactName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100,
+            "example": "Maria Santos"
+          },
+          "deliveryContactNumber": {
+            "type": "string",
+            "example": "09181234567"
+          }
+        }
       },
       "CreateIntradayDto": {
         "type": "object",
@@ -4115,7 +4639,7 @@
             "minimum": 0.01,
             "maximum": 2,
             "example": 1.5,
-            "description": "Required weight in kg."
+            "description": "Required weight in kg, with at most 3 decimal places."
           },
           "isFragile": {
             "type": "boolean",
@@ -4214,6 +4738,10 @@
           }
         },
         "required": [
+          "itemLengthCm",
+          "itemWidthCm",
+          "itemHeightCm",
+          "itemWeightKg",
           "recipientName",
           "recipientContact",
           "pickupAddress",
@@ -4587,10 +5115,9 @@
             "maxItems": 20,
             "example": [
               "North Metro",
-              "Caloocan",
-              "Valenzuela"
+              "Central Metro"
             ],
-            "description": "Free-text service areas. Matched against the keyword table in rider-area-matching.ts to bucket the rider for hub assignment, so town names work as well as area names.",
+            "description": "Bookable area names from GET /settings. A town inside an area, such as Caloocan, is stored as that area; anything else is refused.",
             "type": "array",
             "items": {
               "type": "string"
@@ -4620,9 +5147,35 @@
             "example": "09171234567",
             "description": "Philippine mobile number in 09XXXXXXXXX or +639XXXXXXXXX format."
           },
+          "coverageZone": {
+            "minItems": 1,
+            "maxItems": 20,
+            "example": [
+              "North Metro",
+              "Central Metro"
+            ],
+            "description": "Bookable area names from GET /settings. A town inside an area, such as Caloocan, is stored as that area; anything else is refused.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "vehiclePlate": {
             "type": "string",
             "example": "ABC 123"
+          }
+        }
+      },
+      "SuspendRiderDto": {
+        "type": "object",
+        "properties": {
+          "rejectionReason": {
+            "type": "string",
+            "example": "Invalid DCPH ID photo — blurry image"
+          },
+          "acknowledgeCoverageGap": {
+            "type": "boolean",
+            "description": "Suspend even though an area would be left with no active rider. Without it such a suspension is refused with 409."
           }
         }
       },
@@ -4634,10 +5187,9 @@
             "maxItems": 20,
             "example": [
               "North Metro",
-              "Caloocan",
-              "Valenzuela"
+              "Central Metro"
             ],
-            "description": "Free-text service areas. Matched against the keyword table in rider-area-matching.ts to bucket the rider for hub assignment, so town names work as well as area names.",
+            "description": "Bookable area names from GET /settings. A town inside an area, such as Caloocan, is stored as that area; anything else is refused.",
             "type": "array",
             "items": {
               "type": "string"
@@ -4701,6 +5253,17 @@
         },
         "required": [
           "amountPhp"
+        ]
+      },
+      "AcceptTermsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
         ]
       },
       "UpdateProfileDto": {
@@ -4785,6 +5348,10 @@
           "push": {
             "type": "boolean",
             "example": true
+          },
+          "email": {
+            "type": "boolean",
+            "example": false
           }
         }
       },
@@ -4804,6 +5371,50 @@
             "$ref": "#/components/schemas/ChannelPrefsDto"
           }
         }
+      },
+      "CreateDeletionRequestDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "currentPassword"
+        ]
+      },
+      "Object": {
+        "type": "object",
+        "properties": {}
+      },
+      "RejectDeletionRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "UnlockArchiveDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "AdvanceClockDto": {
         "type": "object",
@@ -4882,6 +5493,13 @@
             "maximum": 60,
             "example": 12
           },
+          "metroSharePercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 70,
+            "description": "Percentage of bookings that run Metro Manila to Metro Manila (North Metro, Central Metro, Makati / BGC). The rest stay inside the provinces (Bulacan, Pampanga, Laguna, Cavite). The split is exact across the run, and members' saved addresses lean the same way. Defaults to 50."
+          },
           "visibility": {
             "type": "string",
             "enum": [
@@ -4952,6 +5570,6 @@
   ],
   "x-snapshot": {
     "source": "https://renier-api-staging.up.railway.app/docs-json",
-    "fetchedAt": "2026-10-26T10:00:57.576Z"
+    "fetchedAt": "2026-11-15T06:09:56.401Z"
   }
 }

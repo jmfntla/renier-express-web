@@ -786,7 +786,7 @@ describe("notification preference channels", () => {
     marketing: { inApp: true, push: false },
   };
   it.each([false, true])(
-    "reads the backend envelope with future email fields: %s",
+    "reads the backend envelope with and without the email channel: %s",
     async (email) => {
       state.token = "fixture-token";
       const response = Object.fromEntries(
@@ -798,7 +798,8 @@ describe("notification preference channels", () => {
       fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(ok(response));
       const result = await customerRequest("me/notification-preferences");
       expect(result.status).toBe(200);
-      expect(await result.json()).toEqual(preferences);
+      // The email channel (renier-express d06bdd5) is kept when the backend sends it.
+      expect(await result.json()).toEqual(response);
       expect(fetchMock.mock.calls[1][0]).toBe(
         "https://api.example.invalid/me/notification-preferences",
       );

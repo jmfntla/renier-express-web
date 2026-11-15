@@ -198,9 +198,9 @@ describe("parcel measurements", () => {
     expect(errorsFor({ weightKg: "0" }).weightKg).toBe("Weight must be at least 0.01 kg.");
   });
 
-  it("refuses text and more than two decimal places", () => {
+  it("refuses text and more decimal places than the backend allows", () => {
     expect(errorsFor({ weightKg: "heavy" }).weightKg).toBe(
-      "Weight must be a number with at most 2 decimal places.",
+      "Weight must be a number with at most 3 decimal places.",
     );
     expect(errorsFor({ heightCm: "10.125" }).heightCm).toBe(
       "Height must be a number with at most 2 decimal places.",

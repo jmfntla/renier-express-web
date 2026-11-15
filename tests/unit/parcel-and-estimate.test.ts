@@ -73,7 +73,8 @@ describe("parcel details", () => {
     [{ ...parcel, itemLengthCm: 100.01 }, false],
     [{ ...parcel, itemHeightCm: 101 }, false],
     [{ ...parcel, itemWeightKg: 2.01 }, false],
-    [{ ...parcel, itemWeightKg: 1.234 }, false],
+    [{ ...parcel, itemWeightKg: 1.234 }, true],
+    [{ ...parcel, itemWeightKg: 1.2345 }, false],
     [{ ...parcel, handlingNotes: "x".repeat(301) }, false],
     [{ ...parcel, isFragile: true, keepUpright: true, handlingNotes: "Glass inside" }, true],
   ])("follows the backend's item-handling rules for %j", (fields, valid) => {

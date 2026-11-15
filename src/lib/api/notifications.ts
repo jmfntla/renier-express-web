@@ -10,7 +10,7 @@ export const notice = z.object({
 });
 export type Notice = z.infer<typeof notice>;
 
-const channels = z.object({ inApp: z.boolean(), push: z.boolean() });
+const channels = z.object({ inApp: z.boolean(), push: z.boolean(), email: z.boolean().optional() });
 export const preferences = z.object({
   booking: channels,
   delivery: channels,

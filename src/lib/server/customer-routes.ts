@@ -11,10 +11,17 @@ import {
   profileInputSchema,
   profileSchema,
 } from "@/lib/api/contracts";
+import {
+  acceptTermsInput,
+  dataExport,
+  deletionRequest,
+  deletionRequestInput,
+} from "@/lib/api/account-lifecycle";
 import { orderDetail, orderPage } from "@/lib/api/bookings";
 import { notice, preferences, preferencesPatch } from "@/lib/api/notifications";
 import {
   cancelledResult,
+  contactsInput,
   ratingInput,
   ratingResult,
   rescheduleInput,
@@ -104,6 +111,13 @@ const bookingRoutes: CustomerRoute[] = [
     input: rescheduleInput,
     output: orderDetail,
   },
+  // Each leg locks on its own (booking-edit-rules.ts); orderDetail.editability says which.
+  {
+    method: "PATCH",
+    path: "/bookings/:id/contacts",
+    input: contactsInput,
+    output: orderDetail,
+  },
   { method: "POST", path: "/bookings/:id/rating", input: ratingInput, output: ratingResult },
 ];
 
@@ -164,6 +178,30 @@ const accountRoutes: CustomerRoute[] = [
     unavailableMessage: codeNotSent,
   },
   { method: "POST", path: "/me/onboarding/complete", output: profileSchema },
+  // Mobile lists these as shared routes (app.dart sharedAuthenticatedRoutes),
+  // reachable before approval, so pending members get them too.
+  {
+    method: "POST",
+    path: "/me/accept-terms",
+    pending: true,
+    input: acceptTermsInput,
+    output: profileSchema,
+  },
+  { method: "GET", path: "/me/export", pending: true, output: dataExport },
+  {
+    method: "GET",
+    path: "/me/deletion-request",
+    pending: true,
+    output: deletionRequest.nullable(),
+  },
+  {
+    method: "POST",
+    path: "/me/deletion-request",
+    pending: true,
+    input: deletionRequestInput,
+    output: deletionRequest,
+  },
+  { method: "DELETE", path: "/me/deletion-request", pending: true, output: deletionRequest },
   // The backend's AuthGuard has no approval check, and mobile lets pending
   // members reach their preferences (app.dart shared routes).
   {

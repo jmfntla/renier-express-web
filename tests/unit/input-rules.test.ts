@@ -235,13 +235,14 @@ describe("parcel measurements on a new booking", () => {
     const weight = itemHandling.itemWeightKg;
     expect(firstMessage(weight, undefined)).toBe("Weight is required.");
     expect(firstMessage(weight, "text")).toBe(
-      "Weight must be a number with at most 2 decimal places.",
+      "Weight must be a number with at most 3 decimal places.",
     );
     expect(firstMessage(weight, 0)).toBe("Weight must be at least 0.01 kg.");
     expect(firstMessage(weight, 2.01)).toBe("Weight is 2.01 kg. The maximum is 2 kg.");
-    expect(firstMessage(weight, 1.255)).toBe(
-      "Weight must be a number with at most 2 decimal places.",
+    expect(firstMessage(weight, 1.2555)).toBe(
+      "Weight must be a number with at most 3 decimal places.",
     );
+    expect(firstMessage(weight, 0.125)).toBeUndefined();
     expect(firstMessage(weight, 0.01)).toBeUndefined();
     expect(firstMessage(weight, 2)).toBeUndefined();
   });
