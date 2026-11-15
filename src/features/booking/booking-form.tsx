@@ -27,22 +27,15 @@ import {
 } from "@/features/bookings/booking-draft";
 import { useShippingSettings } from "@/components/address/location-picker-dialog";
 import { Button } from "@/components/ui/button";
-import { Field, RequiredKey } from "@/components/ui/form-controls";
+import { RequiredKey } from "@/components/ui/form-controls";
 import { Notice } from "@/components/ui/notice";
 import { addDays, manilaToday, mobileNumber } from "@/lib/format";
-import { BookingAddressField } from "./booking-address-field";
+import { PickupSection, RecipientSection } from "./booking-address-sections";
 import { useTouchedFields } from "./use-touched-fields";
 import { BookingSummary } from "./booking-summary";
 import { BookingReview, BookingStepBar } from "./booking-review";
 import { REVIEW_STEP, firstStepWithErrors, shownStepErrors, stepErrors } from "./booking-steps";
-import {
-  ParcelFields,
-  PaymentFields,
-  SaveOffer,
-  ScheduleFields,
-  Section,
-  ServiceChoice,
-} from "./booking-sections";
+import { ParcelFields, PaymentFields, ScheduleFields, ServiceChoice } from "./booking-sections";
 import {
   addressesFor,
   cutoffLabel,
@@ -503,90 +496,37 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
                   disabled={locked}
                 />
               )}
-              <Section title="Pickup">
-                <BookingAddressField
-                  field="pickup"
-                  onBlur={onBlur}
-                  id="pickup-address"
-                  leg="pickup"
-                  label="Pickup address"
-                  value={draft.pickup}
-                  savedLabel={pickupSaved?.label}
-                  saved={addressesFor(saved, "pickup")}
-                  error={errors.pickup}
-                  disabled={locked}
-                  hint={
-                    addresses.isPending
-                      ? "Loading saved addresses…"
-                      : `Sender: ${member.fullName} · ${mobileNumber(member.contactNumber)}`
-                  }
-                  onChoose={(location) => {
-                    setExtraErrors({});
-                    setDraft((current) => ({ ...current, pickup: location }));
-                  }}
-                />
-                {saves.pickup && (
-                  <SaveOffer
-                    kind="pickup"
-                    choice={savePickup}
-                    onChange={setSavePickup}
-                    errors={errors}
-                    onBlur={onBlur}
-                    disabled={locked}
-                  />
-                )}
-              </Section>
-              <Section title="Recipient">
-                <BookingAddressField
-                  field="dropoff"
-                  onBlur={onBlur}
-                  id="delivery-address"
-                  leg="delivery"
-                  label="Delivery address"
-                  value={draft.dropoff}
-                  savedLabel={dropoffSaved?.label}
-                  saved={addressesFor(saved, "delivery")}
-                  error={errors.dropoff}
-                  disabled={locked}
-                  onChoose={chooseDropoff}
-                />
-                <div className="field-row">
-                  <Field
-                    id="recipient-name"
-                    label="Recipient name"
-                    markRequired
-                    autoComplete="off"
-                    value={draft.recipientName}
-                    disabled={locked}
-                    error={errors.recipientName}
-                    onBlur={(event) => onBlur("recipientName", event.target.value)}
-                    onChange={(event) => change("recipientName", event.target.value)}
-                  />
-                  <Field
-                    id="recipient-contact"
-                    label="Recipient mobile"
-                    markRequired
-                    inputMode="tel"
-                    autoComplete="off"
-                    value={draft.recipientContact}
-                    disabled={locked}
-                    error={errors.recipientContact}
-                    onBlur={(event) => onBlur("recipientContact", event.target.value)}
-                    hint="Format: 09XXXXXXXXX"
-                    onChange={(event) => change("recipientContact", event.target.value)}
-                  />
-                </div>
-                {saves.recipient && (
-                  <SaveOffer
-                    kind="recipient"
-                    choice={saves.recipient}
-                    onChange={setSaveRecipient}
-                    errors={errors}
-                    onBlur={onBlur}
-                    disabled={locked}
-                  />
-                )}
-              </Section>
+              <PickupSection
+                draft={draft}
+                errors={errors}
+                onBlur={onBlur}
+                disabled={locked}
+                saved={addressesFor(saved, "pickup")}
+                savedLabel={pickupSaved?.label}
+                hint={
+                  addresses.isPending
+                    ? "Loading saved addresses…"
+                    : `Sender: ${member.fullName} · ${mobileNumber(member.contactNumber)}`
+                }
+                save={saves.pickup}
+                onSave={setSavePickup}
+                onChoose={(location) => {
+                  setExtraErrors({});
+                  setDraft((current) => ({ ...current, pickup: location }));
+                }}
+              />
+              <RecipientSection
+                draft={draft}
+                errors={errors}
+                onBlur={onBlur}
+                disabled={locked}
+                saved={addressesFor(saved, "delivery")}
+                savedLabel={dropoffSaved?.label}
+                save={saves.recipient}
+                onSave={setSaveRecipient}
+                onChoose={chooseDropoff}
+                change={change}
+              />
             </>
           )}
           {step === 1 && (
