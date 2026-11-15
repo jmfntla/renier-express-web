@@ -330,6 +330,26 @@ describe("password reset by emailed code", () => {
     });
   });
 
+  it("shows the backend's refusal for a suspended account's reset (renier-express 3effa90)", async () => {
+    // A suspended account is answered as an unknown email: the generic
+    // wrong-code 400, before any code is checked.
+    const message = "That code is incorrect or has expired. Request a new one.";
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, error: { message } }), { status: 400 }),
+    );
+    const response = await authPost(
+      request("/api/auth/reset-password", "POST", {
+        email: profile.email,
+        code: "123456",
+        newPassword: "New-password1",
+      }),
+      authContext("reset-password"),
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ message });
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
   it.each([
     { email: profile.email, code: "12345", newPassword: "New-password1" },
     { email: profile.email, code: "123456", newPassword: "weakpass" },
