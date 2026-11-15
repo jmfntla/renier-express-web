@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { joinRegistrationName } from "@/lib/api/input-rules";
 import { registrationFormSchema } from "./registration-values";
 import { registerSchema } from "@/lib/api/contracts";
+import { CURRENT_TERMS_VERSION } from "@/lib/content/legal";
 import { api, announceSessionChange, ClientError } from "@/lib/api/client";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { RequiredKey } from "@/components/ui/form-controls";
@@ -193,6 +194,8 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         email: values.email,
         contactNumber: values.contactNumber,
         password: values.password,
+        // The version of the terms linked from the review step, as the app sends it.
+        acceptedTermsVersion: CURRENT_TERMS_VERSION,
         ...(code ? { inviteCode: code } : { dcphIdPhotoPath }),
       });
       sent = true;

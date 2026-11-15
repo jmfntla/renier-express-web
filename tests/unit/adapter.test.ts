@@ -509,6 +509,30 @@ describe("adapter validation", () => {
     expect((await customerRequest("bookings")).status).toBe(502);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+  it("forwards the accepted terms version with a registration", async () => {
+    fetchMock.mockResolvedValueOnce(
+      ok({
+        accessToken: "fixture-token",
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        profile: { ...profile, registrationStatus: "pending" },
+      }),
+    );
+    const response = await authPost(
+      request("/api/auth/register", "POST", {
+        fullName: "Test Member",
+        email: profile.email,
+        contactNumber: profile.contactNumber,
+        password: "Testing123!",
+        inviteCode: "Abcdef1234",
+        acceptedTermsVersion: "2026-11-11",
+      }),
+      authContext("register"),
+    );
+    expect(response.status).toBe(200);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      acceptedTermsVersion: "2026-11-11",
+    });
+  });
   it("never automatically retries a failed registration", async () => {
     fetchMock.mockRejectedValueOnce(new Error("network"));
     const response = await authPost(
