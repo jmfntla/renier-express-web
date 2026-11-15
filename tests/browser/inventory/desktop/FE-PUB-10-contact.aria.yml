@@ -13,16 +13,47 @@
 - main:
   - complementary:
     - heading "Support" [level=1]
-    - paragraph: Most problems can be solved from the right page. Pick yours below.
+    - paragraph: /Reach us through any of the channels below\. Our support team is available Monday to Saturday, 8:\d+ AM to 8:\d+ PM \(Philippine Time\)\./
     - navigation "On this page":
       - paragraph: On this page
       - list:
         - listitem:
-          - link "Find help for your problem":
-            - /url: "#find-help-for-your-problem"
-        - listitem:
           - link "Contact channels":
             - /url: "#contact-channels"
+        - listitem:
+          - link "Business hours":
+            - /url: "#business-hours"
+        - listitem:
+          - link "Tips for faster support":
+            - /url: "#tips-for-faster-support"
+        - listitem:
+          - link "Find help for your problem":
+            - /url: "#find-help-for-your-problem"
+  - region "Contact channels":
+    - heading "Contact channels" [level=2]
+    - list:
+      - listitem:
+        - text: Facebook
+        - link "Renier Alvarez (opens in a new tab)":
+          - /url: https://www.facebook.com/renier.alvarez.1
+      - listitem:
+        - text: Facebook
+        - link "Nette Flores (opens in a new tab)":
+          - /url: https://www.facebook.com/borjnethe
+  - region "Business hours":
+    - heading "Business hours" [level=2]
+    - term: Monday to Friday
+    - definition: /8:\d+ AM to 8:\d+ PM/
+    - term: Saturday
+    - definition: /8:\d+ AM to 5:\d+ PM/
+    - term: Sunday and holidays
+    - definition: Closed
+  - region "Tips for faster support":
+    - heading "Tips for faster support" [level=2]
+    - list:
+      - listitem: Include your booking reference number
+      - listitem: Provide your registered name or email
+      - listitem: Describe the issue as clearly as possible
   - region "Find help for your problem":
     - heading "Find help for your problem" [level=2]
     - heading "A delivery is late, failed or needs a new date" [level=3]
@@ -57,15 +88,6 @@
       - link "Payments and fees":
         - /url: /help-faqs#payments-and-fees
       - text: in Help.
-  - region "Contact channels":
-    - heading "Contact channels" [level=2]
-    - list:
-      - listitem:
-        - link "Renier Alvarez (opens in a new tab)":
-          - /url: https://www.facebook.com/renier.alvarez.1
-      - listitem:
-        - link "Nette Flores (opens in a new tab)":
-          - /url: https://www.facebook.com/borjnethe
 - contentinfo:
   - text: Renier Express
   - navigation "Information":

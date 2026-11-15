@@ -13,6 +13,7 @@
 - main:
   - complementary:
     - heading "Terms of Service" [level=1]
+    - paragraph: /Version \d+ November \d+/
     - navigation "On this page":
       - paragraph: On this page
       - list:
@@ -38,21 +39,24 @@
           - link "7. Account suspension and termination":
             - /url: "#7-account-suspension-and-termination"
         - listitem:
-          - link "8. Changes to terms":
-            - /url: "#8-changes-to-terms"
+          - link "8. Your account and data":
+            - /url: "#8-your-account-and-data"
         - listitem:
-          - link "9. Contact":
-            - /url: "#9-contact"
+          - link "9. Changes to terms":
+            - /url: "#9-changes-to-terms"
+        - listitem:
+          - link /\d+\. Contact/:
+            - /url: "#10-contact"
   - region "1. Acceptance of terms":
     - heading "1. Acceptance of terms" [level=2]
     - paragraph: By using Renier Express, through this website or the mobile app, you agree to be bound by these Terms of Service. If you do not agree to these terms, stop using the service.
   - region "2. Eligibility":
     - heading "2. Eligibility" [level=2]
-    - paragraph: Renier Express is a delivery service for DCPH (Dachshund Club of the Philippines) members and their approved contacts. A valid, administrator-approved account is required to place bookings. New accounts go through an approval process that typically takes 1–2 business days.
+    - paragraph: Renier Express is a delivery service for DCPH (Diecast Philippines) members and their approved contacts. A valid, administrator-approved account is required to place bookings. New accounts go through an approval process that typically takes 1–2 business days.
   - region "3. Booking policy":
     - heading "3. Booking policy" [level=2]
+    - paragraph: All bookings are subject to daily capacity limits and delivery area coverage.
     - list:
-      - listitem: All bookings are subject to daily capacity limits and delivery area coverage.
       - listitem: Bookings for next-day delivery must be placed before the daily cutoff time shown on the booking form (Philippine time).
       - listitem: Same-day bookings are accepted subject to rider availability.
       - listitem: Bookings outside our service area will not be accepted.
@@ -65,31 +69,54 @@
     - heading "5. Sender responsibilities" [level=2]
     - paragraph: "As a sender, you are responsible for:"
     - list:
-      - listitem: Making sure the item is properly packaged and within our size and weight limits.
+      - listitem: "/Making sure the item is properly packaged and within our size and weight limits: at most \\d+ cm on each side and 2 kg\\./"
       - listitem: Giving accurate pickup and delivery addresses, and making sure someone is available.
-      - listitem: Not sending prohibited items (see the Delivery guidelines).
+      - listitem:
+        - text: Not sending prohibited items (see the
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+        - text: ).
       - listitem: Making sure the recipient’s contact details are correct.
   - region "6. Limitation of liability":
     - heading "6. Limitation of liability" [level=2]
     - paragraph: "Renier Express is not liable for:"
     - list:
       - listitem: Loss or damage resulting from inaccurate address or contact information given by the sender.
-      - listitem: Items that are prohibited, improperly packaged or over our size and weight limits.
+      - listitem: /Items that are prohibited, improperly packaged or over our size and weight limits \(\d+ cm on each side, 2 kg\)\./
       - listitem: Delays caused by force majeure events (weather, traffic, emergencies).
-      - listitem: /Claims for lost or damaged goods raised later than \d+ hours after the expected delivery date\./
-  - region "7. Account suspension and termination":
-    - heading "7. Account suspension and termination" [level=2]
-    - paragraph: Renier Express may suspend or permanently close accounts that violate these Terms of Service, engage in fraudulent activity, abuse the platform or harass staff or riders, or repeatedly give false information in bookings.
-  - region "8. Changes to terms":
-    - heading "8. Changes to terms" [level=2]
-    - paragraph: Renier Express may update these Terms of Service at any time. Continued use of the service after a change means you accept the revised terms. Significant changes will be announced in a notification.
-  - region "9. Contact":
-    - heading "9. Contact" [level=2]
     - paragraph:
-      - text: For questions about these Terms of Service, see
+      - text: /Renier Express is not liable for claims for lost or damaged goods raised later than \d+ hours after the expected delivery date\. Raise claims through the/
       - link "Contact support":
         - /url: /contact-support
-      - text: .
+      - text: page.
+  - region "7. Account suspension and termination":
+    - heading "7. Account suspension and termination" [level=2]
+    - paragraph: "Renier Express may suspend or permanently close accounts that:"
+    - list:
+      - listitem: Violate these Terms of Service.
+      - listitem: Engage in fraudulent activity.
+      - listitem: Abuse the platform or harass staff or riders.
+      - listitem: Repeatedly give false information in bookings.
+  - region "8. Your account and data":
+    - heading "8. Your account and data" [level=2]
+    - list:
+      - listitem: You can download a copy of your data from Download my data on the Profile page.
+      - listitem: /You can ask for your account to be deleted from Delete account on the Profile page\. An administrator reviews each request within \d+ days\./
+      - listitem:
+        - text: How we collect, use and keep personal data is explained in the
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+        - text: .
+  - region "9. Changes to terms":
+    - heading "9. Changes to terms" [level=2]
+    - paragraph: We may update these Terms of Service. When the changes are significant, the app and this website will ask you to read and accept the new version before you continue.
+  - region /\d+\. Contact/:
+    - heading /\d+\. Contact/ [level=2]
+    - paragraph:
+      - text: For questions about these Terms of Service, see the
+      - link "Contact support":
+        - /url: /contact-support
+      - text: page.
 - contentinfo:
   - text: Renier Express
   - navigation "Information":
