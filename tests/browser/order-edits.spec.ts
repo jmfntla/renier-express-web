@@ -44,7 +44,7 @@ const withLocks = (
 
 test.beforeEach(async ({ context, api }) => {
   await signInAs(context);
-  // The default fixture settings open bookings in 2030; here pickups open tomorrow.
+  // Keep pickups open tomorrow for these rescheduling checks.
   api.set({
     "GET /api/customer/settings": {
       json: factories.settings({ earliestBookablePickupDate: addDays(today, 1) }),

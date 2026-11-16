@@ -3,6 +3,7 @@
 // fixture cannot drift from the contract. The result is the parsed output: what
 // the website's /api routes return to the browser after the server has parsed
 // the backend's answer (for example, null optional fields become absent).
+import { fixtureDay } from "./dates";
 import { z } from "zod";
 import { profileSchema } from "@/lib/api/contracts";
 import { orderDetail, orderPage, orderSummary } from "@/lib/api/bookings";
@@ -288,7 +289,7 @@ export function settings(overrides: Partial<Input<typeof shippingSettings>> = {}
       deliveryFeePhp: 125,
       cutoffTime: "20:00",
       isPastCutoff: false,
-      earliestBookablePickupDate: "2030-10-01",
+      earliestBookablePickupDate: fixtureDay(1),
       coverageAreas: [{ name: "Test area", latitude: 14.55, longitude: 121.02, radiusKm: 10 }],
       ...overrides,
     },
@@ -300,7 +301,7 @@ export function capacity(overrides: Partial<Input<typeof capacitySchema>> = {}) 
   return checked(
     capacitySchema,
     {
-      date: "2030-10-02",
+      date: fixtureDay(2),
       remainingCapacity: 10,
       totalCapacity: 100,
       usedCapacity: 90,

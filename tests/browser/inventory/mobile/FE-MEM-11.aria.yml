@@ -58,7 +58,7 @@
       - term: Pickup
       - definition: /Today, Sun, Nov \d+/
       - term: Delivery
-      - definition: /Wed, Oct 2, \d+/
+      - definition: /\w+, [A-Z][a-z]{2} \d+(, \d+)?/
     - region "Payment":
       - term: Delivery fee
       - definition: /₱\d+\.\d+/

@@ -70,9 +70,9 @@
     - term: To
     - definition: Not chosen yet
     - term: Pickup
-    - definition: /Tue, Oct 1, \d+/
+    - definition: /\w+, [A-Z][a-z]{2} \d+(, \d+)?/
     - term: Delivery
-    - definition: /Wed, Oct 2, \d+, morning/
+    - definition: /\w+, [A-Z][a-z]{2} \d+(, \d+)?, morning/
     - term: Delivery fee
     - definition: /₱\d+\.\d+/
     - term: Recipient pays
