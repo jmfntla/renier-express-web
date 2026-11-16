@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import type { Notice } from "@/lib/api/notifications";
+import { noticeHref, type Notice } from "@/lib/api/notifications";
 import { useMember } from "@/features/auth/member-session";
 import { useOnline } from "@/features/auth/connectivity";
 import { useRecentOrders } from "@/features/bookings/recent-orders";
@@ -224,7 +224,7 @@ export function Inbox({ onClose }: { onClose: (returnFocus: boolean) => void }) 
             {items.map((item) => {
               const orderId = noticeOrderId(item);
               const order = orderId ? orderById.get(orderId) : undefined;
-              const href = orderId ? `/member/bookings/${orderId}` : undefined;
+              const href = noticeHref(item);
               const body = order
                 ? withoutReferences(item.body, [order.referenceCode, orderId])
                 : item.body;

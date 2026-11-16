@@ -6,7 +6,16 @@ export const notice = z.object({
   body: z.string(),
   isRead: z.boolean(),
   createdAt: z.string(),
-  data: z.object({ orderId: z.string().optional(), type: z.string().optional() }).nullish(),
+  data: z
+    .object({
+      orderId: z.string().optional(),
+      type: z.string().optional(),
+      deletionRequestId: z.string().optional(),
+      batchId: z.string().optional(),
+      profileId: z.string().optional(),
+      audience: z.string().optional(),
+    })
+    .nullish(),
 });
 export type Notice = z.infer<typeof notice>;
 
@@ -32,3 +41,14 @@ export const preferencesPatch = z
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, "Choose a notification setting.");
+
+/** Member destinations, in the same precedence as mobile notification_routes.dart. */
+export function noticeHref(item: Notice) {
+  const data = item.data;
+  if (data?.deletionRequestId) return "/member/delete-account";
+  if (data?.orderId && /^[A-Za-z0-9_-]+$/.test(data.orderId))
+    return `/member/bookings/${data.orderId}`;
+  if (data?.batchId) return "/member/orders";
+  if (data?.profileId) return "/member";
+  return undefined;
+}
