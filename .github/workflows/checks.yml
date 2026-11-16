@@ -1,21 +1,25 @@
 name: Website checks
 
-# Kept small to save Actions minutes (private repository, every job minute is
-# billed and rounded up):
-# - Pull request (not draft): one job with the static checks, the build and the
-#   Chromium browser suite (desktop and phone projects).
-# - Push to main: the static checks and the build only. The pull request already
-#   ran the browser suite; Railway's Wait for CI watches this run.
+# Kept small to save Actions minutes (private repository: every job minute is
+# billed and rounded up). One job, `checks`:
+# - Every push to a pull request (not draft) and to main: lint, format, types,
+#   unit coverage, safety scripts and the build (about 2-3 minutes).
+# - The Chromium browser suite (desktop project, 3 workers) runs once per pull
+#   request: when it is opened ready for review, when a draft is marked ready,
+#   and when the `run-e2e` label is added. While the label stays on, every push
+#   runs it again; remove the label while iterating.
+# - The default-off feature-flag check runs with the browser suite only when
+#   the pull request touches flag-related files.
 # - Docs-only and Markdown-only changes run nothing.
-# - WebKit, visual comparisons and performance run only when started by hand
-#   (Actions > Website checks > Run workflow). WebKit runs locally as well.
+# - WebKit, the phone project, visual comparisons and performance run only when
+#   started by hand (Actions > Website checks > Run workflow).
 
 on:
   push:
     branches: [main]
     paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
     inputs:
@@ -48,15 +52,20 @@ env:
 
 jobs:
   checks:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    # Other labels do not start a run.
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && (github.event.action != 'labeled' || github.event.label.name == 'run-e2e'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      # Browser tests run on pull requests and manual runs, not on pushes to main.
-      BROWSERS: ${{ github.event_name != 'push' }}
+      E2E: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'ready_for_review' || github.event.action == 'labeled' || contains(github.event.pull_request.labels.*.name, 'run-e2e'))) }}
       PLAYWRIGHT_BROWSER: chromium
+      PLAYWRIGHT_WORKERS: "3"
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A pull request checks out its merge commit; its first parent is
+          # the base, so HEAD^1..HEAD is exactly what the pull request changes.
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -74,22 +83,42 @@ jobs:
       - run: node --test scripts/runtime-config.check.mjs
       - run: npm run test:client-boundary
       - uses: actions/cache@v4
-        if: env.BROWSERS == 'true'
+        if: env.E2E == 'true'
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
-      - if: env.BROWSERS == 'true'
+      - if: env.E2E == 'true'
         run: npx playwright install --with-deps chromium
-      - name: Desktop and phone fixture regressions (Chromium)
-        if: env.BROWSERS == 'true'
-        run: npm run test:e2e -- --grep-invert @visual
+      # Pull requests run the desktop project; manual runs add the phone project.
+      - name: Fixture regressions (Chromium)
+        if: env.E2E == 'true'
+        run: >-
+          npm run test:e2e -- --grep-invert @visual
+          ${{ github.event_name == 'pull_request' && '--project=desktop' || '' }}
+      - name: Did the pull request touch feature flags?
+        id: flags
+        if: env.E2E == 'true'
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          pattern='^(src/lib/server/|src/app/api/|src/features/(auth|booking)/|src/app/\(customer\)/member/(onboarding|bookings/new)/|scripts/runtime-config|playwright\.config\.ts|package-lock\.json|next\.config|\.github/workflows/|tests/browser/(support/|auth\.spec|onboarding-offline\.spec|registration-recovery\.spec|browser-push\.spec|security\.spec))'
+          if git diff --name-only HEAD^1 HEAD | grep -qE "$pattern"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
       # Checks server feature flags, which do not depend on the browser.
       - name: Default-off compatibility
-        if: env.BROWSERS == 'true'
+        if: env.E2E == 'true' && steps.flags.outputs.changed == 'true'
         env:
           TEST_INTRADAY_V1: "false"
           PLAYWRIGHT_HTML_REPORT: playwright-report-flags-off
-        run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off
+        run: >-
+          npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts
+          registration-recovery.spec.ts browser-push.spec.ts security.spec.ts
+          --output=test-results-flags-off
+          ${{ github.event_name == 'pull_request' && '--project=desktop' || '' }}
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: failure() || cancelled()
