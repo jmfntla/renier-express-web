@@ -28,7 +28,7 @@ import {
 
 export type Service = "scheduled" | "intraday";
 
-/** Mobile lets members pick a pickup up to 90 days ahead (create_booking_screen.dart:262-282). */
+/** Mobile caps pickup and delivery at 90 days from Manila today (create_booking_screen.dart:262-282). */
 export const PICKUP_WINDOW_DAYS = 90;
 
 /** Saved addresses of one leg, in the order the backend returns them (oldest first). */
@@ -62,10 +62,9 @@ export function matchingSaved(
   );
 }
 
-/** The last pickup day offered: 90 days from the earliest bookable one. */
-export function latestPickup(settings: ShippingSettings | undefined, today = manilaToday()) {
-  const earliest = settings?.earliestBookablePickupDate ?? addDays(today, 1);
-  return addDays(earliest > today ? earliest : today, PICKUP_WINDOW_DAYS);
+/** The last pickup and delivery day offered: 90 days from Manila today. */
+export function latestPickup(_settings: ShippingSettings | undefined, today = manilaToday()) {
+  return addDays(today, PICKUP_WINDOW_DAYS);
 }
 
 /** First dates: pickup on the earliest bookable day, delivery the day after. */
@@ -215,6 +214,8 @@ export function validateDraft(
   else if (deliveryFrom && draft.deliveryDate < deliveryFrom)
     errors.deliveryDate =
       service === "scheduled" ? "Delivery can't be before pickup." : "Choose today or later.";
+  else if (draft.deliveryDate > latestPickup(settings, today))
+    errors.deliveryDate = `Choose a date up to ${longDate(latestPickup(settings, today))}.`;
   for (const [key, choice, label, leg] of [
     ["pickupLabel", saves.pickup, "pickup", "pickup"],
     ["recipientLabel", saves.recipient, "recipient", "delivery"],

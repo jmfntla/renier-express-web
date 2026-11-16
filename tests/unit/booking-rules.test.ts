@@ -42,16 +42,16 @@ describe("booking rules", () => {
     expect(defaultPickup([recipient])).toBeUndefined();
   });
   it("starts dates from the settings and moves delivery with a later pickup", () => {
-    expect(initialDates(settings, "2026-10-20")).toEqual({
+    expect(initialDates(settings, "2030-10-01")).toEqual({
       pickupDate: "2030-10-01",
       deliveryDate: "2030-10-02",
     });
-    expect(initialDates(undefined, "2026-10-20").pickupDate).toBe("2026-10-21");
+    expect(initialDates(undefined, "2030-10-01").pickupDate).toBe("2030-10-02");
     expect(withPickupDate(draft, "2030-10-05").deliveryDate).toBe("2030-10-06");
     expect(
       withPickupDate({ ...draft, deliveryDate: "2030-10-09" }, "2030-10-05").deliveryDate,
     ).toBe("2030-10-09");
-    expect(latestPickup(settings, "2026-10-20")).toBe("2030-12-30");
+    expect(latestPickup(settings, "2030-10-01")).toBe("2030-12-30");
   });
   it("finds a saved address for the same place on the same leg only", () => {
     const saved = [
@@ -61,7 +61,7 @@ describe("booking rules", () => {
     expect(matchingSaved(saved, draft.dropoff, "pickup")).toBeUndefined();
   });
   it("accepts a complete draft and names each problem at its field", () => {
-    expect(validateDraft(draft, "scheduled", settings, {}, "2026-10-20")).toEqual({});
+    expect(validateDraft(draft, "scheduled", settings, {}, "2030-10-01")).toEqual({});
     const errors = validateDraft(
       {
         ...draft,
@@ -77,7 +77,7 @@ describe("booking rules", () => {
       "scheduled",
       settings,
       { pickup: { save: true, label: "" } },
-      "2026-10-20",
+      "2030-10-01",
     );
     expect(Object.keys(errors).sort()).toEqual(
       [
@@ -109,13 +109,13 @@ describe("booking rules", () => {
       "intraday",
       settings,
       {},
-      "2026-10-20",
+      "2030-10-01",
     );
     expect(errors).toEqual({ deliveryDate: "Choose today or later." });
   });
   it("checks each parcel limit, the item amount, dates and address labels", () => {
     const check = (changes: Partial<BookingDraft>, saves = {}) =>
-      validateDraft({ ...draft, ...changes }, "scheduled", settings, saves, "2026-10-20");
+      validateDraft({ ...draft, ...changes }, "scheduled", settings, saves, "2030-10-01");
     expect(check({ handlingNotes: "x".repeat(301) }).handlingNotes).toBe(
       "Use 300 characters or fewer for handling notes.",
     );
@@ -162,7 +162,7 @@ describe("booking rules", () => {
 
 describe("parcel measurements", () => {
   const errorsFor = (changes: Partial<BookingDraft>) =>
-    validateDraft({ ...draft, ...changes }, "scheduled", settings, {}, "2026-10-20");
+    validateDraft({ ...draft, ...changes }, "scheduled", settings, {}, "2030-10-01");
 
   it("requires all four, each with its own message", () => {
     const errors = errorsFor({ lengthCm: "", widthCm: " ", heightCm: "", weight: "" });
@@ -213,6 +213,25 @@ it.each([
   ["heightCm", "130", "Height is 130 cm. The maximum is 100 cm."],
   ["weight", "2.50", "Weight is 2.5 kg. The maximum is 2 kg."],
 ] as const)("normalizes %s in the entered-value error", (key, value, message) => {
-  const errors = validateDraft({ ...draft, [key]: value }, "scheduled", settings, {}, "2026-10-20");
+  const errors = validateDraft({ ...draft, [key]: value }, "scheduled", settings, {}, "2030-10-01");
   expect(errors[key === "weight" ? "weightKg" : key]).toBe(message);
+});
+
+it.each(["scheduled", "intraday"] as const)("caps %s delivery at today plus 90 days", (service) => {
+  expect(
+    validateDraft(
+      { ...draft, pickupDate: "2030-12-30", deliveryDate: "2030-12-30" },
+      service,
+      settings,
+      {},
+      "2030-10-01",
+    ),
+  ).toEqual({});
+  expect(
+    validateDraft({ ...draft, deliveryDate: "2030-12-31" }, service, settings, {}, "2030-10-01")
+      .deliveryDate,
+  ).toBe("Choose a date up to Mon, Dec 30, 2030.");
+  expect(
+    latestPickup({ ...settings, earliestBookablePickupDate: "2030-10-03" }, "2030-10-01"),
+  ).toBe("2030-12-30");
 });

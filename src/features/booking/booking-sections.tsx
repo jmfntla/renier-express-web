@@ -382,6 +382,7 @@ export function ScheduleFields({
           label="Delivery date"
           markRequired
           min={service === "scheduled" ? draft.pickupDate || earliest : undefined}
+          max={latest}
           value={draft.deliveryDate}
           disabled={disabled}
           error={deliveryError}

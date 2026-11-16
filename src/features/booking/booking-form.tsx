@@ -127,8 +127,7 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
   });
   const saved = addresses.data ?? [];
   const sameDayClosedBySettings = settings.data?.isPastCutoff === true;
-  const [sameDayRefused, setSameDayRefused] = useState(false);
-  const sameDayClosed = sameDayClosedBySettings || sameDayRefused;
+  const sameDayClosed = sameDayClosedBySettings;
   const [service, setService] = useState<Service>(() =>
     intradayEnabled && params.get("service") === "same-day" ? "intraday" : "scheduled",
   );
@@ -398,7 +397,6 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
       ) {
         // No order exists. Switch to a scheduled pickup with the form kept;
         // the member books it themselves (mobile _applyIntradayRefusal).
-        if (e.status === 400) setSameDayRefused(true);
         setService("scheduled");
         setDatesTouched(false);
         setServiceMessage(message);

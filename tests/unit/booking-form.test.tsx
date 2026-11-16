@@ -11,7 +11,8 @@ import { longDate } from "@/lib/format";
 import { BookingForm } from "@/features/booking/booking-form";
 import { LocationPickerDialog } from "@/components/address/location-picker-dialog";
 import { loadMaps } from "@/lib/maps/loader";
-import { api } from "@/lib/api/client";
+import { MemberOnboarding } from "@/features/auth/member-onboarding";
+import { api, ClientError } from "@/lib/api/client";
 
 vi.mock("@/lib/maps/loader", () => ({
   loadMaps: vi.fn(),
@@ -71,6 +72,7 @@ const clients: QueryClient[] = [];
 let user: ReturnType<typeof userEvent.setup>;
 
 beforeEach(() => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse("2030-10-01T02:00:00Z"));
   user = userEvent.setup();
   // jsdom has no modal dialogs.
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
@@ -162,6 +164,7 @@ afterEach(() => {
   clients.forEach((client) => client.clear());
   clients.length = 0;
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 function mount(element: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -746,4 +749,54 @@ it("a saved-address name already in use is refused with the app's message", asyn
   expect(document.getElementById("pickup-label-error")?.textContent).toBe(
     "You already have an address called Home. Use a different name, such as Home, Malolos.",
   );
+});
+
+it("onboarding describes the four booking steps and required measurements", () => {
+  mount(<MemberOnboarding returnTo="/member" intradayEnabled />);
+  const region = screen.getByRole("region", { name: "Booking in 4 steps" });
+  expect(
+    within(region)
+      .getAllByRole("listitem")
+      .map((item) => item.querySelector("strong")?.textContent),
+  ).toEqual(["Addresses.", "Parcel.", "Schedule.", "Review."]);
+  expect(region.textContent).toContain(
+    "Size (each side up to 100 cm) and weight (up to 2 kg) are required.",
+  );
+});
+
+it("both date pickers end 90 days from Manila today", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await toSchedule();
+  expect(screen.getByLabelText(/^Pickup date/).getAttribute("max")).toBe("2030-12-30");
+  expect(screen.getByLabelText(/^Delivery date/).getAttribute("max")).toBe("2030-12-30");
+});
+
+it.each([400, 409])("a same-day refusal (%s) keeps the reason and allows retry", async (status) => {
+  const original = vi.mocked(api).getMockImplementation()!;
+  vi.mocked(api).mockImplementation(async (path, options) => {
+    if (path === "/api/customer/bookings/intraday")
+      throw new ClientError("No nearby rider. Try another pickup.", status);
+    return original(path, options);
+  });
+  mount(<BookingForm intradayEnabled />);
+  await screen.findByText("12 Mabini St");
+  await user.click(screen.getByLabelText("Same-day pickup", { exact: true }));
+  await fillAddresses();
+  await next();
+  fillParcel();
+  await next();
+  await next();
+  await user.click(screen.getByRole("button", { name: /Send pickup request|Book delivery/ }));
+  await screen.findByText("No nearby rider. Try another pickup.");
+  const toggle = screen.getByLabelText("Same-day pickup", { exact: true }) as HTMLInputElement;
+  expect(toggle.disabled).toBe(false);
+  expect(toggle.checked).toBe(false);
+  await user.click(toggle);
+  expect(toggle.checked).toBe(true);
+  await next();
+  await user.click(screen.getByRole("button", { name: "Send pickup request" }));
+  await screen.findByText("No nearby rider. Try another pickup.");
+  expect(
+    vi.mocked(api).mock.calls.filter(([path]) => path === "/api/customer/bookings/intraday"),
+  ).toHaveLength(2);
 });
