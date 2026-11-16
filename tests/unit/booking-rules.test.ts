@@ -13,7 +13,7 @@ import {
 import { emptyParcel, type BookingDraft } from "@/features/bookings/booking-draft";
 import { address, settings as settingsOf } from "../browser/support/factories";
 
-const settings = settingsOf();
+const settings = settingsOf({ earliestBookablePickupDate: "2030-10-01" });
 const draft: BookingDraft = {
   pickup: { formattedAddress: "Pickup street", latitude: 14.55, longitude: 121.02 },
   dropoff: { formattedAddress: "Delivery street", latitude: 14.553, longitude: 121.022 },

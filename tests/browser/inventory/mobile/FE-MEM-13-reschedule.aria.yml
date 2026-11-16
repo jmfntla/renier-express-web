@@ -29,7 +29,7 @@
       - paragraph: /REF-\d+ to Test Recipient\. Choose a new pickup date, delivery date, or both\./
       - text: Pickup date
       - textbox "Pickup date": /\d+-\d+-\d+/
-      - text: /Currently Thu, Oct 1, \d+\. Earliest Tue, Oct 1, \d+\. Delivery date/
+      - text: /Currently Thu, Oct 1, \d+\. Earliest \w+, [A-Z][a-z]{2} \d+(, \d+)?\. Delivery date/
       - textbox "Delivery date": /\d+-\d+-\d+/
       - text: /Currently Fri, Oct 2, \d+\. Earliest \w+, [A-Z][a-z]{2} \d+(, \d+)?\./
       - button "Keep current dates"

@@ -3,6 +3,7 @@
 // Addresses here come from saved addresses: the fixture build has no Maps key.
 // Place search, the map picker and the save-address offer are covered in
 // tests/unit/booking-form.test.tsx with a mocked Maps SDK.
+import { fixtureDay, fixtureLongDate } from "./support/dates";
 import {
   test,
   expect,
@@ -90,14 +91,14 @@ test("the saved Home pickup is preselected and a saved recipient fills the name 
   await expect(page.locator("#pickup-date-hint")).toHaveText(
     "Bookings after 8:00 PM are picked up a day later.",
   );
-  await expect(page.locator("#pickup-date")).toHaveAttribute("min", "2030-10-01");
+  await expect(page.locator("#pickup-date")).toHaveAttribute("min", fixtureDay(1));
   // Dates start from the settings: earliest pickup, delivery the day after.
-  await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-01");
-  await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-02");
+  await expect(page.getByLabel(/^Pickup date/)).toHaveValue(fixtureDay(1));
+  await expect(page.getByLabel(/^Delivery date/)).toHaveValue(fixtureDay(2));
   await expect(page.getByLabel("Delivery time (optional)")).toHaveValue("morning");
   // Moving the pickup past the delivery moves the delivery to the next day.
-  await page.getByLabel(/^Pickup date/).fill("2030-10-05");
-  await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-06");
+  await page.getByLabel(/^Pickup date/).fill(fixtureDay(5));
+  await expect(page.getByLabel(/^Delivery date/)).toHaveValue(fixtureDay(6));
   await expect(page.getByText("Space available.")).toBeVisible();
 });
 
@@ -151,8 +152,8 @@ for (const cod of [false, true])
         recipientContact: "09123456789",
         itemDescription: "Test parcel",
         ...SENT_PARCEL,
-        preferredPickupDate: "2030-10-01",
-        preferredDeliveryDate: "2030-10-02",
+        preferredPickupDate: fixtureDay(1),
+        preferredDeliveryDate: fixtureDay(2),
         timeWindowPreference: "morning",
         paymentOnDelivery: cod,
         codAmount: cod ? 250.5 : 0,
@@ -419,8 +420,8 @@ test("the server refuses a booking without measurements before it reaches the ba
     recipientName: "Test Recipient",
     recipientContact: "09123456789",
     itemDescription: "Parcel",
-    preferredPickupDate: "2030-10-01",
-    preferredDeliveryDate: "2030-10-02",
+    preferredPickupDate: fixtureDay(1),
+    preferredDeliveryDate: fixtureDay(2),
     paymentOnDelivery: false,
     codAmount: 0,
   };
@@ -497,10 +498,10 @@ test("summary separates pickup and delivery dates, including empty dates", async
   const facts = page.locator(".summary-facts");
   await expect(
     facts.locator("div").filter({ has: page.getByText("Pickup", { exact: true }) }),
-  ).toHaveText("PickupTue, Oct 1, 2030");
+  ).toHaveText(`Pickup${fixtureLongDate(1)}`);
   await expect(
     facts.locator("div").filter({ has: page.getByText("Delivery", { exact: true }) }),
-  ).toHaveText("DeliveryWed, Oct 2, 2030, morning");
+  ).toHaveText(`Delivery${fixtureLongDate(2)}, morning`);
   await page.locator("#pickup-date").fill("");
   await page.locator("#delivery-date").fill("");
   await expect(facts).toContainText("PickupNot chosen yet");
@@ -659,16 +660,18 @@ test("dates, COD and typed addresses validate on blur without submitting", async
   await nextStep(page);
   await expectStep(page, "Schedule");
   const pickup = page.locator("#pickup-date");
-  await pickup.fill("2030-09-30");
+  await pickup.fill(fixtureDay(0));
   // Native date inputs tab through their date segments before leaving.
   await pickup.blur();
   await expect(pickup).not.toBeFocused();
   await expect(pickup).toHaveAttribute("aria-invalid", "true");
-  await expect(page.locator("#pickup-date-error")).toHaveText("Choose Tue, Oct 1, 2030 or later.");
-  await pickup.fill("2030-10-01");
+  await expect(page.locator("#pickup-date-error")).toHaveText(
+    `Choose ${fixtureLongDate(1)} or later.`,
+  );
+  await pickup.fill(fixtureDay(1));
   await expect(pickup).toHaveAttribute("aria-invalid", "false");
   const delivery = page.locator("#delivery-date");
-  await delivery.fill("2030-09-30");
+  await delivery.fill(fixtureDay(0));
   await delivery.blur();
   await expect(delivery).not.toBeFocused();
   await expect(delivery).toHaveAttribute("aria-invalid", "true");
@@ -677,7 +680,7 @@ test("dates, COD and typed addresses validate on blur without submitting", async
     "delivery-date-hint delivery-date-error",
   );
   await expect(page.locator("#delivery-date-error")).toHaveText("Delivery can't be before pickup.");
-  await delivery.fill("2030-10-02");
+  await delivery.fill(fixtureDay(2));
   await expect(delivery).toHaveAttribute("aria-invalid", "false");
 });
 

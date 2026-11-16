@@ -1,3 +1,4 @@
+import { fixtureDay, fixtureLongDate } from "./support/dates";
 import {
   test,
   expect,
@@ -53,8 +54,8 @@ const order = factories.orderDetailOf({
   recipientContact: "09123456789",
   pickupAddress: "Pickup address",
   dropoffAddress: "Recipient address",
-  preferredPickupDate: "2030-10-01",
-  preferredDeliveryDate: "2030-10-02",
+  preferredPickupDate: fixtureDay(1),
+  preferredDeliveryDate: fixtureDay(2),
   createdAt: "2030-10-01T08:00:00Z",
   itemDescription: "Parcel",
   history: [],
@@ -119,8 +120,8 @@ test("switching service keeps the chosen dates and sends nothing", async ({ page
   await nextStep(page);
   await parcelToReview(page);
   await page.getByRole("button", { name: "Edit schedule" }).click();
-  await page.getByLabel(/^Pickup date/).fill("2030-10-03");
-  await page.getByLabel(/^Delivery date/).fill("2030-10-04");
+  await page.getByLabel(/^Pickup date/).fill(fixtureDay(3));
+  await page.getByLabel(/^Delivery date/).fill(fixtureDay(4));
   await page.getByLabel("Delivery time (optional)").selectOption("evening");
   await nextStep(page);
   await page.getByRole("button", { name: "Edit addresses" }).click();
@@ -139,8 +140,8 @@ test("switching service keeps the chosen dates and sends nothing", async ({ page
   await page.getByLabel("Scheduled pickup", { exact: true }).check();
   await nextStep(page);
   await page.getByRole("button", { name: "Edit schedule" }).click();
-  await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-03");
-  await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-04");
+  await expect(page.getByLabel(/^Pickup date/)).toHaveValue(fixtureDay(3));
+  await expect(page.getByLabel(/^Delivery date/)).toHaveValue(fixtureDay(4));
   await expect(page.getByLabel("Delivery time (optional)")).toHaveValue("evening");
   expect(scheduled.count + sameDay.count).toBe(0);
 });
@@ -196,7 +197,7 @@ test("one same-day request opens the order waiting for a rider, then shows it ac
       recipientName: "Recipient",
       recipientContact: "09123456789",
       // The delivery date the member chose is kept, as in the app.
-      preferredDeliveryDate: "2030-10-02",
+      preferredDeliveryDate: fixtureDay(2),
       itemDescription: "Parcel",
       ...SENT_PARCEL,
       paymentOnDelivery: false,
@@ -246,8 +247,8 @@ for (const reason of ["declined: Route full", "timed out; queued for next-day ba
           ...order,
           intradayExpiresAt: null,
           currentStatus: "confirmed",
-          preferredPickupDate: "2030-10-02",
-          preferredDeliveryDate: "2030-10-02",
+          preferredPickupDate: fixtureDay(2),
+          preferredDeliveryDate: fixtureDay(2),
           history: [
             {
               id: "fallback",
@@ -261,7 +262,7 @@ for (const reason of ["declined: Route full", "timed out; queued for next-day ba
     });
     await page.goto("/member/bookings/same-day-1");
     await expect(page.getByText("No rider accepted in time.")).toBeVisible();
-    await expect(page.getByText("Pickup moved to Wed, Oct 2, 2030.")).toBeVisible();
+    await expect(page.getByText(`Pickup moved to ${fixtureLongDate(2)}.`)).toBeVisible();
   });
 }
 
@@ -296,7 +297,7 @@ test("a no-rider refusal keeps the form and switches to a scheduled pickup to bo
   );
   await expect(page.getByRole("region", { name: "Parcel" })).toContainText("ItemParcel");
   await expect(page.getByRole("region", { name: "Schedule" })).toContainText(
-    "PickupTue, Oct 1, 2030",
+    `Pickup${fixtureLongDate(1)}`,
   );
   await expect(page.getByRole("button", { name: "Book delivery" })).toBeEnabled();
   await requests.toHaveCount(1);
@@ -323,7 +324,7 @@ test("same-day pickup is closed after the daily cutoff", async ({ page, api }) =
       json: factories.settings({
         ...settings,
         isPastCutoff: true,
-        earliestBookablePickupDate: "2030-10-02",
+        earliestBookablePickupDate: fixtureDay(2),
       }),
     },
   });

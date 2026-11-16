@@ -1,3 +1,4 @@
+import { fixtureDay } from "./support/dates";
 // WEB-A11Y-02: after the initial navigation, every interaction uses real keys.
 // Address creation/map interactions are covered by location-picker.test.tsx.
 import { addDays, manilaToday } from "@/lib/format";
@@ -134,7 +135,7 @@ for (const sameDay of [false, true]) {
     await type(page, page.getByLabel("Weight (kg)"), PARCEL.weight);
     await activate(page, next);
     if (!sameDay) {
-      await date(page, page.getByLabel(/^Delivery date/), "2030-10-03");
+      await date(page, page.getByLabel(/^Delivery date/), fixtureDay(3));
       await tabUntil(page, page.getByLabel("Delivery time"));
       await page.keyboard.type("Afternoon");
       await expect(page.getByLabel("Delivery time")).toHaveValue("afternoon");
@@ -153,7 +154,7 @@ for (const sameDay of [false, true]) {
       recipientName: "Test Recipient",
       ...(sameDay
         ? {}
-        : { preferredDeliveryDate: "2030-10-03", timeWindowPreference: "afternoon" }),
+        : { preferredDeliveryDate: fixtureDay(3), timeWindowPreference: "afternoon" }),
     });
   });
 }
