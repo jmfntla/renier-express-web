@@ -1,11 +1,32 @@
 name: Website checks
 
+# Kept small to save Actions minutes (private repository, every job minute is
+# billed and rounded up):
+# - Pull request (not draft): one job with the static checks, the build and the
+#   Chromium browser suite (desktop and phone projects).
+# - Push to main: the static checks and the build only. The pull request already
+#   ran the browser suite; Railway's Wait for CI watches this run.
+# - Docs-only and Markdown-only changes run nothing.
+# - WebKit, visual comparisons and performance run only when started by hand
+#   (Actions > Website checks > Run workflow). WebKit runs locally as well.
+
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
     inputs:
+      full:
+        description: Also run WebKit and the performance budgets
+        type: boolean
+        default: false
+      visual:
+        description: Compare the visual references
+        type: boolean
+        default: false
       update_visual_baselines:
         description: Generate Linux visual references for review and commit
         type: boolean
@@ -27,8 +48,13 @@ env:
 
 jobs:
   checks:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      # Browser tests run on pull requests and manual runs, not on pushes to main.
+      BROWSERS: ${{ github.event_name != 'push' }}
+      PLAYWRIGHT_BROWSER: chromium
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,36 +73,42 @@ jobs:
       - run: npm run build
       - run: node --test scripts/runtime-config.check.mjs
       - run: npm run test:client-boundary
-      # The other jobs test this build instead of building again. Uploads
-      # never fail a job: when the account's artifact storage is full, the
-      # other jobs build the site themselves.
+      - uses: actions/cache@v4
+        if: env.BROWSERS == 'true'
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
+      - if: env.BROWSERS == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Desktop and phone fixture regressions (Chromium)
+        if: env.BROWSERS == 'true'
+        run: npm run test:e2e -- --grep-invert @visual
+      # Checks server feature flags, which do not depend on the browser.
+      - name: Default-off compatibility
+        if: env.BROWSERS == 'true'
+        env:
+          TEST_INTRADAY_V1: "false"
+          PLAYWRIGHT_HTML_REPORT: playwright-report-flags-off
+        run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off
       - uses: actions/upload-artifact@v4
         continue-on-error: true
+        if: failure() || cancelled()
         with:
-          name: site-build
-          path: .next/standalone
-          include-hidden-files: true
-          retention-days: 1
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        if: always()
-        with:
-          name: unit-coverage
-          path: coverage/
-          retention-days: 14
+          name: playwright-chromium
+          path: |
+            playwright-report/
+            test-results/
+            playwright-report-flags-off/
+            test-results-flags-off/
+          retention-days: 7
 
-  browsers:
+  webkit:
     needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.full
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, webkit]
-        # Two shards per browser keep each job well inside its time limit.
-        shard: [1, 2]
+    timeout-minutes: 30
     env:
-      PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+      PLAYWRIGHT_BROWSER: webkit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -84,49 +116,27 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
-        id: site-build
-        continue-on-error: true
-        with:
-          name: site-build
-          path: .next/standalone
-      - if: steps.site-build.outcome == 'failure'
-        run: npm run build
+      - run: npm run build
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Desktop and mobile fixture regressions
-        run: npm run test:e2e -- --grep-invert @visual --shard=${{ matrix.shard }}/2
+          key: playwright-${{ runner.os }}-webkit-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps webkit
+      - name: Desktop and phone fixture regressions (WebKit)
+        run: npm run test:e2e -- --grep-invert @visual
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: failure() || cancelled()
         with:
-          name: playwright-${{ matrix.browser }}-${{ matrix.shard }}
+          name: playwright-webkit
           path: |
             playwright-report/
             test-results/
-          retention-days: 14
-      # Checks server feature flags, which do not depend on the browser.
-      - name: Default-off compatibility
-        if: matrix.browser == 'chromium' && matrix.shard == 1
-        env:
-          TEST_INTRADAY_V1: "false"
-          PLAYWRIGHT_HTML_REPORT: playwright-report-flags-off
-        run: npm run test:e2e -- auth.spec.ts onboarding-offline.spec.ts registration-recovery.spec.ts browser-push.spec.ts security.spec.ts --output=test-results-flags-off
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        if: matrix.browser == 'chromium' && matrix.shard == 1 && (failure() || cancelled())
-        with:
-          name: playwright-flags-off
-          path: |
-            playwright-report-flags-off/
-            test-results-flags-off/
-          retention-days: 14
+          retention-days: 7
 
   visual:
     needs: checks
+    if: github.event_name == 'workflow_dispatch' && (inputs.visual || inputs.update_visual_baselines)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -139,14 +149,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
-        id: site-build
-        continue-on-error: true
-        with:
-          name: site-build
-          path: .next/standalone
-      - if: steps.site-build.outcome == 'failure'
-        run: npm run build
+      - run: npm run build
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
@@ -173,10 +176,11 @@ jobs:
           path: |
             playwright-report/
             test-results/
-          retention-days: 14
+          retention-days: 7
 
   performance:
     needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.full
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -186,21 +190,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - uses: actions/download-artifact@v4
-        id: site-build
-        continue-on-error: true
-        with:
-          name: site-build
-          path: .next/standalone
-      - if: steps.site-build.outcome == 'failure'
-        run: npm run build
+      - run: npm run build
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
-      # Report-only until the LCP budgets pass (W8 in docs/PLAN.md). A failure
-      # here would mark main red, and Railway skips deploys when CI fails.
+      # Report-only until the LCP budgets pass (W8 in docs/PLAN.md).
       - run: npm run test:performance
         continue-on-error: true
       - uses: actions/upload-artifact@v4
@@ -209,4 +205,4 @@ jobs:
         with:
           name: performance-evidence
           path: test-results/performance/
-          retention-days: 14
+          retention-days: 7

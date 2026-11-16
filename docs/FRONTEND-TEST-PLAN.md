@@ -192,7 +192,7 @@ Unit and component coverage is measured with `@vitest/coverage-v8`. Targets: `sr
 | `VISUAL=1 npm run test:e2e -- --grep @visual --project=desktop --update-snapshots=none` | Visual comparisons against reviewed Linux references (CI only) |
 | `npm run test:inventory-coverage` | Every control has a covering test |
 
-**CI** (on every pull request): lint, formatting, types, unit coverage, inventory coverage, build and runtime configuration; then fixture browser jobs on Chromium and WebKit (both desktop and phone), plus Linux Chromium visual comparisons at 390 and 1440 px. Failure artifacts include the Playwright HTML report, traces, screenshots and diffs; coverage is always uploaded. These jobs are implemented but have not run on this unpushed branch.
+**CI** (kept small to save Actions minutes): every non-draft pull request runs one Chromium job with lint, formatting, types, unit coverage, inventory coverage, build, runtime configuration and the fixture browser suite (desktop and phone), plus the default-off feature-flag check. Pushes to `main` run the same job without the browser tests. Docs- and Markdown-only changes run nothing. WebKit, the Linux Chromium visual comparisons and the performance budgets run only from a manual run (`full`, `visual`, `update_visual_baselines`); WebKit also runs locally on macOS. Failure artifacts include the Playwright HTML report, traces and screenshots, kept for 7 days.
 
 **Flaky tests:** CI retries a failed browser test once, reports it as flaky and fails the job even if the retry passes. A flaky test gets an issue and is fixed within a week. It is never silently skipped.
 

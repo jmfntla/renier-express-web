@@ -34,7 +34,7 @@ PLAYWRIGHT_BROWSER=webkit npm run test:e2e
 Browser tests start their own built server on port 3002 with fixture data. A test-only preload answers for `api.example.invalid`, and production code never imports it.
 
 - **Locally (macOS)** the browser tests run on WebKit (`npx playwright install webkit`). WebKit has a known set of failures that do not occur on Chromium (keyboard Tab focus, mocked `Set-Cookie`, notification-permission emulation). The current list is in [docs/PLAN.md](docs/PLAN.md#webkit-test-baseline).
-- **CI** (`.github/workflows/checks.yml`) runs on Chromium.
+- **CI** (`.github/workflows/checks.yml`) is kept small to save Actions minutes. Pull requests (not drafts) run the static checks, the build and the Chromium browser suite in one job. Pushes to `main` run the static checks and the build only. Docs- and Markdown-only changes run nothing. WebKit, visual comparisons and performance run only when the workflow is started by hand with `full`, `visual` or `update_visual_baselines`.
 - Neither is Safari/iOS device testing.
 
 ## Layout
