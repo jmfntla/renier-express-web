@@ -97,3 +97,29 @@ describe("customer route allowlist", () => {
     expect(() => validatedQuery(detail, new URLSearchParams("limit=1"))).toThrow();
   });
 });
+
+it("explicitly allows rejected members only shared account endpoints", () => {
+  expect(
+    customerRoutes
+      .filter((route) => route.rejected)
+      .map((route) => `${route.method} ${route.path}`)
+      .sort(),
+  ).toEqual(
+    [
+      "PATCH /me/profile",
+      "POST /me/change-email",
+      "POST /me/change-email/confirm",
+      "DELETE /me/change-email",
+      "POST /me/change-password",
+      "POST /me/verify-email",
+      "POST /me/resend-verification",
+      "POST /me/accept-terms",
+      "GET /me/export",
+      "GET /me/deletion-request",
+      "POST /me/deletion-request",
+      "DELETE /me/deletion-request",
+      "GET /me/notification-preferences",
+      "PATCH /me/notification-preferences",
+    ].sort(),
+  );
+});

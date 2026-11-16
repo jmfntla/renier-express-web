@@ -9,8 +9,6 @@ export async function POST(request: Request) {
   try {
     assertMutation(request);
     const session = await resolveSession((await cookies()).get(sessionCookieName())?.value);
-    if (session.profile.registrationStatus === "rejected")
-      throw new ApiError(403, "Your account cannot change its photo.", "ACCOUNT_STATUS");
     if (new URL(request.url).search) throw new ApiError(400, "Unexpected query parameters.");
     const contentType = request.headers.get("content-type");
     if (!contentType?.startsWith("multipart/form-data;"))

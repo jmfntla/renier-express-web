@@ -111,3 +111,27 @@ it("keeps the gate's return path on this website and off the gate itself", () =>
   );
   expect(termsUpdateHref("/member/terms-update?from=gate")).toBe("/member/terms-update");
 });
+
+it("allows only exact shared pages after rejection, with terms still taking priority", async () => {
+  vi.mocked(upstream).mockResolvedValue({ ...member, registrationStatus: "rejected" });
+  for (const path of [
+    "/member/profile",
+    "/member/profile#notifications",
+    "/member/delete-account",
+    "/member/terms-update",
+  ]) {
+    expect((await requirePageSession(path, true)).profile.registrationStatus).toBe("rejected");
+  }
+  for (const path of [
+    "/member",
+    "/member/orders",
+    "/member/bookings/new",
+    "/member/saved-addresses",
+    "/member/notifications",
+    "/member/profile/other",
+  ]) {
+    await expect(requirePageSession(path, true)).rejects.toThrow(
+      "redirect:/account-status/rejected",
+    );
+  }
+});

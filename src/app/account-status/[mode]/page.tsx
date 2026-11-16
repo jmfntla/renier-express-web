@@ -25,8 +25,7 @@ export default async function AccountStatusPage({ params }: { params: Promise<{ 
 
 /**
  * Registration not approved (Figma 38). The reason is the admin's, required
- * since renier-express#122; older rejections may have none. Sign out is the
- * only way on, so it signs out directly, as mobile does.
+ * since renier-express#122; older rejections may have none. Shared account settings remain available.
  */
 async function Rejected() {
   const session = await pageSession().catch((error) => {
@@ -66,6 +65,9 @@ async function Rejected() {
             Support
           </Link>
         </p>
+        <ButtonLink href="/member/profile" block>
+          Manage account
+        </ButtonLink>
         <DirectSignOut destination="/login" block />
       </div>
     </AuthShell>

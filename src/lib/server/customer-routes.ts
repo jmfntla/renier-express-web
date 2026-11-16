@@ -59,6 +59,8 @@ export type CustomerRoute = {
   query?: "page" | "notifications";
   /** Also available to members whose registration is still pending. */
   pending?: boolean;
+  /** Shared account endpoint also available after registration rejection. */
+  rejected?: boolean;
   /** The response carries a replacement session token. */
   password?: boolean;
   /** Requires RENIER_API_INTRADAY_V1. */
@@ -128,6 +130,7 @@ const accountRoutes: CustomerRoute[] = [
     method: "PATCH",
     path: "/me/profile",
     pending: true,
+    rejected: true,
     input: profileInputSchema,
     output: profileSchema,
   },
@@ -137,6 +140,7 @@ const accountRoutes: CustomerRoute[] = [
     method: "POST",
     path: "/me/change-email",
     pending: true,
+    rejected: true,
     input: changeEmailSchema,
     output: changeEmailResult,
     unavailableMessage: codeNotSent,
@@ -145,6 +149,7 @@ const accountRoutes: CustomerRoute[] = [
     method: "POST",
     path: "/me/change-email/confirm",
     pending: true,
+    rejected: true,
     input: emailCodeSchema,
     output: confirmEmailResult,
   },
@@ -152,12 +157,14 @@ const accountRoutes: CustomerRoute[] = [
     method: "DELETE",
     path: "/me/change-email",
     pending: true,
+    rejected: true,
     output: z.object({ message: z.string() }),
   },
   {
     method: "POST",
     path: "/me/change-password",
     pending: true,
+    rejected: true,
     password: true,
     input: changePasswordSchema,
     output: passwordResultSchema,
@@ -167,6 +174,7 @@ const accountRoutes: CustomerRoute[] = [
     method: "POST",
     path: "/me/verify-email",
     pending: true,
+    rejected: true,
     input: emailCodeSchema,
     output: verifyEmailResult,
   },
@@ -174,6 +182,7 @@ const accountRoutes: CustomerRoute[] = [
     method: "POST",
     path: "/me/resend-verification",
     pending: true,
+    rejected: true,
     output: z.object({ message: z.string() }),
     unavailableMessage: codeNotSent,
   },
@@ -184,36 +193,47 @@ const accountRoutes: CustomerRoute[] = [
     method: "POST",
     path: "/me/accept-terms",
     pending: true,
+    rejected: true,
     input: acceptTermsInput,
     output: profileSchema,
   },
-  { method: "GET", path: "/me/export", pending: true, output: dataExport },
+  { method: "GET", path: "/me/export", pending: true, rejected: true, output: dataExport },
   {
     method: "GET",
     path: "/me/deletion-request",
     pending: true,
+    rejected: true,
     output: deletionRequest.nullable(),
   },
   {
     method: "POST",
     path: "/me/deletion-request",
     pending: true,
+    rejected: true,
     input: deletionRequestInput,
     output: deletionRequest,
   },
-  { method: "DELETE", path: "/me/deletion-request", pending: true, output: deletionRequest },
+  {
+    method: "DELETE",
+    path: "/me/deletion-request",
+    pending: true,
+    rejected: true,
+    output: deletionRequest,
+  },
   // The backend's AuthGuard has no approval check, and mobile lets pending
   // members reach their preferences (app.dart shared routes).
   {
     method: "GET",
     path: "/me/notification-preferences",
     pending: true,
+    rejected: true,
     output: preferences,
   },
   {
     method: "PATCH",
     path: "/me/notification-preferences",
     pending: true,
+    rejected: true,
     input: preferencesPatch,
     output: preferences,
   },

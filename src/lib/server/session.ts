@@ -69,6 +69,12 @@ export function termsUpdateHref(returnTo: string) {
   return `${TERMS_UPDATE_PATH}?returnTo=${encodeURIComponent(destination)}`;
 }
 
+/** Exact shared account pages; every other rejected-member destination stays denied. */
+export function isRejectedSharedPage(path: string) {
+  const pathname = new URL(path, "https://local.invalid").pathname;
+  return ["/member/profile", "/member/delete-account", TERMS_UPDATE_PATH].includes(pathname);
+}
+
 /**
  * The signed-in member for a page under /member. As in the app's router, a
  * member who has to accept new terms reaches only the terms update page (the
@@ -92,8 +98,10 @@ export async function requirePageSession(
     if (!termsUpdate) redirect(termsUpdateHref(path));
     return session;
   }
-  if (session.profile.registrationStatus === "rejected")
+  if (session.profile.registrationStatus === "rejected") {
+    if (isRejectedSharedPage(path)) return session;
     redirect(memberDestination(session.profile));
+  }
   if (!allowPending && session.profile.registrationStatus !== "approved") redirect("/member");
   return session;
 }

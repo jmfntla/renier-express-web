@@ -35,6 +35,10 @@ export function DetailsCard() {
         <Notice tone="success" title="Verified DCPH member" headingLevel={3} live={false}>
           <p>Your account is active.</p>
         </Notice>
+      ) : member.registrationStatus === "rejected" ? (
+        <Notice tone="danger" title="Registration not approved" headingLevel={3} live={false}>
+          <p>{member.rejectionReason?.trim() || "Your DCPH membership could not be verified."}</p>
+        </Notice>
       ) : (
         <Notice tone="warning" title="Account pending verification" headingLevel={3} live={false}>
           <p>Booking access unlocks after admin approval.</p>

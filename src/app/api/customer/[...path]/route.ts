@@ -19,8 +19,9 @@ async function handle(request: Request, context: { params: Promise<{ path: strin
     }
     const session = await resolveSession((await cookies()).get(sessionCookieName())?.value);
     if (
-      session.profile.registrationStatus === "rejected" ||
-      (!rule.pending && session.profile.registrationStatus !== "approved")
+      session.profile.registrationStatus === "rejected"
+        ? !rule.rejected
+        : !rule.pending && session.profile.registrationStatus !== "approved"
     )
       throw new ApiError(
         403,
