@@ -11,7 +11,6 @@ import {
   signInAs,
 } from "./support";
 
-const SHOTS = process.env.P2D_SHOTS_DIR;
 const none = { body: "null", contentType: "application/json" };
 const exported = {
   profile: { fullName: "Test Member", email: "member@example.invalid" },
@@ -19,38 +18,6 @@ const exported = {
   bookings: [{ referenceCode: "RE-1042" }],
   notifications: [],
 };
-
-/** Review screenshots (P2D_SHOTS_DIR): desktop at 1440 px, phone at 390 px. */
-async function shot(page: import("@playwright/test").Page, name: string, project: string) {
-  if (!SHOTS) return;
-  if (project === "desktop") await page.setViewportSize({ width: 1440, height: 900 });
-  await page.screenshot({ path: `${SHOTS}/${name}-${project}.png`, fullPage: true });
-}
-
-test("review screenshots of saved addresses and preferences", async ({
-  page,
-  context,
-  api,
-}, info) => {
-  test.skip(!SHOTS, "Only when P2D_SHOTS_DIR is set.");
-  await signInAs(context);
-  const home = factories.address();
-  api.set({ "GET /api/customer/addresses": { json: [home] } });
-  await page.goto("/member/saved-addresses");
-  await expect(page.getByRole("heading", { name: "Home", exact: true })).toBeVisible();
-  await shot(page, "saved-addresses", info.project.name);
-  await page.getByRole("button", { name: "Delete Home" }).click();
-  await expect(page.getByRole("alertdialog")).toBeVisible();
-  await shot(page, "saved-addresses-delete", info.project.name);
-  await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
-  await page.goto("/member/saved-addresses/new?type=pickup");
-  await page.getByRole("button", { name: "Save address" }).click();
-  await expect(page.getByText("Pick this address on the map before saving.")).toBeVisible();
-  await shot(page, "saved-address-new", info.project.name);
-  await page.goto("/member/saved-addresses/pickup-1/edit");
-  await expect(page.getByRole("heading", { name: "Edit Home" })).toBeVisible();
-  await shot(page, "saved-address-edit", info.project.name);
-});
 
 test.describe("Download my data", () => {
   test("saves the export as a dated JSON file and says it is ready", async ({
@@ -82,7 +49,6 @@ test.describe("Download my data", () => {
     ]);
     expect(stored.join(" ")).not.toContain("RE-1042");
     await expectNoHorizontalScroll(page);
-    await shot(page, "profile", info.project.name);
   });
 
   test("shows the backend message when the export fails, and can try again", async ({
@@ -112,7 +78,7 @@ test.describe("Delete account", () => {
     page,
     context,
     api,
-  }, info) => {
+  }) => {
     await signInAs(context);
     api.set({ "GET /api/customer/me/deletion-request": none });
     await page.goto("/member/profile");
@@ -127,7 +93,6 @@ test.describe("Delete account", () => {
     );
     await expect(page.getByRole("textbox", { name: "Current password" })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    await shot(page, "delete-account", info.project.name);
   });
 
   test("the current password is required, and a wrong one shows the backend message", async ({
@@ -165,7 +130,7 @@ test.describe("Delete account", () => {
     page,
     context,
     api,
-  }, info) => {
+  }) => {
     await signInAs(context);
     let current: unknown = null;
     const sends = expectRequests(page, "POST", "/api/customer/me/deletion-request");
@@ -191,7 +156,6 @@ test.describe("Delete account", () => {
     );
     await sends.toHaveBodies([{ currentPassword: "Malolos2026#", reason: "I moved away." }]);
     await expectNoHorizontalScroll(page);
-    await shot(page, "delete-account-pending", info.project.name);
   });
 
   test("a pending request can be cancelled; keeping it sends nothing", async ({
@@ -230,7 +194,7 @@ test.describe("Delete account", () => {
     page,
     context,
     api,
-  }, info) => {
+  }) => {
     await signInAs(context);
     api.set({
       "GET /api/customer/me/deletion-request": {
@@ -248,7 +212,6 @@ test.describe("Delete account", () => {
     await expect(page.getByText("You have an order that is not delivered yet.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Request deletion" })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    await shot(page, "delete-account-rejected", info.project.name);
   });
 
   test("an approved request says so", async ({ page, context, api }) => {
