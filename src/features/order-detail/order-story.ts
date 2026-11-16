@@ -101,7 +101,15 @@ export function explanationFor(order: OrderDetail, now = Date.now()) {
 /** The arrival line for an order out for delivery (status block metric). */
 export function arrivalFor(order: OrderDetail, now = Date.now()) {
   const arrival = estimatedArrival(order, now);
-  if (!arrival) return { caption: "Out for delivery", value: "Today", late: false };
+  if (!arrival)
+    return {
+      caption: "Out for delivery",
+      value:
+        order.estimatedDeliveryMinutes != null
+          ? `~${Math.round(order.estimatedDeliveryMinutes)} min`
+          : "Today",
+      late: false,
+    };
   if (arrival.passed)
     return {
       caption: `Expected around ${arrival.time}`,

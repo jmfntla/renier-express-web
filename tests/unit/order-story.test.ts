@@ -118,3 +118,19 @@ describe("out for delivery", () => {
     expect(arrivalFor(order({ currentStatus: "out_for_delivery" }), NOW).value).toBe("Today");
   });
 });
+
+it.each([null, undefined, "invalid"])(
+  "shows rounded ETA minutes without a valid calculation time (%s)",
+  (etaComputedAt) => {
+    expect(arrivalFor(order({ estimatedDeliveryMinutes: 12.6, etaComputedAt }), NOW)).toEqual({
+      caption: "Out for delivery",
+      value: "~13 min",
+      late: false,
+    });
+  },
+);
+it("keeps a zero-minute ETA without a timestamp", () => {
+  expect(arrivalFor(order({ estimatedDeliveryMinutes: 0, etaComputedAt: null }), NOW).value).toBe(
+    "~0 min",
+  );
+});
