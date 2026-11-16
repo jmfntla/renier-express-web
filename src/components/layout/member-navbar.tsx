@@ -86,7 +86,9 @@ export function MemberNavbar() {
           </div>
         )}
         <div className="navbar-tools">
-          <NotificationBell open={current === "inbox"} onOpenChange={setInbox} />
+          {member.registrationStatus !== "rejected" && (
+            <NotificationBell open={current === "inbox"} onOpenChange={setInbox} />
+          )}
           <AccountMenu open={current === "account"} onOpenChange={setAccount} />
         </div>
       </div>

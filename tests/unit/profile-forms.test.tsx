@@ -48,6 +48,7 @@ const clients: QueryClient[] = [];
 beforeEach(() => {
   vi.mocked(api).mockReset();
   member.pendingEmail = null;
+  member.registrationStatus = "approved";
 });
 afterEach(() => {
   cleanup();
@@ -211,4 +212,12 @@ it("successful password changes disable the guard before broadcasting the new se
   expect(disable).toHaveBeenCalledExactlyOnceWith(announceSessionChange);
   expect(announceSessionChange).toHaveBeenCalledOnce();
   expect(guard).toHaveBeenLastCalledWith(false);
+});
+
+it("shows the rejected status while keeping profile editing available", () => {
+  member.registrationStatus = "rejected";
+  mount(<DetailsCard />);
+  expect(screen.getByText("Registration not approved")).toBeTruthy();
+  expect(screen.queryByText("Account pending verification")).toBeNull();
+  expect(screen.getByRole("button", { name: "Save changes" })).toBeTruthy();
 });

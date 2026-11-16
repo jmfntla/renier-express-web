@@ -1028,3 +1028,43 @@ describe("rejected write logging", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 });
+
+it("lets rejected members accept terms, preserving the backend response", async () => {
+  state.token = "test-token";
+  fetchMock
+    .mockResolvedValueOnce(
+      ok({ ...profile, registrationStatus: "rejected", termsAcceptanceRequired: true }),
+    )
+    .mockResolvedValueOnce(
+      ok({ ...profile, registrationStatus: "rejected", termsAcceptanceRequired: false }),
+    );
+  const response = await customerRequest("me/accept-terms", "POST", { version: "2026-11-11" });
+  expect(response.status).toBe(200);
+  expect(fetchMock.mock.calls[1][1].body).toBe(JSON.stringify({ version: "2026-11-11" }));
+  expect(await response.json()).toMatchObject({
+    registrationStatus: "rejected",
+    termsAcceptanceRequired: false,
+  });
+});
+
+it.each(["bookings", "addresses", "settings", "ai/capacity/2026-11-16", "notifications"])(
+  "denies rejected access to %s without forwarding",
+  async (path) => {
+    state.token = "test-token";
+    fetchMock.mockResolvedValueOnce(ok({ ...profile, registrationStatus: "rejected" }));
+    expect((await customerRequest(path)).status).toBe(403);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  },
+);
+
+it("lets rejected members read their account preferences", async () => {
+  state.token = "test-token";
+  const channels = { inApp: true, push: false };
+  fetchMock
+    .mockResolvedValueOnce(ok({ ...profile, registrationStatus: "rejected" }))
+    .mockResolvedValueOnce(
+      ok({ booking: channels, delivery: channels, account: channels, marketing: channels }),
+    );
+  expect((await customerRequest("me/notification-preferences")).status).toBe(200);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
