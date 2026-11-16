@@ -8,7 +8,7 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 | Target (current `renier-express` main) | `be24679` (mobile 1.0.22) | 2026-11-15 |
 | Synced commit (check upstream from here) | `be24679` | 2026-11-15 |
 
-Phase 12 (mobile parity and visual refresh, 2026-11-15): **IN PROGRESS on `feature/mobile-parity-refresh`**. P0 is done; see [Phase 12](#phase-12-mobile-parity-and-visual-refresh-2026-11-15).
+Phase 12 (mobile parity and visual refresh, 2026-11-15): **IN REVIEW on `feature/mobile-parity-refresh`**. P0-P3 are done apart from the staging check and the Linux visual references; see [Phase 12](#phase-12-mobile-parity-and-visual-refresh-2026-11-15).
 
 Phase 10 (required parcel size and weight, 2026-10-26): **DONE in code, merged in PR #7; live write check not run (owner)**, see [Phase 10](#phase-10-required-parcel-size-and-weight).
 
@@ -568,8 +568,8 @@ Work runs in stages. One orchestrator assigns work, merges it, runs the checks a
 | P2-B home, orders, booking | agent | Home, Orders list and search, scheduled and same-day booking: g/kg weight input, readable reference codes, staged booking form as the app has it. | DONE (merged; P3 checks open) |
 | P2-C order detail | agent | Status, arrival time, rider, tracking map, proof, cancel, rating; **reschedule per leg** and **edit contacts**, each disabled with the reason when its leg is locked. | DONE (merged; P3 checks open) |
 | P2-D account | agent | Profile and avatar, change email/password, saved addresses, notifications inbox and preferences (email channel), **download my data**, **account deletion request** (request, status, cancel). | DONE (merged; P3 checks open) |
-| P3 verification | orchestrator + a read-only audit agent | Full checks; parity audit against `mobile/lib/screens/{member,auth,common}` and `backend_repository.dart`; visual review at 1440 and 390 beside the app; inventory snapshots and visual references rebaselined with a reviewed diff; live checks on staging with the QA member account. | NOT STARTED |
-| P4 ship | orchestrator | Update this register, PR into `main`. The owner merges. | NOT STARTED |
+| P3 verification | orchestrator + a read-only audit agent | Full checks; parity audit against `mobile/lib/screens/{member,auth,common}` and `backend_repository.dart`; visual review at 1440 and 390 beside the app; inventory snapshots and visual references rebaselined with a reviewed diff; live checks on staging with the QA member account. | DONE except: staging check (needs the QA credentials, owner runs it) and Linux `@visual` references (CI run on the PR branch) |
+| P4 ship | orchestrator | Update this register, PR into `main`. The owner merges. | IN PROGRESS (PR open) |
 
 #### P2 evidence (2026-11-15)
 
@@ -590,6 +590,10 @@ Work runs in stages. One orchestrator assigns work, merges it, runs the checks a
   - F5: onboarding described a 3-step booking. It now describes the four steps, with the required parcel size and weight.
   - F8: the arrival line shows "~N min" when there is no calculation time, instead of "Today".
 - Merged-branch checks after the fixes: lint, format:check and typecheck pass; `npm test` 700 tests pass.
+- The first WebKit run after the fixes had 48 failures. 47 came from F4: the fixtures booked fixed 2030 dates, now past today + 90. Codex rewrote the booking fixtures to count from Manila today (`tests/browser/support/dates.ts`); shifting only the browser clock was tried and dropped because the server renders with real time (hydration errors). The other was `FE-MEM-13-rating`: axe measured the Submit button mid-fade (background fades 120ms, text turns white at once). The inventory scan now waits for finite transitions; 10/10 repeats pass. `FE-MEM-11` hard-coded "Today, Sun" from the day it was recorded; now any weekday.
+- Final merged-branch run: lint, format:check, typecheck, build pass; `npm test` 700 pass; WebKit 642 passed, 244 skipped, 0 failed. The P2-D screenshot helper is removed (2 fewer skips).
+- Visual review (WebKit fixtures, 1440 and 390): all four booking steps and Profile use the P1 tokens, Geist and the app's card and button styles. The navbar drawn mid-page in full-page shots is the sticky navbar in a scrolled capture; viewport shots are correct.
+- Not done here: the live staging check with the QA member account (`QA_MEMBER_A_EMAIL`/`_PASSWORD` are not in this environment) and the Linux `@visual` references, which only the `checks` workflow with `update_visual_baselines` can generate.
 
 #### Acceptance (each needs test evidence before DONE)
 
