@@ -578,6 +578,19 @@ Work runs in stages. One orchestrator assigns work, merges it, runs the checks a
 - P2-B and P2-D were stopped by a usage limit after committing all their work; their final verification is the merged-branch run above. P2-B's booking form screenshots were not taken (P3 visual review).
 - Agents from P3 on are Codex (owner, 2026-11-15).
 
+#### P3 evidence (2026-11-16)
+
+- Parity audit by Codex, in a read-only sandbox, against `renier-express` `origin/main` (read with `git show` only). It found no missing member endpoint: every member call in `backend_repository.dart` is in the route table or the direct-call list. Fourteen differences were found; the orchestrator checked F1-F5, F8 and F10 against both codebases before fixing.
+- Fixed by two Codex jobs in separate worktrees, reviewed and committed by the orchestrator:
+  - F1: a rejected member with `termsAcceptanceRequired` was sent to the terms page, but the proxy refused `POST /me/accept-terms`.
+  - F2: rejected members could not use the account pages the app allows them (`sharedAuthenticatedRoutes`). The route table now has a `rejected` flag on the account endpoints only. Profile, Delete account and the terms update page are open to rejected members. Orders, booking and addresses stay refused.
+  - F10: the inbox kept only `orderId`. It now links deletion-request (Delete account), batch (Orders) and profile (Home) notifications, as the app does.
+  - F3: a same-day 400 disabled same-day until the page reloaded. The app keeps the option open.
+  - F4: pickup and delivery dates are both capped at Manila today + 90 days, as in the app. Delivery had no cap before.
+  - F5: onboarding described a 3-step booking. It now describes the four steps, with the required parcel size and weight.
+  - F8: the arrival line shows "~N min" when there is no calculation time, instead of "Today".
+- Merged-branch checks after the fixes: lint, format:check and typecheck pass; `npm test` 700 tests pass.
+
 #### Acceptance (each needs test evidence before DONE)
 
 - Every member flow in the app at `be24679` has a working website equivalent, listed in the feature checklist with its test.
@@ -648,6 +661,14 @@ Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e
 The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are gone (W2): unanswered API calls no longer reach the test server, because `mockApi` answers every `/api` request in the browser.
 
 ## Findings to report to the owner
+
+- **Phase 12 parity audit (2026-11-16), not fixed, needs a decision or an upstream change:**
+  - F14, offline order detail: the app saves booking details on the device and shows them offline. The website keeps only what is already loaded, because AGENTS.md forbids account data in browser storage. Owner decision: keep the website as it is, or allow an offline copy.
+  - F13, same-day coverage: the website checks `/settings.coverageAreas`, but the same-day backend uses a fixed `isWithinRenierExpressCoverage` check (`intraday.service.ts`), while scheduled booking uses the settings. If the two disagree, the website offers a same-day pickup that the backend refuses. Fix belongs in `renier-express`.
+  - F9: the app's booking form has editable sender name and number and a Remarks field, but never sends them (`CreateBookingInput` omits them). The website uses the profile's details and has no remarks field. Fix belongs in the app.
+  - F11: a member suspended while signed in sees "session expired" and the sign-in page on the website. The app shows its suspended page. A fresh sign-in on the website does show the suspended page.
+  - F6: the website caps the full registration name at 100 characters; the app has no cap.
+  - F7: error messages differ in wording from the app in about a dozen places (names, mobile numbers, email, password strength, item amount, "must differ from current"). The rules are the same. The website keeps its plain-language wording unless the owner wants the app's exact text.
 
 - **Member cancellation rule (2026-10-29, QA DEF-004).** The backend (`booking.service.ts` `cancellableStatuses`) and the app allow members to cancel `batched` and `assigned` orders, and because `arrived_at_hub` returns to `batched` for the delivery leg, even parcels already at the hub. The Terms, Help and BUSINESS-RULES say cancellation stops once a booking is batched. The website now follows the Terms; the backend and the app should be changed to match (a `renier-express` PR).
 - **Backend lint and e2e baseline (2026-10-29).** On `renier-express` `d610de9`, `npx eslint "{src,test}/**/*.ts"` reports 367 errors and 3 warnings, and `npm run test:e2e` has 3 failures (fleet allocation expects 6 batches and gets 7; two OSRM tests receive HTML from the external service).
