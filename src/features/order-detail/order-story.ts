@@ -4,7 +4,7 @@
 import type { OrderDetail } from "@/lib/api/bookings";
 import { estimatedArrival } from "@/lib/api/order-rules";
 import { isAfterPickup, statusLabel, timeWindowLabel } from "@/lib/api/order-status";
-import { addDays, clockTime, longDate, timestamp, shortDate } from "@/lib/format";
+import { clockTime, longDate, timestamp } from "@/lib/format";
 
 /** A same-day request still waiting for a rider's answer. */
 export function sameDayWaiting(order: OrderDetail) {
@@ -101,7 +101,15 @@ export function explanationFor(order: OrderDetail, now = Date.now()) {
 /** The arrival line for an order out for delivery (status block metric). */
 export function arrivalFor(order: OrderDetail, now = Date.now()) {
   const arrival = estimatedArrival(order, now);
-  if (!arrival) return { caption: "Out for delivery", value: "Today", late: false };
+  if (!arrival)
+    return {
+      caption: "Out for delivery",
+      value:
+        order.estimatedDeliveryMinutes != null
+          ? `~${Math.round(order.estimatedDeliveryMinutes)} min`
+          : "Today",
+      late: false,
+    };
   if (arrival.passed)
     return {
       caption: `Expected around ${arrival.time}`,
@@ -109,28 +117,6 @@ export function arrivalFor(order: OrderDetail, now = Date.now()) {
       late: true,
     };
   return { caption: "Arriving around", value: arrival.time, late: false };
-}
-
-/** The pickup line in the reschedule dialog (mobile _projectedPickupDate). */
-export function pickupLineFor(
-  order: OrderDetail,
-  newDate: string,
-  today: string,
-  now = Date.now(),
-) {
-  const pickup = order.preferredPickupDate.slice(0, 10);
-  if (isAfterPickup(order.history) || order.currentStatus === "failed_attempt")
-    return "The parcel is already picked up, so only the delivery date changes.";
-  const moved = [pickup, today, newDate].sort()[1];
-  if (moved === pickup) return `Pickup stays on ${longDate(pickup, now)}.`;
-  return `The pickup on ${shortDate(pickup, now)} no longer fits, so it moves to ${shortDate(moved, now)}.`;
-}
-
-/** The first date the reschedule dialog suggests: the day after the current one, or tomorrow. */
-export function suggestedDate(order: OrderDetail, today: string) {
-  const next = addDays(order.preferredDeliveryDate.slice(0, 10), 1);
-  const tomorrow = addDays(today, 1);
-  return next > tomorrow ? next : tomorrow;
 }
 
 export function deadlineText(order: OrderDetail, now = Date.now()) {

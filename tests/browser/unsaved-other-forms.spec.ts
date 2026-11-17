@@ -60,16 +60,13 @@ test("reschedule date changes guard browser Back; cancelling the date clears it"
     }),
   });
   await page.goto("/member/bookings/date-order");
-  await page.getByRole("button", { name: "Change date", exact: true }).click();
-  const reschedule = page.getByRole("dialog", {
-    name: "Choose a new delivery date",
-    exact: true,
-  });
-  await reschedule.getByLabel("New delivery date", { exact: true }).fill(addDays(today, 10));
+  await page.getByRole("button", { name: "Reschedule", exact: true }).click();
+  const reschedule = page.getByRole("dialog", { name: "Reschedule", exact: true });
+  await reschedule.getByLabel("Delivery date", { exact: true }).fill(addDays(today, 10));
   await expectUnloadGuard(page, true);
   await page.evaluate(() => history.back());
   const dialog = page.getByRole("alertdialog", { name: "Discard your changes?" });
   await dialog.getByRole("button", { name: "Keep editing" }).click();
-  await reschedule.getByRole("button", { name: "Keep current date", exact: true }).click();
+  await reschedule.getByRole("button", { name: "Keep current dates", exact: true }).click();
   await expectUnloadGuard(page, false);
 });

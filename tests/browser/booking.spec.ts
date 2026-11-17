@@ -1,7 +1,9 @@
-// Booking on one page (orders-and-booking.md §3, Figma screens 11 and 12).
+// Booking in the app's four steps: Addresses, Parcel, Schedule and Review
+// (create_booking_screen.dart), with the summary beside them.
 // Addresses here come from saved addresses: the fixture build has no Maps key.
 // Place search, the map picker and the save-address offer are covered in
 // tests/unit/booking-form.test.tsx with a mocked Maps SDK.
+import { fixtureDay, fixtureLongDate } from "./support/dates";
 import {
   test,
   expect,
@@ -12,6 +14,9 @@ import {
   signInAs,
   backendBooking,
   fillParcel,
+  expectStep,
+  nextStep,
+  parcelToReview,
   SENT_PARCEL,
   type Handler,
 } from "./support";
@@ -72,23 +77,28 @@ test("the saved Home pickup is preselected and a saved recipient fills the name 
   await expect(pickup).toContainText("Home");
   await expect(pickup).toContainText("Test pickup address");
   await expect(page.getByText("Sender: Test Member · 0912 345 6789")).toBeVisible();
-  await expect(page.locator("#pickup-date-hint")).toHaveText(
-    "Bookings after 8:00 PM are picked up a day later.",
-  );
-  await expect(page.locator("#pickup-date")).toHaveAttribute("min", "2030-10-01");
-  // Dates start from the settings: earliest pickup, delivery the day after.
-  await expect(page.getByLabel(/^Pickup date/)).toHaveValue("2030-10-01");
-  await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-02");
-  await expect(page.getByLabel("Delivery time (optional)")).toHaveValue("morning");
   await chooseRecipient(page);
   await expect(page.getByLabel("Recipient name")).toHaveValue("Test Recipient");
   await expect(page.getByLabel("Recipient mobile")).toHaveValue("09123456789");
   // Saved addresses get no save offer.
   await expect(page.getByLabel("Save recipient")).toHaveCount(0);
   await expect(page.getByLabel("Save pickup address")).toHaveCount(0);
+  await nextStep(page);
+  await page.getByLabel("What are you sending?").fill("Test parcel");
+  await fillParcel(page);
+  await nextStep(page);
+  await expectStep(page, "Schedule");
+  await expect(page.locator("#pickup-date-hint")).toHaveText(
+    "Bookings after 8:00 PM are picked up a day later.",
+  );
+  await expect(page.locator("#pickup-date")).toHaveAttribute("min", fixtureDay(1));
+  // Dates start from the settings: earliest pickup, delivery the day after.
+  await expect(page.getByLabel(/^Pickup date/)).toHaveValue(fixtureDay(1));
+  await expect(page.getByLabel(/^Delivery date/)).toHaveValue(fixtureDay(2));
+  await expect(page.getByLabel("Delivery time (optional)")).toHaveValue("morning");
   // Moving the pickup past the delivery moves the delivery to the next day.
-  await page.getByLabel(/^Pickup date/).fill("2030-10-05");
-  await expect(page.getByLabel(/^Delivery date/)).toHaveValue("2030-10-06");
+  await page.getByLabel(/^Pickup date/).fill(fixtureDay(5));
+  await expect(page.getByLabel(/^Delivery date/)).toHaveValue(fixtureDay(6));
   await expect(page.getByText("Space available.")).toBeVisible();
 });
 
@@ -104,7 +114,9 @@ for (const cod of [false, true])
       ),
     });
     await page.goto("/member/bookings/new");
+    await expectStep(page, "Addresses");
     await chooseRecipient(page);
+    await nextStep(page);
     await page.getByLabel("What are you sending?").fill("Test parcel");
     await fillParcel(page);
     if (cod) {
@@ -115,8 +127,17 @@ for (const cod of [false, true])
     await expect(summary).toContainText("Delivery fee₱125.00");
     await expect(summary).toContainText(cod ? "Recipient pays₱375.50" : "Recipient pays₱125.00");
     await expect(summary).toContainText("Test Recipient · Test recipient address");
+    await nextStep(page);
+    await nextStep(page);
+    await expectStep(page, "Review");
+    const payment = page.getByRole("region", { name: "Payment" });
+    await expect(payment).toContainText("Delivery fee₱125.00");
+    await expect(payment).toContainText(cod ? "Recipient pays₱375.50" : "Recipient pays₱125.00");
+    const addresses = page.getByRole("region", { name: "Addresses" });
+    await expect(addresses).toContainText("Delivery addressGrace · Test recipient address");
+    await expect(page.getByRole("region", { name: "Parcel" })).toContainText("Weight1.5 kg");
     await page.screenshot({ path: info.outputPath("booking.png"), fullPage: true });
-    await summary.getByRole("button", { name: "Book delivery" }).click();
+    await page.getByRole("button", { name: "Book delivery" }).click();
     await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
     await expect(page.getByRole("status").filter({ hasText: "Booking created." })).toBeVisible();
     await writes.toHaveBodies([
@@ -131,8 +152,8 @@ for (const cod of [false, true])
         recipientContact: "09123456789",
         itemDescription: "Test parcel",
         ...SENT_PARCEL,
-        preferredPickupDate: "2030-10-01",
-        preferredDeliveryDate: "2030-10-02",
+        preferredPickupDate: fixtureDay(1),
+        preferredDeliveryDate: fixtureDay(2),
         timeWindowPreference: "morning",
         paymentOnDelivery: cod,
         codAmount: cod ? 250.5 : 0,
@@ -140,34 +161,112 @@ for (const cod of [false, true])
     ]);
   });
 
-test("problems show at their fields and focus moves to the first one; nothing is sent", async ({
+test("each step shows its problems at their fields and Next stays; nothing is sent", async ({
   page,
 }) => {
   const writes = expectRequests(page, "POST", "/api/customer/bookings");
   await page.goto("/member/bookings/new");
-  await page.getByRole("button", { name: "Book delivery" }).click();
+  await nextStep(page);
+  await expectStep(page, "Addresses");
   await expect(page.getByRole("combobox", { name: "Delivery address" })).toBeFocused();
   await expect(page.getByText("Choose the delivery address.")).toBeVisible();
   await expect(page.getByText("Enter the recipient's name.")).toBeVisible();
+  await expect(page.getByLabel("Recipient mobile")).toHaveAttribute("aria-invalid", "true");
+  // Problems on later steps wait until the member gets there.
+  await expect(page.getByText("Describe what you are sending.")).toHaveCount(0);
+  await chooseRecipient(page);
+  await nextStep(page);
+  await expectStep(page, "Parcel");
+  await expect(page.getByText("Length is required.")).toHaveCount(0);
+  await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
+  await nextStep(page);
+  await expect(page.getByLabel("What are you sending?")).toBeFocused();
   await expect(page.getByText("Describe what you are sending.")).toBeVisible();
   await expect(page.getByText("Length is required.")).toBeVisible();
   await expect(page.getByText("Weight is required.")).toBeVisible();
-  await expect(page.getByLabel("Recipient mobile")).toHaveAttribute("aria-invalid", "true");
-  await chooseRecipient(page);
-  await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
-  await page.getByRole("button", { name: "Book delivery" }).click();
-  await expect(page.getByLabel("What are you sending?")).toBeFocused();
   await page.getByLabel("What are you sending?").fill("Parcel");
-  await page.getByRole("button", { name: "Book delivery" }).click();
+  await nextStep(page);
   await expect(page.getByLabel("Length (cm)")).toBeFocused();
   await fillParcel(page);
-  await page.getByRole("button", { name: "Book delivery" }).click();
+  await nextStep(page);
   await expect(page.getByLabel("Item amount (₱)")).toBeFocused();
   await expect(
     page.getByText("Enter the item amount, with at most two decimal places."),
   ).toBeVisible();
   expect(writes.count).toBe(0);
   await expectNoHorizontalScroll(page);
+});
+
+test("Back keeps every value, and Edit on the review comes back with Save and review", async ({
+  page,
+}) => {
+  await page.goto("/member/bookings/new");
+  await expect(page.getByRole("button", { name: "Back" })).toHaveCount(0);
+  await chooseRecipient(page);
+  await nextStep(page);
+  await expect(page.locator("#booking-step-title")).toBeFocused();
+  await parcelToReview(page);
+  await expect(page.locator(".booking-step-list [aria-current='step']")).toHaveText("4. Review");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expectStep(page, "Schedule");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByLabel("What are you sending?")).toHaveValue("Test parcel");
+  await expect(page.getByLabel("Weight (kg)")).toHaveValue("1.5");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByLabel("Recipient name")).toHaveValue("Test Recipient");
+  await nextStep(page);
+  await nextStep(page);
+  await nextStep(page);
+  await expectStep(page, "Review");
+  await page.getByRole("button", { name: "Edit schedule" }).click();
+  await expectStep(page, "Schedule");
+  await page.getByLabel("Delivery time (optional)").selectOption("evening");
+  await page.getByRole("button", { name: "Save and review" }).click();
+  await expectStep(page, "Review");
+  await expect(page.getByRole("region", { name: "Schedule" })).toContainText(
+    "Delivery timeEvening",
+  );
+  await expectNoHorizontalScroll(page);
+});
+
+test("weight in grams is converted and sent in kilograms with 3 decimals", async ({
+  page,
+  api,
+}) => {
+  const writes = expectRequests(page, "POST", "/api/customer/bookings");
+  api.set({ "POST /api/customer/bookings": created() });
+  await page.goto("/member/bookings/new");
+  await chooseRecipient(page);
+  await nextStep(page);
+  await page.getByLabel("What are you sending?").fill("Cards");
+  await fillParcel(page, { weight: "0.5" });
+  const unit = page.getByRole("group", { name: "Weight unit" });
+  await unit.getByRole("button", { name: "g", exact: true }).click();
+  await expect(unit.getByRole("button", { name: "g", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const grams = page.getByLabel("Weight (g)");
+  await expect(grams).toHaveValue("500");
+  await expect(page.getByText("Max 100 x 100 x 100 cm, up to 2000 g.")).toBeVisible();
+  for (const [typed, message] of [
+    ["12.5", "Weight must be a whole number of grams."],
+    ["9", "Weight must be at least 10 g."],
+    ["2001", "Weight can be at most 2000 g."],
+  ]) {
+    await grams.fill(typed);
+    await nextStep(page);
+    await expect(grams).toBeFocused();
+    await expect(page.locator("#parcel-weight-error")).toHaveText(message);
+  }
+  await grams.fill("125");
+  await nextStep(page);
+  await nextStep(page);
+  await expect(page.getByRole("region", { name: "Parcel" })).toContainText("Weight125 g");
+  await page.getByRole("button", { name: "Book delivery" }).click();
+  await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
+  await writes.toHaveCount(1);
+  expect(writes.bodies()[0]).toMatchObject({ itemWeightKg: 0.125 });
 });
 
 test("a changed fee stops the booking and says what changed", async ({ page, api }) => {
@@ -178,15 +277,15 @@ test("a changed fee stops the booking and says what changed", async ({ page, api
   });
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
-  await page.getByLabel("What are you sending?").fill("Parcel");
-  await fillParcel(page);
+  await nextStep(page);
+  await parcelToReview(page);
   await expect(page.getByText("₱125.00").first()).toBeVisible();
   fee = 150;
   await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "The delivery fee changed.",
   );
-  await expect(page.getByRole("complementary", { name: "Summary" })).toContainText("₱150.00");
+  await expect(page.getByRole("region", { name: "Payment" })).toContainText("₱150.00");
   expect(writes.count).toBe(0);
 });
 
@@ -199,10 +298,13 @@ test("a full delivery date is shown at the field and blocks sending", async ({ p
   });
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
+  await nextStep(page);
   await page.getByLabel("What are you sending?").fill("Parcel");
   await fillParcel(page);
+  await nextStep(page);
   await expect(page.getByText("Fully booked. Choose another date.")).toBeVisible();
-  await page.getByRole("button", { name: "Book delivery" }).click();
+  await nextStep(page);
+  await expectStep(page, "Schedule");
   await expect(page.getByLabel(/^Delivery date/)).toBeFocused();
   expect(writes.count).toBe(0);
 });
@@ -212,8 +314,8 @@ test("an unknown result is not resent and points to the Orders page", async ({ p
   api.set({ "POST /api/customer/bookings": { status: 503, json: { message: "Lost" } } });
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
-  await page.getByLabel("What are you sending?").fill("Parcel");
-  await fillParcel(page);
+  await nextStep(page);
+  await parcelToReview(page);
   const book = page.getByRole("button", { name: "Book delivery" });
   await book.click();
   await expect(
@@ -239,9 +341,8 @@ test("the same place for pickup and delivery is stopped at the delivery address"
   });
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
-  await page.getByLabel("What are you sending?").fill("Parcel");
-  await fillParcel(page);
-  await page.getByRole("button", { name: "Book delivery" }).click();
+  await nextStep(page);
+  await expectStep(page, "Addresses");
   await expect(page.getByText(/Pickup and delivery addresses must be different/)).toBeVisible();
   expect(writes.count).toBe(0);
 });
@@ -254,12 +355,13 @@ test("length, width, height and weight are required and checked like the backend
   api.set({ "POST /api/customer/bookings": created() });
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
+  await nextStep(page);
   await page.getByLabel("What are you sending?").fill("Glassware");
   // The measurements are always on the form, marked required, with the limits.
   for (const label of ["Length (cm)", "Width (cm)", "Height (cm)", "Weight (kg)"])
     await expect(page.getByLabel(label)).toHaveAttribute("aria-required", "true");
   await expect(page.getByText("Max 100 x 100 x 100 cm, up to 2 kg.")).toBeVisible();
-  const book = page.getByRole("button", { name: "Book delivery" });
+  const book = page.getByRole("button", { name: "Next" });
   await book.click();
   for (const message of [
     "Length is required.",
@@ -269,7 +371,7 @@ test("length, width, height and weight are required and checked like the backend
   ])
     await expect(page.getByText(message)).toBeVisible();
   await expect(page.getByLabel("Length (cm)")).toBeFocused();
-  // Over the limits, and three decimals: each field says what is wrong.
+  // Over the limits, and too many decimals: each field says what is wrong.
   await fillParcel(page, { length: "101", width: "20.125", height: "100", weight: "2.01" });
   await book.click();
   await expect(page.getByLabel("Length (cm)")).toBeFocused();
@@ -286,6 +388,9 @@ test("length, width, height and weight are required and checked like the backend
   await page.getByLabel("Fragile").check();
   await page.getByLabel("Handling notes (optional)").fill("Glass inside");
   await book.click();
+  await nextStep(page);
+  await expect(page.getByRole("region", { name: "Parcel" })).toContainText("FragileYes");
+  await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
   await writes.toHaveCount(1);
   expect(writes.bodies()[0]).toMatchObject({
@@ -315,8 +420,8 @@ test("the server refuses a booking without measurements before it reaches the ba
     recipientName: "Test Recipient",
     recipientContact: "09123456789",
     itemDescription: "Parcel",
-    preferredPickupDate: "2030-10-01",
-    preferredDeliveryDate: "2030-10-02",
+    preferredPickupDate: fixtureDay(1),
+    preferredDeliveryDate: fixtureDay(2),
     paymentOnDelivery: false,
     codAmount: 0,
   };
@@ -385,13 +490,18 @@ test("Adjust on map and Change keep the chosen address when closed without a cho
 
 test("summary separates pickup and delivery dates, including empty dates", async ({ page }) => {
   await page.goto("/member/bookings/new");
+  await chooseRecipient(page);
+  await nextStep(page);
+  await page.getByLabel("What are you sending?").fill("Parcel");
+  await fillParcel(page);
+  await nextStep(page);
   const facts = page.locator(".summary-facts");
   await expect(
     facts.locator("div").filter({ has: page.getByText("Pickup", { exact: true }) }),
-  ).toHaveText("PickupTue, Oct 1, 2030");
+  ).toHaveText(`Pickup${fixtureLongDate(1)}`);
   await expect(
     facts.locator("div").filter({ has: page.getByText("Delivery", { exact: true }) }),
-  ).toHaveText("DeliveryWed, Oct 2, 2030, morning");
+  ).toHaveText(`Delivery${fixtureLongDate(2)}, morning`);
   await page.locator("#pickup-date").fill("");
   await page.locator("#delivery-date").fill("");
   await expect(facts).toContainText("PickupNot chosen yet");
@@ -420,6 +530,8 @@ for (const theme of ["light", "dark"] as const)
     await name.fill("Grace Santos");
     await expect(name).toHaveAttribute("aria-invalid", "false");
     await expect(page.locator("#recipient-name-error")).toHaveCount(0);
+    await chooseRecipient(page);
+    await nextStep(page);
     const weight = page.locator("#parcel-weight");
     await weight.fill("3");
     await expect(weight).toHaveAttribute("aria-invalid", "false");
@@ -438,8 +550,9 @@ test("QA DEF-003: only the invalid measurement is styled, described and focused"
 }) => {
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
+  await nextStep(page);
   await page.getByLabel("What are you sending?").fill("Parcel");
-  const book = page.getByRole("button", { name: "Book delivery" });
+  const book = page.getByRole("button", { name: "Next" });
   for (const [id, invalid] of [
     ["parcel-weight", "101"],
     ["parcel-weight", "-1"],
@@ -477,8 +590,8 @@ test("QA DEF-002: guidelines and booking agree on the maximum parcel", async ({ 
   const writes = expectRequests(page, "POST", "/api/customer/bookings");
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
-  await page.getByLabel("What are you sending?").fill("Parcel");
-  await fillParcel(page, { length: "100", width: "100", height: "100", weight: "2" });
+  await nextStep(page);
+  await parcelToReview(page, { length: "100", width: "100", height: "100", weight: "2" });
   await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
   await writes.toHaveCount(1);
@@ -494,6 +607,8 @@ test("inventory rows 6 to 10: required parcel limits and separate inline errors"
   page,
 }) => {
   await page.goto("/member/bookings/new");
+  await chooseRecipient(page);
+  await nextStep(page);
   await expect(page.getByText("Max 100 x 100 x 100 cm, up to 2 kg.")).toBeVisible();
   for (const label of ["Length (cm)", "Width (cm)", "Height (cm)", "Weight (kg)"]) {
     const field = page.getByRole("textbox", { name: label, exact: true });
@@ -503,7 +618,7 @@ test("inventory rows 6 to 10: required parcel limits and separate inline errors"
     );
     expect(labelText).not.toContain("optional");
   }
-  await page.getByRole("button", { name: "Book delivery" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
   const messages = [
     "Length is required.",
     "Width is required.",
@@ -532,6 +647,9 @@ test("dates, COD and typed addresses validate on blur without submitting", async
   await address.fill("");
   await chooseRecipient(page);
   await expect(page.getByText("Choose the delivery address.")).toHaveCount(0);
+  await nextStep(page);
+  await page.getByLabel("What are you sending?").fill("Parcel");
+  await fillParcel(page);
   await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
   const amount = page.locator("#item-amount");
   await amount.fill("0");
@@ -539,17 +657,21 @@ test("dates, COD and typed addresses validate on blur without submitting", async
   await expect(amount).toHaveAttribute("aria-invalid", "true");
   await amount.fill("50");
   await expect(amount).toHaveAttribute("aria-invalid", "false");
+  await nextStep(page);
+  await expectStep(page, "Schedule");
   const pickup = page.locator("#pickup-date");
-  await pickup.fill("2030-09-30");
+  await pickup.fill(fixtureDay(0));
   // Native date inputs tab through their date segments before leaving.
   await pickup.blur();
   await expect(pickup).not.toBeFocused();
   await expect(pickup).toHaveAttribute("aria-invalid", "true");
-  await expect(page.locator("#pickup-date-error")).toHaveText("Choose Tue, Oct 1, 2030 or later.");
-  await pickup.fill("2030-10-01");
+  await expect(page.locator("#pickup-date-error")).toHaveText(
+    `Choose ${fixtureLongDate(1)} or later.`,
+  );
+  await pickup.fill(fixtureDay(1));
   await expect(pickup).toHaveAttribute("aria-invalid", "false");
   const delivery = page.locator("#delivery-date");
-  await delivery.fill("2030-09-30");
+  await delivery.fill(fixtureDay(0));
   await delivery.blur();
   await expect(delivery).not.toBeFocused();
   await expect(delivery).toHaveAttribute("aria-invalid", "true");
@@ -558,17 +680,18 @@ test("dates, COD and typed addresses validate on blur without submitting", async
     "delivery-date-hint delivery-date-error",
   );
   await expect(page.locator("#delivery-date-error")).toHaveText("Delivery can't be before pickup.");
-  await delivery.fill("2030-10-02");
+  await delivery.fill(fixtureDay(2));
   await expect(delivery).toHaveAttribute("aria-invalid", "false");
 });
 
-test("mobile: one submit tap validates all errors without moving the button during the press", async ({
+test("mobile: one Next tap validates the step's errors without moving the button during the press", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "mobile", "Phone summary follows the form in document flow.");
   const writes = expectRequests(page, "POST", "/api/customer/bookings");
   await page.goto("/member/bookings/new");
   await chooseRecipient(page);
+  await nextStep(page);
   await page.getByLabel("What are you sending?").fill("Parcel");
   await page.getByRole("switch", { name: "Collect item payment on delivery" }).check();
   await fillParcel(page);
@@ -583,7 +706,7 @@ test("mobile: one submit tap validates all errors without moving the button duri
   await weight.fill("101");
   await expect(weight).toBeFocused();
   await expect(weight).toHaveAttribute("aria-invalid", "false");
-  await page.getByRole("button", { name: "Book delivery" }).tap();
+  await page.getByRole("button", { name: "Next" }).tap();
   await expect(form).toHaveAttribute("data-submit-count", "1");
   await expect(weight).toBeFocused();
   await expect(page.locator("#parcel-weight-error")).toHaveText(

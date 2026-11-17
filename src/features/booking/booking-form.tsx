@@ -26,20 +26,16 @@ import {
   type BookingDraft,
 } from "@/features/bookings/booking-draft";
 import { useShippingSettings } from "@/components/address/location-picker-dialog";
-import { Field, RequiredKey } from "@/components/ui/form-controls";
+import { Button } from "@/components/ui/button";
+import { RequiredKey } from "@/components/ui/form-controls";
 import { Notice } from "@/components/ui/notice";
 import { addDays, manilaToday, mobileNumber } from "@/lib/format";
-import { BookingAddressField } from "./booking-address-field";
+import { PickupSection, RecipientSection } from "./booking-address-sections";
 import { useTouchedFields } from "./use-touched-fields";
 import { BookingSummary } from "./booking-summary";
-import {
-  ParcelFields,
-  PaymentFields,
-  SaveOffer,
-  ScheduleFields,
-  Section,
-  ServiceChoice,
-} from "./booking-sections";
+import { BookingReview, BookingStepBar } from "./booking-review";
+import { REVIEW_STEP, firstStepWithErrors, shownStepErrors, stepErrors } from "./booking-steps";
+import { ParcelFields, PaymentFields, ScheduleFields, ServiceChoice } from "./booking-sections";
 import {
   addressesFor,
   cutoffLabel,
@@ -112,10 +108,11 @@ function handlingTouched(draft: BookingDraft) {
 }
 
 /**
- * Book a delivery on one page (orders-and-booking.md §3, Figma screens 11 and
- * 12): service, pickup, recipient, parcel, payment and schedule, with the
- * summary and the one primary button beside them. There is no review step.
- * The booking is sent once; an unknown result is never resent.
+ * Book a delivery in the app's four steps (create_booking_screen.dart):
+ * Addresses, Parcel, Schedule and Review, with the summary beside them.
+ * Next checks only the step on screen; Book checks every step and returns to
+ * the first one with a problem. The booking is sent once; an unknown result
+ * is never resent.
  */
 export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
   const member = useMember();
@@ -130,16 +127,21 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
   });
   const saved = addresses.data ?? [];
   const sameDayClosedBySettings = settings.data?.isPastCutoff === true;
-  const [sameDayRefused, setSameDayRefused] = useState(false);
-  const sameDayClosed = sameDayClosedBySettings || sameDayRefused;
+  const sameDayClosed = sameDayClosedBySettings;
   const [service, setService] = useState<Service>(() =>
     intradayEnabled && params.get("service") === "same-day" ? "intraday" : "scheduled",
   );
   const [draft, setDraft] = useState<BookingDraft>(blankDraft);
-  const [savePickup, setSavePickup] = useState<SaveChoice>({ save: false, label: "Home" });
+  // The app's suggested names: "My Address" for a pickup, the recipient's name for a recipient.
+  const [savePickup, setSavePickup] = useState<SaveChoice>({ save: false, label: "My Address" });
   const [saveRecipient, setSaveRecipient] = useState<SaveChoice>({ save: false, label: "" });
   const { onBlur, visibleErrors, submitPressHandlers } = useTouchedFields();
-  const [showErrors, setShowErrors] = useState(false);
+  const [step, setStep] = useState(0);
+  // Back from the review after Edit: Next returns to the review ("Save and review").
+  const [editingFromReview, setEditingFromReview] = useState(false);
+  // Steps whose problems show at their fields: the member pressed Next or Book there.
+  const [shownSteps, setShownSteps] = useState<ReadonlySet<number>>(() => new Set());
+  const stepHeading = useRef<HTMLHeadingElement>(null);
   const [extraErrors, setExtraErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [serviceMessage, setServiceMessage] = useState("");
@@ -223,8 +225,19 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
         ? { ...saveRecipient, label: saveRecipient.label || draft.recipientName }
         : undefined,
   };
-  const liveErrors = validateDraft(draft, service, settings.data, saves, today);
-  const errors = visibleErrors(liveErrors, showErrors, extraErrors);
+  const liveErrors = validateDraft(draft, service, settings.data, saves, today, saved);
+  // A date already known to be full stops Next on the Schedule step, not only Book.
+  if (
+    service === "scheduled" &&
+    !liveErrors.deliveryDate &&
+    (capacity.data?.remainingCapacity ?? 1) < 1
+  )
+    liveErrors.deliveryDate = "Fully booked. Choose another date.";
+  const errors = {
+    ...visibleErrors(liveErrors, false, {}),
+    ...shownStepErrors(liveErrors, shownSteps),
+    ...extraErrors,
+  };
   const locked = submitting || uncertain;
 
   function chooseService(next: Service) {
@@ -286,20 +299,47 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
     handOffUnsaved(orderId, failed);
   }
 
+  function showStep(next: number, editing: boolean) {
+    setStep(next);
+    setEditingFromReview(editing);
+    focusAfterRender(() => focusAfterSubmit(stepHeading.current));
+  }
+
+  /** Shows a step's problems and moves focus to the first one. */
+  function showProblems(on: number, problems: FieldErrors, editing: boolean) {
+    flushSync(() => {
+      setShownSteps((current) => new Set(current).add(on));
+      setStep(on);
+      setEditingFromReview(editing);
+      if (problems.handlingNotes) setHandlingOpen(true);
+    });
+    firstProblem(problems)();
+  }
+
+  function next() {
+    const problems = stepErrors(liveErrors, step);
+    if (Object.keys(problems).length) {
+      showProblems(step, problems, editingFromReview);
+      return;
+    }
+    showStep(editingFromReview ? REVIEW_STEP : step + 1, false);
+  }
+
+  function back() {
+    if (locked || step === 0) return;
+    showStep(step - 1, false);
+  }
+
   async function submit() {
     if (lock.current || uncertain) return;
     setFormError("");
     setServiceMessage("");
-    if (Object.keys(liveErrors).length) {
+    const firstStep = firstStepWithErrors(liveErrors);
+    if (firstStep !== undefined) {
       // Commit errors before focusing, while still in the submit gesture.
-      flushSync(() => {
-        setShowErrors(true);
-        if (liveErrors.handlingNotes) setHandlingOpen(true);
-      });
-      firstProblem(liveErrors)();
+      showProblems(firstStep, stepErrors(liveErrors, firstStep), true);
       return;
     }
-    setShowErrors(true);
     lock.current = true;
     setSubmitting(true);
     let sent = false;
@@ -318,6 +358,8 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
         if (slots.remainingCapacity < 1) {
           const full = { deliveryDate: "Fully booked. Choose another date." };
           setExtraErrors(full);
+          setStep(2);
+          setEditingFromReview(true);
           focusAfterRender(firstProblem(full));
           return;
         }
@@ -355,10 +397,11 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
       ) {
         // No order exists. Switch to a scheduled pickup with the form kept;
         // the member books it themselves (mobile _applyIntradayRefusal).
-        if (e.status === 400) setSameDayRefused(true);
         setService("scheduled");
         setDatesTouched(false);
         setServiceMessage(message);
+        setStep(0);
+        setEditingFromReview(true);
         focusAfterRender(() =>
           focusAfterSubmit(document.querySelector<HTMLElement>("#service-scheduled")),
         );
@@ -367,6 +410,8 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
       if (/capacity|fully booked/i.test(message)) {
         const full = { deliveryDate: message };
         setExtraErrors(full);
+        setStep(2);
+        setEditingFromReview(true);
         focusAfterRender(firstProblem(full));
         return;
       }
@@ -382,23 +427,34 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
   const latest = latestPickup(settings.data, today);
   const showHandling = handlingOpen || handlingTouched(draft) || Boolean(errors.handlingNotes);
 
+  const nextLabel =
+    step === REVIEW_STEP
+      ? service === "intraday"
+        ? "Send pickup request"
+        : "Book delivery"
+      : editingFromReview
+        ? "Save and review"
+        : "Next";
+
   return (
     <div className="page booking">
       <div className="page-head">
         <div>
           <h1 id="booking-heading">Book a delivery</h1>
-          <RequiredKey />
+          {step < REVIEW_STEP && <RequiredKey />}
         </div>
       </div>
+      <BookingStepBar step={step} headingRef={stepHeading} />
       <div className="booking-layout">
         <form
           id="booking-form"
           className="booking-form"
           noValidate
-          aria-labelledby="booking-heading"
+          aria-labelledby="booking-heading booking-step-title"
           onSubmit={(event) => {
             event.preventDefault();
-            void submit();
+            if (step === REVIEW_STEP) void submit();
+            else next();
           }}
         >
           {uncertain && (
@@ -426,142 +482,129 @@ export function BookingForm({ intradayEnabled }: { intradayEnabled: boolean }) {
               <p>The delivery fee could not be loaded. It is checked again when you book.</p>
             </Notice>
           )}
-          {intradayEnabled && (
-            <ServiceChoice
+          {step === 0 && (
+            <>
+              {intradayEnabled && (
+                <ServiceChoice
+                  service={service}
+                  onChange={chooseService}
+                  sameDayClosed={sameDayClosed}
+                  cutoff={cutoff}
+                  message={serviceMessage}
+                  disabled={locked}
+                />
+              )}
+              <PickupSection
+                draft={draft}
+                errors={errors}
+                onBlur={onBlur}
+                disabled={locked}
+                saved={addressesFor(saved, "pickup")}
+                savedLabel={pickupSaved?.label}
+                hint={
+                  addresses.isPending
+                    ? "Loading saved addresses…"
+                    : `Sender: ${member.fullName} · ${mobileNumber(member.contactNumber)}`
+                }
+                save={saves.pickup}
+                onSave={setSavePickup}
+                onChoose={(location) => {
+                  setExtraErrors({});
+                  setDraft((current) => ({ ...current, pickup: location }));
+                }}
+              />
+              <RecipientSection
+                draft={draft}
+                errors={errors}
+                onBlur={onBlur}
+                disabled={locked}
+                saved={addressesFor(saved, "delivery")}
+                savedLabel={dropoffSaved?.label}
+                save={saves.recipient}
+                onSave={setSaveRecipient}
+                onChoose={chooseDropoff}
+                change={change}
+              />
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <ParcelFields
+                draft={draft}
+                change={change}
+                errors={errors}
+                onBlur={onBlur}
+                disabled={locked}
+                open={showHandling}
+                onToggle={setHandlingOpen}
+              />
+              <PaymentFields
+                draft={draft}
+                change={change}
+                errors={errors}
+                onBlur={onBlur}
+                disabled={locked}
+              />
+            </>
+          )}
+          {step === 2 && (
+            <ScheduleFields
+              draft={draft}
               service={service}
-              onChange={chooseService}
-              sameDayClosed={sameDayClosed}
-              cutoff={cutoff}
-              message={serviceMessage}
+              errors={errors}
+              onBlur={onBlur}
               disabled={locked}
+              earliest={service === "scheduled" ? earliest : today}
+              latest={latest}
+              cutoff={cutoff}
+              capacity={service === "scheduled" ? capacity : undefined}
+              onPickupDate={(value) => {
+                setDatesTouched(true);
+                setDraft((current) => withPickupDate(current, value));
+              }}
+              change={change}
             />
           )}
-          <Section title="Pickup">
-            <BookingAddressField
-              field="pickup"
-              onBlur={onBlur}
-              id="pickup-address"
-              leg="pickup"
-              label="Pickup address"
-              value={draft.pickup}
-              savedLabel={pickupSaved?.label}
-              saved={addressesFor(saved, "pickup")}
-              error={errors.pickup}
+          {step === REVIEW_STEP && (
+            <BookingReview
+              draft={draft}
+              service={service}
+              settings={settings.data}
+              sender={{ name: member.fullName, contactNumber: member.contactNumber }}
+              pickupLabel={pickupSaved?.label}
+              dropoffLabel={dropoffSaved?.label}
+              saves={saves}
+              serviceMessage={serviceMessage}
               disabled={locked}
-              hint={
-                addresses.isPending
-                  ? "Loading saved addresses…"
-                  : `Sender: ${member.fullName} · ${mobileNumber(member.contactNumber)}`
-              }
-              onChoose={(location) => {
-                setExtraErrors({});
-                setDraft((current) => ({ ...current, pickup: location }));
-              }}
+              onEdit={(target) => showStep(target, true)}
             />
-            {saves.pickup && (
-              <SaveOffer
-                kind="pickup"
-                choice={savePickup}
-                onChange={setSavePickup}
-                errors={errors}
-                onBlur={onBlur}
-                disabled={locked}
-              />
+          )}
+          <div className="booking-actions">
+            {step > 0 && (
+              <Button variant="secondary" disabled={locked} onClick={back}>
+                Back
+              </Button>
             )}
-          </Section>
-          <Section title="Recipient">
-            <BookingAddressField
-              field="dropoff"
-              onBlur={onBlur}
-              id="delivery-address"
-              leg="delivery"
-              label="Delivery address"
-              value={draft.dropoff}
-              savedLabel={dropoffSaved?.label}
-              saved={addressesFor(saved, "delivery")}
-              error={errors.dropoff}
-              disabled={locked}
-              onChoose={chooseDropoff}
-            />
-            <div className="field-row">
-              <Field
-                id="recipient-name"
-                label="Recipient name"
-                markRequired
-                autoComplete="off"
-                value={draft.recipientName}
-                disabled={locked}
-                error={errors.recipientName}
-                onBlur={(event) => onBlur("recipientName", event.target.value)}
-                onChange={(event) => change("recipientName", event.target.value)}
-              />
-              <Field
-                id="recipient-contact"
-                label="Recipient mobile"
-                markRequired
-                inputMode="tel"
-                autoComplete="off"
-                value={draft.recipientContact}
-                disabled={locked}
-                error={errors.recipientContact}
-                onBlur={(event) => onBlur("recipientContact", event.target.value)}
-                hint="Format: 09XXXXXXXXX"
-                onChange={(event) => change("recipientContact", event.target.value)}
-              />
-            </div>
-            {saves.recipient && (
-              <SaveOffer
-                kind="recipient"
-                choice={saves.recipient}
-                onChange={setSaveRecipient}
-                errors={errors}
-                onBlur={onBlur}
-                disabled={locked}
-              />
-            )}
-          </Section>
-          <ParcelFields
-            draft={draft}
-            change={change}
-            errors={errors}
-            onBlur={onBlur}
-            disabled={locked}
-            open={showHandling}
-            onToggle={setHandlingOpen}
-          />
-          <PaymentFields
-            draft={draft}
-            change={change}
-            errors={errors}
-            onBlur={onBlur}
-            disabled={locked}
-          />
-          <ScheduleFields
-            draft={draft}
-            service={service}
-            errors={errors}
-            onBlur={onBlur}
-            disabled={locked}
-            earliest={service === "scheduled" ? earliest : today}
-            latest={latest}
-            cutoff={cutoff}
-            capacity={service === "scheduled" ? capacity : undefined}
-            onPickupDate={(value) => {
-              setDatesTouched(true);
-              setDraft((current) => withPickupDate(current, value));
-            }}
-            change={change}
-          />
+            <Button
+              {...submitPressHandlers}
+              type="submit"
+              busy={submitting}
+              busyLabel={service === "intraday" ? "Sending…" : "Booking…"}
+              disabled={locked || (step === REVIEW_STEP && !online)}
+            >
+              {nextLabel}
+            </Button>
+          </div>
+          {step === REVIEW_STEP && !online && (
+            <p className="muted type-small booking-offline">You&apos;re offline.</p>
+          )}
         </form>
         <BookingSummary
           draft={draft}
           service={service}
           settings={settings.data}
           pickupLabel={pickupSaved?.label}
-          submitting={submitting}
-          locked={locked}
-          online={online}
-          submitPressHandlers={submitPressHandlers}
+          mapOnly={step === REVIEW_STEP}
         />
       </div>
     </div>

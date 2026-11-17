@@ -1,4 +1,4 @@
-// Mobile's booking rules as the one-page form applies them.
+// Mobile's booking rules as the booking steps apply them.
 import { describe, expect, it } from "vitest";
 import {
   cutoffLabel,
@@ -13,7 +13,7 @@ import {
 import { emptyParcel, type BookingDraft } from "@/features/bookings/booking-draft";
 import { address, settings as settingsOf } from "../browser/support/factories";
 
-const settings = settingsOf();
+const settings = settingsOf({ earliestBookablePickupDate: "2030-10-01" });
 const draft: BookingDraft = {
   pickup: { formattedAddress: "Pickup street", latitude: 14.55, longitude: 121.02 },
   dropoff: { formattedAddress: "Delivery street", latitude: 14.553, longitude: 121.022 },
@@ -29,7 +29,7 @@ const draft: BookingDraft = {
   lengthCm: "30",
   widthCm: "20",
   heightCm: "15",
-  weightKg: "1.5",
+  weight: "1.5",
 };
 
 describe("booking rules", () => {
@@ -42,16 +42,16 @@ describe("booking rules", () => {
     expect(defaultPickup([recipient])).toBeUndefined();
   });
   it("starts dates from the settings and moves delivery with a later pickup", () => {
-    expect(initialDates(settings, "2026-10-20")).toEqual({
+    expect(initialDates(settings, "2030-10-01")).toEqual({
       pickupDate: "2030-10-01",
       deliveryDate: "2030-10-02",
     });
-    expect(initialDates(undefined, "2026-10-20").pickupDate).toBe("2026-10-21");
+    expect(initialDates(undefined, "2030-10-01").pickupDate).toBe("2030-10-02");
     expect(withPickupDate(draft, "2030-10-05").deliveryDate).toBe("2030-10-06");
     expect(
       withPickupDate({ ...draft, deliveryDate: "2030-10-09" }, "2030-10-05").deliveryDate,
     ).toBe("2030-10-09");
-    expect(latestPickup(settings, "2026-10-20")).toBe("2030-12-30");
+    expect(latestPickup(settings, "2030-10-01")).toBe("2030-12-30");
   });
   it("finds a saved address for the same place on the same leg only", () => {
     const saved = [
@@ -61,7 +61,7 @@ describe("booking rules", () => {
     expect(matchingSaved(saved, draft.dropoff, "pickup")).toBeUndefined();
   });
   it("accepts a complete draft and names each problem at its field", () => {
-    expect(validateDraft(draft, "scheduled", settings, {}, "2026-10-20")).toEqual({});
+    expect(validateDraft(draft, "scheduled", settings, {}, "2030-10-01")).toEqual({});
     const errors = validateDraft(
       {
         ...draft,
@@ -77,7 +77,7 @@ describe("booking rules", () => {
       "scheduled",
       settings,
       { pickup: { save: true, label: "" } },
-      "2026-10-20",
+      "2030-10-01",
     );
     expect(Object.keys(errors).sort()).toEqual(
       [
@@ -109,13 +109,13 @@ describe("booking rules", () => {
       "intraday",
       settings,
       {},
-      "2026-10-20",
+      "2030-10-01",
     );
     expect(errors).toEqual({ deliveryDate: "Choose today or later." });
   });
   it("checks each parcel limit, the item amount, dates and address labels", () => {
     const check = (changes: Partial<BookingDraft>, saves = {}) =>
-      validateDraft({ ...draft, ...changes }, "scheduled", settings, saves, "2026-10-20");
+      validateDraft({ ...draft, ...changes }, "scheduled", settings, saves, "2030-10-01");
     expect(check({ handlingNotes: "x".repeat(301) }).handlingNotes).toBe(
       "Use 300 characters or fewer for handling notes.",
     );
@@ -162,10 +162,10 @@ describe("booking rules", () => {
 
 describe("parcel measurements", () => {
   const errorsFor = (changes: Partial<BookingDraft>) =>
-    validateDraft({ ...draft, ...changes }, "scheduled", settings, {}, "2026-10-20");
+    validateDraft({ ...draft, ...changes }, "scheduled", settings, {}, "2030-10-01");
 
   it("requires all four, each with its own message", () => {
-    const errors = errorsFor({ lengthCm: "", widthCm: " ", heightCm: "", weightKg: "" });
+    const errors = errorsFor({ lengthCm: "", widthCm: " ", heightCm: "", weight: "" });
     expect(errors).toEqual({
       lengthCm: "Length is required.",
       widthCm: "Width is required.",
@@ -175,12 +175,12 @@ describe("parcel measurements", () => {
   });
 
   it("accepts the limits: 100 cm a side and 2 kg", () => {
-    expect(errorsFor({ lengthCm: "100", widthCm: "100", heightCm: "100", weightKg: "2" })).toEqual(
+    expect(errorsFor({ lengthCm: "100", widthCm: "100", heightCm: "100", weight: "2" })).toEqual(
       {},
     );
-    expect(
-      errorsFor({ lengthCm: "0.1", widthCm: "0.1", heightCm: "0.1", weightKg: "0.01" }),
-    ).toEqual({});
+    expect(errorsFor({ lengthCm: "0.1", widthCm: "0.1", heightCm: "0.1", weight: "0.01" })).toEqual(
+      {},
+    );
   });
 
   it("refuses values over or under the limits with the backend's wording", () => {
@@ -191,21 +191,19 @@ describe("parcel measurements", () => {
     expect(errorsFor({ heightCm: "300" }).heightCm).toBe(
       "Height is 300 cm. The maximum is 100 cm.",
     );
-    expect(errorsFor({ weightKg: "2.01" }).weightKg).toBe(
-      "Weight is 2.01 kg. The maximum is 2 kg.",
-    );
+    expect(errorsFor({ weight: "2.01" }).weightKg).toBe("Weight is 2.01 kg. The maximum is 2 kg.");
     expect(errorsFor({ lengthCm: "0" }).lengthCm).toBe("Length must be at least 0.1 cm.");
-    expect(errorsFor({ weightKg: "0" }).weightKg).toBe("Weight must be at least 0.01 kg.");
+    expect(errorsFor({ weight: "0" }).weightKg).toBe("Weight must be at least 0.01 kg.");
   });
 
-  it("refuses text and more than two decimal places", () => {
-    expect(errorsFor({ weightKg: "heavy" }).weightKg).toBe(
-      "Weight must be a number with at most 2 decimal places.",
+  it("refuses text and more decimal places than the backend allows", () => {
+    expect(errorsFor({ weight: "heavy" }).weightKg).toBe(
+      "Weight must be a number with at most 3 decimal places.",
     );
     expect(errorsFor({ heightCm: "10.125" }).heightCm).toBe(
       "Height must be a number with at most 2 decimal places.",
     );
-    expect(errorsFor({ weightKg: "1.25" })).toEqual({});
+    expect(errorsFor({ weight: "1.25" })).toEqual({});
   });
 });
 
@@ -213,8 +211,27 @@ it.each([
   ["lengthCm", " 130.00 ", "Length is 130 cm. The maximum is 100 cm."],
   ["widthCm", "130", "Width is 130 cm. The maximum is 100 cm."],
   ["heightCm", "130", "Height is 130 cm. The maximum is 100 cm."],
-  ["weightKg", "2.50", "Weight is 2.5 kg. The maximum is 2 kg."],
+  ["weight", "2.50", "Weight is 2.5 kg. The maximum is 2 kg."],
 ] as const)("normalizes %s in the entered-value error", (key, value, message) => {
-  const errors = validateDraft({ ...draft, [key]: value }, "scheduled", settings, {}, "2026-10-20");
-  expect(errors[key]).toBe(message);
+  const errors = validateDraft({ ...draft, [key]: value }, "scheduled", settings, {}, "2030-10-01");
+  expect(errors[key === "weight" ? "weightKg" : key]).toBe(message);
+});
+
+it.each(["scheduled", "intraday"] as const)("caps %s delivery at today plus 90 days", (service) => {
+  expect(
+    validateDraft(
+      { ...draft, pickupDate: "2030-12-30", deliveryDate: "2030-12-30" },
+      service,
+      settings,
+      {},
+      "2030-10-01",
+    ),
+  ).toEqual({});
+  expect(
+    validateDraft({ ...draft, deliveryDate: "2030-12-31" }, service, settings, {}, "2030-10-01")
+      .deliveryDate,
+  ).toBe("Choose a date up to Mon, Dec 30, 2030.");
+  expect(
+    latestPickup({ ...settings, earliestBookablePickupDate: "2030-10-03" }, "2030-10-01"),
+  ).toBe("2030-12-30");
 });

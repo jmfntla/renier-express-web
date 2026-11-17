@@ -17,6 +17,11 @@ export const profileSchema = z.object({
   emailVerifiedAt: z.string().nullish(),
   pendingEmail: z.string().nullish(),
   onboardingCompletedAt: z.string().nullish(),
+  // termsState() in renier-express common/legal/terms.ts. Absent on old responses.
+  currentTermsVersion: z.string().nullish(),
+  termsAcceptanceRequired: z.boolean().optional(),
+  termsVersionAccepted: z.string().nullish(),
+  termsAcceptedAt: z.string().nullish(),
 }); // z.object strips every unlisted field, including hashes and ID photo paths.
 export type MemberProfile = z.infer<typeof profileSchema>;
 export const authResultSchema = z.object({
@@ -66,6 +71,8 @@ export const registerSchema = z
     password: rules.strongPassword,
     dcphIdPhotoPath: z.string().min(1).max(500).optional(),
     inviteCode: inviteSchema.optional(),
+    // The terms version the member read and accepted on the review step.
+    acceptedTermsVersion: z.string().min(1).max(40).optional(),
   })
   .strict()
   .refine((v) => Boolean(v.dcphIdPhotoPath || v.inviteCode), {

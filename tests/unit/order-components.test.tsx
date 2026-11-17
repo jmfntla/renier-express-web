@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { OrderTable } from "@/components/orders/order-table";
-import { OrderDetailsBlock } from "@/features/order-detail/order-facts-blocks";
+import { OrderSummary, RouteInfo } from "@/features/order-detail/order-facts-blocks";
 import { orderDetailOf, orderSummaryOf } from "../browser/support/factories";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -46,11 +46,11 @@ it("shows every status with the mobile label and its status role, and safe order
   }
 });
 it("shows only declared parcel details and treats handling notes as text", () => {
-  const { container, rerender } = render(<OrderDetailsBlock order={orderDetailOf()} />);
-  expect(screen.queryByText("Size")).toBeNull();
+  const { container, rerender } = render(<RouteInfo order={orderDetailOf()} />);
+  expect(screen.queryByText("Size and weight")).toBeNull();
   expect(screen.queryByText("Handling")).toBeNull();
   rerender(
-    <OrderDetailsBlock
+    <RouteInfo
       order={orderDetailOf({
         itemLengthCm: 30,
         itemWidthCm: 20,
@@ -68,4 +68,38 @@ it("shows only declared parcel details and treats handling notes as text", () =>
     screen.getByText("Fragile · Perishable · Keep upright · <script>alert(1)</script>"),
   ).toBeTruthy();
   expect(container.querySelector("script")).toBeNull();
+});
+it("summarises payment as the app does: the fee is always due, cash on delivery adds the item", () => {
+  const { rerender } = render(
+    <OrderSummary
+      order={orderDetailOf({
+        paymentOnDelivery: false,
+        deliveryFeeAmount: 125,
+        totalCollectionAmount: 125,
+      })}
+    />,
+  );
+  const value = (term: string) => screen.getByText(term).nextElementSibling?.textContent;
+  expect(value("Cash on delivery")).toBe("No");
+  expect(value("Flat delivery fee")).toBe("₱125.00");
+  expect(value("Recipient total due")).toBe("₱125.00");
+  expect(value("Payment")).toBe("Not recorded yet");
+  expect(screen.queryByText("Item amount to collect")).toBeNull();
+  rerender(
+    <OrderSummary
+      order={orderDetailOf({
+        paymentOnDelivery: true,
+        codAmount: 500,
+        deliveryFeeAmount: 150,
+        totalCollectionAmount: 650,
+        paymentStatus: "paid",
+        pickupStop: { contactName: "Ana Cruz", contactNumber: "09170000000" },
+      })}
+    />,
+  );
+  expect(value("Cash on delivery")).toBe("Yes");
+  expect(value("Item amount to collect")).toBe("₱500.00");
+  expect(value("Flat delivery fee")).toBe("₱150.00");
+  expect(value("Recipient total due")).toBe("₱650.00");
+  expect(screen.getByText("Sender: Ana Cruz")).toBeTruthy();
 });

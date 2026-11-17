@@ -156,20 +156,25 @@ export const codAmount = z
     "Use at most two decimal places.",
   );
 
-const twoDecimals = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 0.001;
+const maxDecimals = (places: number) => (value: number) => {
+  const scale = 10 ** places;
+  return Math.abs(value * scale - Math.round(value * scale)) < 0.001;
+};
 
 /**
  * A required parcel measurement, with the backend's messages and in its order:
- * required, number with two decimals, minimum, maximum (item-handling.dto.ts
+ * required, number with two decimals (three for weight), minimum, maximum (item-handling.dto.ts
  * and normalizeItemHandling in booking.service.ts).
  */
 function measurement(label: string, limits: { min: number; max: number }, unit: "cm" | "kg") {
-  const notANumber = `${label} must be a number with at most 2 decimal places.`;
+  // Weight takes 3 places so a gram entry fits (e.g. 125 g = 0.125 kg); the minimum stays 0.01 kg.
+  const places = unit === "kg" ? 3 : 2;
+  const notANumber = `${label} must be a number with at most ${places} decimal places.`;
   return z
     .number({
       error: (issue) => (issue.input == null ? `${label} is required.` : notANumber),
     })
-    .refine(twoDecimals, notANumber)
+    .refine(maxDecimals(places), notANumber)
     .min(limits.min, `${label} must be at least ${limits.min} ${unit}.`)
     .superRefine((value, context) => {
       if (value > limits.max) {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
-import type { Notice } from "@/lib/api/notifications";
+import { noticeHref, type Notice } from "@/lib/api/notifications";
 import { useMember } from "@/features/auth/member-session";
 import { useOnline } from "@/features/auth/connectivity";
 import { useRecentOrders } from "@/features/bookings/recent-orders";
@@ -16,6 +16,16 @@ import { relativeTimestamp } from "@/lib/format";
 import { noticeOrderId, notificationsKey, useNotifications } from "./notification-query";
 
 type Pages = InfiniteData<Notice[], number>;
+
+/**
+ * The order's reference shows once, in the row's last line, so the app
+ * (notifications_screen.dart) takes it and the order id out of the text.
+ */
+export function withoutReferences(body: string, references: (string | undefined)[]) {
+  let text = body;
+  for (const reference of references) if (reference) text = text.split(reference).join("");
+  return text.replace(/ {2,}/g, " ").trim();
+}
 
 /**
  * The floating inbox (shell-and-public.md §3.3). Each row is one link that
@@ -214,8 +224,11 @@ export function Inbox({ onClose }: { onClose: (returnFocus: boolean) => void }) 
             {items.map((item) => {
               const orderId = noticeOrderId(item);
               const order = orderId ? orderById.get(orderId) : undefined;
-              const href = orderId ? `/member/bookings/${orderId}` : undefined;
-              const detail = order ? `${order.recipientName} · ${item.body}` : item.body;
+              const href = noticeHref(item);
+              const body = order
+                ? withoutReferences(item.body, [order.referenceCode, orderId])
+                : item.body;
+              const detail = order ? `${order.recipientName} · ${body}` : body;
               const meta = [relativeTimestamp(item.createdAt), order?.referenceCode]
                 .filter(Boolean)
                 .join(" · ");

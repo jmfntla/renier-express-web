@@ -1,6 +1,7 @@
 /* The member and public frames: navbar (Figma C / Navbar / Desktop 35:43 and
-   Phone 35:72), inbox, account menu, offline bar and footer. The phone layout
-   starts below 960px, where the pill's contents no longer fit one row. */
+   Phone 35:72), inbox, account menu, offline bar and footer, in the app's
+   colours and shapes. The phone layout starts below 960px, where the pill's
+   contents no longer fit one row. */
 
 .shell {
   display: flex;
@@ -15,22 +16,23 @@
 }
 
 /* Logo ---------------------------------------------------------------- */
+/* The pin and the red Geist ExtraBold wordmark (the app's WordmarkLogo). */
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   border-radius: var(--radius-sm);
 }
 .logo img {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  width: 26px;
+  height: 36px;
 }
 .logo-wordmark {
-  font-size: 17px;
+  color: var(--primary);
+  font-size: 19px;
   line-height: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.3px;
   white-space: nowrap;
 }
 
@@ -83,7 +85,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-full);
   background: var(--surface);
-  box-shadow: 0 8px 16px rgb(61 36 36 / 12%);
+  box-shadow: var(--shadow-float);
   pointer-events: auto;
 }
 .navbar-logo {
@@ -104,16 +106,19 @@
   min-height: 40px;
   padding: 8px 14px;
   border-radius: var(--radius-full);
-  color: var(--text-primary);
+  color: var(--text-secondary);
+  font-size: var(--fs-label-lg);
+  font-weight: 600;
   white-space: nowrap;
 }
 a.navbar-link:hover {
   background: var(--surface-alt);
+  color: var(--text-primary);
 }
 .navbar-link[aria-current] {
   background: var(--primary-tint);
-  color: var(--link);
-  font-weight: 600;
+  color: var(--primary-pressed);
+  font-weight: 700;
 }
 .navbar-search {
   flex: 0 1 380px;
@@ -145,8 +150,8 @@ a.navbar-link:hover {
   color: var(--text-secondary);
 }
 .order-search:focus-within {
-  border-color: var(--focus-ring);
-  outline: 1px solid var(--focus-ring);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 .order-search input {
   flex: 1;
@@ -161,6 +166,9 @@ a.navbar-link:hover {
 .order-search input::placeholder {
   color: var(--text-secondary);
   opacity: 1;
+}
+.order-search input:focus-visible {
+  box-shadow: none;
 }
 .order-search input:focus-visible {
   outline: none;
@@ -191,10 +199,10 @@ a.navbar-link:hover {
 }
 .bell-dot {
   position: absolute;
-  top: 8px;
+  top: 7px;
   right: 8px;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--primary);
@@ -202,6 +210,7 @@ a.navbar-link:hover {
 .bell-button[aria-expanded="true"],
 .account-trigger[aria-expanded="true"] {
   background: var(--surface-alt);
+  border-color: var(--border-strong);
 }
 
 /* Account. */
@@ -212,10 +221,11 @@ a.navbar-link:hover {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 8px 2px 2px;
-  border: 0;
+  padding: 1px 8px 1px 1px;
+  border: 1px solid var(--border);
   border-radius: var(--radius-full);
-  background: transparent;
+  background: var(--surface);
+  color: var(--text-secondary);
 }
 .account-trigger:hover {
   background: var(--surface-alt);
@@ -223,6 +233,7 @@ a.navbar-link:hover {
 .account-chevron {
   transform: rotate(90deg);
 }
+/* InitialsAvatar: red initials on the red tint, or the photo. */
 .member-avatar {
   display: inline-grid;
   place-items: center;
@@ -230,12 +241,12 @@ a.navbar-link:hover {
   height: 36px;
   overflow: hidden;
   flex: none;
-  border: 1px solid var(--border-strong);
   border-radius: var(--radius-full);
-  background: var(--surface-alt);
+  background: var(--primary-tint);
+  color: var(--primary-pressed);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .member-avatar img {
   width: 100%;
@@ -245,8 +256,8 @@ a.navbar-link:hover {
 .member-avatar.large {
   width: 96px;
   height: 96px;
-  font-size: 32px;
-  line-height: 36px;
+  font-size: 36px;
+  line-height: 40px;
 }
 .account-menu {
   position: absolute;
@@ -263,7 +274,7 @@ a.navbar-link:hover {
   margin-bottom: var(--space-2);
 }
 .account-email {
-  font-weight: 600;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .account-menu ul {
@@ -276,8 +287,9 @@ a.navbar-link:hover {
   min-height: 44px;
   padding: 10px 12px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: transparent;
+  font-weight: 500;
   text-align: left;
 }
 a.menu-item:hover,
@@ -285,8 +297,9 @@ button.menu-item:hover {
   background: var(--surface-alt);
 }
 .menu-item[aria-current] {
-  color: var(--link);
-  font-weight: 600;
+  background: var(--primary-tint);
+  color: var(--primary-pressed);
+  font-weight: 700;
 }
 .account-menu-end {
   margin-top: var(--space-2);
@@ -305,6 +318,7 @@ button.menu-item:hover {
   width: 420px;
   max-height: calc(100vh - 112px);
   overflow: hidden;
+  border-radius: var(--radius-md);
 }
 .inbox-head {
   display: flex;
@@ -374,16 +388,20 @@ button.inbox-target:hover {
 .inbox-title {
   font-weight: 400;
 }
+.inbox-row[data-unread="true"] {
+  background: color-mix(in srgb, var(--primary-tint) 45%, var(--surface));
+}
 .inbox-row[data-unread="true"] .inbox-title {
-  font-weight: 600;
+  font-weight: 700;
 }
 .inbox-detail {
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: var(--fs-body-md);
   line-height: 20px;
 }
 .inbox-meta {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--fs-body-sm);
   line-height: 16px;
   font-weight: 500;
 }
@@ -424,11 +442,11 @@ button.inbox-target:hover {
   min-height: 40px;
   padding: 8px 12px;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--danger);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--fs-body-md);
+  font-weight: 700;
 }
 .inbox-clear:hover {
   background: var(--status-error-tint);
@@ -444,14 +462,17 @@ button.inbox-target:hover {
   width: min(100% - 2 * var(--gutter), var(--page-width));
   margin: 0 auto;
 }
+/* OfflineBanner: the warning tint with a warning-coloured message. */
 .offline-bar {
   margin-top: var(--space-3);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid #f3dc94;
+  border: 1px solid var(--status-warning-border);
   border-radius: var(--radius-sm);
-  background: var(--amber-tint);
-  font-size: 14px;
+  background: var(--status-warning-tint);
+  color: var(--status-warning);
+  font-size: var(--fs-body-md);
   line-height: 20px;
+  font-weight: 600;
 }
 
 /* Public bar. ---------------------------------------------------------- */
@@ -498,7 +519,9 @@ button.inbox-target:hover {
   line-height: 20px;
 }
 .site-footer-name {
-  font-weight: 700;
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: -0.2px;
 }
 .site-footer ul {
   display: flex;
@@ -553,8 +576,11 @@ button.inbox-target:hover {
     border: 0;
   }
   .logo img {
-    width: 32px;
+    width: 23px;
     height: 32px;
+  }
+  .logo-wordmark {
+    font-size: 18px;
   }
   .navbar-search {
     grid-area: search;
@@ -577,7 +603,7 @@ button.inbox-target:hover {
     gap: 6px;
   }
   .account-trigger {
-    padding: 2px;
+    padding: 1px;
   }
   .account-chevron {
     display: none;

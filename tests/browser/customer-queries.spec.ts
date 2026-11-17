@@ -61,10 +61,10 @@ test("orders table shows status first-class, links whole rows, and phones get ca
   if (info.project.name === "desktop") {
     const table = page.getByRole("table", { name: "Orders", exact: true });
     await expect(table.getByRole("columnheader")).toHaveText([
+      "Reference",
       "Recipient",
       "Status",
       "Delivery",
-      "Reference",
       "Address",
     ]);
     const link = table.getByRole("link", { name: "Maria Test Recipient with a long family name" });
@@ -259,12 +259,12 @@ test("failed reads show retry rather than a false empty state", async ({ page, a
   await expect(
     page.getByRole("alert").filter({ hasText: "Your orders could not be loaded" }),
   ).toContainText("Orders unavailable");
-  await expect(page.getByText("No ongoing orders.")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "No ongoing orders" })).toHaveCount(0);
   // The filters stay usable while the list cannot load.
   await expect(page.getByRole("button", { name: "All", exact: true })).toBeVisible();
   unavailable = false;
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("No ongoing orders.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No ongoing orders" })).toBeVisible();
   await page.getByRole("button", { name: "Show all orders" }).click();
   await expect(page).toHaveURL(/\/member\/orders$/);
 });

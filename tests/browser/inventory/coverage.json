@@ -5,12 +5,12 @@
     "button \"All\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Cancel booking\"": "order-actions.spec.ts › cancellation asks first, keeps focus safe, and cannot close while the request is pending",
     "button \"Cancelled\"": "controls.spec.ts › order filters, paging and the order page's back link",
-    "button \"Change date\"": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
     "button \"Clear all\"": "notification-delete.spec.ts › a failed delete puts the row back; Clear all confirms and survives Escape while pending",
     "button \"Close notifications\"": "controls.spec.ts › the inbox Close button returns focus to the bell",
     "button \"Close photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Confirm email\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
     "button \"Confirm new email\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
+    "button \"Copy reference\"": "order-edits.spec.ts › the reference is shown large with a copy button",
     "button \"Delete notification: Booking confirmed\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Delivery update 0\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Delivery update 1\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
@@ -24,23 +24,29 @@
     "button \"Delete notification: Delivery update 9\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delete notification: Out for delivery\"": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button \"Delivered\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"Download my data\"": "account-lifecycle.spec.ts › Download my data › saves the export as a dated JSON file and says it is ready",
+    "button \"Edit contact details\"": "order-edits.spec.ts › contacts sends only the changed fields and checks them like the backend",
     "button \"Enlarge delivery proof photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Enlarge pickup proof photo\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Enlarge recipient signature\"": "controls.spec.ts › each proof image opens in the viewer, and Close photo returns focus",
     "button \"Go to Home\"": "onboarding-offline.spec.ts › a new member sees the guide once and finishing it is saved on the account",
+    "button \"Home\"": "addresses.spec.ts › label suggestions fill the label: places for pickup, the name for a recipient",
     "button \"Keep booking\"": "order-actions.spec.ts › cancellation asks first, keeps focus safe, and cannot close while the request is pending",
-    "button \"Keep current date\"": "controls.spec.ts › the reschedule dialog closes with Keep current date or Escape and sends nothing",
+    "button \"Keep current dates\"": "controls.spec.ts › the reschedule dialog closes with Keep current date or Escape and sends nothing",
     "button \"Load more\"": "notification-panel.spec.ts › inbox recovers from loading and errors, contains long titles, and pages within the panel",
     "button \"Mark all as read\"": "customer-queries.spec.ts › inbox mutations refresh the unread dot",
     "button \"Next\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Notifications\"": "notification-panel.spec.ts › bell opens an inbox without navigation; logo and Help preserve the session",
     "button \"Notifications, unread\"": "customer-queries.spec.ts › inbox mutations refresh the unread dot",
+    "button \"Office\"": "addresses.spec.ts › label suggestions fill the label: places for pickup, the name for a recipient",
     "button \"Ongoing\"": "controls.spec.ts › order filters, paging and the order page's back link",
     "button \"Previous\"": "controls.spec.ts › order filters, paging and the order page's back link",
+    "button \"Reschedule\"": "order-edits.spec.ts › reschedule limits dates like the app and shows the backend's refusal",
     "button \"Save changes\"": "profile-validation.spec.ts › repeated profile submissions send one request and failure unlocks correction",
     "button \"Send another code\"": "email-confirmation.spec.ts › an unconfirmed email shows a reminder and is confirmed with the emailed code",
     "button \"Send code\"": "profile-validation.spec.ts › changing email sends a code, then confirms it and updates the account",
     "button \"Set new password\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
+    "button \"Shop\"": "addresses.spec.ts › label suggestions fill the label: places for pickup, the name for a recipient",
     "button \"Show current password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
     "button \"Show new password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
     "button \"Show password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
@@ -50,6 +56,7 @@
     "button \"Submit rating\"": "order-actions.spec.ts › rating is inline, needs a star, submits once and shows the saved rating",
     "button \"Update password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
     "button \"Use a different email\"": "profile-validation.spec.ts › a pending email change shows on load and can be cancelled",
+    "button \"Warehouse\"": "addresses.spec.ts › label suggestions fill the label: places for pickup, the name for a recipient",
     "button /Delete notification: Delivery update \\d+/": "notification-delete.spec.ts › deleting one notification removes it at once and focuses the next row",
     "button /Delivery update 0 \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "button /Delivery update 1 \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
@@ -62,7 +69,6 @@
     "button /Delivery update 8 \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "button /Delivery update 9 \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "button /Delivery update \\d+ \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
-    "button /Move delivery to [A-Z][a-z]{2} \\d+/": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
     "button /Out for delivery \\(unread\\) Your delivery status has changed\\. Sep 1, 8:\\d+ AM/": "notification-panel.spec.ts › a row names the recipient, uses one date pattern, marks read and opens its order",
     "checkbox \"Keep upright\"": "controls.spec.ts › Keep upright and a changed recipient number are sent with the booking",
     "link \"Android app\"": "download.spec.ts › every page links to the Android app from the footer",
@@ -70,6 +76,7 @@
     "link \"Call rider\"": "order-tracking.spec.ts › out for delivery leads with the rider and the live state, never coordinates",
     "link \"Continue without saving\"": "onboarding-offline.spec.ts › if saving the guide fails, the member can continue and open it again later",
     "link \"Create an account\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
+    "link \"Delete account\"": "account-lifecycle.spec.ts › Delete account › Profile links to the request page, which explains what happens",
     "link \"Delivery guidelines\"": "controls.spec.ts › the public header and the footer open their pages",
     "link \"Forgot password?\"": "controls.spec.ts › sign-in, registration and password reset link to each other",
     "link \"Help\"": "controls.spec.ts › the public header and the footer open their pages",
@@ -97,12 +104,17 @@
     "radio \"4 of 5 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
     "radio \"5 of 5 stars\"": "controls.spec.ts › every rating star can be chosen, and the chosen one is sent",
     "searchbox \"Search orders\"": "website-navigation.spec.ts › Home uses only existing endpoints and the navbar search opens the Orders page",
+    "switch \"Account and security: Email\"": "preferences.spec.ts › the Email switch saves only the email channel and says where emails go",
+    "switch \"Booking updates: Email\"": "preferences.spec.ts › the Email switch saves only the email channel and says where emails go",
+    "switch \"Delivery updates: Email\"": "preferences.spec.ts › the Email switch saves only the email channel and says where emails go",
+    "switch \"Promotions: Email\"": "preferences.spec.ts › the Email switch saves only the email channel and says where emails go",
     "textbox \"6-digit code\"": "auth.spec.ts › password reset sends a code, then sets a new password with it",
     "textbox \"Comment (optional)\"": "order-actions.spec.ts › rating is inline, needs a star, submits once and shows the saved rating",
     "textbox \"Confirm new password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
     "textbox \"Current password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
-    "textbox \"New delivery date\"": "order-actions.spec.ts › reschedule prefills the next day, checks capacity, keeps the pickup and names the date",
-    "textbox \"New password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request"
+    "textbox \"Delivery date\"": "order-edits.spec.ts › reschedule limits dates like the app and shows the backend's refusal",
+    "textbox \"New password\"": "profile-validation.spec.ts › password mismatch focuses and describes confirmation without sending a request",
+    "textbox \"Pickup date\"": "order-edits.spec.ts › reschedule limits dates like the app and shows the backend's refusal"
   },
   "states": {
     "FE-MEM-01": {
@@ -165,73 +177,43 @@
       "priority": "P1",
       "controls": {
         "button \"Adjust on map\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
-        "button \"Book delivery\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
         "combobox \"Delivery address\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
-        "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
-        "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
+        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile"
       }
     },
     "FE-MEM-07": {
       "priority": "P1",
       "controls": {
         "button \"Adjust on map\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
-        "button \"Book delivery\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "button \"Cancel\"": "controls.spec.ts › the map picker opens from the booking address search and Cancel keeps the form",
         "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
         "button \"Try again\"": "controls.spec.ts › the map picker opens from the booking address search and Cancel keeps the form",
         "button \"Use my current location\"": "booking-form.test.tsx › Use my current location moves the map there, and a refusal says how to go on",
         "button \"Use this address\"": "controls.spec.ts › the map picker opens from the booking address search and Cancel keeps the form",
         "combobox \"Delivery address\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "combobox \"Search\"": "booking-form.test.tsx › a search in the map dialog moves the pin to the chosen place",
-        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
-        "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
-        "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
+        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile"
       }
     },
     "FE-MEM-08": {
       "priority": "P1",
       "controls": {
-        "button \"Adjust on map\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
-        "button \"Book delivery\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "button \"Change delivery address\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
-        "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
+        "button \"Back\"": "booking.spec.ts › Back keeps every value, and Edit on the review comes back with Save and review",
+        "button \"g\"": "booking.spec.ts › weight in grams is converted and sent in kilograms with 3 decimals",
+        "button \"kg\"": "booking.spec.ts › weight in grams is converted and sent in kilograms with 3 decimals",
         "checkbox \"Fragile\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
-        "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
-        "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Handling notes (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"Item amount (₱)\"": "booking.spec.ts › an item amount is sent once and opens the new order",
         "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
@@ -240,69 +222,34 @@
     "FE-MEM-09": {
       "priority": "P1",
       "controls": {
-        "button \"Book delivery\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "combobox \"Delivery address\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
         "combobox \"Pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
-        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
         "listbox \"Suggestions\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
         "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
         "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
-        "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
-        "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
         "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
+        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile"
       }
     },
     "FE-MEM-10": {
       "priority": "P1",
       "controls": {
-        "button \"Adjust on map\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
+        "button \"Back\"": "booking.spec.ts › Back keeps every value, and Edit on the review comes back with Save and review",
         "button \"Book delivery\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "button \"Change delivery address\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
-        "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
-        "combobox \"Delivery time (optional)\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "link \"Orders page\"": "booking.spec.ts › an unknown result is not resent and points to the Orders page",
-        "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
-        "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
-        "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
-        "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Pickup date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
+        "button \"Edit addresses\"": "booking.spec.ts › Back keeps every value, and Edit on the review comes back with Save and review",
+        "button \"Edit parcel\"": "intraday.spec.ts › a same-day request needs the parcel size and weight, within the limits",
+        "button \"Edit schedule\"": "booking.spec.ts › Back keeps every value, and Edit on the review comes back with Save and review",
+        "link \"Orders page\"": "booking.spec.ts › an unknown result is not resent and points to the Orders page"
       }
     },
     "FE-MEM-11": {
       "priority": "P1",
       "controls": {
-        "button \"Adjust on map\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
-        "button \"Change delivery address\"": "booking.spec.ts › Adjust on map and Change keep the chosen address when closed without a choice",
-        "button \"Change pickup address\"": "booking-form.test.tsx › search failure keeps saved addresses usable and offers Try again",
-        "button \"Send pickup request\"": "intraday.spec.ts › one same-day request opens the order waiting for a rider, then shows it accepted",
-        "disclosure \"Add handling instructions (optional)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "radio \"Same-day pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
-        "radio \"Scheduled pickup\"": "intraday.spec.ts › switching service keeps the chosen dates and sends nothing",
-        "switch \"Collect item payment on delivery\"": "booking.spec.ts › an item amount is sent once and opens the new order",
-        "textbox \"Delivery date\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Height (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Length (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"Recipient mobile\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Recipient name\"": "booking.spec.ts › the saved Home pickup is preselected and a saved recipient fills the name and mobile",
-        "textbox \"Weight (kg)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend",
-        "textbox \"What are you sending?\"": "performance-network.spec.ts › Book loads saved addresses, retains entered details and submits once",
-        "textbox \"Width (cm)\"": "booking.spec.ts › length, width, height and weight are required and checked like the backend"
+        "button \"Back\"": "booking.spec.ts › Back keeps every value, and Edit on the review comes back with Save and review",
+        "button \"Edit addresses\"": "booking.spec.ts › Back keeps every value, and Edit on the review comes back with Save and review",
+        "button \"Edit parcel\"": "intraday.spec.ts › a same-day request needs the parcel size and weight, within the limits",
+        "button \"Edit schedule\"": "booking.spec.ts › Back keeps every value, and Edit on the review comes back with Save and review",
+        "button \"Send pickup request\"": "intraday.spec.ts › one same-day request opens the order waiting for a rider, then shows it accepted"
       }
     },
     "FE-MEM-12-active": {
@@ -329,7 +276,7 @@
     "FE-MEM-15": {
       "priority": "P1",
       "controls": {
-        "button \"Delete Home\"": "addresses.spec.ts › delete needs no confirmation and the card becomes a line naming what was removed",
+        "button \"Delete Home\"": "addresses.spec.ts › a confirmed delete turns the card into a line naming what was removed",
         "link \"Add pickup address\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields",
         "link \"Edit Home\"": "addresses.spec.ts › edit keeps the place and type, sends no Default, and returns to the list",
         "link \"Pickup addresses (1)\"": "addresses.spec.ts › the two lists are in the URL with counts, and cards show only mobile's fields",
@@ -648,6 +595,23 @@
       "priority": "P1",
       "controls": {
         "link \"Book a delivery\"": "customer-queries.spec.ts › a first-time member sees one way to book on the empty Orders page"
+      }
+    },
+    "FE-MEM-19": {
+      "priority": "P1",
+      "controls": {
+        "link \"Profile\"": "account-lifecycle.spec.ts › Delete account › Profile links to the request page, which explains what happens",
+        "textbox \"Reason (optional)\"": "account-lifecycle.spec.ts › Delete account › a sent request shows as pending with the reason and password sent once",
+        "textbox \"Current password\"": "account-lifecycle.spec.ts › Delete account › the current password is required, and a wrong one shows the backend message",
+        "button \"Show current password\"": "controls.spec.ts › every password field's Show button reveals and hides the password",
+        "button \"Request deletion\"": "account-lifecycle.spec.ts › Delete account › the current password is required, and a wrong one shows the backend message"
+      }
+    },
+    "FE-MEM-19-pending": {
+      "priority": "P1",
+      "controls": {
+        "link \"Profile\"": "account-lifecycle.spec.ts › Delete account › Profile links to the request page, which explains what happens",
+        "button \"Cancel request\"": "account-lifecycle.spec.ts › Delete account › a pending request can be cancelled; keeping it sends nothing"
       }
     }
   }

@@ -1,5 +1,5 @@
-/* Element defaults and the type scale (Brand kit C). Figtree everywhere;
-   nothing under 12px. */
+/* Element defaults and the type scale, from the app's textTheme
+   (app_theme.dart). Geist everywhere; nothing under 12px. */
 
 *,
 *::before,
@@ -15,9 +15,11 @@ body {
   background: var(--background);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body);
   overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 h1,
 h2,
@@ -73,64 +75,81 @@ svg {
   border-radius: 4px;
 }
 
-/* Type scale. h1 is the page title (Display), h2 a section (Heading 1),
-   h3 a card or group title (Heading 2). */
+/* Type scale. h1 is the page title (headlineLarge), h2 a section
+   (headlineSmall), h3 a card, panel or dialog title (titleLarge). Headings
+   carry the app's slight negative tracking; everything else is 0. */
 h1,
 .type-display {
-  font-size: 40px;
-  line-height: 46px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-size: var(--fs-headline-lg);
+  line-height: var(--lh-tight);
+  font-weight: 800;
+  letter-spacing: -0.3px;
 }
 h2,
 .type-heading-1 {
-  font-size: 24px;
-  line-height: 30px;
+  font-size: var(--fs-headline-sm);
+  line-height: var(--lh-heading);
   font-weight: 700;
+  letter-spacing: -0.2px;
 }
 h3,
 .type-heading-2 {
-  font-size: 19px;
-  line-height: 26px;
-  font-weight: 600;
+  font-size: var(--fs-title-lg);
+  line-height: var(--lh-heading);
+  font-weight: 700;
+  letter-spacing: -0.1px;
+}
+/* Section headers and title bars (SectionHeader, CenteredTitleBar). */
+.type-section {
+  font-size: var(--fs-title-bar);
+  line-height: var(--lh-title);
+  font-weight: 700;
 }
 .type-metric {
-  font-size: 32px;
-  line-height: 36px;
-  font-weight: 700;
+  font-size: var(--fs-headline-md);
+  line-height: var(--lh-tight);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 .type-body {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body);
   font-weight: 400;
 }
 .type-body-strong {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body);
   font-weight: 600;
 }
 .type-small {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--fs-body-md);
+  line-height: var(--lh-body);
   font-weight: 400;
 }
 .type-small-strong {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--fs-body-md);
+  line-height: var(--lh-body);
   font-weight: 600;
 }
 .type-caption {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-caption);
   font-weight: 500;
-  letter-spacing: 0.01em;
+  color: var(--text-secondary);
+}
+/* EyebrowText: a small bold label over a group of facts (never over the
+   page heading). */
+.type-eyebrow {
+  font-size: var(--fs-label-sm);
+  line-height: var(--lh-heading);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--text-secondary);
 }
 @media (max-width: 767px) {
   h1,
   .type-display {
-    font-size: 30px;
-    line-height: 36px;
+    font-size: var(--fs-headline-md);
   }
 }
 
@@ -157,8 +176,9 @@ h3,
   padding: var(--space-3) var(--space-6);
   background: var(--surface);
   border: 2px solid var(--focus-ring);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   font-weight: 600;
+  box-shadow: var(--shadow-overlay);
 }
 .skip-link:not(:focus) {
   clip-path: inset(50%);

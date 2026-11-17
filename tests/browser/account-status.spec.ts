@@ -90,7 +90,11 @@ test("a rejected registration sees the reason and can sign out", async ({ page, 
     "href",
     "/contact-support",
   );
-  // The only way on, so it signs out straight away, as mobile does.
+  await expect(page.getByRole("link", { name: "Manage account" })).toHaveAttribute(
+    "href",
+    "/member/profile",
+  );
+  // Sign out remains direct.
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL(/\/login/);

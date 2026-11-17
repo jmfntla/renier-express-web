@@ -12,6 +12,7 @@ import {
   tab,
   backendBooking,
   fillParcel,
+  nextStep,
 } from "./support";
 import type { Locator, Page } from "@playwright/test";
 
@@ -434,14 +435,14 @@ test("Keep upright and a changed recipient number are sent with the booking", as
   await page.getByRole("option", { name: /^Office/ }).click();
   await expect(page.getByLabel("Recipient mobile")).toHaveValue("09123456789");
   await page.getByLabel("Recipient mobile").fill("09170000001");
+  await nextStep(page);
   await page.getByLabel("What are you sending?").fill("Plant");
   await fillParcel(page);
   await page.getByText("Add handling instructions (optional)").click();
   await page.getByLabel("Keep upright", { exact: true }).check();
-  await page
-    .getByRole("complementary", { name: "Summary" })
-    .getByRole("button", { name: "Book delivery" })
-    .click();
+  await nextStep(page);
+  await nextStep(page);
+  await page.getByRole("button", { name: "Book delivery" }).click();
   await expect(page).toHaveURL(/\/member\/bookings\/order-new$/);
   await bookings.toHaveCount(1);
   expect(bookings.bodies()[0]).toMatchObject({
@@ -501,10 +502,10 @@ test("the reschedule dialog closes with Keep current date or Escape and sends no
     }),
   });
   await page.goto("/member/bookings/order-1");
-  const trigger = page.getByRole("button", { name: "Change date", exact: true });
+  const trigger = page.getByRole("button", { name: "Reschedule", exact: true });
   await pressEnterOn(trigger);
-  const dialog = page.getByRole("dialog", { name: "Choose a new delivery date" });
-  await dialog.getByRole("button", { name: "Keep current date" }).click();
+  const dialog = page.getByRole("dialog", { name: "Reschedule" });
+  await dialog.getByRole("button", { name: "Keep current dates" }).click();
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
   await page.keyboard.press("Enter");

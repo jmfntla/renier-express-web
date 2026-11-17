@@ -9,6 +9,7 @@ import {
   addressInput,
   savedAddress,
   toLocation,
+  withinCoverage,
   type AddressInput,
   type LocationSelection,
   type SavedAddress,
@@ -16,6 +17,7 @@ import {
 import { mapsConfigured } from "@/lib/maps/loader";
 import { useMember } from "@/features/auth/member-session";
 import { AddressPicker } from "@/components/address/address-picker";
+import { useShippingSettings } from "@/components/address/location-picker-dialog";
 import { LiveMap } from "@/components/map/live-map";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, RequiredKey, TextAreaField } from "@/components/ui/form-controls";
@@ -39,6 +41,13 @@ const FIELD_IDS: Record<keyof Errors, string> = {
 function onMap(address: SavedAddress) {
   return address.latitude !== 0 || address.longitude !== 0;
 }
+
+// address_form_screen.dart and coverage_zone.dart.
+const PICK_ON_MAP = "Pick this address on the map before saving.";
+const NOT_COVERED =
+  "The address selected is not covered by Renier Express. Please select an address inside the geographic scope of Renier Express.";
+// Suggested names, as the app offers them: places for pickup, the name for a recipient.
+const PICKUP_LABELS = ["Home", "Office", "Shop", "Warehouse"];
 
 /** The add or edit page for one saved address. */
 export function AddressFormPage({ tab, id }: { tab: AddressTab; id?: string }) {
@@ -89,6 +98,7 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
   const client = useQueryClient();
   const router = useRouter();
   const all = useSavedAddresses();
+  const settings = useShippingSettings();
   const type = typeOfTab(tab);
   const pickup = type === "sender";
   const [values, setValues] = useState<Values>(() => ({
@@ -137,13 +147,26 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
         if (field in FIELD_IDS && !found[field as keyof Errors])
           found[field as keyof Errors] = issue.message;
       }
-    if (!location) found.location = "Choose the address.";
-    const label = values.label.trim().toLowerCase();
-    const taken = label && others.find((address) => address.label.trim().toLowerCase() === label);
+    if (!location || (location.latitude === 0 && location.longitude === 0))
+      found.location = PICK_ON_MAP;
+    else if (settings.data && !withinCoverage(location, settings.data.coverageAreas))
+      found.location = NOT_COVERED;
+    const taken = labelTaken(values.label);
     if (taken && !found.label)
-      found.label = `You already have ${pickup ? "a pickup address" : "a recipient"} called ${taken.label}. Use another name.`;
+      found.label = `You already have an address called ${taken.label.trim()}. Use a different name, such as ${taken.label.trim()}, Malolos.`;
     return found;
   }
+
+  /** Pickup and recipient labels are separate lists (address_form_screen.dart). */
+  function labelTaken(value: string) {
+    const label = value.trim().toLowerCase();
+    if (!label) return undefined;
+    return others.find((address) => address.label.trim().toLowerCase() === label);
+  }
+
+  const suggestions = (pickup ? PICKUP_LABELS : [values.personName.trim()]).filter(
+    (candidate) => candidate && candidate.length <= LIMITS.label && !labelTaken(candidate),
+  );
 
   function body() {
     return {
@@ -152,7 +175,9 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
       addressType: type,
       personName: values.personName,
       contactNumber: values.contactNumber,
-      ...(values.notes.trim() ? { notes: values.notes } : {}),
+      // Always sent: the backend leaves an omitted field unchanged, so a
+      // cleared note would otherwise stay (renier-express 0fc7b63).
+      notes: values.notes.trim(),
       // The Default flag is not used (owner decision 3), as mobile sends it.
       isDefault: false,
     };
@@ -163,7 +188,7 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
   }
 
   function done(saved: SavedAddress) {
-    noteSaved(saved.id, saved.label);
+    noteSaved(saved.id, saved.label, Boolean(initial));
     void client.invalidateQueries({ queryKey: [member.id, "addresses"] });
     disableGuard(() =>
       router.push(listPath(saved.addressType === "recipient" ? "recipients" : "pickup")),
@@ -284,10 +309,28 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
               markRequired
               maxLength={LIMITS.label}
               value={values.label}
-              hint="Give each address its own name, like Home or Shop, so you can tell them apart when booking."
+              hint="Each name must be different."
               error={errors.label}
               onChange={(event) => change("label", event.target.value)}
             />
+            {suggestions.length > 0 && (
+              <div
+                className="segmented label-suggestions"
+                role="group"
+                aria-label="Suggested labels"
+              >
+                {suggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    aria-pressed={values.label.trim() === suggestion}
+                    onClick={() => change("label", suggestion)}
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            )}
             <AddressPicker
               id="address-location"
               leg={pickup ? "pickup" : "delivery"}
@@ -326,7 +369,7 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
                 autoComplete="tel"
                 maxLength={13}
                 value={values.contactNumber}
-                hint="Format: 09XXXXXXXXX"
+                hint="The rider calls this number. Format: 09XXXXXXXXX"
                 error={errors.contactNumber}
                 onChange={(event) => change("contactNumber", event.target.value)}
               />
@@ -337,6 +380,7 @@ function AddressForm({ tab, initial }: { tab: AddressTab; initial?: SavedAddress
               optional
               rows={3}
               maxLength={LIMITS.notes}
+              placeholder="Green gate beside the sari-sari store, ring twice"
               value={values.notes}
               error={errors.notes}
               onChange={(event) => change("notes", event.target.value)}

@@ -182,3 +182,29 @@
   color: var(--text-secondary);
   font-size: 14px;
 }
+
+/* Order cards and rows lead with the reference code in full (renier-express
+   e11e8a1: readable reference codes), with the status pill beside it. */
+.order-card-ref {
+  min-width: 0;
+  font-size: var(--fs-title-md);
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.order-card .order-card-title {
+  font-size: var(--fs-title-md);
+  line-height: 22px;
+  font-weight: 600;
+}
+.order-card-top {
+  align-items: center;
+}
+.order-table-ref {
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

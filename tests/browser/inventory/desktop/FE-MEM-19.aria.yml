@@ -1,0 +1,48 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- banner:
+  - link "Renier Express home":
+    - /url: /member
+  - navigation "Main":
+    - link "Home":
+      - /url: /member
+    - link "Orders":
+      - /url: /member/orders
+    - link "Saved addresses":
+      - /url: /member/saved-addresses
+  - search:
+    - text: Search orders
+    - searchbox "Search orders"
+  - button "Notifications"
+  - button "Account"
+- main:
+  - link "Profile":
+    - /url: /member/profile
+  - heading "Delete account" [level=1]
+  - paragraph: Ask an administrator to delete your account. Your name, contact details, saved addresses and sign-in will be removed. Booking records are kept as required by law. You can keep using your account until your request is handled.
+  - text: Reason (optional)
+  - textbox "Reason (optional)"
+  - text: /0\/\d+ Current password/
+  - textbox "Current password"
+  - button "Show current password"
+  - button "Request deletion"
+- contentinfo:
+  - text: Renier Express
+  - navigation "Information":
+    - list:
+      - listitem:
+        - link "Android app":
+          - /url: /download
+      - listitem:
+        - link "Delivery guidelines":
+          - /url: /delivery-guidelines
+      - listitem:
+        - link "Terms of Service":
+          - /url: /terms-of-service
+      - listitem:
+        - link "Privacy Policy":
+          - /url: /privacy-policy
+      - listitem:
+        - link "Support":
+          - /url: /contact-support
+- alert

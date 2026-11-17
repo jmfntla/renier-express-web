@@ -20,11 +20,15 @@ import {
 } from "@/lib/api/input-rules";
 import { isSameLocation, SAME_ADDRESS_MESSAGE } from "@/lib/api/distinct-addresses";
 import { addDays, longDate, manilaToday } from "@/lib/format";
-import { measurementValue, type BookingDraft } from "@/features/bookings/booking-draft";
+import {
+  measurementValue,
+  weightKgFrom,
+  type BookingDraft,
+} from "@/features/bookings/booking-draft";
 
 export type Service = "scheduled" | "intraday";
 
-/** Mobile lets members pick a pickup up to 90 days ahead (create_booking_screen.dart:262-282). */
+/** Mobile caps pickup and delivery at 90 days from Manila today (create_booking_screen.dart:262-282). */
 export const PICKUP_WINDOW_DAYS = 90;
 
 /** Saved addresses of one leg, in the order the backend returns them (oldest first). */
@@ -58,10 +62,9 @@ export function matchingSaved(
   );
 }
 
-/** The last pickup day offered: 90 days from the earliest bookable one. */
-export function latestPickup(settings: ShippingSettings | undefined, today = manilaToday()) {
-  const earliest = settings?.earliestBookablePickupDate ?? addDays(today, 1);
-  return addDays(earliest > today ? earliest : today, PICKUP_WINDOW_DAYS);
+/** The last pickup and delivery day offered: 90 days from Manila today. */
+export function latestPickup(_settings: ShippingSettings | undefined, today = manilaToday()) {
+  return addDays(today, PICKUP_WINDOW_DAYS);
 }
 
 /** First dates: pickup on the earliest bookable day, delivery the day after. */
@@ -129,12 +132,35 @@ function firstIssue(result: { success: boolean; error?: { issues: { message: str
   return result.success ? undefined : result.error?.issues[0]?.message;
 }
 
-const MEASUREMENTS = [
+const SIDES = [
   ["lengthCm", itemHandling.itemLengthCm],
   ["widthCm", itemHandling.itemWidthCm],
   ["heightCm", itemHandling.itemHeightCm],
-  ["weightKg", itemHandling.itemWeightKg],
 ] as const;
+
+/** Grams accepted by the app's gram entry: 10 g (0.01 kg) to 2000 g (2 kg). */
+export const GRAM_LIMITS = {
+  min: Math.round(LIMITS.weightKg.min * 1000),
+  max: Math.round(LIMITS.weightKg.max * 1000),
+};
+
+/**
+ * The weight's problem, if any. Kilograms use the backend's rule; grams use
+ * the app's messages (Validators.parcelMeasurement with WeightUnit.g), and
+ * what is sent is then converted to kilograms with 3 decimals.
+ */
+export function weightError(draft: Pick<BookingDraft, "weight" | "weightUnit">) {
+  if (draft.weightUnit === "kg")
+    return firstIssue(itemHandling.itemWeightKg.safeParse(measurementValue(draft.weight)));
+  const raw = draft.weight.trim();
+  if (!raw) return "Weight is required.";
+  const grams = Number(raw);
+  if (!Number.isFinite(grams)) return "Weight must be a number.";
+  if (!/^\d+$/.test(raw)) return "Weight must be a whole number of grams.";
+  if (grams < GRAM_LIMITS.min) return `Weight must be at least ${GRAM_LIMITS.min} g.`;
+  if (grams > GRAM_LIMITS.max) return `Weight can be at most ${GRAM_LIMITS.max} g.`;
+  return firstIssue(itemHandling.itemWeightKg.safeParse(weightKgFrom(raw, "g")));
+}
 
 /** Every problem the member can fix, keyed by field. Empty when the draft can be sent. */
 export function validateDraft(
@@ -143,6 +169,7 @@ export function validateDraft(
   settings: ShippingSettings | undefined,
   saves: { pickup?: SaveChoice; recipient?: SaveChoice },
   today = manilaToday(),
+  saved: SavedAddress[] = [],
 ): FieldErrors {
   const errors: FieldErrors = {};
   const areas = settings?.coverageAreas;
@@ -160,8 +187,9 @@ export function validateDraft(
     : "Enter the recipient's name.";
   errors.recipientContact = firstIssue(philippineMobile.safeParse(draft.recipientContact));
   errors.itemDescription = firstIssue(itemDescription.safeParse(draft.itemDescription));
-  for (const [key, rule] of MEASUREMENTS)
+  for (const [key, rule] of SIDES)
     errors[key] = firstIssue(rule.safeParse(measurementValue(draft[key])));
+  errors.weightKg = weightError(draft);
   if (draft.handlingNotes.length > LIMITS.notes)
     errors.handlingNotes = "Use 300 characters or fewer for handling notes.";
   if (draft.cod) {
@@ -186,20 +214,36 @@ export function validateDraft(
   else if (deliveryFrom && draft.deliveryDate < deliveryFrom)
     errors.deliveryDate =
       service === "scheduled" ? "Delivery can't be before pickup." : "Choose today or later.";
-  for (const [key, choice, label] of [
-    ["pickupLabel", saves.pickup, "pickup"],
-    ["recipientLabel", saves.recipient, "recipient"],
+  else if (draft.deliveryDate > latestPickup(settings, today))
+    errors.deliveryDate = `Choose a date up to ${longDate(latestPickup(settings, today))}.`;
+  for (const [key, choice, label, leg] of [
+    ["pickupLabel", saves.pickup, "pickup", "pickup"],
+    ["recipientLabel", saves.recipient, "recipient", "delivery"],
   ] as const) {
     if (!choice?.save) continue;
     const trimmed = choice.label.trim();
     if (!trimmed) errors[key] = `Name this ${label} address.`;
     else if (trimmed.length > LIMITS.label) errors[key] = "Use 40 characters or fewer.";
+    else errors[key] = duplicateLabel(addressesFor(saved, leg), trimmed);
   }
   if (saves.recipient?.save && saves.recipient.notes)
     errors.recipientNotes = firstIssue(notes.safeParse(saves.recipient.notes));
   for (const key of Object.keys(errors) as (keyof FieldErrors)[])
     if (!errors[key]) delete errors[key];
   return errors;
+}
+
+/**
+ * The app refuses a saved-address name already used on the same side
+ * (create_booking_screen.dart _showSaveAddressDialog), ignoring case.
+ */
+export function duplicateLabel(addresses: SavedAddress[], label: string) {
+  const taken = addresses.find(
+    (address) => address.label.trim().toLowerCase() === label.trim().toLowerCase(),
+  );
+  if (!taken) return undefined;
+  const name = taken.label.trim();
+  return `You already have an address called ${name}. Use a different name, such as ${name}, Malolos.`;
 }
 
 /** What changed in the settings since the member saw them, in their words. */

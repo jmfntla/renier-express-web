@@ -19,6 +19,8 @@ type Write<T> = {
   allowed: (order: OrderDetail) => boolean;
   /** What the member is told when it no longer does ("cancelled", "rescheduled"). */
   verb: string;
+  /** A more precise refusal than the status line, such as why a leg is locked. */
+  refusal?: (order: OrderDetail) => string | undefined;
   /** Sends the change once and returns the order as it is afterwards. */
   send: (fresh: OrderDetail) => Promise<T>;
   /** Applies the result to the cached order. */
@@ -28,10 +30,15 @@ type Write<T> = {
 };
 
 export type WriteOutcome = "done" | "refused" | "uncertain";
-export type WriteResult = { outcome: WriteOutcome; message: string };
+export type WriteResult = {
+  outcome: WriteOutcome;
+  message: string;
+  /** Refused before sending, because the fresh read no longer allows it. */
+  stale?: boolean;
+};
 
 /**
- * Every order write (cancel, reschedule, rate) reads the order first, is sent
+ * Every order write (cancel, reschedule, contacts, rate) reads the order first, is sent
  * once, and never retries. When the result is unknown (the connection dropped
  * or the server failed after sending), the order is read again and the page
  * shows what is true; nothing is resent.
@@ -63,9 +70,11 @@ export function useOrderWrite(order: OrderDetail) {
     try {
       const fresh = await read();
       if (!write.allowed(fresh)) {
-        const message = `This booking can no longer be ${write.verb}. It is now ${statusLabel(fresh.currentStatus).toLowerCase()}.`;
+        const message =
+          write.refusal?.(fresh) ??
+          `This booking can no longer be ${write.verb}. It is now ${statusLabel(fresh.currentStatus).toLowerCase()}.`;
         setError(message);
-        return { outcome: "refused", message };
+        return { outcome: "refused", message, stale: true };
       }
       sent = true;
       const result = await write.send(fresh);

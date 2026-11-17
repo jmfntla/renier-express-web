@@ -5,9 +5,7 @@ import {
   deadlineText,
   explanationFor,
   headingFor,
-  pickupLineFor,
   sameDayOutcome,
-  suggestedDate,
 } from "@/features/order-detail/order-story";
 import { orderDetailOf, proof } from "../browser/support/factories";
 
@@ -100,7 +98,7 @@ describe("same-day", () => {
   });
 });
 
-describe("out for delivery and reschedule", () => {
+describe("out for delivery", () => {
   it("leads with the arrival time, says when it is late, and has a fallback", () => {
     const moving = order({
       currentStatus: "out_for_delivery",
@@ -119,24 +117,20 @@ describe("out for delivery and reschedule", () => {
     });
     expect(arrivalFor(order({ currentStatus: "out_for_delivery" }), NOW).value).toBe("Today");
   });
-  it("suggests the day after the current delivery date, never today", () => {
-    expect(suggestedDate(order({ preferredDeliveryDate: "2026-10-23" }), "2026-10-20")).toBe(
-      "2026-10-24",
-    );
-    expect(suggestedDate(order({ preferredDeliveryDate: "2026-10-18" }), "2026-10-20")).toBe(
-      "2026-10-21",
-    );
-  });
-  it("says what happens to the pickup", () => {
-    const confirmed = order({ currentStatus: "confirmed" });
-    expect(pickupLineFor(confirmed, "2026-10-25", "2026-10-20", NOW)).toBe(
-      "Pickup stays on Thu, Oct 22.",
-    );
-    expect(pickupLineFor(confirmed, "2026-10-21", "2026-10-20", NOW)).toBe(
-      "The pickup on Oct 22 no longer fits, so it moves to Oct 21.",
-    );
-    expect(
-      pickupLineFor(order({ currentStatus: "failed_attempt" }), "2026-10-25", "2026-10-20", NOW),
-    ).toBe("The parcel is already picked up, so only the delivery date changes.");
-  });
+});
+
+it.each([null, undefined, "invalid"])(
+  "shows rounded ETA minutes without a valid calculation time (%s)",
+  (etaComputedAt) => {
+    expect(arrivalFor(order({ estimatedDeliveryMinutes: 12.6, etaComputedAt }), NOW)).toEqual({
+      caption: "Out for delivery",
+      value: "~13 min",
+      late: false,
+    });
+  },
+);
+it("keeps a zero-minute ETA without a timestamp", () => {
+  expect(arrivalFor(order({ estimatedDeliveryMinutes: 0, etaComputedAt: null }), NOW).value).toBe(
+    "~0 min",
+  );
 });

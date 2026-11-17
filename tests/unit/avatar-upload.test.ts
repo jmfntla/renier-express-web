@@ -88,10 +88,14 @@ it("allows pending members to update their own avatar", async () => {
     .mockResolvedValueOnce(ok(pending));
   expect((await POST(request())).status).toBe(200);
 });
-it("rejects rejected members before upload", async () => {
-  fetchMock.mockResolvedValueOnce(ok({ ...profile, registrationStatus: "rejected" }));
-  expect((await POST(request())).status).toBe(403);
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+it("allows rejected members to update their own avatar", async () => {
+  const rejected = { ...profile, registrationStatus: "rejected" };
+  fetchMock
+    .mockResolvedValueOnce(ok(rejected))
+    .mockResolvedValueOnce(ok({ objectPath: "avatar.jpg" }))
+    .mockResolvedValueOnce(ok(rejected));
+  expect((await POST(request())).status).toBe(200);
+  expect(fetchMock).toHaveBeenCalledTimes(3);
 });
 it("reports profile save failure without retrying the completed upload", async () => {
   fetchMock

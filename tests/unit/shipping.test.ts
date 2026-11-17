@@ -55,7 +55,7 @@ const draft: BookingDraft = {
   lengthCm: "30",
   widthCm: "20",
   heightCm: "15",
-  weightKg: "1.5",
+  weight: "1.5",
 };
 describe("shared shipping contracts", () => {
   it("normalizes legacy null address type and retains complete PATCH metadata", () => {
@@ -253,7 +253,7 @@ describe("draft validation boundaries", () => {
     [{ pickup: { ...location, formattedAddress: "tiny" } }, "Pickup address"],
     [{ dropoff: { ...dropoffLocation, latitude: 15 } }, "service area"],
     [{ timeWindow: "bad" as BookingDraft["timeWindow"] }, "Check your recipient"],
-    [{ weightKg: "" }, "Weight is required."],
+    [{ weight: "" }, "Weight is required."],
     [{ lengthCm: "101" }, "Length is 101 cm. The maximum is 100 cm."],
   ])("scheduled draft refuses %j with an actionable message", (change, message) => {
     expect(() => prepareBooking({ ...draft, ...change }, settings)).toThrow(message);
@@ -266,7 +266,7 @@ describe("draft validation boundaries", () => {
     // An invalid flag from a stale draft is rejected by the API schema as well.
     [{ fragile: "yes" as unknown as boolean }, "Check your recipient details and locations"],
     [{ heightCm: "" }, "Height is required."],
-    [{ weightKg: "2.01" }, "Weight is 2.01 kg. The maximum is 2 kg."],
+    [{ weight: "2.01" }, "Weight is 2.01 kg. The maximum is 2 kg."],
   ])("same-day draft refuses %j", (change, message) => {
     expect(() => prepareIntraday({ ...draft, ...change }, settings)).toThrow(message);
   });

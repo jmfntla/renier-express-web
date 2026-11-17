@@ -26,28 +26,31 @@
   - list:
     - listitem:
       - article:
+        - paragraph: REF-0
+        - text: Confirmed
         - heading "Test Recipient" [level=2]:
           - link "Test Recipient":
             - /url: /member/bookings/order-0
-        - text: Confirmed
         - paragraph: Delivery Fri, Oct 2
-        - paragraph: REF-0 · Test delivery address
+        - paragraph: Test delivery address
     - listitem:
       - article:
+        - paragraph: REF-1
+        - text: Confirmed
         - heading "Test Recipient" [level=2]:
           - link "Test Recipient":
             - /url: /member/bookings/order-1
-        - text: Confirmed
         - paragraph: Delivery Fri, Oct 2
-        - paragraph: REF-1 · Test delivery address
+        - paragraph: Test delivery address
     - listitem:
       - article:
+        - paragraph: REF-2
+        - text: Confirmed
         - heading "Test Recipient" [level=2]:
           - link "Test Recipient":
             - /url: /member/bookings/order-2
-        - text: Confirmed
         - paragraph: Delivery Fri, Oct 2
-        - paragraph: REF-2 · Test delivery address
+        - paragraph: Test delivery address
   - navigation "Order pages":
     - paragraph: Page 1 of 3
     - button "Previous" [disabled]

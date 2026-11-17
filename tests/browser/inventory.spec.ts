@@ -80,6 +80,16 @@ for (const state of pageStates)
     const body = page.locator("body");
     if (browserName === "webkit")
       await expect.soft(body).toMatchAriaSnapshot({ name: `${state.id}.aria.yml` });
+    // A button that has just been enabled fades its background for 120ms while
+    // its text is already white; axe must measure the settled colours.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    );
     expect.soft(await seriousAccessibilityIssues(page), "axe").toEqual([]);
     const snapshot = await body.ariaSnapshot();
     const problems = [

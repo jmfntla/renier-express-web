@@ -67,7 +67,7 @@ it("announces loading until the backend defaults render all four categories", as
   }
 });
 
-it("ignores future email response fields and saves one changed channel once", async () => {
+it("shows an Email switch per category when the backend sends one, and saves only that channel", async () => {
   const response = Object.fromEntries(
     Object.entries(defaults).map(([category, channels]) => [
       category,
@@ -76,16 +76,27 @@ it("ignores future email response fields and saves one changed channel once", as
   );
   mocks.api.mockResolvedValueOnce(response).mockResolvedValueOnce({
     ...response,
-    marketing: { inApp: true, push: true, email: false },
+    delivery: { inApp: true, push: true, email: true },
   });
   mount();
-  const push = await screen.findByRole("switch", { name: "Promotions: Push" });
-  expect(screen.getAllByRole("switch")).toHaveLength(8);
-  fireEvent.click(push);
+  const email = await screen.findByRole("switch", { name: "Delivery updates: Email" });
+  expect(screen.getAllByRole("switch")).toHaveLength(12);
+  expect(screen.getByRole("columnheader", { name: "Email" })).toBeTruthy();
+  expect((email as HTMLInputElement).checked).toBe(false);
+  fireEvent.click(email);
   await screen.findByText("Saved");
   expect(mocks.api).toHaveBeenCalledTimes(2);
   expect(mocks.api).toHaveBeenLastCalledWith("/api/customer/me/notification-preferences", {
     method: "PATCH",
-    body: { marketing: { push: true } },
+    body: { delivery: { email: true } },
   });
+  expect((email as HTMLInputElement).checked).toBe(true);
+});
+
+it("has no Email column when the backend sends no email channel", async () => {
+  mocks.api.mockResolvedValueOnce(defaults);
+  mount();
+  await screen.findByRole("switch", { name: "Promotions: Push" });
+  expect(screen.queryByRole("columnheader", { name: "Email" })).toBeNull();
+  expect(screen.queryByRole("switch", { name: /: Email$/ })).toBeNull();
 });

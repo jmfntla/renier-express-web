@@ -1,17 +1,18 @@
-// Figtree, the website's only typeface (owner decision 2026-10-18; the mobile
-// app keeps its own fonts). display "optional": a slow first visit shows a
-// size-matched fallback instead of re-rendering text when the font arrives,
-// which keeps the largest paint early; Figtree is used once cached. The Latin
-// file is preloaded; Latin Extended (for example ₱) loads only when such a
-// character is on the page. Next.js requires every option to be a literal.
-// Unicode ranges are the @fontsource "latin" and "latin-ext" subsets.
+// Geist, the app's typeface and the website's only one (owner decision
+// 2026-11-15). Self-hosted from @fontsource-variable/geist, so the CSP needs no
+// font host. display "optional": a slow first visit shows a size-matched
+// fallback instead of re-rendering text when the font arrives, which keeps the
+// largest paint early; Geist is used once cached. The Latin file is preloaded;
+// Latin Extended (for example ₱) loads only when such a character is on the
+// page. Next.js requires every option to be a literal. Unicode ranges are the
+// @fontsource "latin" and "latin-ext" subsets.
 import localFont from "next/font/local";
 
-export const figtreeLatin = localFont({
-  src: "../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2",
-  weight: "300 900",
+export const geistLatin = localFont({
+  src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  weight: "100 900",
   display: "optional",
-  variable: "--font-figtree-latin",
+  variable: "--font-geist-latin",
   declarations: [
     {
       prop: "unicode-range",
@@ -21,13 +22,13 @@ export const figtreeLatin = localFont({
   ],
 });
 
-export const figtreeExtended = localFont({
-  src: "../../node_modules/@fontsource-variable/figtree/files/figtree-latin-ext-wght-normal.woff2",
-  weight: "300 900",
+export const geistExtended = localFont({
+  src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2",
+  weight: "100 900",
   display: "optional",
   preload: false,
   adjustFontFallback: false,
-  variable: "--font-figtree-ext",
+  variable: "--font-geist-ext",
   declarations: [
     {
       prop: "unicode-range",
@@ -38,4 +39,4 @@ export const figtreeExtended = localFont({
 });
 
 /** Classes that define the font variables, for the root element. */
-export const fontVariables = [figtreeLatin, figtreeExtended].map((font) => font.variable).join(" ");
+export const fontVariables = [geistLatin, geistExtended].map((font) => font.variable).join(" ");

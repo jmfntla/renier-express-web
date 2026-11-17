@@ -2,14 +2,19 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { OrderDetail } from "@/lib/api/bookings";
-import { canCancel, cancelClosedByBatch, canReschedule } from "@/lib/api/order-actions";
+import { canCancel, cancelClosedByBatch } from "@/lib/api/order-actions";
+import { statusRole } from "@/lib/api/order-status";
 import { ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { Icon } from "@/components/ui/icon";
 import { StatusChip } from "@/components/ui/status-chip";
 import { addDays, clockTime, longDate, manilaToday, shortDate } from "@/lib/format";
 import { CancelBooking } from "./cancel-booking";
 import { RateDelivery, RatingSummary } from "./rate-delivery";
-import { RescheduleDelivery } from "./reschedule-delivery";
+import { EditContacts } from "./edit-contacts";
+import { canEditBooking, legEditability, lockedMessage } from "./leg-editing";
+import { ReferenceCode } from "./reference-code";
+import { RescheduleBooking } from "./reschedule-booking";
 import {
   arrivalFor,
   deadlineText,
@@ -47,9 +52,45 @@ function SameDayWait({ order, now }: { order: OrderDetail; now: number }) {
   );
 }
 
+/** The arrival estimate while out for delivery (the app's _EtaCard). */
+function Arrival({ order, now }: { order: OrderDetail; now: number }) {
+  const arrival = arrivalFor(order, now);
+  return (
+    <div className="arrival">
+      <span className="arrival-icon" aria-hidden="true">
+        <Icon name="timer" size={24} />
+      </span>
+      <div>
+        <p className="muted type-small">{arrival.caption}</p>
+        <p className="type-metric">{arrival.value}</p>
+      </div>
+    </div>
+  );
+}
+
 /**
- * The status block (orders-and-booking.md §4.1): the status as the h1, what it
- * means, the time that matters, then the available member actions.
+ * When neither leg can change, why: only a leg a rider is already scheduled
+ * for needs saying, since a finished or closed leg reads from the status.
+ */
+function LockNote({ order }: { order: OrderDetail }) {
+  const lines = (["pickup", "delivery"] as const)
+    .map((leg) => ({ leg, editability: legEditability(order, leg) }))
+    .filter(({ editability }) => editability.reason === "batched")
+    .map(({ leg, editability }) => lockedMessage(editability, leg));
+  if (!lines.length) return null;
+  return (
+    <p className="lock-note muted type-small">
+      <Icon name="lock" size={18} />
+      <span>{lines.join(" ")}</span>
+    </p>
+  );
+}
+
+/**
+ * The status block (orders-and-booking.md §4.1, the top of the app's booking
+ * detail): the reference, the status as the h1 in its status colour, what it
+ * means, the arrival time, the rider, then the member actions. Reschedule and
+ * Edit contact details show only while a leg is open (orderDetail.editability).
  */
 export function StatusBlock({
   order,
@@ -67,23 +108,27 @@ export function StatusBlock({
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   online: boolean;
   action: string | null;
-  onDone: (message: string) => void;
+  onDone: (notice: StatusNotice) => void;
   rider?: ReactNode;
 }) {
   const [problem, setProblem] = useState("");
   const outcome = sameDayOutcome(order);
   const waiting = sameDayWaiting(order);
-  const reschedulable = canReschedule(order.currentStatus);
+  const editable = canEditBooking(order);
+  const cancellable = canCancel(order.currentStatus);
   const rateable = order.currentStatus === "delivered" && order.canRate === true && !order.rating;
-  const arrival = order.currentStatus === "out_for_delivery" ? arrivalFor(order, now) : undefined;
   const explanation = explanationFor(order, now);
   const meta = [
-    order.referenceCode,
     waiting ? "Same-day pickup" : undefined,
     `Booked ${clockTimeOrDate(order.createdAt, now)}`,
   ]
     .filter(Boolean)
     .join(" · ");
+  const actions =
+    editable ||
+    cancellable ||
+    cancelClosedByBatch(order.currentStatus) ||
+    order.currentStatus === "cancelled";
   return (
     <section className="status-block" aria-labelledby="order-status">
       {notice && !(outcome && order.currentStatus === "confirmed") && (
@@ -101,17 +146,19 @@ export function StatusBlock({
           <p>Pickup moved to {longDate(order.preferredPickupDate, now)}.</p>
         </Notice>
       )}
+      <ReferenceCode code={order.referenceCode} />
       <p className="muted type-caption">{meta}</p>
-      <h1 id="order-status" ref={headingRef} tabIndex={-1}>
+      <h1
+        id="order-status"
+        ref={headingRef}
+        tabIndex={-1}
+        className="status-heading"
+        data-role={statusRole(order.currentStatus)}
+      >
         {headingFor(order)}
       </h1>
-      {arrival && (
-        <div className="arrival">
-          <p className="muted type-small">{arrival.caption}</p>
-          <p className="type-metric">{arrival.value}</p>
-        </div>
-      )}
       {explanation && <p>{explanation}</p>}
+      {order.currentStatus === "out_for_delivery" && <Arrival order={order} now={now} />}
       {waiting && <SameDayWait order={order} now={now} />}
       {waiting && (
         <p className="muted type-small">
@@ -123,20 +170,19 @@ export function StatusBlock({
       {rateable && (
         <RateDelivery order={order} disabled={!online} focusOnLoad={action === "rate"} />
       )}
-      {(reschedulable ||
-        canCancel(order.currentStatus) ||
-        cancelClosedByBatch(order.currentStatus) ||
-        order.currentStatus === "cancelled") && (
-        <div className="button-row status-actions">
-          {reschedulable && (
-            <RescheduleDelivery
+      {actions && (
+        <div className="button-row stack-on-phone status-actions">
+          {editable && (
+            <RescheduleBooking
               order={order}
-              primary={order.currentStatus === "failed_attempt"}
               disabled={!online}
               openOnLoad={action === "reschedule"}
               onDone={onDone}
               onProblem={setProblem}
             />
+          )}
+          {editable && (
+            <EditContacts order={order} disabled={!online} onDone={onDone} onProblem={setProblem} />
           )}
           {cancelClosedByBatch(order.currentStatus) && (
             <p className="muted type-small">
@@ -146,7 +192,7 @@ export function StatusBlock({
               </Link>
             </p>
           )}
-          {canCancel(order.currentStatus) && (
+          {cancellable && (
             <CancelBooking
               order={order}
               disabled={!online}
@@ -161,12 +207,13 @@ export function StatusBlock({
           )}
         </div>
       )}
+      {!editable && <LockNote order={order} />}
       {problem && (
         <p className="field-error" role="alert">
           {problem}
         </p>
       )}
-      {!online && (reschedulable || canCancel(order.currentStatus) || rateable) && (
+      {!online && (editable || cancellable || rateable) && (
         <p className="muted type-small">You&apos;re offline.</p>
       )}
     </section>

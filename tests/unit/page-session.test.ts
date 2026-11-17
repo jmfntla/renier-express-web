@@ -16,7 +16,9 @@ vi.mock("@/lib/server/http", async (original) => ({
 }));
 import { ApiError, upstream } from "@/lib/server/http";
 import {
+  redirectWhileTermsPending,
   requirePageSession,
+  termsUpdateHref,
   pageSession,
   setSession,
   resolveSession,
@@ -75,4 +77,61 @@ it("reports upstream session expiry and suspended members", async () => {
   });
   vi.mocked(upstream).mockResolvedValueOnce({ ...member, isActive: false });
   await expect(resolveSession("fixture-token")).rejects.toThrow("Your account is suspended.");
+});
+it("sends a member with new terms to the terms update page before anything else", async () => {
+  const gated = { ...member, termsAcceptanceRequired: true, currentTermsVersion: "2026-11-11" };
+  for (const registrationStatus of ["approved", "pending", "rejected"] as const) {
+    vi.mocked(upstream).mockResolvedValue({ ...gated, registrationStatus });
+    await expect(requirePageSession("/member/orders?filter=ongoing")).rejects.toThrow(
+      "redirect:/member/terms-update?returnTo=%2Fmember%2Forders%3Ffilter%3Dongoing",
+    );
+    await expect(requirePageSession("/member/profile", true)).rejects.toThrow(
+      "redirect:/member/terms-update?returnTo=%2Fmember%2Fprofile",
+    );
+    // Only the terms update page itself lets the member through.
+    const session = await requirePageSession("/member/terms-update", true, { termsUpdate: true });
+    expect(session.profile.registrationStatus).toBe(registrationStatus);
+  }
+  await expect(redirectWhileTermsPending()).rejects.toThrow("redirect:/member/terms-update");
+  // Old responses without the field, and accepted terms, are not gated.
+  vi.mocked(upstream).mockResolvedValue({ ...member, termsAcceptanceRequired: false });
+  expect((await requirePageSession("/member/orders")).profile.id).toBe("member");
+  await expect(redirectWhileTermsPending()).resolves.toBeUndefined();
+  vi.mocked(upstream).mockResolvedValue(member);
+  expect((await requirePageSession("/member/orders")).profile.id).toBe("member");
+  state.token = undefined;
+  await expect(redirectWhileTermsPending()).resolves.toBeUndefined();
+});
+it("keeps the gate's return path on this website and off the gate itself", () => {
+  expect(termsUpdateHref("/member/orders")).toBe(
+    "/member/terms-update?returnTo=%2Fmember%2Forders",
+  );
+  expect(termsUpdateHref("https://evil.example/member")).toBe(
+    "/member/terms-update?returnTo=%2Fmember",
+  );
+  expect(termsUpdateHref("/member/terms-update?from=gate")).toBe("/member/terms-update");
+});
+
+it("allows only exact shared pages after rejection, with terms still taking priority", async () => {
+  vi.mocked(upstream).mockResolvedValue({ ...member, registrationStatus: "rejected" });
+  for (const path of [
+    "/member/profile",
+    "/member/profile#notifications",
+    "/member/delete-account",
+    "/member/terms-update",
+  ]) {
+    expect((await requirePageSession(path, true)).profile.registrationStatus).toBe("rejected");
+  }
+  for (const path of [
+    "/member",
+    "/member/orders",
+    "/member/bookings/new",
+    "/member/saved-addresses",
+    "/member/notifications",
+    "/member/profile/other",
+  ]) {
+    await expect(requirePageSession(path, true)).rejects.toThrow(
+      "redirect:/account-status/rejected",
+    );
+  }
 });

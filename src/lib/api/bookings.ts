@@ -37,7 +37,22 @@ export const orderPage = z.object({
   hasMore: z.boolean(),
 });
 
+// booking-edit-rules.ts getLegEditability: why a leg can no longer be rescheduled or have its contact edited.
+export const legEditability = z.object({
+  locked: z.boolean(),
+  reason: z.enum(["closed", "completed", "batched"]).nullable(),
+});
+export type LegEditability = z.infer<typeof legEditability>;
+const stopContact = z.object({
+  contactName: z.string().nullish(),
+  contactNumber: z.string().nullish(),
+  scheduledDate: z.string().nullish(),
+});
+
 export const orderDetail = orderSummary.extend({
+  editability: z.object({ pickup: legEditability, delivery: legEditability }).optional(),
+  pickupStop: stopContact.nullish(),
+  deliveryStop: stopContact.nullish(),
   intradayExpiresAt: z.iso.datetime().nullish(),
   canRate: z.boolean().optional(),
   rating: ratingResult.nullish(),

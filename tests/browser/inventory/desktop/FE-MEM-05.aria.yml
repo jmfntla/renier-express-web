@@ -26,36 +26,36 @@
   - table "Orders":
     - caption: Orders
     - rowgroup:
-      - row "Recipient Status Delivery Reference Address":
+      - row "Reference Recipient Status Delivery Address":
+        - columnheader "Reference"
         - columnheader "Recipient"
         - columnheader "Status"
         - columnheader "Delivery"
-        - columnheader "Reference"
         - columnheader "Address"
     - rowgroup:
-      - row "Test Recipient Confirmed Delivery Fri, Oct 2 REF-0 Test delivery address":
+      - row "REF-0 Test Recipient Confirmed Delivery Fri, Oct 2 Test delivery address":
+        - cell "REF-0"
         - cell "Test Recipient":
           - link "Test Recipient":
             - /url: /member/bookings/order-0
         - cell "Confirmed"
         - cell "Delivery Fri, Oct 2"
-        - cell "REF-0"
         - cell "Test delivery address"
-      - row "Test Recipient Confirmed Delivery Fri, Oct 2 REF-1 Test delivery address":
+      - row "REF-1 Test Recipient Confirmed Delivery Fri, Oct 2 Test delivery address":
+        - cell "REF-1"
         - cell "Test Recipient":
           - link "Test Recipient":
             - /url: /member/bookings/order-1
         - cell "Confirmed"
         - cell "Delivery Fri, Oct 2"
-        - cell "REF-1"
         - cell "Test delivery address"
-      - row "Test Recipient Confirmed Delivery Fri, Oct 2 REF-2 Test delivery address":
+      - row "REF-2 Test Recipient Confirmed Delivery Fri, Oct 2 Test delivery address":
+        - cell "REF-2"
         - cell "Test Recipient":
           - link "Test Recipient":
             - /url: /member/bookings/order-2
         - cell "Confirmed"
         - cell "Delivery Fri, Oct 2"
-        - cell "REF-2"
         - cell "Test delivery address"
   - navigation "Order pages":
     - paragraph: Page 1 of 3

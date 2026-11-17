@@ -36,7 +36,7 @@ describe("parcel details", () => {
   it("always sends all four measurements and only the ticked flags", () => {
     expect(
       parcelPayload(
-        draft({ lengthCm: "30", widthCm: "20", heightCm: "15", weightKg: " 1.5 ", fragile: true }),
+        draft({ lengthCm: "30", widthCm: "20", heightCm: "15", weight: " 1.5 ", fragile: true }),
       ),
     ).toEqual({
       itemLengthCm: 30,
@@ -73,7 +73,8 @@ describe("parcel details", () => {
     [{ ...parcel, itemLengthCm: 100.01 }, false],
     [{ ...parcel, itemHeightCm: 101 }, false],
     [{ ...parcel, itemWeightKg: 2.01 }, false],
-    [{ ...parcel, itemWeightKg: 1.234 }, false],
+    [{ ...parcel, itemWeightKg: 1.234 }, true],
+    [{ ...parcel, itemWeightKg: 1.2345 }, false],
     [{ ...parcel, handlingNotes: "x".repeat(301) }, false],
     [{ ...parcel, isFragile: true, keepUpright: true, handlingNotes: "Glass inside" }, true],
   ])("follows the backend's item-handling rules for %j", (fields, valid) => {

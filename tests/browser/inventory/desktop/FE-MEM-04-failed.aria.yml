@@ -24,20 +24,24 @@
       - button "Try again"
       - link "Continue without saving":
         - /url: /member?onboarding=later
-    - region "Booking in 3 steps":
-      - heading "Booking in 3 steps" [level=2]
+    - region "Booking in 4 steps":
+      - heading "Booking in 4 steps" [level=2]
       - list:
         - listitem:
           - paragraph:
-            - strong: Your details.
+            - strong: Addresses.
             - text: Enter the pickup address and the recipient's name, mobile number and address. Your name and number come from your profile.
         - listitem:
           - paragraph:
-            - strong: Pick a date.
+            - strong: Parcel.
+            - text: Describe what you are sending. Size (each side up to 100 cm) and weight (up to 2 kg) are required.
+        - listitem:
+          - paragraph:
+            - strong: Schedule.
             - text: Choose a pickup and delivery date, and a morning, afternoon or evening window.
         - listitem:
           - paragraph:
-            - strong: Confirm.
+            - strong: Review.
             - text: Review the total and submit. You can then follow the order on the Orders page.
     - region "Good to know":
       - heading "Good to know" [level=2]

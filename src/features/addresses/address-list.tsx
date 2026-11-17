@@ -8,6 +8,7 @@ import { savedAddress, type SavedAddress } from "@/lib/api/shipping";
 import { mobileNumber } from "@/lib/format";
 import { useMember } from "@/features/auth/member-session";
 import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
+import { Dialog, DialogActions } from "@/components/ui/dialog";
 import { Icon } from "@/components/ui/icon";
 import { listPath, tabOf, takeSavedNote, typeOfTab, type AddressTab } from "./address-notice";
 
@@ -39,8 +40,8 @@ export function useSavedAddresses() {
 
 /**
  * Saved addresses (Figma 15): the two lists mobile has, in the URL so Back
- * and refresh keep the tab. Delete needs no confirmation, as on mobile; the
- * card is replaced by a line naming what was removed.
+ * and refresh keep the tab. Delete asks first, as the app does; the card is
+ * then replaced by a line naming what was removed.
  */
 export function AddressList() {
   const member = useMember();
@@ -54,6 +55,8 @@ export function AddressList() {
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [unknown, setUnknown] = useState<SavedAddress>();
   const [busy, setBusy] = useState("");
+  const [asking, setAsking] = useState<SavedAddress>();
+  const keep = useRef<HTMLButtonElement>(null);
   const statusLine = useRef<HTMLParagraphElement>(null);
   // Focus moves once the line has rendered its text (an empty line is hidden).
   const focusLine = useRef(false);
@@ -84,6 +87,7 @@ export function AddressList() {
 
   async function remove(address: SavedAddress) {
     if (busy || unknown) return;
+    setAsking(undefined);
     setBusy(address.id);
     setStatus("");
     setProblems({});
@@ -170,59 +174,84 @@ export function AddressList() {
           <ul className="card-grid address-cards">
             {addresses.map((address) => (
               <li key={address.id} id={`address-${address.id}`} className="card address-card">
-                <h2 className="type-heading-2 address-card-title">
+                <span className="icon-tile icon-tile-neutral">
                   <Icon name="pin" size={20} />
-                  {address.label}
-                </h2>
-                <p>{address.formattedAddress}</p>
-                {contactLine(address) && <p className="muted type-small">{contactLine(address)}</p>}
-                {address.notes && <p className="muted type-small address-notes">{address.notes}</p>}
-                {problems[address.id] && (
-                  <p className="field-error" role="alert">
-                    {problems[address.id]}
-                  </p>
-                )}
-                {unknown?.id === address.id ? (
-                  <div className="notice notice-warning" role="alert">
-                    <p>We couldn&apos;t confirm the delete.</p>
-                    <Button
-                      variant="secondary"
-                      small
-                      busy={busy === address.id}
-                      busyLabel="Checking…"
-                      onClick={() => void checkDeleted()}
-                    >
-                      Check if it was deleted
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="address-card-actions">
-                    <Link
-                      href={`/member/saved-addresses/${encodeURIComponent(address.id)}/edit`}
-                      className={buttonClass({ variant: "text", small: true })}
-                      aria-label={`Edit ${address.label}`}
-                    >
-                      Edit
-                    </Link>
-                    <Button
-                      variant="text"
-                      small
-                      className="text-danger"
-                      aria-label={`Delete ${address.label}`}
-                      busy={busy === address.id}
-                      busyLabel="Deleting…"
-                      disabled={Boolean(busy) || Boolean(unknown)}
-                      onClick={() => void remove(address)}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                )}
+                </span>
+                <div className="address-card-body">
+                  <h2 className="type-heading-2 address-card-title">{address.label}</h2>
+                  <p>{address.formattedAddress}</p>
+                  {contactLine(address) && (
+                    <p className="muted type-small">{contactLine(address)}</p>
+                  )}
+                  {address.notes && (
+                    <p className="muted type-small address-notes">{address.notes}</p>
+                  )}
+                  {problems[address.id] && (
+                    <p className="field-error" role="alert">
+                      {problems[address.id]}
+                    </p>
+                  )}
+                  {unknown?.id === address.id ? (
+                    <div className="notice notice-warning" role="alert">
+                      <p>We couldn&apos;t confirm the delete.</p>
+                      <Button
+                        variant="secondary"
+                        small
+                        busy={busy === address.id}
+                        busyLabel="Checking…"
+                        onClick={() => void checkDeleted()}
+                      >
+                        Check if it was deleted
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="address-card-actions">
+                      <Link
+                        href={`/member/saved-addresses/${encodeURIComponent(address.id)}/edit`}
+                        className={buttonClass({ variant: "text", small: true })}
+                        aria-label={`Edit ${address.label}`}
+                      >
+                        <Icon name="edit" size={18} />
+                        Edit
+                      </Link>
+                      <Button
+                        variant="text"
+                        small
+                        className="text-danger"
+                        aria-label={`Delete ${address.label}`}
+                        busy={busy === address.id}
+                        busyLabel="Deleting…"
+                        disabled={Boolean(busy) || Boolean(unknown)}
+                        onClick={() => setAsking(address)}
+                      >
+                        <Icon name="delete" size={18} />
+                        Delete
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
         )}
       </div>
+      <Dialog
+        open={Boolean(asking)}
+        onClose={() => setAsking(undefined)}
+        role="alertdialog"
+        title={`Delete ${asking?.label.trim() ?? ""}?`}
+        description="This removes the saved address. Bookings already made with it are not affected."
+        initialFocus={keep}
+      >
+        <DialogActions>
+          <Button ref={keep} variant="quiet" onClick={() => setAsking(undefined)}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={() => asking && void remove(asking)}>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 }

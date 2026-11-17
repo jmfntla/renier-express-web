@@ -40,23 +40,25 @@
     - list:
       - listitem:
         - article:
+          - paragraph: /REF-\d+/
+          - text: Confirmed
           - heading "Test Recipient" [level=3]:
             - link "Test Recipient":
               - /url: /member/bookings/order-1
-          - text: Confirmed
           - paragraph: Delivery Fri, Oct 2
-          - paragraph: /REF-\d+ · Test delivery address/
+          - paragraph: Test delivery address
   - region "Recent":
     - heading "Recent" [level=2]
     - list:
       - listitem:
         - article:
+          - paragraph: /REF-\d+/
+          - text: Delivered
           - heading "Test Recipient" [level=3]:
             - link "Test Recipient":
               - /url: /member/bookings/order-3
-          - text: Delivered
           - paragraph: Delivered Oct 2
-          - paragraph: /REF-\d+ · Test delivery address/
+          - paragraph: Test delivery address
     - link "View all orders":
       - /url: /member/orders
 - contentinfo:

@@ -11,7 +11,8 @@ import { longDate } from "@/lib/format";
 import { BookingForm } from "@/features/booking/booking-form";
 import { LocationPickerDialog } from "@/components/address/location-picker-dialog";
 import { loadMaps } from "@/lib/maps/loader";
-import { api } from "@/lib/api/client";
+import { MemberOnboarding } from "@/features/auth/member-onboarding";
+import { api, ClientError } from "@/lib/api/client";
 
 vi.mock("@/lib/maps/loader", () => ({
   loadMaps: vi.fn(),
@@ -71,6 +72,7 @@ const clients: QueryClient[] = [];
 let user: ReturnType<typeof userEvent.setup>;
 
 beforeEach(() => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse("2030-10-01T02:00:00Z"));
   user = userEvent.setup();
   // jsdom has no modal dialogs.
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
@@ -162,11 +164,52 @@ afterEach(() => {
   clients.forEach((client) => client.clear());
   clients.length = 0;
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 function mount(element: React.ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   clients.push(client);
   return render(<QueryClientProvider client={client}>{element}</QueryClientProvider>);
+}
+
+const stepTitle = () => document.getElementById("booking-step-title")?.textContent;
+
+async function next() {
+  await user.click(screen.getByRole("button", { name: /^(Next|Save and review)$/ }));
+}
+
+/** A chosen delivery address and a valid recipient on the Addresses step. */
+async function fillAddresses() {
+  await user.type(screen.getByRole("combobox", { name: "Delivery address" }), "16 Quezon");
+  await user.click(await screen.findByRole("option", { name: "16 Quezon Ave, Quezon City" }));
+  fireEvent.change(screen.getByLabelText(/^Recipient name/), {
+    target: { value: "Grace Santos" },
+  });
+  fireEvent.change(screen.getByLabelText(/^Recipient mobile/), {
+    target: { value: "09123456789" },
+  });
+}
+
+/** A valid parcel on the Parcel step. */
+function fillParcel(weight = "1.5") {
+  for (const [id, value] of [
+    ["item-description", "Parcel"],
+    ["parcel-length", "30"],
+    ["parcel-width", "20"],
+    ["parcel-height", "15"],
+    ["parcel-weight", weight],
+  ])
+    fireEvent.change(document.getElementById(id)!, { target: { value } });
+}
+
+/** Through Addresses and Parcel to the Schedule step. */
+async function toSchedule() {
+  await screen.findByText("12 Mabini St");
+  await fillAddresses();
+  await next();
+  fillParcel();
+  await next();
+  expect(stepTitle()).toBe("Step 3 of 4: Schedule");
 }
 
 it("a searched place commits on choice, offers to save it, and saves it after booking", async () => {
@@ -182,16 +225,22 @@ it("a searched place commits on choice, offers to save it, and saves it after bo
   // An unsaved address gets the save offer, named after the recipient.
   await user.type(screen.getByLabelText(/^Recipient name/), "Grace Villanueva");
   await user.type(screen.getByLabelText(/^Recipient mobile/), "09185550177");
-  await user.type(screen.getByLabelText(/^What are you sending\?/), "Clothes");
-  await user.type(screen.getByLabelText(/^Length \(cm\)/), "30");
-  await user.type(screen.getByLabelText(/^Width \(cm\)/), "20");
-  await user.type(screen.getByLabelText(/^Height \(cm\)/), "15");
-  await user.type(screen.getByLabelText(/^Weight \(kg\)/), "1.5");
   await user.click(screen.getByLabelText("Save recipient"));
   expect((screen.getByLabelText(/^Name for this address/) as HTMLInputElement).value).toBe(
     "Grace Villanueva",
   );
   await user.type(screen.getByLabelText("Notes for the rider (optional)"), "Blue gate");
+  await next();
+  await user.type(screen.getByLabelText(/^What are you sending\?/), "Clothes");
+  await user.type(screen.getByLabelText(/^Length \(cm\)/), "30");
+  await user.type(screen.getByLabelText(/^Width \(cm\)/), "20");
+  await user.type(screen.getByLabelText(/^Height \(cm\)/), "15");
+  await user.type(screen.getByLabelText(/^Weight \(kg\)/), "1.5");
+  await next();
+  await next();
+  const review = screen.getByRole("region", { name: "Addresses" });
+  expect(review.textContent).toContain("Save asGrace Villanueva");
+  expect(review.textContent).toContain("Notes for the riderBlue gate");
   await user.click(screen.getByRole("button", { name: "Book delivery" }));
   await waitFor(() => expect(push).toHaveBeenCalledWith("/member/bookings/created?booked=1"));
   const calls = vi.mocked(api).mock.calls.filter(([, options]) => options?.method === "POST");
@@ -336,9 +385,7 @@ it.each(["scheduled", "intraday"] as const)("%s summary has separate dates", (se
     cod: false,
     itemAmount: "",
   };
-  const view = render(
-    <BookingSummary draft={draft} service={service} submitting={false} locked={false} online />,
-  );
+  const view = render(<BookingSummary draft={draft} service={service} />);
   const facts = view.container.querySelector(".summary-facts")!;
   expect(facts.children[2].textContent).toBe(
     `Pickup${service === "intraday" ? "Today" : longDate(draft.pickupDate)}`,
@@ -347,13 +394,7 @@ it.each(["scheduled", "intraday"] as const)("%s summary has separate dates", (se
     `Delivery${longDate(draft.deliveryDate)}${service === "scheduled" ? ", morning" : ""}`,
   );
   view.rerender(
-    <BookingSummary
-      draft={{ ...draft, pickupDate: "", deliveryDate: "" }}
-      service={service}
-      submitting={false}
-      locked={false}
-      online
-    />,
+    <BookingSummary draft={{ ...draft, pickupDate: "", deliveryDate: "" }} service={service} />,
   );
   expect(facts.children[2].textContent).toBe(
     `Pickup${service === "intraday" ? "Today" : "Not chosen yet"}`,
@@ -363,7 +404,7 @@ it.each(["scheduled", "intraday"] as const)("%s summary has separate dates", (se
 
 it("pickup hint only explains the cutoff while the minimum stays enforced", async () => {
   mount(<BookingForm intradayEnabled={false} />);
-  await screen.findByText("12 Mabini St");
+  await toSchedule();
   expect(document.querySelector("#pickup-date-hint")?.textContent).toBe(
     "Bookings after 8:00 PM are picked up a day later.",
   );
@@ -372,29 +413,8 @@ it("pickup hint only explains the cutoff while the minimum stays enforced", asyn
   );
 });
 
-it("booking fields validate after non-empty blur, clear live, and leave empty fields quiet", async () => {
-  mount(<BookingForm intradayEnabled={false} />);
-  await screen.findByText("12 Mabini St");
-  const name = screen.getByLabelText(/^Recipient name/);
-  await user.click(name);
-  await user.tab();
-  expect(name.getAttribute("aria-invalid")).toBe("false");
-  expect(screen.queryByText("Enter the recipient's name.")).toBeNull();
-  await user.click(screen.getByText("Add handling instructions (optional)"));
-  await user.click(screen.getByRole("switch", { name: "Collect item payment on delivery" }));
-  for (const [id, invalid, valid] of [
-    ["recipient-name", "A", "Grace Santos"],
-    ["recipient-contact", "123", "09123456789"],
-    ["item-description", "ab", "Clothes"],
-    ["parcel-length", "130", "100"],
-    ["parcel-width", "130", "100"],
-    ["parcel-height", "130", "100"],
-    ["parcel-weight", "3", "2"],
-    ["handling-notes", "x".repeat(301), "Glass inside"],
-    ["item-amount", "1000001", "50"],
-    ["pickup-date", "2030-09-30", "2030-10-01"],
-    ["delivery-date", "2030-09-29", "2030-10-02"],
-  ]) {
+async function expectBlurValidation(fields: string[][]) {
+  for (const [id, invalid, valid] of fields) {
     const field = document.getElementById(id)!;
     await user.click(field);
     fireEvent.change(field, { target: { value: invalid } });
@@ -409,12 +429,47 @@ it("booking fields validate after non-empty blur, clear live, and leave empty fi
     expect(field.getAttribute("aria-invalid"), id).toBe("false");
     expect(document.getElementById(`${id}-error`)).toBeNull();
   }
-});
+}
 
-it("a failed submit enables live validation of previously empty fields", async () => {
+it("booking fields validate after non-empty blur, clear live, and leave empty fields quiet", async () => {
   mount(<BookingForm intradayEnabled={false} />);
   await screen.findByText("12 Mabini St");
-  await user.click(screen.getByRole("button", { name: "Book delivery" }));
+  const name = screen.getByLabelText(/^Recipient name/);
+  await user.click(name);
+  await user.tab();
+  expect(name.getAttribute("aria-invalid")).toBe("false");
+  expect(screen.queryByText("Enter the recipient's name.")).toBeNull();
+  await fillAddresses();
+  await expectBlurValidation([
+    ["recipient-name", "A", "Grace Santos"],
+    ["recipient-contact", "123", "09123456789"],
+  ]);
+  await next();
+  // Empty fields on the next step stay quiet until Next.
+  expect(document.getElementById("item-description")?.getAttribute("aria-invalid")).toBe("false");
+  await user.click(screen.getByText("Add handling instructions (optional)"));
+  await user.click(screen.getByRole("switch", { name: "Collect item payment on delivery" }));
+  await expectBlurValidation([
+    ["item-description", "ab", "Clothes"],
+    ["parcel-length", "130", "100"],
+    ["parcel-width", "130", "100"],
+    ["parcel-height", "130", "100"],
+    ["parcel-weight", "3", "2"],
+    ["handling-notes", "x".repeat(301), "Glass inside"],
+    ["item-amount", "1000001", "50"],
+  ]);
+  await next();
+  await expectBlurValidation([
+    ["pickup-date", "2030-09-30", "2030-10-01"],
+    ["delivery-date", "2030-09-29", "2030-10-02"],
+  ]);
+});
+
+it("a refused Next enables live validation of previously empty fields", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  await next();
+  expect(stepTitle()).toBe("Step 1 of 4: Addresses");
   const name = screen.getByLabelText(/^Recipient name/);
   expect(name.getAttribute("aria-invalid")).toBe("true");
   fireEvent.change(name, { target: { value: "Grace Santos" } });
@@ -504,7 +559,7 @@ it("a chosen address validates when its control loses focus", async () => {
 
 it("delivery dates before pickup show the rule error on blur and clear live", async () => {
   mount(<BookingForm intradayEnabled={false} />);
-  await screen.findByText("12 Mabini St");
+  await toSchedule();
   const delivery = screen.getByLabelText(/^Delivery date/);
   const pickup = screen.getByLabelText(/^Pickup date/);
   expect(pickup.getAttribute("value")).toBe("2030-10-01");
@@ -525,18 +580,12 @@ it("delivery dates before pickup show the rule error on blur and clear live", as
 });
 
 it.each(["parcel-length", "parcel-width", "parcel-height", "parcel-weight"])(
-  "failed submit commits errors and focuses %s during the submit event",
+  "a refused Next commits errors and focuses %s during the submit event",
   async (id) => {
     mount(<BookingForm intradayEnabled={false} />);
     await screen.findByText("12 Mabini St");
-    await user.type(screen.getByRole("combobox", { name: "Delivery address" }), "16 Quezon");
-    await user.click(await screen.findByRole("option", { name: "16 Quezon Ave, Quezon City" }));
-    fireEvent.change(screen.getByLabelText(/^Recipient name/), {
-      target: { value: "Grace Santos" },
-    });
-    fireEvent.change(screen.getByLabelText(/^Recipient mobile/), {
-      target: { value: "09123456789" },
-    });
+    await fillAddresses();
+    await next();
     fireEvent.change(screen.getByLabelText(/^What are you sending/), {
       target: { value: "Parcel" },
     });
@@ -558,22 +607,23 @@ it.each(["parcel-length", "parcel-width", "parcel-height", "parcel-weight"])(
   },
 );
 
-it("a submit press keeps the blurring field quiet until submit reveals all errors", async () => {
+it("a Next press keeps the blurring field quiet until Next reveals the step's errors", async () => {
   mount(<BookingForm intradayEnabled={false} />);
   await screen.findByText("12 Mabini St");
-  const weight = screen.getByLabelText(/^Weight/);
+  await fillAddresses();
+  await next();
+  const weight = screen.getByLabelText(/^Weight \(kg\)/);
   fireEvent.change(weight, { target: { value: "101" } });
   weight.focus();
-  const submit = screen.getByRole("button", { name: "Book delivery" });
+  const submit = screen.getByRole("button", { name: "Next" });
   fireEvent.pointerDown(submit);
   fireEvent.blur(weight);
   expect(weight.getAttribute("aria-invalid")).toBe("false");
   fireEvent.pointerUp(submit);
   fireEvent.click(submit);
   expect(weight.getAttribute("aria-invalid")).toBe("true");
-  expect(screen.getByLabelText(/^Recipient name/).getAttribute("aria-invalid")).toBe("true");
   expect(screen.getByLabelText(/^Length/).getAttribute("aria-invalid")).toBe("true");
-  expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Delivery address" }));
+  expect(document.activeElement).toBe(screen.getByLabelText(/^What are you sending/));
 });
 
 it("loaded booking defaults are clean, restored recipient input is clean again", async () => {
@@ -585,4 +635,168 @@ it("loaded booking defaults are clean, restored recipient input is clean again",
   expect(guard).toHaveBeenLastCalledWith(true);
   await user.clear(name);
   expect(guard).toHaveBeenLastCalledWith(false);
+});
+
+it("books in the app's four steps: Next checks one step, Back keeps values, Edit returns to the review", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  expect(stepTitle()).toBe("Step 1 of 4: Addresses");
+  expect(screen.queryByRole("button", { name: "Back" })).toBeNull();
+  const current = () => document.querySelector("[aria-current='step']")?.textContent;
+  expect(current()).toBe("1. Addresses");
+  await fillAddresses();
+  await next();
+  expect(stepTitle()).toBe("Step 2 of 4: Parcel");
+  expect(current()).toBe("2. Parcel");
+  // Focus moves to the new step's heading.
+  expect(document.activeElement?.id).toBe("booking-step-title");
+  // Parcel problems stop Next; the Addresses step stays out of the way.
+  await next();
+  expect(stepTitle()).toBe("Step 2 of 4: Parcel");
+  expect(document.activeElement).toBe(screen.getByLabelText(/^What are you sending/));
+  // Back keeps what was typed on every step.
+  await user.click(screen.getByRole("button", { name: "Back" }));
+  expect(stepTitle()).toBe("Step 1 of 4: Addresses");
+  expect((screen.getByLabelText(/^Recipient name/) as HTMLInputElement).value).toBe("Grace Santos");
+  await next();
+  await user.click(screen.getByRole("button", { name: /^g$/ }));
+  fillParcel("850");
+  await next();
+  await next();
+  expect(stepTitle()).toBe("Step 4 of 4: Review");
+  const parcel = screen.getByRole("region", { name: "Parcel" });
+  expect(parcel.textContent).toContain("Weight850 g");
+  expect(parcel.textContent).toContain("Size30 x 20 x 15 cm");
+  expect(screen.getByRole("region", { name: "Schedule" }).textContent).toContain(
+    "Delivery timeMorning",
+  );
+  expect(screen.getByRole("region", { name: "Payment" }).textContent).toContain(
+    "Recipient pays₱125.00",
+  );
+  // Edit returns to the step; its button goes back to the review.
+  await user.click(screen.getByRole("button", { name: "Edit parcel" }));
+  expect(stepTitle()).toBe("Step 2 of 4: Parcel");
+  await user.click(screen.getByRole("button", { name: "Save and review" }));
+  expect(stepTitle()).toBe("Step 4 of 4: Review");
+  await user.click(screen.getByRole("button", { name: "Book delivery" }));
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/member/bookings/created?booked=1"));
+  const booking = vi
+    .mocked(api)
+    .mock.calls.find(([path, options]) => path === "/api/customer/bookings" && options?.method);
+  expect(booking?.[1]?.body).toMatchObject({ itemWeightKg: 0.85 });
+});
+
+it("Book returns to the first step with a problem and keeps the way back to the review", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await toSchedule();
+  await next();
+  await user.click(screen.getByRole("button", { name: "Edit addresses" }));
+  fireEvent.change(screen.getByLabelText(/^Recipient name/), { target: { value: "" } });
+  await user.click(screen.getByRole("button", { name: "Save and review" }));
+  // The step's own problem shows; Next does not leave it.
+  expect(stepTitle()).toBe("Step 1 of 4: Addresses");
+  expect(screen.getByText("Enter the recipient's name.")).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByLabelText(/^Recipient name/));
+  fireEvent.change(screen.getByLabelText(/^Recipient name/), {
+    target: { value: "Grace Santos" },
+  });
+  await user.click(screen.getByRole("button", { name: "Save and review" }));
+  expect(stepTitle()).toBe("Step 4 of 4: Review");
+});
+
+it("weight in grams converts both ways and uses the app's gram messages", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  await fillAddresses();
+  await next();
+  const kg = screen.getByLabelText(/^Weight \(kg\)/) as HTMLInputElement;
+  fireEvent.change(kg, { target: { value: "1.25" } });
+  await user.click(screen.getByRole("button", { name: /^g$/ }));
+  const grams = screen.getByLabelText(/^Weight \(g\)/) as HTMLInputElement;
+  expect(grams.value).toBe("1250");
+  expect(screen.getByRole("button", { name: /^g$/ }).getAttribute("aria-pressed")).toBe("true");
+  expect(document.getElementById("parcel-limits")?.textContent).toBe(
+    "Max 100 x 100 x 100 cm, up to 2000 g.",
+  );
+  for (const [typed, message] of [
+    ["12.5", "Weight must be a whole number of grams."],
+    ["9", "Weight must be at least 10 g."],
+    ["2001", "Weight can be at most 2000 g."],
+  ]) {
+    await user.click(grams);
+    fireEvent.change(grams, { target: { value: typed } });
+    await user.tab();
+    expect(document.getElementById("parcel-weight-error")?.textContent).toBe(message);
+  }
+  fireEvent.change(grams, { target: { value: "125" } });
+  expect(document.getElementById("parcel-weight-error")).toBeNull();
+  await user.click(screen.getByRole("button", { name: /^kg$/ }));
+  expect((screen.getByLabelText(/^Weight \(kg\)/) as HTMLInputElement).value).toBe("0.125");
+});
+
+it("a saved-address name already in use is refused with the app's message", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await screen.findByText("12 Mabini St");
+  await user.click(screen.getByRole("button", { name: "Change pickup address" }));
+  await user.type(screen.getByRole("combobox", { name: "Pickup address" }), "16 Quezon");
+  await user.click(await screen.findByRole("option", { name: "16 Quezon Ave, Quezon City" }));
+  await user.click(screen.getByLabelText("Save pickup address"));
+  const label = screen.getByLabelText(/^Name for this address/) as HTMLInputElement;
+  expect(label.value).toBe("My Address");
+  await user.click(label);
+  fireEvent.change(label, { target: { value: " home " } });
+  await user.tab();
+  expect(document.getElementById("pickup-label-error")?.textContent).toBe(
+    "You already have an address called Home. Use a different name, such as Home, Malolos.",
+  );
+});
+
+it("onboarding describes the four booking steps and required measurements", () => {
+  mount(<MemberOnboarding returnTo="/member" intradayEnabled />);
+  const region = screen.getByRole("region", { name: "Booking in 4 steps" });
+  expect(
+    within(region)
+      .getAllByRole("listitem")
+      .map((item) => item.querySelector("strong")?.textContent),
+  ).toEqual(["Addresses.", "Parcel.", "Schedule.", "Review."]);
+  expect(region.textContent).toContain(
+    "Size (each side up to 100 cm) and weight (up to 2 kg) are required.",
+  );
+});
+
+it("both date pickers end 90 days from Manila today", async () => {
+  mount(<BookingForm intradayEnabled={false} />);
+  await toSchedule();
+  expect(screen.getByLabelText(/^Pickup date/).getAttribute("max")).toBe("2030-12-30");
+  expect(screen.getByLabelText(/^Delivery date/).getAttribute("max")).toBe("2030-12-30");
+});
+
+it.each([400, 409])("a same-day refusal (%s) keeps the reason and allows retry", async (status) => {
+  const original = vi.mocked(api).getMockImplementation()!;
+  vi.mocked(api).mockImplementation(async (path, options) => {
+    if (path === "/api/customer/bookings/intraday")
+      throw new ClientError("No nearby rider. Try another pickup.", status);
+    return original(path, options);
+  });
+  mount(<BookingForm intradayEnabled />);
+  await screen.findByText("12 Mabini St");
+  await user.click(screen.getByLabelText("Same-day pickup", { exact: true }));
+  await fillAddresses();
+  await next();
+  fillParcel();
+  await next();
+  await next();
+  await user.click(screen.getByRole("button", { name: /Send pickup request|Book delivery/ }));
+  await screen.findByText("No nearby rider. Try another pickup.");
+  const toggle = screen.getByLabelText("Same-day pickup", { exact: true }) as HTMLInputElement;
+  expect(toggle.disabled).toBe(false);
+  expect(toggle.checked).toBe(false);
+  await user.click(toggle);
+  expect(toggle.checked).toBe(true);
+  await next();
+  await user.click(screen.getByRole("button", { name: "Send pickup request" }));
+  await screen.findByText("No nearby rider. Try another pickup.");
+  expect(
+    vi.mocked(api).mock.calls.filter(([path]) => path === "/api/customer/bookings/intraday"),
+  ).toHaveLength(2);
 });

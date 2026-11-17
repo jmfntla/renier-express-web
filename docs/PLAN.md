@@ -4,9 +4,11 @@ Source of truth: [`jmfntla/renier-express`](https://github.com/jmfntla/renier-ex
 
 | | Commit | Date |
 | --- | --- | --- |
-| Website currently matches | `d610de9` for the booking parcel rule (Phase 10); staging checks pending (Phases 5 and 7) | 2026-10-26 |
-| Target (current `renier-express` main) | `d610de9` (includes jmfntla/renier-express#124, required parcel size and weight, and #125, mobile 1.0.12) | 2026-10-26 |
-| Synced commit (check upstream from here) | `d610de9` | 2026-10-26 |
+| Website currently matches | `d610de9` in features; API contracts refreshed to `be24679` (Phase 12, P0) | 2026-11-15 |
+| Target (current `renier-express` main) | `be24679` (mobile 1.0.22) | 2026-11-15 |
+| Synced commit (check upstream from here) | `be24679` | 2026-11-15 |
+
+Phase 12 (mobile parity and visual refresh, 2026-11-15): **IN REVIEW on `feature/mobile-parity-refresh`**. P0-P3 are done apart from the staging check and the Linux visual references; see [Phase 12](#phase-12-mobile-parity-and-visual-refresh-2026-11-15).
 
 Phase 10 (required parcel size and weight, 2026-10-26): **DONE in code, merged in PR #7; live write check not run (owner)**, see [Phase 10](#phase-10-required-parcel-size-and-weight).
 
@@ -56,6 +58,15 @@ Sources: the QA report of 2026-10-26 (`DEF-001` to `DEF-005`) and `Defect-Invent
     - Invite code hint (decision 7): "Contact Renier Express on Facebook to receive an invite code: Renier Alvarez or Nette Flores." with the two Facebook links.
     - Leaving a form (decision 4): the guard also covers Rate delivery, the Reschedule dialog and the email confirmation code. Sign in is not guarded.
     - Email channel (decision 5): emails go only to a confirmed address; the backend reads the website address from the optional `MEMBER_WEB_BASE_URL` env var for the "View order" link (no link when unset).
+
+## Owner decisions (2026-11-15, mobile parity and visual refresh)
+
+1. The website takes the mobile app's current look: the refreshed palette (cool greys, brand red, navy in place of teal), status colours, rounded Material icons, the pin logo and the component shapes. This is a visual refresh of the website, not a copy of the app's screens.
+2. Type changes from Figtree to **Geist**, the app's font. This replaces decision 9 of 2026-10-17 and the Figtree note in AGENTS.md and WEBSITE-DESIGN-REQUIREMENTS.md.
+3. The website keeps its own layout: the top navbar with order search, the bell's floating inbox, the account menu and browser-width pages.
+4. The website gets every member feature on `renier-express` main at `be24679`.
+5. Live checks may write to staging with the shared QA member account only. Never approve a deletion request for it, because approval anonymizes the account.
+6. The work is done in this repository only. `renier-express` is read for reference and never changed; a gap found there goes under Findings.
 
 ## How the website differs from the app today
 
@@ -524,6 +535,89 @@ Remaining:
 - Owner: signed-in staging check of Profile notification preferences (row 17 "nothing displayed").
 - `renier-express` branch `feature/email-notification-channel` (`23c36a4`, `d06bdd5`, not pushed): owner review, PR, merge, and set `MEMBER_WEB_BASE_URL` on Railway. Then the website adds the Email switch to the preferences table (and refreshes the contract snapshot), and the mobile app gets the same switch.
 
+### Phase 12: mobile parity and visual refresh (2026-11-15)
+
+State: **IN PROGRESS** on `feature/mobile-parity-refresh` (from `main` at `6857cd4`). Decisions: [Owner decisions (2026-11-15)](#owner-decisions-2026-11-15-mobile-parity-and-visual-refresh). Upstream: `d610de9..be24679`, mobile 1.0.12 to 1.0.22.
+
+Work runs in stages. One orchestrator assigns work, merges it, runs the checks and verifies it against this section. Implementation agents work in their own git worktrees and never edit outside their own area. Shared files (`src/lib/api/*`, `src/lib/server/customer-routes.ts`, `tests/contracts/*`) change only in P0, or through the orchestrator.
+
+#### Upstream member changes since `d610de9`
+
+| Change | `renier-express` | Website area |
+| --- | --- | --- |
+| Reskin: refreshed palette, navy accent, Geist, rounded Material icons, title bars, buttons, cards | `499b773`..`2e6ff01` | P1, then every area |
+| Pin logo on login, homes and account screens | `2d1551c` | P1 (asset), A, D |
+| Reschedule each leg (pickup and/or delivery) and edit pickup/delivery contacts; each leg locks on its own (`closed`, `completed`, `batched`) | `40835ad`, `0533752` | C |
+| Readable reference codes; batch codes in notifications; weight entered in g or kg (3 decimals) | `e11e8a1` | B, C, D |
+| Account deletion request: request with password and reason, see status, cancel | `5bfbc9b` | D |
+| Download my data (`GET /me/export`) | `ec8d1e6` | D |
+| Terms re-acceptance: `termsAcceptanceRequired` sends the member to a terms update page before anything else; registration sends `acceptedTermsVersion`; updated legal text | `ec8d1e6` | A |
+| Password reset refused for suspended accounts | `3effa90` | A |
+| Help and support copy corrected after the owner interview; contact support content | `b957a43`, `c47823e`, `27a689a` | A |
+| Opted-in notification emails (`email` channel in preferences) | `d06bdd5` | D |
+| Full-screen add/edit address form, notes sent on every update | `eb21fbd`, `0fc7b63` | D (behaviour only; the web keeps its own layout) |
+| Same-day bookings charge the configured delivery fee; cancel limited to placed and confirmed | `4a8e19c`, `6ffcb31` | B, C (check that it is already right) |
+
+#### Stages
+
+| Stage | Owner | Scope | State |
+| --- | --- | --- | --- |
+| P0 sync | orchestrator | Upstream list (above). `npm run contracts:update`. New contracts: `account-lifecycle.ts` (deletion request, accept terms, data export), per-leg `rescheduleInput`, `contactsInput`, `orderDetail.editability` and stop contacts, profile terms fields, `acceptedTermsVersion` on registration, `email` channel, weight to 3 decimals. Six routes added to `customer-routes.ts`. Unit tests. | DONE |
+| P1 foundation | agent | Design tokens as CSS variables from `mobile/lib/config/design_tokens.dart` and `app_theme.dart`. Geist replaces Figtree. Rounded Material icon set. Pin logo. Base components: buttons, fields, cards, status pills, page headers, empty states, dialogs. Shell reskin: navbar, search, inbox, account menu, footer. AGENTS.md and WEBSITE-DESIGN-REQUIREMENTS.md updated for decision 2. | DONE ([evidence](#p1-evidence-2026-11-15)) |
+| P2-A public and auth | agent | Login, 4-step registration (terms version on the review step), forgot/reset (suspended refusal message), verify email, pending/rejected/suspended, onboarding, help/guidelines/terms/privacy/support pages with the new text, **terms update gate** (server-side redirect while `termsAcceptanceRequired`; only the terms update and privacy pages are reachable). | DONE (merged; P3 checks open) |
+| P2-B home, orders, booking | agent | Home, Orders list and search, scheduled and same-day booking: g/kg weight input, readable reference codes, staged booking form as the app has it. | DONE (merged; P3 checks open) |
+| P2-C order detail | agent | Status, arrival time, rider, tracking map, proof, cancel, rating; **reschedule per leg** and **edit contacts**, each disabled with the reason when its leg is locked. | DONE (merged; P3 checks open) |
+| P2-D account | agent | Profile and avatar, change email/password, saved addresses, notifications inbox and preferences (email channel), **download my data**, **account deletion request** (request, status, cancel). | DONE (merged; P3 checks open) |
+| P3 verification | orchestrator + a read-only audit agent | Full checks; parity audit against `mobile/lib/screens/{member,auth,common}` and `backend_repository.dart`; visual review at 1440 and 390 beside the app; inventory snapshots and visual references rebaselined with a reviewed diff; live checks on staging with the QA member account. | DONE except: staging check (needs the QA credentials, owner runs it) and Linux `@visual` references (CI run on the PR branch) |
+| P4 ship | orchestrator | Update this register, PR into `main`. The owner merges. | IN PROGRESS (PR open) |
+
+#### P2 evidence (2026-11-15)
+
+- Merged into `feature/mobile-parity-refresh`: P2-A `4393450`, P2-C `d4c9f65`, P2-B (merge after `d4c9f65`), P2-D `9999f0e`. Only conflict: `tests/browser/inventory/coverage.json` (both new lines kept).
+- On the merged branch: lint, format:check, typecheck, build pass; `npm test` 50 files, 665 tests pass; WebKit browser suite 642 passed, 246 skipped, 0 failed. The 10 extra skips are 8 new `@visual` Delete account states (references come in P3), 1 renamed phone-only booking test, and 1 screenshot helper gated by `P2D_SHOTS_DIR` (to remove).
+- P2-B and P2-D were stopped by a usage limit after committing all their work; their final verification is the merged-branch run above. P2-B's booking form screenshots were not taken (P3 visual review).
+- Agents from P3 on are Codex (owner, 2026-11-15).
+
+#### P3 evidence (2026-11-16)
+
+- Parity audit by Codex, in a read-only sandbox, against `renier-express` `origin/main` (read with `git show` only). It found no missing member endpoint: every member call in `backend_repository.dart` is in the route table or the direct-call list. Fourteen differences were found; the orchestrator checked F1-F5, F8 and F10 against both codebases before fixing.
+- Fixed by two Codex jobs in separate worktrees, reviewed and committed by the orchestrator:
+  - F1: a rejected member with `termsAcceptanceRequired` was sent to the terms page, but the proxy refused `POST /me/accept-terms`.
+  - F2: rejected members could not use the account pages the app allows them (`sharedAuthenticatedRoutes`). The route table now has a `rejected` flag on the account endpoints only. Profile, Delete account and the terms update page are open to rejected members. Orders, booking and addresses stay refused.
+  - F10: the inbox kept only `orderId`. It now links deletion-request (Delete account), batch (Orders) and profile (Home) notifications, as the app does.
+  - F3: a same-day 400 disabled same-day until the page reloaded. The app keeps the option open.
+  - F4: pickup and delivery dates are both capped at Manila today + 90 days, as in the app. Delivery had no cap before.
+  - F5: onboarding described a 3-step booking. It now describes the four steps, with the required parcel size and weight.
+  - F8: the arrival line shows "~N min" when there is no calculation time, instead of "Today".
+- Merged-branch checks after the fixes: lint, format:check and typecheck pass; `npm test` 700 tests pass.
+- The first WebKit run after the fixes had 48 failures. 47 came from F4: the fixtures booked fixed 2030 dates, now past today + 90. Codex rewrote the booking fixtures to count from Manila today (`tests/browser/support/dates.ts`); shifting only the browser clock was tried and dropped because the server renders with real time (hydration errors). The other was `FE-MEM-13-rating`: axe measured the Submit button mid-fade (background fades 120ms, text turns white at once). The inventory scan now waits for finite transitions; 10/10 repeats pass. `FE-MEM-11` hard-coded "Today, Sun" from the day it was recorded; now any weekday.
+- Final merged-branch run: lint, format:check, typecheck, build pass; `npm test` 700 pass; WebKit 642 passed, 244 skipped, 0 failed. The P2-D screenshot helper is removed (2 fewer skips).
+- Visual review (WebKit fixtures, 1440 and 390): all four booking steps and Profile use the P1 tokens, Geist and the app's card and button styles. The navbar drawn mid-page in full-page shots is the sticky navbar in a scrolled capture; viewport shots are correct.
+- Not done here: the live staging check with the QA member account (`QA_MEMBER_A_EMAIL`/`_PASSWORD` are not in this environment) and the Linux `@visual` references, which only the `checks` workflow with `update_visual_baselines` can generate.
+
+#### Acceptance (each needs test evidence before DONE)
+
+- Every member flow in the app at `be24679` has a working website equivalent, listed in the feature checklist with its test.
+- No colour, type or icon outside the P1 tokens and components. Status colours never use the brand red.
+- Every check passes: lint, format, typecheck, build, unit tests and the WebKit browser suites (desktop and phone), with no new axe violations.
+- Locked legs: the website never offers an action the backend would refuse, and shows why it is locked.
+- Terms gate: a member with `termsAcceptanceRequired` reaches nothing but the terms update and privacy pages until they accept. A 409 `terms_version_outdated` reloads the current terms.
+- Deletion request: requires the password, shows pending/rejected (with the admin's note)/cancelled, and can be cancelled while pending.
+
+#### P0 evidence (2026-11-15)
+
+- `npm run contracts:update`: 17 endpoints added upstream; the 6 member endpoints are now in the route table: `GET /me/export`, `GET`/`POST`/`DELETE /me/deletion-request`, `POST /me/accept-terms`, `PATCH /bookings/:id/contacts`.
+- lint, format:check, typecheck, build: pass. `npm test`: 47 files, 641 tests pass (`booking-edit-contracts.test.ts` is new).
+- WebKit browser baseline (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`, desktop and phone): 572 passed, 236 skipped (the `@visual` shots, which use Linux references, and project-gated tests), 0 failed. The four `support.spec.ts` guard tests marked as failing are expected failures.
+
+#### P1 evidence (2026-11-15)
+
+- Commits: `01c9dda` (tokens, Geist, rounded icons, pin logo, base components and shell), `288da3c` (AGENTS.md and WEBSITE-DESIGN-REQUIREMENTS.md).
+- Tokens: `src/styles/tokens.css` mirrors `design_tokens.dart` and `app_theme.dart` (mobile 1.0.22). Website additions, kept for accessibility: `--border-field` (#868a93, 3.46:1, the app's #e0e3e6 field outline is 1.3:1), `--link` (pressed red, #d33f49 is 4.3:1 on the canvas), a navy focus ring, and pills at 12px instead of 11.5px. Danger and field errors use the status error colour; the app uses its pressed brand red there.
+- Geist 5.3.0 self-hosted (`@fontsource-variable/geist`); Figtree removed. Icons: 65 Material Icons (rounded; `inventory_2`, `home`, `delivery_dining`, `download`, `info`, `lock` outlined) generated by `scripts/build-icons.mjs` from `@material-design-icons/svg` 0.14.15 (dev dependency) into `src/components/ui/icon-paths.ts`. Pin logo `src/components/brand/logo-pin.png` (the app's 3x bitmap); favicon from the new app icon.
+- Checks: lint, format:check, typecheck, build pass. `npm test`: 47 files, 641 tests pass. WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e`): 572 passed, 236 skipped, 0 failed (same as the P0 baseline; no aria snapshot changes). `@visual` references not rebaselined (P3).
+- Page CSS (`booking.css`, `order-detail.css`, `orders.css`, `account.css`, `public.css`) is left to the area agents, apart from the combobox styles moving to `components.css` and two warm scrims replaced by tokens.
+
 ## Owner checklist for blocked items
 
 These items stay BLOCKED until the owner acts. No agent signs in to staging, calls the staging or production API, or changes shared data. Full details: [qa/OWNER-SETUP.md](qa/OWNER-SETUP.md).
@@ -571,6 +665,14 @@ Browser tests run locally on WebKit (`PLAYWRIGHT_BROWSER=webkit npm run test:e2e
 The occasional load timeouts in `intraday.spec.ts` and `shipping.spec.ts` are gone (W2): unanswered API calls no longer reach the test server, because `mockApi` answers every `/api` request in the browser.
 
 ## Findings to report to the owner
+
+- **Phase 12 parity audit (2026-11-16), not fixed, needs a decision or an upstream change:**
+  - F14, offline order detail: the app saves booking details on the device and shows them offline. The website keeps only what is already loaded, because AGENTS.md forbids account data in browser storage. Owner decision: keep the website as it is, or allow an offline copy.
+  - F13, same-day coverage: the website checks `/settings.coverageAreas`, but the same-day backend uses a fixed `isWithinRenierExpressCoverage` check (`intraday.service.ts`), while scheduled booking uses the settings. If the two disagree, the website offers a same-day pickup that the backend refuses. Fix belongs in `renier-express`.
+  - F9: the app's booking form has editable sender name and number and a Remarks field, but never sends them (`CreateBookingInput` omits them). The website uses the profile's details and has no remarks field. Fix belongs in the app.
+  - F11: a member suspended while signed in sees "session expired" and the sign-in page on the website. The app shows its suspended page. A fresh sign-in on the website does show the suspended page.
+  - F6: the website caps the full registration name at 100 characters; the app has no cap.
+  - F7: error messages differ in wording from the app in about a dozen places (names, mobile numbers, email, password strength, item amount, "must differ from current"). The rules are the same. The website keeps its plain-language wording unless the owner wants the app's exact text.
 
 - **Member cancellation rule (2026-10-29, QA DEF-004).** The backend (`booking.service.ts` `cancellableStatuses`) and the app allow members to cancel `batched` and `assigned` orders, and because `arrived_at_hub` returns to `batched` for the delivery leg, even parcels already at the hub. The Terms, Help and BUSINESS-RULES say cancellation stops once a booking is batched. The website now follows the Terms; the backend and the app should be changed to match (a `renier-express` PR).
 - **Backend lint and e2e baseline (2026-10-29).** On `renier-express` `d610de9`, `npx eslint "{src,test}/**/*.ts"` reports 367 errors and 3 warnings, and `npm run test:e2e` has 3 failures (fleet allocation expects 6 batches and gets 7; two OSRM tests receive HTML from the external service).

@@ -1,3 +1,4 @@
+import { fixtureDay } from "./support/dates";
 // WEB-A11Y-02: after the initial navigation, every interaction uses real keys.
 // Address creation/map interactions are covered by location-picker.test.tsx.
 import { addDays, manilaToday } from "@/lib/format";
@@ -124,17 +125,23 @@ for (const sameDay of [false, true]) {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("group", { name: "Delivery address" })).toContainText("Office");
+    const next = page.getByRole("button", { name: "Next" });
+    await activate(page, next);
+    await expect(page.locator("#booking-step-title")).toHaveText(/Parcel$/);
     await type(page, page.getByLabel("What are you sending?"), "Keyboard parcel");
     await type(page, page.getByLabel("Length (cm)"), PARCEL.length);
     await type(page, page.getByLabel("Width (cm)"), PARCEL.width);
     await type(page, page.getByLabel("Height (cm)"), PARCEL.height);
     await type(page, page.getByLabel("Weight (kg)"), PARCEL.weight);
+    await activate(page, next);
     if (!sameDay) {
-      await date(page, page.getByLabel(/^Delivery date/), "2030-10-03");
+      await date(page, page.getByLabel(/^Delivery date/), fixtureDay(3));
       await tabUntil(page, page.getByLabel("Delivery time"));
       await page.keyboard.type("Afternoon");
       await expect(page.getByLabel("Delivery time")).toHaveValue("afternoon");
     }
+    await activate(page, next);
+    await expect(page.locator("#booking-step-title")).toHaveText(/Review$/);
     await activate(
       page,
       page.getByRole("button", { name: sameDay ? "Send pickup request" : "Book delivery" }),
@@ -147,7 +154,7 @@ for (const sameDay of [false, true]) {
       recipientName: "Test Recipient",
       ...(sameDay
         ? {}
-        : { preferredDeliveryDate: "2030-10-03", timeWindowPreference: "afternoon" }),
+        : { preferredDeliveryDate: fixtureDay(3), timeWindowPreference: "afternoon" }),
     });
   });
 }
@@ -155,7 +162,7 @@ for (const sameDay of [false, true]) {
 for (const action of ["cancel", "reschedule"] as const) {
   test(`${action} an order using only the keyboard`, async ({ page, context, api }) => {
     await signInAs(context);
-    // Rescheduling suggests the next valid day: tomorrow, for an order due in the past.
+    // An order due in the past moves its delivery to tomorrow; the pickup is left as it is.
     const newDate = addDays(manilaToday(), 1);
     let order = factories.orderDetailOf({
       preferredPickupDate: "2026-10-01",
@@ -179,24 +186,26 @@ for (const action of ["cancel", "reschedule"] as const) {
     });
     await page.goto("/member/bookings/order-1");
     const opener = page.getByRole("button", {
-      name: action === "cancel" ? "Cancel booking" : "Change date",
+      name: action === "cancel" ? "Cancel booking" : "Reschedule",
       exact: true,
     });
     await activate(page, opener);
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();
     await page.keyboard.press("Enter");
+    if (action === "reschedule")
+      await date(page, page.getByRole("dialog").getByLabel("Delivery date"), newDate);
     await activate(
       page,
       action === "cancel"
         ? page.getByRole("alertdialog").getByRole("button", { name: "Cancel booking" })
-        : page.getByRole("button", { name: /^Move delivery to/ }),
+        : page.getByRole("dialog").getByRole("button", { name: "Reschedule" }),
     );
     await expect(page.getByRole("main").getByRole("status").first()).toContainText(
-      action === "cancel" ? "Booking cancelled." : "Delivery moved to",
+      action === "cancel" ? "Booking cancelled." : "Booking rescheduled.",
     );
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-    await writes.toHaveBodies([action === "cancel" ? {} : { newDate }]);
+    await writes.toHaveBodies([action === "cancel" ? {} : { deliveryDate: newDate }]);
   });
 }
 
@@ -263,6 +272,10 @@ test("saved address edit and delete using only the keyboard", async ({ page, con
   await edits.toHaveCount(1);
   expect(edits.bodies()[0]).toMatchObject({ label: "Main home", isDefault: false });
   await activate(page, page.getByRole("button", { name: "Delete Main home" }));
+  // The confirmation opens on Cancel, as the app asks first.
+  const dialog = page.getByRole("alertdialog", { name: "Delete Main home?" });
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await activate(page, dialog.getByRole("button", { name: "Delete", exact: true }));
   await deletes.toHaveCount(1);
   await expect(page.getByRole("status").filter({ hasText: "Main home deleted." })).toBeFocused();
   await expect(page.getByText("No pickup addresses yet.")).toBeVisible();

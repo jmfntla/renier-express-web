@@ -4,15 +4,15 @@ import { loadMaps, mapRequest } from "@/lib/maps/loader";
 
 type Point = { lat: number; lng: number };
 
-// Brand kit C map colours (also in tokens.css as --map-*). Used when no cloud
+// Map colours from tokens.css (--map-*): the cool neutrals, a navy rider. Used when no cloud
 // map style is configured; a configured map ID carries its own style.
 const BRAND_STYLE: google.maps.MapTypeStyle[] = [
-  { elementType: "geometry", stylers: [{ color: "#f9f7f7" }] },
-  { featureType: "landscape.man_made", elementType: "geometry", stylers: [{ color: "#f0e8e8" }] },
+  { elementType: "geometry", stylers: [{ color: "#f1f3f5" }] },
+  { featureType: "landscape.man_made", elementType: "geometry", stylers: [{ color: "#e0e3e6" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
-  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#e0f5f2" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#e0f5f2" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#7a6363" }] },
+  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#e8eaef" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#e8eaef" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#646872" }] },
   { featureType: "poi", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
   { featureType: "poi.business", stylers: [{ visibility: "off" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
@@ -125,9 +125,9 @@ export function LiveMap({
             map: map.current,
             center: point,
             radius: kind === "rider" ? 18 : 14,
-            strokeColor: kind === "origin" ? "#3d2424" : "#ffffff",
+            strokeColor: kind === "origin" ? "#172033" : "#ffffff",
             strokeWeight: 3,
-            fillColor: kind === "rider" ? "#3d2424" : kind === "origin" ? "#ffffff" : "#d33f49",
+            fillColor: kind === "rider" ? "#172033" : kind === "origin" ? "#ffffff" : "#d33f49",
             fillOpacity: 1,
             clickable: false,
           });

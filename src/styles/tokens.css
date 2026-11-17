@@ -1,58 +1,90 @@
+/* Design tokens. Every value comes from the mobile app (renier-express
+   origin/main, mobile 1.0.22): mobile/lib/config/design_tokens.dart (colours,
+   spacing, radii) and app_theme.dart (type scale, component shapes). Website
+   additions are marked and exist only for browser accessibility. Use these
+   variables, never raw colours, in every stylesheet. */
 :root {
-  /* Brand colours. Source: renier-express/mobile/lib/config/design_tokens.dart */
+  /* Brand (AppColors). Red is the only warm colour in the chrome: primary
+     buttons, the unread dot, selected navigation. Never a status. */
   --primary: #d33f49;
   --primary-pressed: #b32d38;
-  --primary-tint: #fadbdd;
-  --teal: #008474;
-  --teal-tint: #e0f5f2;
+  --primary-tint: #fbeced;
+  --text-on-brand: #ffffff;
+
+  /* Navy (AppColors.ink / accent). The secondary accent beside the red, in
+     place of the old teal: strong non-brand actions, pickups, numbered stops,
+     hero panels, snackbars. */
+  --ink: #172033;
+  --ink-pressed: #0b1120;
+  --accent: var(--ink);
+  --accent-tint: #e8eaef;
   --amber: #f59e0b;
   --amber-tint: #fef3c7;
-  --background: #fefcfc;
+
+  /* Cool neutrals: white surfaces on a pale grey canvas. */
+  --background: #f7f8fa;
   --surface: #ffffff;
-  --surface-alt: #f9f7f7;
-  --text-primary: #3d2424;
-  --text-secondary: #7a6363;
-  --text-tertiary: #b8a8a8;
-  --text-on-brand: #ffffff;
-  --border: #f0e8e8;
-  --border-strong: #e0d4d4;
+  --surface-alt: #f1f3f5;
+  --text-primary: #17191e;
+  --text-secondary: #646872;
+  --text-tertiary: #9b9ea5; /* placeholders and disabled text only (2.7:1) */
+  --border: #eef0f3;
+  --border-strong: #e0e3e6;
 
-  /* Website additions (Brand kit C, Figma). */
-  --border-field: #9a8585; /* field borders, 3.46:1 on white */
-  --focus-ring: #2154b0; /* 2px ring with a 2px offset */
-  --danger: #9f1239; /* destructive confirmations */
-  --link: #b32d38; /* link text; #d33f49 fails as text on the page */
+  /* Website additions. */
+  --border-field: #868a93; /* field and control outlines, 3.46:1 on white (WCAG 1.4.11) */
+  --focus-ring: var(--ink); /* 2px ring, 2px offset; fields use --primary like the app */
+  --link: var(--primary-pressed); /* link text: #d33f49 is 4.3:1 on the canvas */
+  --danger: var(--status-error); /* destructive actions and field errors, never the brand red */
+  --danger-pressed: #7f0e2e;
+  --scrim: rgb(23 25 30 / 40%); /* dialog backdrop */
+  --scrim-strong: rgb(23 25 30 / 72%); /* photo viewer backdrop */
 
-  /* Map colours (Brand kit C). */
-  --map-land: #f9f7f7;
-  --map-block: #f0e8e8;
+  /* Map colours: the cool neutrals with the brand route and a navy rider. */
+  --map-land: #f1f3f5;
+  --map-block: #e0e3e6;
   --map-road: #ffffff;
-  --map-park: #e0f5f2;
+  --map-park: #e8eaef;
   --map-route: #d33f49;
-  --map-rider: #3d2424;
+  --map-rider: #172033;
 
-  /* Status colours, from mobile/lib/config/design_tokens.dart (AppStatusColors).
-     Kept apart from the brand colours: brand red is never a status. */
-  --status-success: #0f7a42;
+  /* Status (AppStatusColors): a strong colour for text and icons (4.5:1 on
+     white and on its own tint) and a tint behind it. Kept apart from the
+     brand colours: the brand red is never a status. */
+  --status-success: #0f7a42; /* delivered, completed, verified */
   --status-success-tint: #e4f4ea;
-  --status-confirmed: #2154b0;
+  --status-confirmed: #2154b0; /* confirmed, accepted; also info */
   --status-confirmed-tint: #e6edfa;
-  --status-progress: #8a5a12;
+  --status-progress: #8a5a12; /* batched to out for delivery */
   --status-progress-tint: #f8f0e1;
-  --status-warning: #b23d09;
+  --status-warning: #b23d09; /* failed attempt, rescheduled */
   --status-warning-tint: #fdece0;
-  --status-error: #9f1239;
+  --status-error: #9f1239; /* returned, suspended, errors */
   --status-error-tint: #f8e2e8;
-  --status-neutral: #5c5252;
-  --status-neutral-tint: #efebeb;
-  --status-pending: #475569;
+  --status-neutral: #555b66; /* cancelled, inactive */
+  --status-neutral-tint: #eef0f3;
+  --status-pending: #475569; /* order placed, pending approval */
   --status-pending-tint: #e9edf2;
+  /* Notice borders: each status colour at 28% over its tint (AlertCard). */
+  --status-success-border: #a8d2bb;
+  --status-confirmed-border: #afc2e5;
+  --status-progress-border: #d9c6a7;
+  --status-warning-border: #e8bba4;
+  --status-error-border: #dfa8b7;
+  --status-neutral-border: #c3c6cc;
+  --status-pending-border: #bcc2cc;
 
-  /* Elevation. Cards are flat with a border; only overlays get a shadow. */
-  --shadow-raised: 0 1px 3px rgb(61 36 36 / 6%);
-  --shadow-overlay: 0 8px 32px rgb(61 36 36 / 12%);
+  /* Elevation. Cards: a 1px border with the app's soft shadow (SurfaceCard).
+     Overlays (menus, inbox, dialogs) lift further. */
+  --shadow-color: rgb(23 25 30 / 6%);
+  --shadow-card: 0 2px 12px var(--shadow-color);
+  --shadow-raised: 0 1px 3px var(--shadow-color);
+  --shadow-float: 0 8px 24px rgb(23 25 30 / 8%); /* the floating navbar pill */
+  --shadow-overlay: 0 8px 32px rgb(23 25 30 / 12%);
+  --shadow-control: 0 2px 8px rgb(0 0 0 / 15%); /* map controls */
 
-  /* Spacing. */
+  /* Spacing (AppSpacing xxs 4, xs 8, sm 12, md 16, lg 24, xl 32), plus
+     website page spacing. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -62,16 +94,40 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* Shape. */
-  --radius-sm: 12px; /* controls */
-  --radius-md: 16px; /* cards, panels, menus */
-  --radius-lg: 24px; /* dialogs, phone sheets */
-  --radius-full: 999px; /* pills, badges, avatars */
+  /* Shape (AppRadii and app_theme.dart). */
+  --radius-pill: 8px; /* status pills and small tags: a rounded rectangle */
+  --radius-sm: 12px; /* buttons, fields, chips, notices, menus */
+  --radius-md: 14px; /* cards and panels */
+  --radius-dialog: 20px; /* dialogs and phone sheets */
+  --radius-lg: 24px; /* large panels */
+  --radius-full: 999px; /* the navbar pill, avatars, icon buttons, the unread dot */
 
-  /* Type: Figtree everywhere. Set by src/app/fonts.ts. Latin Extended comes
+  /* Type: Geist everywhere, set by src/app/fonts.ts. Latin Extended comes
      first: it only covers its own characters, and the Latin font's
      size-matched fallback would cover them too. */
-  --font-sans: var(--font-figtree-ext), var(--font-figtree-latin), Arial, sans-serif;
+  --font-sans: var(--font-geist-ext), var(--font-geist-latin), Arial, sans-serif;
+
+  /* Type scale (app_theme.dart textTheme). Letter spacing is zero except the
+     headings. Nothing on the website goes under 12px, so labelSmall (11.5) is
+     12. */
+  --fs-headline-lg: 28px; /* page title (h1) */
+  --fs-headline-md: 26px; /* metric values */
+  --fs-headline-sm: 22px; /* section title (h2) */
+  --fs-title-lg: 19px; /* card and dialog title (h3) */
+  --fs-title-bar: 17px; /* section headers, title bars */
+  --fs-title-md: 16px;
+  --fs-title-sm: 14px;
+  --fs-body-lg: 16px; /* body text and inputs */
+  --fs-body-md: 14px; /* secondary text, hints */
+  --fs-body-sm: 12.5px; /* captions and metadata */
+  --fs-label-lg: 15px; /* buttons */
+  --fs-label-md: 13px; /* chips, menu labels */
+  --fs-label-sm: 12px; /* status pills */
+  --lh-tight: 1.2;
+  --lh-heading: 1.25;
+  --lh-title: 1.3;
+  --lh-body: 1.4;
+  --lh-caption: 1.35;
 
   /* Layout. */
   --page-width: 1376px;

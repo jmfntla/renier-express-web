@@ -31,19 +31,19 @@
     - heading "How should I package my item?" [level=3]
     - paragraph: Items must be securely packaged to prevent damage in transit. Use a properly sized box and avoid overpacking that causes bulging or overhanging contents.
     - heading "Do I need special packaging for fragile items?" [level=3]
-    - paragraph: Yes. Fragile items must be clearly labelled “FRAGILE” and have enough internal padding (bubble wrap, foam and similar) to absorb impact. Tick Fragile when you book.
-    - heading "Can I send liquids?" [level=3]
-    - paragraph: Liquids are accepted only if sealed in leak-proof, airtight containers and wrapped in absorbent material inside the outer packaging.
+    - paragraph: Yes. Fragile items must be clearly labelled “FRAGILE” and have adequate internal padding (bubble wrap, foam and similar) to absorb impact.
+    - heading "What can I send?" [level=3]
+    - paragraph: "Toy collectibles only: diecast cars, Hot Wheels, Tomica, figures and similar items. We do not carry general parcels."
   - region "Size and weight limits":
     - heading "Size and weight limits" [level=2]
     - heading "What is the maximum parcel weight?" [level=3]
-    - paragraph: Parcels can weigh up to 2 kg. The booking form asks for the weight of every parcel.
+    - paragraph: Parcels can weigh at most 2 kg. The booking form does not accept a heavier parcel.
     - heading "What are the maximum dimensions?" [level=3]
-    - paragraph: /Each side can be at most \d+ cm \(up to \d+ cm × \d+ cm × \d+ cm\)\. The booking form asks for the length, width and height of every parcel\./
+    - paragraph: /Each side \(length, width and height\) can be at most \d+ cm\. The booking form does not accept a larger parcel\. A rider may decline a parcel at pickup if it is bigger or heavier than what was booked\./
   - region "Prohibited items":
     - heading "Prohibited items" [level=2]
     - heading "What items are not accepted?" [level=3]
-    - paragraph: We do not accept hazardous materials (flammable, explosive or corrosive), illegal or controlled substances, firearms or ammunition, cash in envelopes, and perishables without proper cold packaging.
+    - paragraph: We do not accept hazardous materials (flammable, explosive or corrosive), illegal or controlled substances, firearms or ammunition, cash in envelopes, and food or other perishables.
   - region "Pickup preparation":
     - heading "Pickup preparation" [level=2]
     - heading "What should I prepare for pickup?" [level=3]
@@ -53,7 +53,7 @@
       - text: Check the booking status on the Orders page. If your pickup is past the expected window,
       - link "contact support":
         - /url: /contact-support
-      - text: with your booking reference.
+      - text: immediately with your booking reference number.
 - contentinfo:
   - text: Renier Express
   - navigation "Information":

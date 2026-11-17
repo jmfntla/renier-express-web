@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { FaqSection, Part, TermsSection } from "@/lib/content/support-pages";
+import type { FaqSection, Part, TermsBlock, TermsSection } from "@/lib/content/support-pages";
 
 export function Parts({ parts }: { parts: Part[] }) {
   return parts.map((part, index) =>
@@ -38,26 +38,29 @@ export function faqDocument(sections: FaqSection[]): DocumentSection[] {
   }));
 }
 
-/** Numbered terms with paragraphs and lists. */
+function TermsBlocks({ blocks }: { blocks: TermsBlock[] }) {
+  return blocks.map((block, index) =>
+    Array.isArray(block) ? (
+      <p key={index}>
+        <Parts parts={block} />
+      </p>
+    ) : (
+      <ul key={index}>
+        {block.list.map((item, itemIndex) => (
+          <li key={itemIndex}>
+            <Parts parts={item} />
+          </li>
+        ))}
+      </ul>
+    ),
+  );
+}
+
+/** Numbered terms with paragraphs and lists, as the app numbers them. */
 export function termsDocument(sections: TermsSection[]): DocumentSection[] {
   return sections.map((section, index) => ({
     heading: `${index + 1}. ${section.heading}`,
-    body: (
-      <>
-        {section.paragraphs?.map((paragraph, paragraphIndex) => (
-          <p key={paragraphIndex}>
-            <Parts parts={paragraph} />
-          </p>
-        ))}
-        {section.list && (
-          <ul>
-            {section.list.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        )}
-      </>
-    ),
+    body: <TermsBlocks blocks={section.blocks} />,
   }));
 }
 
@@ -69,16 +72,20 @@ export function termsDocument(sections: TermsSection[]): DocumentSection[] {
 export function DocumentPage({
   title,
   intro,
+  version,
   sections,
 }: {
   title: string;
   intro?: string;
+  /** The legal pages' version line, as the app shows it under the title. */
+  version?: string;
   sections: DocumentSection[];
 }) {
   return (
     <div className="page doc-page">
       <aside className="doc-aside">
         <h1>{title}</h1>
+        {version && <p className="muted type-small doc-version">{version}</p>}
         {intro && <p className="muted">{intro}</p>}
         <nav className="doc-index" aria-label="On this page">
           <p className="muted type-small">On this page</p>

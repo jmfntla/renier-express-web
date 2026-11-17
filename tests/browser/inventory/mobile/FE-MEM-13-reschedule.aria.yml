@@ -17,18 +17,24 @@
   - button "Account"
 - main:
   - region "Confirmed":
-    - paragraph: /REF-\d+ · Booked Sep 1/
+    - paragraph: /REF-\d+/
+    - button "Copy reference"
+    - status
+    - paragraph: Booked Sep 1
     - heading "Confirmed" [level=1]
-    - paragraph: Pickup on Thu, Oct 1. Delivery on Fri, Oct 2.
-    - button "Change date"
-    - dialog "Choose a new delivery date":
-      - heading "Choose a new delivery date" [level=2]
-      - paragraph: /REF-\d+ to Test Recipient\. Currently Fri, Oct 2\. The pickup on Oct 1 no longer fits, so it moves to [A-Z][a-z]{2} \d+\./
-      - text: ""
-      - textbox "New delivery date": /\d+-\d+-\d+/
-      - text: /\w+, [A-Z][a-z]{2} \d+(, \d+)?\. Earliest \w+, [A-Z][a-z]{2} \d+(, \d+)?\. Space available on [A-Z][a-z]{2} \d+(, \d+)?\./
-      - button "Keep current date"
-      - button /Move delivery to [A-Z][a-z]{2} \d+/
+    - paragraph: /Pickup on Thu, Oct 1, \d+\. Delivery on Fri, Oct 2, \d+\./
+    - button "Reschedule"
+    - dialog "Reschedule":
+      - heading "Reschedule" [level=2]
+      - paragraph: /REF-\d+ to Test Recipient\. Choose a new pickup date, delivery date, or both\./
+      - text: Pickup date
+      - textbox "Pickup date": /\d+-\d+-\d+/
+      - text: /Currently Thu, Oct 1, \d+\. Earliest \w+, [A-Z][a-z]{2} \d+(, \d+)?\. Delivery date/
+      - textbox "Delivery date": /\d+-\d+-\d+/
+      - text: /Currently Fri, Oct 2, \d+\. Earliest \w+, [A-Z][a-z]{2} \d+(, \d+)?\./
+      - button "Keep current dates"
+      - button "Reschedule" [disabled]
+    - button "Edit contact details"
     - button "Cancel booking"
   - paragraph: /Updated \d+:\d+ (AM|PM)/
   - region "History":
@@ -40,32 +46,43 @@
       - listitem:
         - text: Order placed
         - time: /Sep 1, 8:\d+ AM/
-  - complementary:
-    - region "Details":
-      - heading "Details" [level=2]
-      - heading "Delivering to" [level=3]
-      - term: Recipient
-      - definition: /Test Recipient · \d+ \d+ \d+/
-      - term: Address
-      - definition: Test delivery
-      - heading "Pickup" [level=3]
-      - term: From
-      - definition: /Test Sender · \d+ \d+ \d+ · Test pickup/
-      - heading "Schedule" [level=3]
+  - complementary "Order details":
+    - region "Summary":
+      - heading "Summary" [level=2]
+      - paragraph: Test Recipient
+      - paragraph: "Sender: Test Sender"
       - term: Pickup
-      - definition: Thu, Oct 1
+      - definition: /Thu, Oct 1, \d+/
       - term: Delivery
-      - definition: Fri, Oct 2 · Any time
-      - heading "Parcel" [level=3]
-      - term: Contents
+      - definition: /Fri, Oct 2, \d+/
+      - term: Time window
+      - definition: Any time
+      - term: Cash on delivery
+      - definition: "Yes"
+      - term: Payment
+      - definition: Not recorded yet
+      - term: Flat delivery fee
+      - definition: /₱\d+\.\d+/
+      - term: Item amount to collect
+      - definition: /₱\d+\.\d+/
+      - term: Recipient total due
+      - definition: /₱\d+\.\d+/
+    - region "Route info":
+      - heading "Route info" [level=2]
+      - term: Sender
+      - definition: Test Sender
+      - term: Sender contact
+      - definition: /\d+ \d+ \d+/
+      - term: Pickup address
+      - definition: Test pickup
+      - term: Recipient
+      - definition: Test Recipient
+      - term: Recipient contact
+      - definition: /\d+ \d+ \d+/
+      - term: Dropoff address
+      - definition: Test delivery
+      - term: Item description
       - definition: Test parcel
-      - heading "Payment" [level=3]
-      - term: Delivery fee
-      - definition: /₱\d+\.\d+/
-      - term: Collect
-      - definition: /₱\d+\.\d+ from the recipient/
-      - term: Recipient pays
-      - definition: /₱\d+\.\d+/
 - contentinfo:
   - text: Renier Express
   - navigation "Information":

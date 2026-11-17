@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { personName, philippineMobile } from "./input-rules";
 import { dateOnly } from "./shipping";
 
 export const ratingInput = z
@@ -11,7 +12,32 @@ export const ratingResult = z.object({
   comment: z.string().nullish(),
   createdAt: z.string(),
 });
-export const rescheduleInput = z.object({ newDate: dateOnly }).strict();
+// RescheduleBookingDto: newDate alone (legacy, delivery date) or pickupDate and/or deliveryDate.
+export const rescheduleInput = z
+  .object({
+    newDate: dateOnly.optional(),
+    pickupDate: dateOnly.optional(),
+    deliveryDate: dateOnly.optional(),
+  })
+  .strict()
+  .refine(
+    (value) => {
+      const legacy = value.newDate !== undefined;
+      const legs = value.pickupDate !== undefined || value.deliveryDate !== undefined;
+      return legacy !== legs;
+    },
+    { message: "Choose a new pickup or delivery date." },
+  );
+// UpdateBookingContactsDto: at least one field; each leg is refused once it is locked.
+export const contactsInput = z
+  .object({
+    pickupContactName: personName.optional(),
+    pickupContactNumber: philippineMobile.optional(),
+    deliveryContactName: personName.optional(),
+    deliveryContactNumber: philippineMobile.optional(),
+  })
+  .strict()
+  .refine((value) => Object.keys(value).length > 0, { message: "Change a contact first." });
 export const cancelledResult = z.object({ id: z.string(), currentStatus: z.literal("cancelled") });
 // The website follows published Terms (owner decision 2026-10-29), stricter than the backend allowing batched and assigned.
 export const canCancel = (status: string) => ["order_placed", "confirmed"].includes(status);

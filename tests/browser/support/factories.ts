@@ -3,10 +3,12 @@
 // fixture cannot drift from the contract. The result is the parsed output: what
 // the website's /api routes return to the browser after the server has parsed
 // the backend's answer (for example, null optional fields become absent).
+import { fixtureDay } from "./dates";
 import { z } from "zod";
 import { profileSchema } from "@/lib/api/contracts";
 import { orderDetail, orderPage, orderSummary } from "@/lib/api/bookings";
 import { notice, preferences as preferencesSchema } from "@/lib/api/notifications";
+import { deletionRequest as deletionRequestSchema } from "@/lib/api/account-lifecycle";
 import { ratingResult } from "@/lib/api/order-actions";
 import { proofSchema, trackingSchema } from "@/lib/api/order-evidence";
 import {
@@ -94,10 +96,48 @@ export function ordersPage(
   );
 }
 
+const closedStatuses = [
+  "order_placed",
+  "delivered",
+  "cancelled",
+  "returned_to_sender",
+  "rescheduled",
+];
+const afterPickupStatuses = [
+  "out_for_pickup",
+  "picked_up",
+  "in_transit",
+  "arrived_at_hub",
+  "out_for_delivery",
+  "delivered",
+  "failed_attempt",
+  "returned_to_sender",
+];
+
+/**
+ * What the backend's getLegEditability (booking-edit-rules.ts) returns for a
+ * status when no stop is on a confirmed batch. Tests of a batched leg pass
+ * `editability` themselves.
+ */
+export function editabilityFor(status: string) {
+  if (closedStatuses.includes(status))
+    return {
+      pickup: { locked: true, reason: "closed" as const },
+      delivery: { locked: true, reason: "closed" as const },
+    };
+  const open = { locked: false, reason: null };
+  const completed = { locked: true, reason: "completed" as const };
+  return {
+    pickup: afterPickupStatuses.includes(status) ? completed : open,
+    delivery: status === "out_for_delivery" ? completed : open,
+  };
+}
+
 export function orderDetailOf(overrides: Partial<Input<typeof orderDetail>> = {}) {
   return checked(
     orderDetail,
     {
+      editability: editabilityFor(overrides.currentStatus ?? "confirmed"),
       id: "order-1",
       referenceCode: "REF-001",
       currentStatus: "confirmed",
@@ -192,13 +232,31 @@ export function preferences(overrides: Partial<Input<typeof preferencesSchema>> 
   return checked(
     preferencesSchema,
     {
-      booking: { inApp: true, push: true },
-      delivery: { inApp: true, push: true },
-      account: { inApp: true, push: true },
-      marketing: { inApp: false, push: false },
+      // The backend sends the opt-in email channel, off by default (d06bdd5).
+      booking: { inApp: true, push: true, email: false },
+      delivery: { inApp: true, push: true, email: false },
+      account: { inApp: true, push: true, email: false },
+      marketing: { inApp: false, push: false, email: false },
       ...overrides,
     },
     "notification preferences",
+  );
+}
+
+/** The member's latest account deletion request, as GET /me/deletion-request returns it. */
+export function deletionRequest(overrides: Partial<Input<typeof deletionRequestSchema>> = {}) {
+  return checked(
+    deletionRequestSchema,
+    {
+      id: "deletion-1",
+      status: "pending",
+      reason: null,
+      requestedAt: "2026-11-10T02:00:00Z",
+      decidedAt: null,
+      decisionNote: null,
+      ...overrides,
+    },
+    "deletion request",
   );
 }
 
@@ -231,7 +289,7 @@ export function settings(overrides: Partial<Input<typeof shippingSettings>> = {}
       deliveryFeePhp: 125,
       cutoffTime: "20:00",
       isPastCutoff: false,
-      earliestBookablePickupDate: "2030-10-01",
+      earliestBookablePickupDate: fixtureDay(1),
       coverageAreas: [{ name: "Test area", latitude: 14.55, longitude: 121.02, radiusKm: 10 }],
       ...overrides,
     },
@@ -243,7 +301,7 @@ export function capacity(overrides: Partial<Input<typeof capacitySchema>> = {}) 
   return checked(
     capacitySchema,
     {
-      date: "2030-10-02",
+      date: fixtureDay(2),
       remainingCapacity: 10,
       totalCapacity: 100,
       usedCapacity: 90,

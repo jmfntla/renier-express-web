@@ -67,6 +67,7 @@ const movingOrder = factories.orderDetailOf({
   id: "order-2",
   referenceCode: "REF-002",
   currentStatus: "out_for_delivery",
+  editability: factories.editabilityFor("out_for_delivery"),
   estimatedDeliveryMinutes: 35,
   etaSource: "xgboost",
   etaComputedAt: "2026-10-14T01:50:00Z",
@@ -77,6 +78,7 @@ const deliveredOrder = factories.orderDetailOf({
   id: "order-3",
   referenceCode: "REF-003",
   currentStatus: "delivered",
+  editability: factories.editabilityFor("delivered"),
   canRate: true,
   pickupProof: factories.proof({ id: "pickup-proof" }),
   pod: factories.proof({
@@ -110,8 +112,18 @@ async function bookingFilled(state: StateContext) {
   await expect(page.getByRole("group", { name: "Pickup address" })).toBeVisible();
   await page.getByRole("combobox", { name: "Delivery address" }).click();
   await page.getByRole("option", { name: /^Office/ }).click();
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("What are you sending?").fill("Test parcel");
   await fillParcel(page);
+}
+
+/** The filled booking, on its Review step. */
+async function bookingReview(state: StateContext) {
+  const { page } = state;
+  await bookingFilled(state);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("heading", { name: "Step 4 of 4: Review" })).toBeVisible();
 }
 
 async function registrationDetails(page: Page, path = "/register") {
@@ -591,7 +603,7 @@ export const pageStates: PageState[] = [
       const { page } = state;
       state.api.set({ "GET /api/customer/addresses": { json: [] } });
       await memberPage(state, "/member/bookings/new", ["heading", { name: "Book a delivery" }]);
-      await page.getByRole("button", { name: "Book delivery" }).click();
+      await page.getByRole("button", { name: "Next" }).click();
       await expect(page.getByText("Choose the pickup address.")).toBeVisible();
     },
   },
@@ -607,7 +619,7 @@ export const pageStates: PageState[] = [
           json: { message: "The service is unavailable." },
         },
       });
-      await bookingFilled(state);
+      await bookingReview(state);
       await page.getByRole("button", { name: "Book delivery" }).click();
       await expect(page.getByRole("link", { name: "Orders page" })).toBeVisible();
     },
@@ -618,8 +630,10 @@ export const pageStates: PageState[] = [
     account: "approved",
     setup: async (state) => {
       const { page } = state;
-      await bookingFilled(state);
+      await bookingReview(state);
+      await page.getByRole("button", { name: "Edit addresses" }).click();
       await page.getByLabel("Same-day pickup", { exact: true }).check();
+      await page.getByRole("button", { name: "Save and review" }).click();
       await expect(page.getByRole("button", { name: "Send pickup request" })).toBeVisible();
     },
   },
@@ -683,24 +697,13 @@ export const pageStates: PageState[] = [
     title: "Reschedule dialog",
     account: "approved",
     setup: async (state) => {
-      // Due in the past, so the dialog suggests tomorrow (within the 60-day range).
-      const due = {
-        ...activeOrder,
-        preferredPickupDate: "2026-10-01",
-        preferredDeliveryDate: "2026-10-02",
-      };
-      state.api.set({
-        "GET /api/customer/bookings/order-1": { json: due },
-        "GET /api/customer/ai/capacity/:date": ({ params }) => ({
-          json: factories.capacity({ date: params.date }),
-        }),
-      });
+      state.api.set({ "GET /api/customer/bookings/order-1": { json: activeOrder } });
       await memberPage(state, "/member/bookings/order-1", [
         "heading",
         { name: "Confirmed", level: 1 },
       ]);
-      await state.page.getByRole("button", { name: "Change date", exact: true }).click();
-      await expect(state.page.getByText(/Space available on/)).toBeVisible();
+      await state.page.getByRole("button", { name: "Reschedule", exact: true }).click();
+      await expect(state.page.getByRole("dialog", { name: "Reschedule" })).toBeVisible();
     },
   },
   {
@@ -766,7 +769,7 @@ export const pageStates: PageState[] = [
       ]);
       await page.getByLabel(/^Label/).fill("Home");
       await page.getByRole("button", { name: "Save address" }).click();
-      await expect(page.getByText("Choose the address.")).toBeVisible();
+      await expect(page.getByText("Pick this address on the map before saving.")).toBeVisible();
     },
   },
   {
@@ -777,6 +780,7 @@ export const pageStates: PageState[] = [
       state.api.set({ "DELETE /api/customer/addresses/pickup-1": { json: { deleted: true } } });
       await memberPage(state, "/member/saved-addresses", ["button", { name: "Delete Home" }]);
       await state.page.getByRole("button", { name: "Delete Home" }).click();
+      await state.page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
       await expect(state.page.getByText("Home deleted.")).toBeVisible();
     },
   },
@@ -788,7 +792,7 @@ export const pageStates: PageState[] = [
       state.api.set({ "GET /api/customer/bookings": { json: factories.ordersPage(orders) } });
       await memberPage(state, "/member/profile", ["heading", { name: "Profile" }]);
       await expect(state.page.getByRole("switch", { name: "Booking updates: Push" })).toBeVisible();
-      await expect(state.page.getByRole("term").first()).toHaveText("Ongoing");
+      await expect(state.page.getByRole("term").first()).toHaveText("Total bookings");
     },
   },
   {
@@ -817,6 +821,28 @@ export const pageStates: PageState[] = [
       await page.getByRole("button", { name: "Change password" }).click();
       await page.locator("#new-password").fill("Malolos2026#");
       await expect(page.getByRole("list", { name: "Password rules" })).toBeVisible();
+    },
+  },
+  {
+    id: "FE-MEM-19",
+    title: "Delete account, no request yet",
+    account: "approved",
+    setup: async (state) => {
+      state.api.set({
+        "GET /api/customer/me/deletion-request": { body: "null", contentType: "application/json" },
+      });
+      await memberPage(state, "/member/delete-account", ["button", { name: "Request deletion" }]);
+    },
+  },
+  {
+    id: "FE-MEM-19-pending",
+    title: "Delete account, request waiting for review",
+    account: "approved",
+    setup: async (state) => {
+      state.api.set({
+        "GET /api/customer/me/deletion-request": { json: factories.deletionRequest() },
+      });
+      await memberPage(state, "/member/delete-account", ["button", { name: "Cancel request" }]);
     },
   },
 ];

@@ -1,12 +1,16 @@
 "use client";
 import type { ReactNode } from "react";
-import type { BookingDraft } from "@/features/bookings/booking-draft";
+import {
+  convertWeightText,
+  type BookingDraft,
+  type WeightUnit,
+} from "@/features/bookings/booking-draft";
 import type { Capacity } from "@/lib/api/shipping";
 import { Field, SelectField, TextAreaField } from "@/components/ui/form-controls";
 import { Icon } from "@/components/ui/icon";
 import { LIMITS } from "@/lib/api/input-rules";
 import { longDate } from "@/lib/format";
-import type { FieldErrors, SaveChoice, Service } from "./booking-rules";
+import { GRAM_LIMITS, type FieldErrors, type SaveChoice, type Service } from "./booking-rules";
 
 import type { BookingFieldBlur } from "./use-touched-fields";
 
@@ -16,9 +20,9 @@ export function Section({ title, children }: { title: string; children: ReactNod
   const id = `section-${title.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <section className="card form-section booking-section" aria-labelledby={id}>
-      <h2 id={id} className="type-heading-2">
+      <h3 id={id} className="type-section">
         {title}
-      </h2>
+      </h3>
       {children}
     </section>
   );
@@ -143,7 +147,6 @@ export function ParcelFields({
             ["lengthCm", "Length (cm)", "parcel-length"],
             ["widthCm", "Width (cm)", "parcel-width"],
             ["heightCm", "Height (cm)", "parcel-height"],
-            ["weightKg", "Weight (kg)", "parcel-weight"],
           ] as const
         ).map(([key, label, id]) => (
           <Field
@@ -160,9 +163,33 @@ export function ParcelFields({
           />
         ))}
       </div>
+      <div className="weight-row">
+        <Field
+          id="parcel-weight"
+          label={`Weight (${draft.weightUnit})`}
+          markRequired
+          inputMode={draft.weightUnit === "g" ? "numeric" : "decimal"}
+          placeholder={draft.weightUnit === "g" ? "850" : "1.5"}
+          value={draft.weight}
+          disabled={disabled}
+          error={errors.weightKg}
+          onBlur={(event) => onBlur("weightKg", event.target.value)}
+          onChange={(event) => change("weight", event.target.value)}
+          labelAction={
+            <WeightUnitChoice
+              unit={draft.weightUnit}
+              disabled={disabled}
+              onChange={(unit) => {
+                change("weight", convertWeightText(draft.weight, draft.weightUnit, unit));
+                change("weightUnit", unit);
+              }}
+            />
+          }
+        />
+      </div>
       <p className="field-hint" id="parcel-limits">
         Max {LIMITS.dimensionCm.max} x {LIMITS.dimensionCm.max} x {LIMITS.dimensionCm.max} cm, up to{" "}
-        {LIMITS.weightKg.max} kg.
+        {draft.weightUnit === "g" ? `${GRAM_LIMITS.max} g` : `${LIMITS.weightKg.max} kg`}.
       </p>
       <details
         className="disclosure"
@@ -209,6 +236,35 @@ export function ParcelFields({
         </div>
       </details>
     </Section>
+  );
+}
+
+/** Kilograms or grams, as in the app; switching converts what is typed. */
+function WeightUnitChoice({
+  unit,
+  disabled,
+  onChange,
+}: {
+  unit: WeightUnit;
+  disabled: boolean;
+  onChange: (unit: WeightUnit) => void;
+}) {
+  return (
+    <div className="segmented weight-unit" role="group" aria-label="Weight unit">
+      {(["kg", "g"] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={unit === option}
+          disabled={disabled}
+          onClick={() => {
+            if (option !== unit) onChange(option);
+          }}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -326,6 +382,7 @@ export function ScheduleFields({
           label="Delivery date"
           markRequired
           min={service === "scheduled" ? draft.pickupDate || earliest : undefined}
+          max={latest}
           value={draft.deliveryDate}
           disabled={disabled}
           error={deliveryError}

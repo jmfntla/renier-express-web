@@ -37,10 +37,10 @@ test("a new member sees the guide once and finishing it is saved on the account"
   await expect(page.getByRole("button", { name: "Book a delivery" })).toBeVisible();
   // Both actions come before the content, so skipping needs no scroll.
   const skip = await page.getByRole("button", { name: "Go to Home", exact: true }).boundingBox();
-  const content = await page.getByRole("heading", { name: "Booking in 3 steps" }).boundingBox();
+  const content = await page.getByRole("heading", { name: "Booking in 4 steps" }).boundingBox();
   expect(skip!.y).toBeLessThan(content!.y);
-  const steps = page.getByRole("region", { name: "Booking in 3 steps" }).getByRole("listitem");
-  await expect(steps).toHaveText([/^Your details\./, /^Pick a date\./, /^Confirm\./]);
+  const steps = page.getByRole("region", { name: "Booking in 4 steps" }).getByRole("listitem");
+  await expect(steps).toHaveText([/^Addresses\./, /^Parcel\./, /^Schedule\./, /^Review\./]);
   const facts = page.getByRole("region", { name: "Good to know" }).getByRole("listitem");
   // Same-day pickup is listed only while same-day booking is turned on.
   const sameDay = sameDayEnabled ? [/^Same-day pickup\./] : [];

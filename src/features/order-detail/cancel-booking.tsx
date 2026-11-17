@@ -5,10 +5,11 @@ import { canCancel } from "@/lib/api/order-actions";
 import type { OrderDetail } from "@/lib/api/bookings";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogActions } from "@/components/ui/dialog";
+import type { StatusNotice } from "./status-block";
 import { bookingPath, useOrderWrite } from "./use-order-write";
 
 /**
- * Cancel booking (orders-and-booking.md §4.4): a danger trigger and a modal
+ * Cancel booking (orders-and-booking.md §4.4): an outlined danger trigger and a modal
  * confirmation, because cancelling cannot be undone. Keep booking has focus.
  */
 export function CancelBooking({
@@ -19,7 +20,7 @@ export function CancelBooking({
 }: {
   order: OrderDetail;
   disabled: boolean;
-  onDone: (message: string) => void;
+  onDone: (notice: StatusNotice) => void;
   onProblem: (message: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -51,14 +52,13 @@ export function CancelBooking({
     // Every outcome closes the dialog; a refusal or an unknown result is
     // explained beside the actions, and the order shows its latest status.
     setOpen(false);
-    if (outcome === "done") onDone("Booking cancelled.");
+    if (outcome === "done") onDone({ tone: "success", title: "Booking cancelled." });
     else onProblem(message);
   }
   return (
     <>
       <Button
-        variant="text"
-        className="danger-text"
+        variant="danger-outline"
         disabled={disabled}
         onClick={() => {
           write.setError("");

@@ -1,7 +1,8 @@
 "use client";
 import { useState, type ComponentProps, type ReactNode } from "react";
 
-// Fields (Brand kit C): label above, 12px corners, field border at 3.46:1.
+// Fields (the app's input theme): label above, 12px corners, a brand-red
+// border when focused, field border at 3.46:1.
 // Required labels end in a red "*" (the form says "Fields marked * are
 // required." once), optional ones say "(optional)". The hint and the error
 // sit under the field and are both part of its description.

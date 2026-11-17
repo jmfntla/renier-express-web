@@ -2,6 +2,7 @@ import { expectUnloadGuard } from "./support/unsaved-changes";
 // Registration in four steps: photo handling, invite checks, single submits
 // and lost results (shell-and-public.md §4.2, Figma 21 to 24).
 import { test, expect, expectRequests } from "./support";
+import { CURRENT_TERMS_VERSION } from "@/lib/content/legal";
 import type { Page } from "@playwright/test";
 
 async function details(page: Page) {
@@ -251,7 +252,12 @@ test("an invalid invite is stopped at its field; a valid one opens the member de
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/member$/);
   expect(writes.count).toBe(1);
-  expect(writes.bodies()[0]).toMatchObject({ fullName: "Juan Dela Cruz" });
+  // The version of the terms the review step links to (legal.dart kCurrentTermsVersion).
+  expect(writes.bodies()[0]).toMatchObject({
+    fullName: "Juan Dela Cruz",
+    acceptedTermsVersion: CURRENT_TERMS_VERSION,
+  });
+  expect(CURRENT_TERMS_VERSION).toBe("2026-11-11");
   expect(writes.bodies()[0]).not.toHaveProperty("firstName");
   expect(writes.bodies()[0]).not.toHaveProperty("lastName");
 });

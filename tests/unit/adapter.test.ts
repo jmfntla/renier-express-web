@@ -330,6 +330,26 @@ describe("password reset by emailed code", () => {
     });
   });
 
+  it("shows the backend's refusal for a suspended account's reset (renier-express 3effa90)", async () => {
+    // A suspended account is answered as an unknown email: the generic
+    // wrong-code 400, before any code is checked.
+    const message = "That code is incorrect or has expired. Request a new one.";
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, error: { message } }), { status: 400 }),
+    );
+    const response = await authPost(
+      request("/api/auth/reset-password", "POST", {
+        email: profile.email,
+        code: "123456",
+        newPassword: "New-password1",
+      }),
+      authContext("reset-password"),
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ message });
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
   it.each([
     { email: profile.email, code: "12345", newPassword: "New-password1" },
     { email: profile.email, code: "123456", newPassword: "weakpass" },
@@ -508,6 +528,30 @@ describe("adapter validation", () => {
     fetchMock.mockResolvedValueOnce(ok({ id: "member-1" }));
     expect((await customerRequest("bookings")).status).toBe(502);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it("forwards the accepted terms version with a registration", async () => {
+    fetchMock.mockResolvedValueOnce(
+      ok({
+        accessToken: "fixture-token",
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        profile: { ...profile, registrationStatus: "pending" },
+      }),
+    );
+    const response = await authPost(
+      request("/api/auth/register", "POST", {
+        fullName: "Test Member",
+        email: profile.email,
+        contactNumber: profile.contactNumber,
+        password: "Testing123!",
+        inviteCode: "Abcdef1234",
+        acceptedTermsVersion: "2026-11-11",
+      }),
+      authContext("register"),
+    );
+    expect(response.status).toBe(200);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      acceptedTermsVersion: "2026-11-11",
+    });
   });
   it("never automatically retries a failed registration", async () => {
     fetchMock.mockRejectedValueOnce(new Error("network"));
@@ -786,7 +830,7 @@ describe("notification preference channels", () => {
     marketing: { inApp: true, push: false },
   };
   it.each([false, true])(
-    "reads the backend envelope with future email fields: %s",
+    "reads the backend envelope with and without the email channel: %s",
     async (email) => {
       state.token = "fixture-token";
       const response = Object.fromEntries(
@@ -798,7 +842,8 @@ describe("notification preference channels", () => {
       fetchMock.mockResolvedValueOnce(ok(profile)).mockResolvedValueOnce(ok(response));
       const result = await customerRequest("me/notification-preferences");
       expect(result.status).toBe(200);
-      expect(await result.json()).toEqual(preferences);
+      // The email channel (renier-express d06bdd5) is kept when the backend sends it.
+      expect(await result.json()).toEqual(response);
       expect(fetchMock.mock.calls[1][0]).toBe(
         "https://api.example.invalid/me/notification-preferences",
       );
@@ -982,4 +1027,44 @@ describe("rejected write logging", () => {
     expect(response.status).toBe(200);
     expect(warn).not.toHaveBeenCalled();
   });
+});
+
+it("lets rejected members accept terms, preserving the backend response", async () => {
+  state.token = "test-token";
+  fetchMock
+    .mockResolvedValueOnce(
+      ok({ ...profile, registrationStatus: "rejected", termsAcceptanceRequired: true }),
+    )
+    .mockResolvedValueOnce(
+      ok({ ...profile, registrationStatus: "rejected", termsAcceptanceRequired: false }),
+    );
+  const response = await customerRequest("me/accept-terms", "POST", { version: "2026-11-11" });
+  expect(response.status).toBe(200);
+  expect(fetchMock.mock.calls[1][1].body).toBe(JSON.stringify({ version: "2026-11-11" }));
+  expect(await response.json()).toMatchObject({
+    registrationStatus: "rejected",
+    termsAcceptanceRequired: false,
+  });
+});
+
+it.each(["bookings", "addresses", "settings", "ai/capacity/2026-11-16", "notifications"])(
+  "denies rejected access to %s without forwarding",
+  async (path) => {
+    state.token = "test-token";
+    fetchMock.mockResolvedValueOnce(ok({ ...profile, registrationStatus: "rejected" }));
+    expect((await customerRequest(path)).status).toBe(403);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  },
+);
+
+it("lets rejected members read their account preferences", async () => {
+  state.token = "test-token";
+  const channels = { inApp: true, push: false };
+  fetchMock
+    .mockResolvedValueOnce(ok({ ...profile, registrationStatus: "rejected" }))
+    .mockResolvedValueOnce(
+      ok({ booking: channels, delivery: channels, account: channels, marketing: channels }),
+    );
+  expect((await customerRequest("me/notification-preferences")).status).toBe(200);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
 });

@@ -11,15 +11,19 @@ import { safeReturnTo } from "@/lib/api/contracts";
 // docs/ui-structure/account-and-addresses.md §5.
 const bookingSteps = [
   {
-    title: "Your details",
+    title: "Addresses",
     text: "Enter the pickup address and the recipient's name, mobile number and address. Your name and number come from your profile.",
   },
   {
-    title: "Pick a date",
+    title: "Parcel",
+    text: "Describe what you are sending. Size (each side up to 100 cm) and weight (up to 2 kg) are required.",
+  },
+  {
+    title: "Schedule",
     text: "Choose a pickup and delivery date, and a morning, afternoon or evening window.",
   },
   {
-    title: "Confirm",
+    title: "Review",
     text: "Review the total and submit. You can then follow the order on the Orders page.",
   },
 ];
@@ -156,7 +160,7 @@ export function MemberOnboarding({
         <div className="guide-lists">
           <section aria-labelledby="guide-steps-title">
             <h2 id="guide-steps-title" className="type-heading-2">
-              Booking in 3 steps
+              Booking in 4 steps
             </h2>
             <ol className="numbered-steps guide-steps">
               {bookingSteps.map((step) => (
