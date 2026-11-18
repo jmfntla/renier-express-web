@@ -255,8 +255,8 @@ export function RegistrationForm({ initialCode }: { initialCode: string }) {
         {step === 1 && <RequiredKey />}
         {step === 3 && (
           <p className="muted">
-            Add one of these: a photo of your DCPH (Dachshund Club of the Philippines) ID, or an
-            invite code if you don&apos;t have an ID.
+            Add one of these: a photo of your DCPH (Diecast Philippines) ID, or an invite code if
+            you don&apos;t have an ID.
           </p>
         )}
       </div>

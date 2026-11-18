@@ -313,7 +313,7 @@ Removed/changed: Forgot password? moved from between the field and the button to
 - **Blocks:**
   1. Your details: Full name; Mobile number with hint "11 digits, starting with 09"; Email.
   2. Password: Password with the rules as a hint (`aria-describedby`); Confirm password; one "Show passwords" toggle for both.
-  3. Verify your membership: "DCPH (Dachshund Club of the Philippines) ID photo" picker; "Invite code (only if you do not have a DCPH ID photo)" with hint "Invite codes: Renier Express on Facebook" (mobile helper text, no URL).
+  3. Verify your membership: "DCPH (Diecast Philippines) ID photo" picker; "Invite code (only if you do not have a DCPH ID photo)" with hint "Invite codes: Renier Express on Facebook" (mobile helper text, no URL).
   4. Consent checkbox with Terms and Privacy links (new tab), error shown on the checkbox.
   5. Create account; "Already have an account? Sign in".
 - **Photo picker:** one styled drop zone/button "Choose photo". On touch devices only, a second button "Take photo" (camera capture). After choosing: thumbnail, file name, "Remove photo".
@@ -334,7 +334,7 @@ Desktop                                                   Phone
 | Password [.........]  Confirm [.........]     |         | Confirm  [.............] |
 | At least 8 characters ...      [ ] Show       |         | [ ] Show passwords       |
 | VERIFY YOUR MEMBERSHIP                        |         | VERIFY YOUR MEMBERSHIP   |
-| DCPH (Dachshund Club of the Philippines) ID   |         | DCPH ID photo            |
+| DCPH (Diecast Philippines) ID                 |         | DCPH ID photo            |
 | +-------------------------------------------+ |         | [Choose photo][Take photo]|
 | |  [ Choose photo ]   JPG or PNG            | |         | Invite code (only if no  |
 | +-------------------------------------------+ |         | DCPH ID photo)           |
