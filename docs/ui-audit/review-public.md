@@ -153,7 +153,7 @@ Severity scale: 0 = not a problem, 1 = cosmetic, 2 = minor, 3 = major, 4 = catas
 | PUB-H12 | 2 Match the real world | FE-PUB-12-missing | "Back to website": the member is already on the website. Its target `/` silently redirects twice. | 2 |
 | PUB-H13 | 4 Consistency | FE-PUB-08 | "Password updated" heading followed by a "Password updated." success box (recovery-form.tsx:84-88). Three headings say the same thing on one card: h1 "Reset password", h2 and the notice. | 1 |
 | PUB-H14 | 1 Visibility of system status | FE-PUB-09 | The header "Help" link is a self-link on the Help page with no current-page indicator. The footer and the in-card SupportLinks repeat the same four links, about 120px apart. | 1 |
-| PUB-H15 | 10 Help and documentation | FE-PUB-03/04 | "DCPH" is never expanded on the registration form. "Dachshund Club of the Philippines" appears only in Terms §2. | 1 |
+| PUB-H15 | 10 Help and documentation | FE-PUB-03/04 | "DCPH" is never expanded on the registration form. "Diecast Philippines" appears only in Terms §2. | 1 |
 | PUB-H16 | 4 Consistency | FE-MEM-03 pending | The badge reads "Pending Verification" because of `text-transform: capitalize` (globals.css:1107), but the source says "Pending verification" (pending-approval.tsx:16). The rest of the site uses sentence case. | 1 |
 | PUB-H17 | 5 Error prevention | FE-PUB-07 | "6-digit code" field has `maxLength={7}` (recovery-form.tsx:112). | 1 |
 
@@ -212,7 +212,7 @@ Severity scale: 0 = not a problem, 1 = cosmetic, 2 = minor, 3 = major, 4 = catas
 | Help FAQ | "Can I use my existing account?" / "Yes. Sign in with the email and password you use for Renier Express." | This question only exists because the site frames itself against the app. The rules ban text about the website being a browser version of the app. The answer is also circular. | Delete it, or rewrite as "Do I need a separate account for the website?" only if members actually ask. |
 | Help FAQ | "I forgot my password." | A statement in a list of questions. | "What if I forgot my password?" |
 | Pending badge | "Pending Verification" (rendered) | Title case from CSS `capitalize`, while the site uses sentence case elsewhere. | Remove `text-transform: capitalize` (globals.css:1107) and use the backend status label. |
-| Register | "DCPH ID photo" | Unexplained acronym. | "DCPH (Dachshund Club of the Philippines) ID photo" the first time it appears. |
+| Register | "DCPH ID photo" | Unexplained acronym. | "DCPH (Diecast Philippines) ID photo" the first time it appears. |
 | Register mobile number | placeholder "09XXXXXXXXX" | Format hint hidden in a placeholder. | Hint: "11 digits, starting with 09". |
 
 What passes: task headings ("Sign in", "Create account", "Reset password", "Registration not approved") and backend errors shown as is ("Invalid email or password."). There are no slogans or decorative subtitles anywhere in this area.

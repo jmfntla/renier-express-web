@@ -13,7 +13,7 @@
 - main:
   - paragraph: Step 3 of 4 · Verify membership
   - heading "Verify your membership" [level=1]
-  - paragraph: "Add one of these: a photo of your DCPH (Dachshund Club of the Philippines) ID, or an invite code if you don't have an ID."
+  - paragraph: "Add one of these: a photo of your DCPH (Diecast Philippines) ID, or an invite code if you don't have an ID."
   - group "Verify your membership":
     - text: Verify your membership DCPH ID photo
     - group "DCPH ID photo":
